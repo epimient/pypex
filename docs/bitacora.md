@@ -375,6 +375,16 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Pendientes:** P01-03 (implementación del juego), P01-04 (tutorial), P01-05
   (plataformas), P00-07 y Windows.
 
+## 2026-12-12 · Registro de P01-01 y P01-02
+
+- **Commit:** `6d87148` (diseño del juego y colisión rectangular).
+- **Evidencia:** `.venv/bin/python -m pytest` → **75 passed**; ejemplo headless
+  con `--frames 2` → código 0.
+- **Estado:** P01-01 y P01-02 cerradas. P01-03 (implementación del juego),
+  P01-04 (tutorial) y P01-05 (plataformas) quedan pendientes.
+- **Observación:** D-020 excluye audio y barreras de 0.1; si se quieren, deben
+  reabrir el alcance antes de implementar.
+
 ---
 
 ## Lecciones
