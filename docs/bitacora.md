@@ -565,3 +565,16 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   física en Linux, y toda la verificación de Windows, siguen pendientes. El
   tutorial progresivo y la referencia de API corresponden a P01-04.
 - **Commits asociados:** ninguno para esta entrada.
+
+## 2026-12-12 · Registro de integración documental y P01-03
+
+- **Objetivo:** enlazar el cierre de DOC-ES-01, la revisión de P01-01/P01-02
+  y la implementación de P01-03 con el commit integrado.
+- **Archivo modificado:** `docs/bitacora.md`; no cambian API, decisiones ni
+  pruebas en esta entrada.
+- **Commit asociado:** `a58ff1a` incorporó la documentación en español, el
+  juego de referencia, los seis PNG y cuatro pruebas de integración.
+- **Evidencia y pendientes:** la suite pasó con 79 pruebas en Linux antes del
+  commit; la revisión visual y de entrada física en Linux, Windows, P01-04 y
+  P01-05 siguen pendientes. Los dos stashes de audio y diseño ampliado
+  permanecen separados del alcance aprobado de 0.1.
