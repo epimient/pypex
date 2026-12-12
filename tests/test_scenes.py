@@ -94,3 +94,54 @@ def test_only_one_initial_scene_is_allowed():
     game.load_scene(Scene())
     with pytest.raises(RuntimeError, match="escena inicial"):
         game.load_scene(Scene())
+
+
+def test_reusing_a_scene_restarts_and_rebinds_its_entities():
+    class Counter(Entity):
+        def __init__(self):
+            super().__init__()
+            self.starts = 0
+            self.updates = 0
+            self.always_attached = True
+
+        def start(self):
+            self.starts += 1
+
+        def update(self, dt):
+            self.updates += 1
+            self.always_attached &= self.scene is not None and self.game is not None
+
+    entity = Counter()
+    middle = None
+
+    class Start(Scene):
+        def __init__(self):
+            super().__init__()
+            self.visits = 0
+
+        def start(self):
+            self.visits += 1
+            if self.visits == 1:
+                self.add(entity)
+
+        def update(self, dt):
+            if self.visits == 1:
+                self.game.change_scene(middle)
+            else:
+                self.game.quit()
+
+    class Middle(Scene):
+        def update(self, dt):
+            self.game.change_scene(start)
+
+    start = Start()
+    middle = Middle()
+    game = Game("prueba", 160, 120)
+    game.load_scene(start)
+    game.run()
+
+    assert start.visits == 2
+    assert entity.starts == 2
+    assert entity.updates == 2
+    assert entity.always_attached is True
+    assert entity.scene is None

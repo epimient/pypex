@@ -20,6 +20,7 @@ Este registro identifica acuerdos vigentes y decisiones que deben resolverse con
 | D-012 | `entity.position` es un `pypex.Vec2` mutable en píxeles lógicos, con aritmética básica. | No expone tipos de Pygame en la API pública y basta para el juego de 0.1. | Aceptada; ampliar solo con un caso de uso |
 | D-013 | Bucle a 60 FPS objetivo y `dt` limitado a 0.1 s mediante `clamp_dt`. | Amortigua pausas largas y evita saltos de simulación; probado con `tests/test_lifecycle.py`. | Aceptada; revisar si el juego de 0.1 lo requiere |
 | D-014 | Una tecla se declara por nombre (`'left'`, `'a'`, `'space'`) o por código entero, sin exigir `pygame.init()`. | Mantiene legibles las acciones del juego y no obliga a usar constantes de Pygame. | Aceptada; nombres ampliables cuando un juego los necesite |
+| D-015 | Reactivar una escena reengancha sus entidades y vuelve a llamar a `start()`; una entidad retirada queda libre para otra escena. | Da un comportamiento determinista sin pila de escenas y se puede probar sin ventana. | Aceptada; probada en `tests/test_scenes.py` |
 
 ## Decisiones bloqueantes o abiertas
 
@@ -28,7 +29,6 @@ Este registro identifica acuerdos vigentes y decisiones que deben resolverse con
 | A-002 | ¿Cuál es el texto y alcance del permiso adicional a GPL-3.0-only? | P00-07 | Antes de publicar código o paquete. |
 | A-003 | ¿Cuál es el nombre y superficie del acceso avanzado a Pygame? | P00-05 | Cierre de 0.0. |
 | A-004 | ¿Qué API dibuja texto y cómo se cargan fuentes y sprites? | P00-06 | Cierre de 0.0. |
-| A-006 | ¿Cómo se reutilizan escenas o entidades retiradas? | P00-04 | Cierre de 0.0. |
 
 ## Decisiones resueltas
 
@@ -36,6 +36,7 @@ Este registro identifica acuerdos vigentes y decisiones que deben resolverse con
 | --- | --- | --- |
 | A-001 | Distribución y versiones fijadas en D-010. | Instalación limpia y wheel `cp312 manylinux_x86_64` probados en Linux; Windows pendiente. |
 | A-005 | Límite de FPS y `dt` fijado en D-013. | `tests/test_lifecycle.py::test_clamp_dt_limits_long_pauses`. |
+| A-006 | Reutilización de escenas y entidades fijada en D-015. | `tests/test_scenes.py::test_reusing_a_scene_restarts_and_rebinds_its_entities`. |
 
 ## Plantilla para una nueva decisión
 

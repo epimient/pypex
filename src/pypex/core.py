@@ -158,6 +158,7 @@ class Game:
         scene._activate(self)
         self._active_scene = scene
         scene.start()
+        scene._attach_existing()
         scene._flush_pending()
 
     def _exit_scene(self) -> None:

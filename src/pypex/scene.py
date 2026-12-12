@@ -116,6 +116,12 @@ class Scene:
     def _activate(self, game: Game) -> None:
         self._game = game
 
+    def _attach_existing(self) -> None:
+        """Reengancha y reinicia las entidades que ya tenía la escena."""
+        for entity in self._entities:
+            entity._attach(self)
+            entity.start()
+
     def _deactivate(self) -> None:
         for entity in self._entities:
             entity._detach()
