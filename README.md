@@ -4,7 +4,7 @@
 
 ## Estado
 
-El repositorio contiene el **prototipo 0.0** del motor: paquete instalable con ciclo de ejecución, escenas, entidades, entrada por acciones, dibujo de formas, sprites, fuentes, texto y acceso avanzado explícito a Pygame, más un ejemplo integrado. El juego de referencia 0.1, audio y el editor todavía no existen. La evidencia de plataformas está en [compatibilidad](docs/compatibilidad.md); Windows sigue pendiente.
+El repositorio contiene el **prototipo 0.0** del motor: paquete instalable con ciclo de ejecución, escenas, entidades, entrada por acciones, dibujo de formas, sprites, fuentes, texto, colisión rectangular y acceso avanzado explícito a Pygame, más un ejemplo integrado. El diseño del juego de referencia 0.1 está cerrado en [Invasores de PyPex](docs/diseno-space-invaders.md); su implementación, el audio y el editor todavía no existen. La evidencia de plataformas está en [compatibilidad](docs/compatibilidad.md); Windows sigue pendiente.
 
 ## Empieza aquí
 
@@ -12,13 +12,14 @@ El repositorio contiene el **prototipo 0.0** del motor: paquete instalable con c
 2. [Arquitectura](docs/arquitectura.md): límites y dependencias de los sistemas.
 3. [Contrato de la API 0.1](docs/contratos-api-0.1.md): comportamiento que ofrece el núcleo.
 4. [Plan de trabajo 0.0 y 0.1](docs/plan-0.0-0.1.md): tareas, dependencias y criterios de aceptación.
-5. [Decisiones de arquitectura](docs/decisiones/README.md): acuerdos y asuntos pendientes.
-6. [Compatibilidad verificada](docs/compatibilidad.md): sistemas, versiones y pruebas reales.
-7. [Bitácora de trabajo](docs/bitacora.md): qué hizo cada agente, con evidencia y pendientes.
-8. [Licencia](docs/licencia.md): alcance de GPL-3.0-only y del permiso para juegos, en revisión.
-9. [Guía de contribución](CONTRIBUTING.md) y [guía para agentes](AGENTS.md).
+5. [Diseño de Invasores de PyPex](docs/diseno-space-invaders.md): reglas y recursos del juego de referencia 0.1.
+6. [Decisiones de arquitectura](docs/decisiones/README.md): acuerdos y asuntos pendientes.
+7. [Compatibilidad verificada](docs/compatibilidad.md): sistemas, versiones y pruebas reales.
+8. [Bitácora de trabajo](docs/bitacora.md): qué hizo cada agente, con evidencia y pendientes.
+9. [Licencia](docs/licencia.md): alcance de GPL-3.0-only y del permiso para juegos, en revisión.
+10. [Guía de contribución](CONTRIBUTING.md) y [guía para agentes](AGENTS.md).
 
-El [borrador inicial](pypex.md) conserva la idea original. Ante una diferencia, rige la decisión aceptada más reciente en `docs/decisiones/` y luego el documento maestro. Los contratos provisionales se validarán con el prototipo 0.0 antes de considerarse estables.
+El [borrador inicial](pypex.md) conserva la idea original. Ante una diferencia, rige la decisión aceptada más reciente en `docs/decisiones/` y luego el documento maestro. El contrato de 0.1 está validado por el prototipo 0.0 en Linux; Windows sigue pendiente.
 
 ## Principios
 

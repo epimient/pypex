@@ -8,6 +8,7 @@ from .core import Game
 from .entity import Entity
 from .graphics import Font, Graphics, Sprite
 from .input import Input
+from .rect import Rect
 from .scene import Scene
 from .vector import Vec2
 
@@ -17,6 +18,7 @@ __all__ = [
     "Game",
     "Graphics",
     "Input",
+    "Rect",
     "Scene",
     "Sprite",
     "Vec2",

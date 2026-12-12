@@ -334,6 +334,47 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   legal humana y los metadatos del paquete son el siguiente paso.
 - **Árbol:** limpio tras el commit.
 
+## 2026-12-12 · P01-01: diseño de Invasores de PyPex
+
+- **Objetivo:** cerrar en una página las pantallas, controles, reglas,
+  puntuación y recursos del juego de referencia 0.1.
+- **Archivos:** `docs/diseno-space-invaders.md` (nuevo), `README.md`,
+  `docs/decisiones/README.md`, `docs/plan-0.0-0.1.md`.
+- **Decisión:** D-020 fija el alcance: 640×480, 3 vidas, 4×8 enemigos, una bala
+  propia activa, sin audio, sin barreras y sin persistencia; recursos
+  generados con Pygame.
+- **Reglas destacadas:** formación que desciende 16 px y acelera un 5 % por
+  enemigo; máximo 4 balas enemigas; 1 s de invulnerabilidad tras impacto;
+  puntuación 40/30/20/10 por fila; derrota por vidas o línea de defensa;
+  victoria al destruir los 32 enemigos.
+- **Estructura prevista:** `games/invaders/` con `main.py`, `config.py`,
+  `entities.py`, `scenes.py` y recursos propios; ejecución con
+  `python -m games.invaders.main`.
+- **Evidencia:** revisión de coherencia con el contrato y el plan; `pytest`
+  sigue en **63 passed**. No se añadió código ni se crearon módulos vacíos.
+- **Pendientes:** P01-02 (colisión rectangular), P01-03 (implementación),
+  P01-04 (tutorial), P01-05 (plataformas), P00-07 y Windows.
+
+## 2026-12-12 · P01-02: colisión rectangular
+
+- **Objetivo:** exponer la colisión AABB que necesita el juego de referencia sin
+  filtrar tipos de Pygame.
+- **Archivos:** `src/pypex/rect.py` (nuevo), `src/pypex/__init__.py`,
+  `tests/test_rect.py` (nuevo, 12 pruebas), `docs/contratos-api-0.1.md`,
+  `docs/decisiones/README.md`, `docs/plan-0.0-0.1.md`,
+  `docs/compatibilidad.md`, `README.md`, `CONTRIBUTING.md`.
+- **Decisión:** D-021. API: `Rect(x, y, width, height)`, bordes
+  `left/top/right/bottom`, `overlaps(other)`, `copy()` y `as_tuple()`.
+  Coordenadas flotantes; `width` y `height` no negativos; bordes que se tocan o
+  área cero no colisionan; otro tipo en `overlaps` produce `TypeError`.
+- **Incidente y corrección:** la primera versión usaba solo desigualdades
+  estrictas. La prueba de área cero falló porque un rectángulo de 0×0 situado
+  dentro de otro cumplía las cuatro desigualdades. Se añadió la comprobación
+  explícita de ancho o alto cero antes de comparar. La prueba se mantuvo.
+- **Comandos y evidencia:** `.venv/bin/python -m pytest` → **75 passed**.
+- **Pendientes:** P01-03 (implementación del juego), P01-04 (tutorial), P01-05
+  (plataformas), P00-07 y Windows.
+
 ---
 
 ## Lecciones

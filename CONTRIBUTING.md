@@ -2,7 +2,7 @@
 
 ## Estado y flujo
 
-PyPex tiene un prototipo 0.0 instalable: ciclo `Game`, escenas, entidades, entrada por acciones, dibujo de formas, sprites, fuentes, texto y acceso avanzado explícito a Pygame. Todavía no hay juego de referencia, editor, integración continua ni distribución pública. Los comandos siguientes están verificados en Linux; Windows sigue pendiente. No presentes una comprobación de una sola plataforma como validación de ambas.
+PyPex tiene un prototipo 0.0 instalable: ciclo `Game`, escenas, entidades, entrada por acciones, dibujo de formas, sprites, fuentes, texto, colisión rectangular y acceso avanzado explícito a Pygame. Todavía no hay juego de referencia, editor, integración continua ni distribución pública. Los comandos siguientes están verificados en Linux; Windows sigue pendiente. No presentes una comprobación de una sola plataforma como validación de ambas.
 
 ## Entorno de desarrollo
 

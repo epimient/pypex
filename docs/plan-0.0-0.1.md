@@ -36,6 +36,8 @@ P00-07 puede avanzar en paralelo con el prototipo, pero bloquea la publicación 
 | P00-06 | Cerrada en Linux | `Sprite`, `Font`, rutas, texto y dibujo probados en `tests/test_assets.py`; D-016 y D-017 añadidas al contrato |
 | P00-07 | En revisión | `LICENSE`, `LICENSE.exception` y `docs/licencia.md` redactados; falta revisión legal humana y metadatos del paquete |
 | P00-08 | Cerrada en Linux; Windows y revisión visual pendientes | Ejemplo con sprite y texto en `examples/minimal`; recurso propio documentado en `examples/minimal/assets/README.md`; contrato validado por 63 pruebas |
+| P01-01 | Cerrada | Diseño de Invasores de PyPex en `docs/diseno-space-invaders.md`; alcance fijado por D-020 |
+| P01-02 | Cerrada en Linux | `Rect` con colisión AABB en `src/pypex/rect.py`, contrato actualizado y 12 pruebas en `tests/test_rect.py`; D-021 |
 
 Las pruebas se ejecutan sin ventana real. La comprobación manual en Linux y la
 pendiente de Windows se registran en `docs/compatibilidad.md`.

@@ -56,6 +56,20 @@ Las entidades se actualizan y dibujan en orden de incorporación. Una misma enti
 
 La entidad no controla por sí misma el bucle ni crea la ventana. Puede solicitar cambios mediante su escena o juego. Para 0.1 no se promete una jerarquía padre-hijo. Una entidad retirada queda libre para incorporarse a otra escena (D-015); su callback `start()` se ejecuta de nuevo al incorporarse.
 
+## Colisión rectangular
+
+`pypex.Rect` representa un rectángulo alineado a los ejes (AABB) en píxeles lógicos. No expone `pygame.Rect` ni tipos de Pygame en la API pública (D-021).
+
+| Miembro | Contrato |
+| --- | --- |
+| `Rect(x, y, width, height)` | Crea un rectángulo con posición y tamaño. Las coordenadas pueden ser negativas; `width` y `height` deben ser números no negativos y producen `ValueError` si son negativos. |
+| `rect.left`, `rect.top`, `rect.right`, `rect.bottom` | Bordes calculados a partir de `x`, `y`, `width` y `height`; son de solo lectura. |
+| `rect.overlaps(other)` | Devuelve `True` solo si ambos rectángulos comparten un área positiva. Dos rectángulos que solo comparten borde, o con ancho o alto cero, no colisionan. Exige otro `Rect` y produce `TypeError` con otro tipo. |
+| `rect.copy()` | Devuelve una copia independiente. |
+| `rect.as_tuple()` | Devuelve `(x, y, width, height)` como tupla de `float`. |
+
+La colisión usa las coordenadas flotantes del juego; el redondeo se aplica solo al dibujar. Un juego calcula su hitbox a partir de `entity.position`, el tamaño del sprite y el margen que decida. 0.1 no incluye colisión de círculos, máscaras de píxeles ni resolución física de penetraciones.
+
 ## `Input`
 
 `game.input` es el servicio principal. Expone:
@@ -94,7 +108,7 @@ Cargar un recurso fuera de `Game.run` produce `RuntimeError` con la indicación 
 
 El juego nunca presenta el frame ni modifica la ventana: eso pertenece a `Game.run`.
 
-Para el Space Invaders sencillo, 0.1 necesita dibujar sprites, texto de puntuación y colisiones rectangulares. La función pública exacta de intersección se decide al implementar la primera colisión, antes de repartir las tareas de proyectiles y enemigos.
+Para el Space Invaders sencillo, 0.1 necesita dibujar sprites, texto de puntuación y colisiones rectangulares. La colisión se expone como `Rect.overlaps` (D-021); no se añaden máscaras ni física en 0.1.
 
 ## Acceso avanzado a Pygame
 
