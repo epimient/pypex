@@ -27,7 +27,7 @@ python -m pip install -e ".[dev]"
 python -m pytest
 ```
 
-- 39 pruebas superadas en `pytest 8.4.2`, sin pantalla real
+- 43 pruebas superadas en `pytest 8.4.2`, sin pantalla real
   (`SDL_VIDEODRIVER=dummy`).
 - Construcción e instalación del wheel `pypex-0.0.0-py3-none-any.whl` en un
   entorno virtual limpio; importación y ejecución de un `Game` de un frame

@@ -156,6 +156,15 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Evidencia:** `.venv/bin/python -m pytest` → **43 passed**.
 - **Pendientes:** P00-05, P00-06, P00-08, P00-07, Windows.
 
+## 2026-12-12 · Cierre del registro de bitácora
+
+- **Objetivo:** fijar la evidencia final del registro y su historia.
+- **Commits:** `1ab9d5c` (documentación y regla de bitácora) y `7a662ed`
+  (endurecimiento del ciclo, trabajo concurrente separado).
+- **Archivos:** `docs/bitacora.md`, `docs/compatibilidad.md`.
+- **Evidencia final:** `.venv/bin/python -m pytest` → **43 passed**.
+- **Estado:** árbol de trabajo limpio tras los commits.
+
 ---
 
 ## Lecciones
