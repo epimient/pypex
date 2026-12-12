@@ -14,11 +14,15 @@ Si un documento antiguo contradice uno vigente, no mezcles ambas reglas. Registr
 - Escoge una tarea con dependencias terminadas y declara su identificador y alcance.
 - Inspecciona los archivos relacionados antes de editar. No presupongas que un módulo o comando ya existe.
 - Implementa solo la capacidad y las pruebas necesarias para el criterio de aceptación de esa tarea. No crees módulos futuros vacíos.
-- Conserva la separación entre motor, juego de ejemplo y futuro Studio. PyPex controla ventana, bucle, eventos y presentación del frame.
+- Conserva la separación entre motor, juego de ejemplo y futuro Studio. PyPex controla ventana, bucle, eventos y presentación del fotograma.
 - Las firmas de `docs/contratos-api-0.1.md` están validadas por el prototipo 0.0 en Linux; Windows sigue pendiente. No cambies una firma pública en silencio: registra motivo, ejemplo afectado y prueba.
 - Usa acciones configurables para la entrada normal del juego. El acceso directo a Pygame es excepcional, explícito y documentado.
 - No atribuyas a 0.1 capacidades previstas para 0.2 o posteriores.
 - No publiques el paquete ni declares que los juegos pueden usar cualquier licencia hasta que exista el permiso adicional revisado indicado en `docs/decisiones/README.md`.
+
+## Idioma de la documentación
+
+Redacta en español los documentos, tutoriales, explicaciones, diagramas y textos descriptivos de los ejemplos. Conserva exactamente los identificadores de la API de Python, nombres de paquetes y archivos, rutas, comandos, opciones y texto legal. Si documentas una función cuyo nombre está en inglés, explica su uso en español sin cambiar su firma. Esta regla afecta a la documentación; no exige traducir el código existente.
 
 ## Entrega de cada tarea
 
@@ -26,7 +30,7 @@ Explica qué cambió, qué contrato cumple, qué verificaste y qué queda por co
 
 ## Bitácora de trabajo
 
-Todo agente que cierre una tarea debe añadir una entrada en `docs/bitacora.md` antes de darla por terminada. La bitácora es **append-only** y permite que otro agente revise el trabajo sin reconstruirlo desde el código.
+Todo agente que cierre una tarea debe añadir una entrada en `docs/bitacora.md` antes de darla por terminada. La bitácora **solo admite entradas nuevas** y permite que otro agente revise el trabajo sin reconstruirlo desde el código.
 
 Cada entrada incluye:
 

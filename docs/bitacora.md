@@ -470,3 +470,98 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Estado del árbol ajeno:** `LICENSE` y `LICENSE.exception` estaban sin
   seguimiento y pertenecen al trabajo concurrente de P00-07; esta revisión
   no los modificó ni los incluyó en un commit.
+
+## 2026-12-12 · DOC-ES-01 · Documentación en español
+
+- **Objetivo:** unificar el idioma de la documentación y fijar la regla para
+  futuras contribuciones, sin modificar código, pruebas ni ejemplos ejecutables.
+- **Archivos modificados:** `README.md`, `PLAN_MAESTRO_PYPEX.md`, `pypex.md`,
+  `AGENTS.md`, `CONTRIBUTING.md`, `docs/arquitectura.md`,
+  `docs/compatibilidad.md`, `docs/contratos-api-0.1.md`,
+  `docs/decisiones/README.md`, `docs/diseno-space-invaders.md`,
+  `docs/licencia.md` y `docs/plan-0.0-0.1.md`. Esta entrada se añadió a
+  `docs/bitacora.md`; no se crearon ni eliminaron archivos para esta tarea.
+- **Contrato y decisión:** se conservan las firmas, identificadores, rutas y
+  comandos de la API 0.1. No hubo cambio de API ni decisión de alcance. La
+  regla de idioma quedó en `AGENTS.md` y `CONTRIBUTING.md`.
+- **Comandos y resultados:** `git diff --check` → sin errores; comprobación de
+  enlaces locales con `python3 -c` sobre 17 archivos Markdown → 0 enlaces
+  rotos; búsqueda con `rg` de términos editoriales en inglés → solo hallazgos
+  en entradas anteriores de esta bitácora, que no se reescriben. No se ejecutó
+  la suite de código porque el cambio es exclusivamente documental.
+- **Incidentes:** otro agente amplió simultáneamente el diseño del juego y
+  trabajaba en el audio; la traducción de ese documento se aplicó a su versión
+  actual y los archivos de código ajenos no se tocaron.
+- **Sistemas y pendientes:** revisión de documentación en Linux; la validación
+  de ejecución en Windows y las comprobaciones visuales siguen las tareas de
+  compatibilidad existentes. No hay commit asociado a esta entrada.
+
+## 2026-12-12 · Revisión de P01-01 y P01-02 y confirmación de D-020
+
+- **Objetivo:** revisar las tareas cerradas por otro agente, resolver el
+  conflicto de alcance del juego 0.1 y verificar el árbol de trabajo.
+- **Archivos modificados:** `docs/diseno-space-invaders.md`,
+  `docs/plan-0.0-0.1.md`, `docs/decisiones/README.md` y
+  `PLAN_MAESTRO_PYPEX.md`; esta entrada se añadió a `docs/bitacora.md`.
+  El prototipo de audio de `src/pypex/__init__.py`, `src/pypex/core.py`,
+  `src/pypex/audio.py` y `tests/test_audio.py` se guardó en un stash, sin
+  integrarlo en 0.1. El borrador ampliado del juego se guardó en otro stash.
+- **Contrato y decisión:** D-020 fue confirmada por el usuario: 4×8 enemigos,
+  sin audio, barreras ni récord persistente en 0.1. Se conservó D-021 y la
+  firma de `Rect`; no hubo cambio de API pública activa. A-007 registra esta
+  resolución en `docs/decisiones/README.md`.
+- **Comandos y resultados:** la suite con el prototipo de audio sin terminar
+  mostró un fallo en `test_game_audio_exists_only_during_run`: consultaba el
+  mezclador después de cerrar `Game.run()`. La prueba se corrigió para capturar
+  su estado durante `run` y la suite pasó antes de guardar el prototipo.
+  `.venv/bin/python -m pytest tests/test_rect.py -q -p no:cacheprovider` →
+  12 aprobadas. Tras separar el audio,
+  `.venv/bin/python -m pytest -q -p no:cacheprovider` → 75 aprobadas en Linux.
+  `git diff --check` → sin errores; comprobación de 17 archivos Markdown →
+  0 enlaces locales rotos.
+- **Incidentes y corrección:** el borrador ampliado proponía 5×9 enemigos,
+  audio, barreras y récord mientras D-020 excluía esas capacidades. Se restauró
+  el diseño sencillo. Los dos stashes se identifican como «Borrador ampliado
+  de Invasores para futuro» y «Prototipo de audio para PyPex 0.2».
+- **Veredicto:** P01-01 **aceptada con observaciones** tras restaurar el
+  diseño conforme a D-020. P01-02 **aceptada con observaciones**: `Rect` y sus
+  pruebas cumplen D-021; falta verificar Windows, como indica la matriz de
+  compatibilidad. La revisión visual de Linux también sigue pendiente.
+- **Commits asociados:** se revisaron `6d87148` y `12d3a91`; los ajustes de
+  esta entrada aún no tienen commit.
+
+## 2026-12-12 · P01-03 · Juego Invasores de PyPex
+
+- **Objetivo:** implementar la portada, la partida, el resultado y el reinicio
+  del juego sencillo aprobado en D-020, usando la API pública de PyPex.
+- **Archivos creados:** `games/__init__.py`, `games/invaders/__init__.py`,
+  `games/invaders/config.py`, `games/invaders/entities.py`,
+  `games/invaders/scenes.py`, `games/invaders/main.py`,
+  `games/invaders/README.md`, `games/invaders/assets/__init__.py`,
+  `games/invaders/assets/generate_assets.py`,
+  `games/invaders/assets/README.md`, seis PNG originales en esa carpeta y
+  `tests/test_invaders.py`.
+- **Archivos modificados:** `README.md`, `CONTRIBUTING.md`,
+  `docs/plan-0.0-0.1.md` y `docs/compatibilidad.md`; esta entrada se añadió a
+  `docs/bitacora.md`. No se eliminó ningún archivo ni se cambió el motor.
+- **Contrato y decisión:** D-020 fija 4×8 enemigos, 3 vidas, una bala propia,
+  sin audio, barreras ni récord. El juego usa `Game`, `Scene`, `Entity`,
+  `Input`, `Graphics` y `Rect` según `docs/contratos-api-0.1.md`. No hubo
+  cambio de API pública. P01-03 cumple las transiciones y el reinicio de la
+  fase 0.1.
+- **Comandos y resultados:** `.venv/bin/python -m
+  games.invaders.assets.generate_assets` → seis PNG generados;
+  `SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy .venv/bin/python -m
+  games.invaders.main --frames 3` → código 0;
+  `.venv/bin/python -m pytest tests/test_invaders.py -q -p no:cacheprovider` →
+  cuatro pruebas aprobadas; `.venv/bin/python -m pytest -q -p no:cacheprovider`
+  → 79 pruebas aprobadas en Linux.
+- **Incidentes:** la primera creación de archivos falló porque no existía
+  `games/invaders/assets/`; se creó la carpeta y se repitió la operación.
+  El prototipo de audio quedó separado en un stash para 0.2, conforme a D-020.
+- **Verificaciones y pendientes:** se comprobaron reglas, colisión,
+  transición inicio → partida → resultado → reinicio, movimiento, disparo
+  único e invulnerabilidad sin pantalla real. La revisión visual y de entrada
+  física en Linux, y toda la verificación de Windows, siguen pendientes. El
+  tutorial progresivo y la referencia de API corresponden a P01-04.
+- **Commits asociados:** ninguno para esta entrada.

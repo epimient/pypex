@@ -1,6 +1,6 @@
 # Compatibilidad verificada
 
-Registro de sistemas, versiones y comprobaciones reales del prototipo 0.0.
+Registro de sistemas, versiones y comprobaciones reales del prototipo 0.0 y del juego de referencia 0.1.
 Una casilla solo se marca cuando existe una ejecución reproducible; el resto
 queda como pendiente explícito.
 
@@ -27,11 +27,16 @@ python -m pip install -e ".[dev]"
 python -m pytest
 ```
 
-- 75 pruebas superadas en `pytest 8.4.2`, sin pantalla real
+- 79 pruebas superadas en `pytest 8.4.2`, sin pantalla real
   (`SDL_VIDEODRIVER=dummy`).
 - La suite cubre la cancelación de una transición pendiente al volver a pedir
   la escena activa, la desvinculación tras fallos en `start`, `update` y `stop`,
   y la conservación del error original cuando también falla el cierre (D-019).
+- Cuatro pruebas de `tests/test_invaders.py` cubren reglas de puntuación,
+  transición de inicio a partida, victoria y reinicio, movimiento, disparo
+  único e invulnerabilidad. La ejecución
+  `SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy python -m games.invaders.main --frames 3`
+  terminó con código 0 en Linux.
 - Construcción e instalación del wheel `pypex-0.0.0-py3-none-any.whl` en un
   entorno virtual limpio; importación y ejecución de un `Game` con sprite y
   texto cargados desde el ejemplo, correctas.
@@ -41,7 +46,9 @@ python -m pytest
 | Comprobación | Linux | Windows |
 | --- | --- | --- |
 | Instalación del paquete en entorno limpio | Hecha | Pendiente |
-| Ejemplo `examples/minimal/main.py` abre y cierra sin error | Hecha (ejecución de 5 frames) | Pendiente |
+| Ejemplo `examples/minimal/main.py` abre y cierra sin error | Hecha (ejecución de 5 fotogramas) | Pendiente |
+| Juego `games.invaders.main` inicia y cierra con `--frames 3` | Hecha sin pantalla real | Pendiente |
+| Juego: inicio, victoria, resultado y reinicio | Verificado por prueba automatizada; revisión visual pendiente | Pendiente |
 | Confirmación visual de la ventana, la nave con sprite y la puntuación | Pendiente de revisión humana | Pendiente |
 | Sprite, texto y transparencia | Verificado por píxeles en pruebas automáticas; revisión humana pendiente | Pendiente |
 | Movimiento con flechas o `A`/`D` y cierre con `Escape` (entrada física) | Pendiente | Pendiente |
@@ -49,12 +56,19 @@ python -m pytest
 | Audio | No aplica a 0.0 | No aplica a 0.0 |
 
 ```bash
-# Ventana real
+# Ejemplo mínimo con ventana real
 python examples/minimal/main.py
 
-# Sin pantalla, cierra solo tras N frames
+# Juego de referencia con ventana real
+python -m games.invaders.main
+
+# Sin pantalla, cierra solo tras N fotogramas
 SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy \
   python examples/minimal/main.py --frames 3
+
+# Juego de referencia sin pantalla real
+SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy \
+  python -m games.invaders.main --frames 3
 ```
 
 ## Versiones de Python no probadas

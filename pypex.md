@@ -1,6 +1,6 @@
-# PyPex — 2D Game Engine
+# PyPex — Motor de videojuegos 2D
 
-> **Build worlds with Python.**
+> **Construye mundos con Python.**
 
 Un motor de videojuegos orientado a la creación de experiencias 2D, con una arquitectura modular, extensible y accesible. PyPex se construye sobre **Pygame** y utiliza **Python** como lenguaje principal, tanto para el desarrollo del motor como para la programación de los videojuegos.
 
@@ -10,17 +10,17 @@ No será simplemente una colección de funciones de Pygame, sino una **capa de a
 
 ## 1. Componentes previstos
 
-- Motor de renderizado 2D.
+- Motor de representación gráfica 2D.
 - Sistema de escenas y entidades.
 - Gestión de sprites y animaciones.
 - Motor de físicas y colisiones.
-- Gestión de mapas mediante tilemaps.
+- Gestión de mapas mediante mosaicos.
 - Sistema de audio.
 - Gestión de eventos y entradas.
 - Editor visual de videojuegos.
-- Sistema de scripting.
+- Sistema de guiones.
 - Exportación de videojuegos.
-- Sistema de extensiones y plugins.
+- Sistema de extensiones y complementos.
 
 ---
 
@@ -33,18 +33,18 @@ No será simplemente una colección de funciones de Pygame, sino una **capa de a
 | **Lenguaje** | Python |
 | **Base tecnológica** | Pygame / Pygame-CE |
 | **Enfoque** | Modular, extensible y orientado a objetos |
-| **Eslogan** | *Build worlds with Python* |
+| **Eslogan** | *Construye mundos con Python* |
 
 ### Decisiones de alcance
 
 Antes de definir la arquitectura se plantearon dos caminos:
 
 1. Un motor completo desde cero, similar conceptualmente a Godot, con su propio editor visual.
-2. Un **framework de programación de videojuegos 2D** sobre el cual desarrollar posteriormente el editor.
+2. Un **marco de programación de videojuegos 2D** sobre el cual desarrollar posteriormente el editor.
 
-**Decisión:** construir primero el **núcleo del motor** y posteriormente el editor visual. No necesitamos invocar al monstruo de Unreal Engine desde el primer commit.
+**Decisión:** construir primero el **núcleo del motor** y posteriormente el editor visual. No necesitamos invocar al monstruo de Unreal Engine desde el primer cambio registrado.
 
-Como consecuencia, **Pypex Engine** y **Pypex Studio** se desarrollan como dos componentes independientes: así tendremos un motor funcional que no dependa de su editor, en lugar de construir una interfaz espectacular cuyo único logro sea abrir una ventana.
+Como consecuencia, **Motor PyPex** y **Pypex Studio** se desarrollan como dos componentes independientes: así tendremos un motor funcional que no dependa de su editor, en lugar de construir una interfaz espectacular cuyo único logro sea abrir una ventana.
 
 ---
 
@@ -60,7 +60,7 @@ graph TD
         E1["Editor visual de videojuegos · Fase futura"]
     end
 
-    subgraph Engine["PyPex Engine"]
+    subgraph Engine["Motor PyPex"]
         direction LR
         M1["Escenas"]
         M2["Entidades"]
@@ -70,7 +70,7 @@ graph TD
         M6["Audio"]
         M7["Tilemaps"]
         M8["Eventos"]
-        M9["Scripting"]
+        M9["Guiones"]
     end
 
     subgraph Pygame["Pygame / Pygame-CE"]
@@ -109,7 +109,7 @@ Pygame se encarga de las operaciones multimedia de bajo nivel, mientras que PyPe
 
 ```mermaid
 flowchart TB
-    A["Tu videojuego"] --> B["PyPex Engine / Studio"]
+    A["Tu videojuego"] --> B["Motor PyPex / Studio"]
     B --> C["Pygame-CE"]
     C --> D["SDL"]
     D --> E["Hardware y sistema operativo"]
@@ -189,7 +189,7 @@ class MainScene(Scene):
 
 
 game = Game(
-    title="My First Game",
+    title="Mi primer juego",
     width=1280,
     height=720,
 )
@@ -223,7 +223,7 @@ sequenceDiagram
         Game->>Scene: update(dt)
         Scene->>Entity: update(dt)
         Game->>Scene: draw()
-        Game->>Pygame: presentar frame
+        Game->>Pygame: presentar fotograma
     end
 
     Game->>Scene: stop()
@@ -337,21 +337,21 @@ graph TD
 
 | Versión | Nombre | Contenido |
 | --- | --- | --- |
-| **0.1** | Core | Ventanas, game loop, entidades, escenas, entradas y sprites |
-| **0.2** | Gameplay | Colisiones, animaciones, cámaras, audio y tilemaps |
-| **0.3** | Advanced Systems | Componentes reutilizables, físicas, partículas, interfaces y navegación |
-| **0.4** | Developer Tools | CLI, depurador, profiler, recarga de recursos y plantillas de proyectos |
+| **0.1** | Núcleo | Ventanas, bucle de juego, entidades, escenas, entradas y sprites |
+| **0.2** | Mecánicas de juego | Colisiones, animaciones, cámaras, audio y mapas de mosaicos |
+| **0.3** | Sistemas avanzados | Componentes reutilizables, físicas, partículas, interfaces y navegación |
+| **0.4** | Herramientas de desarrollo | CLI, depurador, analizador de rendimiento, recarga de recursos y plantillas de proyectos |
 | **0.5** | Studio | Editor visual, jerarquía de escenas, inspector de propiedades y explorador de recursos |
-| **1.0** | Game Engine | Motor integrado, documentación, exportación y videojuegos de demostración |
+| **1.0** | Motor de videojuegos | Motor integrado, documentación, exportación y videojuegos de demostración |
 
 ```mermaid
 graph LR
-    V01["0.1 · Core<br/>Ventana, loop, escenas, entidades, input, sprites"]
-    V02["0.2 · Gameplay<br/>Colisiones, animación, cámara, audio, tilemaps"]
-    V03["0.3 · Advanced<br/>Componentes, físicas, partículas, UI, navegación"]
-    V04["0.4 · Dev Tools<br/>CLI, debugger, profiler, hot reload"]
+    V01["0.1 · Núcleo<br/>Ventana, bucle, escenas, entidades, entrada, sprites"]
+    V02["0.2 · Mecánicas de juego<br/>Colisiones, animación, cámara, audio, mapas de mosaicos"]
+    V03["0.3 · Sistemas avanzados<br/>Componentes, físicas, partículas, UI, navegación"]
+    V04["0.4 · Herramientas de desarrollo<br/>CLI, depurador, análisis de rendimiento, recarga"]
     V05["0.5 · Studio<br/>Editor visual e inspector"]
-    V10["1.0 · Game Engine<br/>Docs, exportación, demos"]
+    V10["1.0 · Motor de videojuegos<br/>Documentación, exportación, demostraciones"]
 
     V01 --> V02 --> V03 --> V04 --> V05 --> V10
 ```
@@ -361,15 +361,15 @@ gantt
     title Hoja de ruta de PyPex
     dateFormat  YYYY-MM-DD
     axisFormat  %m/%y
-    section Engine
-    Core 0.1               :a1, 2027-01-01, 120d
-    Gameplay 0.2           :a2, after a1, 150d
-    Advanced Systems 0.3   :a3, after a2, 180d
-    Developer Tools 0.4    :a4, after a3, 150d
-    section Studio
+    section Motor
+    Núcleo 0.1               :a1, 2027-01-01, 120d
+    Mecánicas de juego 0.2           :a2, after a1, 150d
+    Sistemas avanzados 0.3   :a3, after a2, 180d
+    Herramientas de desarrollo 0.4    :a4, after a3, 150d
+    section Editor visual
     Studio 0.5             :b1, after a4, 240d
-    section Release
-    1.0 Game Engine        :c1, after b1, 120d
+    section Publicación
+    1.0 Motor de videojuegos        :c1, after b1, 120d
 ```
 
 > Las fechas del diagrama son ilustrativas; la duración real dependerá del alcance de cada fase.
@@ -382,33 +382,33 @@ Cinco principios fundamentales:
 
 | Principio | Descripción |
 | --- | --- |
-| **Python First** | Python como lenguaje nativo del motor. |
-| **Code First** | Posibilidad de desarrollar videojuegos completos sin utilizar el editor. |
-| **AI Friendly** | Arquitectura y documentación pensadas también para agentes de programación como Codex y Claude Code. |
-| **Education Friendly** | Suficientemente sencillo para enseñar programación, POO y desarrollo de videojuegos. |
-| **Open Source** | Código abierto, extensible y modificable. |
+| **Python como base** | Python como lenguaje nativo del motor. |
+| **Desarrollo desde código** | Posibilidad de desarrollar videojuegos completos sin utilizar el editor. |
+| **Preparado para agentes de IA** | Arquitectura y documentación pensadas también para agentes de programación como Codex y Claude Code. |
+| **Adecuado para enseñar** | Suficientemente sencillo para enseñar programación, POO y desarrollo de videojuegos. |
+| **Código abierto** | Código abierto, extensible y modificable. |
 
 ```mermaid
 mindmap
   root((PyPex))
-    Python First
+    Python como base
       Lenguaje nativo
       Ecosistema PyPI
-    Code First
+    Desarrollo desde código
       Juegos sin editor
       API declarativa
-    AI Friendly
+    Preparado para agentes de IA
       Documentación clara
       Agentes de código
-    Education Friendly
+    Adecuado para enseñar
       POO
       Desarrollo de juegos
-    Open Source
+    Código abierto
       Extensible
       Plugins
 ```
 
-Incluso podríamos utilizar tu videojuego **top-down de supervivencia zombi** como proyecto de referencia para validar las capacidades del motor.
+Incluso podríamos utilizar tu videojuego **de supervivencia zombi con vista cenital** como proyecto de referencia para validar las capacidades del motor.
 
 ---
 
@@ -416,4 +416,4 @@ Incluso podríamos utilizar tu videojuego **top-down de supervivencia zombi** co
 
 Por ahora, **Pygame-CE**, **PySide6**, los módulos y la hoja de ruta son **propuestas arquitectónicas**, no decisiones definitivas.
 
-La recomendación es construir **PyPex Engine** y **PyPex Studio** como dos componentes independientes. Así tendremos un motor funcional que no dependa de su editor, en lugar de construir una interfaz espectacular cuyo único logro sea abrir una ventana — el síndrome de las demos de software, básicamente.
+La recomendación es construir **Motor PyPex** y **PyPex Studio** como dos componentes independientes. Así tendremos un motor funcional que no dependa de su editor, en lugar de construir una interfaz espectacular cuyo único logro sea abrir una ventana — el síndrome de las demos de software, básicamente.

@@ -2,7 +2,7 @@
 
 ## Estado y flujo
 
-PyPex tiene un prototipo 0.0 instalable: ciclo `Game`, escenas, entidades, entrada por acciones, dibujo de formas, sprites, fuentes, texto, colisión rectangular y acceso avanzado explícito a Pygame. Todavía no hay juego de referencia, editor, integración continua ni distribución pública. Los comandos siguientes están verificados en Linux; Windows sigue pendiente. No presentes una comprobación de una sola plataforma como validación de ambas.
+PyPex tiene un prototipo 0.0 instalable: ciclo `Game`, escenas, entidades, entrada por acciones, dibujo de formas, sprites, fuentes, texto, colisión rectangular y acceso avanzado explícito a Pygame. El juego de referencia 0.1 ya se ejecuta sin pantalla real; la revisión visual sigue pendiente. Todavía no hay editor, integración continua ni distribución pública. Los comandos siguientes están verificados en Linux; Windows sigue pendiente. No presentes una comprobación de una sola plataforma como validación de ambas.
 
 ## Entorno de desarrollo
 
@@ -18,12 +18,22 @@ python -m pytest
 # Ejemplo mínimo con ventana
 python examples/minimal/main.py
 
-# Ejemplo sin pantalla, cierra tras 3 frames
+# Juego de referencia con ventana
+python -m games.invaders.main
+
+# Ejemplo sin pantalla, cierra tras 3 fotogramas
 SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy \
   python examples/minimal/main.py --frames 3
 
+# Juego de referencia sin pantalla
+SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy \
+  python -m games.invaders.main --frames 3
+
 # Regenerar el sprite del ejemplo (solo si cambia el dibujo)
 python examples/minimal/assets/generate_player.py
+
+# Regenerar los seis gráficos originales del juego de referencia
+python -m games.invaders.assets.generate_assets
 ```
 
 Dependencia fijada: `pygame-ce>=2.5.8,<2.6` con Python `>=3.10` (D-010). La única combinación probada es Python 3.12.3 en Linux; ver `docs/compatibilidad.md`.
@@ -31,6 +41,8 @@ Dependencia fijada: `pygame-ce>=2.5.8,<2.6` con Python `>=3.10` (D-010). La úni
 ## Antes de empezar
 
 Lee `README.md`, la tarea correspondiente en `docs/plan-0.0-0.1.md`, el contrato en `docs/contratos-api-0.1.md` y las decisiones de `docs/decisiones/README.md`. Revisa `docs/bitacora.md` antes de empezar para no repetir trabajo ni contradecir una corrección reciente. Abre una tarea acotada con resultado observable. Si cambia una API pública, describe antes su efecto en el juego de referencia y en la documentación.
+
+Toda documentación nueva o actualizada se redacta en español. Mantén literales los identificadores, las firmas, las rutas y los comandos ejecutables; explica en español su propósito y comportamiento. La bitácora conserva intactas sus entradas anteriores.
 
 ## Criterios para aceptar un cambio
 
@@ -44,7 +56,7 @@ Lee `README.md`, la tarea correspondiente en `docs/plan-0.0-0.1.md`, el contrato
 
 ## Estilo de implementación
 
-Prefiere clases pequeñas, tipos explícitos en la API pública, mensajes de error accionables y responsabilidades claras. El núcleo administra recursos de Pygame y los libera incluso cuando falla un callback del juego. No ocultes excepciones del juego. Evita dependencias opcionales en el núcleo. Mantén los ejemplos de enseñanza cortos y ejecutables.
+Prefiere clases pequeñas, tipos explícitos en la API pública, mensajes de error accionables y responsabilidades claras. El núcleo administra recursos de Pygame y los libera incluso cuando falla un método de ciclo de vida del juego. No ocultes excepciones del juego. Evita dependencias opcionales en el núcleo. Mantén los ejemplos de enseñanza cortos y ejecutables.
 
 ## Licencia y recursos de ejemplo
 

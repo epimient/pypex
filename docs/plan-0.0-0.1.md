@@ -16,10 +16,10 @@
 | P00-01 | Elegir versión mínima de Python y distribución Pygame; registrar matriz de compatibilidad y motivos. | Ninguna | Instalación y ventana mínima comprobadas en Linux y Windows, o evidencia clara de la plataforma aún pendiente. |
 | P00-02 | Crear paquete instalable, estructura mínima y comandos reales de ejecutar y probar. | P00-01 | Un entorno limpio instala el paquete; `CONTRIBUTING.md` contiene comandos verificados. |
 | P00-03 | Implementar prototipo del bucle y ciclo `Game`/`Scene`. | P00-02 | Abre, actualiza, dibuja, cambia de escena y cierra; prueba orden y limpieza tras error. |
-| P00-04 | Probar modelo de `Entity` y mutaciones durante un frame. | P00-03 | Altas, bajas y orden se comportan como el contrato; si cambia, se actualizan contrato y decisión. |
+| P00-04 | Probar modelo de `Entity` y mutaciones durante un fotograma. | P00-03 | Altas, bajas y orden se comportan como el contrato; si cambia, se actualizan contrato y decisión. |
 | P00-05 | Probar entrada por acciones y acceso avanzado a Pygame. | P00-03 | Movimiento y disparo se consultan mediante acciones; se define qué operaciones avanzadas son seguras. |
 | P00-06 | Probar sprite, ruta de recursos y dibujo de texto. | P00-03 | Imagen y texto visibles; un archivo ausente produce error con ruta y raíz. |
-| P00-07 | Resolver licencia GPL-3.0-only y permiso para juegos con licencia propia. | Ninguna | Textos de licencia y alcance revisados; se documenta su aplicación a motor, ejemplos y posibles plugins antes de publicación. |
+| P00-07 | Resolver licencia GPL-3.0-only y permiso para juegos con licencia propia. | Ninguna | Textos de licencia y alcance revisados; se documenta su aplicación a motor, ejemplos y posibles complementos antes de publicación. |
 | P00-08 | Integrar ejemplo mínimo y cerrar contrato de 0.1. | P00-04, P00-05, P00-06 | Ejemplo ejecutable; firmas, unidades, orden y errores coinciden con implementación y pruebas. |
 
 P00-07 puede avanzar en paralelo con el prototipo, pero bloquea la publicación del paquete. No se debe presentar una comprobación en un solo sistema como validación de ambos.
@@ -36,8 +36,9 @@ P00-07 puede avanzar en paralelo con el prototipo, pero bloquea la publicación 
 | P00-06 | Cerrada en Linux | `Sprite`, `Font`, rutas, texto y dibujo probados en `tests/test_assets.py`; D-016 y D-017 añadidas al contrato |
 | P00-07 | En revisión | `LICENSE`, `LICENSE.exception` y `docs/licencia.md` redactados; falta revisión legal humana y metadatos del paquete |
 | P00-08 | Cerrada en Linux; Windows y revisión visual pendientes | Ejemplo con sprite y texto en `examples/minimal`; recurso propio documentado en `examples/minimal/assets/README.md`; contrato validado por 63 pruebas |
-| P01-01 | Cerrada | Diseño de Invasores de PyPex en `docs/diseno-space-invaders.md`; alcance fijado por D-020 |
-| P01-02 | Cerrada en Linux | `Rect` con colisión AABB en `src/pypex/rect.py`, contrato actualizado y 12 pruebas en `tests/test_rect.py`; D-021 |
+| P01-01 | Cerrada | Diseño sencillo de Invasores de PyPex en `docs/diseno-space-invaders.md`; alcance de D-020 confirmado. |
+| P01-02 | Cerrada en Linux | `Rect` con colisión AABB en `src/pypex/rect.py`, contrato actualizado y 12 pruebas aprobadas en `tests/test_rect.py`; D-021. |
+| P01-03 | Implementada y probada sin pantalla en Linux; revisión visual y Windows pendientes | `games/invaders/` contiene portada, partida, resultado y reinicio conforme a D-020. `tests/test_invaders.py` verifica reglas y transiciones; ejecución con `--frames 3` termina correctamente. |
 
 Las pruebas se ejecutan sin ventana real. La comprobación manual en Linux y la
 pendiente de Windows se registran en `docs/compatibilidad.md`.
@@ -47,8 +48,8 @@ pendiente de Windows se registran en `docs/compatibilidad.md`.
 | ID | Tarea y entrega | Depende de | Criterio de aceptación |
 | --- | --- | --- | --- |
 | P01-01 | Definir diseño mínimo del juego inspirado en Space Invaders y sus recursos. | P00-08 | Pantallas, controles, reglas de victoria/derrota, puntuación y lista de recursos quedan cerrados en una página. |
-| P01-02 | Completar API de colisión rectangular y texto/sonido requeridos. | P01-01 | Proyectil, enemigo y nave pueden detectar impactos; puntuación visible; sonido si se incluye en el diseño. |
-| P01-03 | Implementar escena inicial, partida y final/reinicio. | P01-01, P01-02 | Juego puede iniciarse, jugarse, terminar y reiniciarse mediante la API pública. |
+| P01-02 | Completar la API de colisión rectangular necesaria para el juego. | P01-01 | Proyectil, enemigo y nave pueden detectar impactos con la API pública; el texto de puntuación ya está cubierto por P00-06. |
+| P01-03 | Implementar escena inicial, partida y final/reinicio. | P01-01, P01-02 | Juego puede iniciarse, jugarse, terminar y reiniciarse mediante la API pública, conforme al alcance aprobado. |
 | P01-04 | Escribir tutorial progresivo y referencia de API. | P01-03 | Una persona puede reconstruir el juego desde un entorno limpio siguiendo solo la documentación. |
 | P01-05 | Verificar distribución y matriz de plataformas. | P01-03, P01-04, P00-07 | Paquete y ejemplo instalables; pruebas automáticas y revisión manual documentadas en Linux y Windows. |
 

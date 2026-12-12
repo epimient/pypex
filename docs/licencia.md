@@ -9,7 +9,7 @@ formalmente. Este documento no es asesoramiento jurídico.
 | Archivo | Contenido |
 | --- | --- |
 | `LICENSE` | Texto oficial de la GNU General Public License, versión 3, sin cambios. |
-| `LICENSE.exception` | Permiso adicional de PyPex para juegos, plugins y herramientas, redactado como permiso de la sección 7 de GPLv3. |
+| `LICENSE.exception` | Permiso adicional de PyPex para juegos, complementos y herramientas, redactado como permiso de la sección 7 de GPLv3. |
 
 La licencia del motor es **GPL-3.0-only**: se aplica la versión 3 exacta, no
 “o cualquier versión posterior”. El permiso adicional no sustituye a GPLv3 ni
@@ -23,13 +23,13 @@ relicencia el motor; añade una excepción para el software que se combina con
 | `src/pypex` y empaquetado | GPL-3.0-only + `LICENSE.exception` | Código del motor. Las modificaciones al motor se distribuyen con la misma licencia. |
 | `tests/` | GPL-3.0-only + `LICENSE.exception` | Pruebas del motor. |
 | `examples/` y sus recursos | GPL-3.0-only + `LICENSE.exception` | Los ejemplos se distribuyen con el motor. El permiso adicional permite incorporar su código y recursos a un juego propio. |
-| Juegos, plugins y herramientas de terceros | La licencia que elija su autor | Deben cumplir GPLv3 para PyPex y las licencias de terceros. |
+| Juegos, complementos y herramientas de terceros | La licencia que elija su autor | Deben cumplir GPLv3 para PyPex y las licencias de terceros. |
 | `pygame-ce` y SDL | LGPL-2.1 y licencias de SDL | No se relicencian; se distribuyen con sus propios textos. |
 | Python | PSF License | Requisito del entorno de ejecución, no del repositorio. |
 
 ## Qué permite el permiso adicional
 
-- Combinar PyPex con un juego, plugin o herramienta y distribuir el conjunto
+- Combinar PyPex con un juego, complemento o herramienta y distribuir el conjunto
   bajo los términos que elija el autor, incluidos términos propietarios.
 - Copiar o adaptar el código y los recursos de los ejemplos dentro de ese
   trabajo.

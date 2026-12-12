@@ -83,7 +83,7 @@ resultado muestra los puntos conseguidos y las vidas restantes.
 
 ## 6. Disposición y colisión
 
-| Elemento | Tamaño | Posición inicial | Hitbox |
+| Elemento | Tamaño | Posición inicial | Zona de impacto |
 | --- | --- | --- | --- |
 | Jugador | 32×32 | Centro inferior, `y = 424` | 24×20 centrada |
 | Enemigo | 24×24 | Filas desde `y = 80`, columnas separadas 48 px | 20×18 centrada |
@@ -92,11 +92,11 @@ resultado muestra los puntos conseguidos y las vidas restantes.
 
 - La línea de defensa está en `y = 440`; si el borde inferior de un enemigo la
   cruza, derrota.
-- Las hitboxes se calculan con la posición y un margen; son algo menores que el
+- Las zonas de impacto se calculan con la posición y un margen; son algo menores que el
   sprite para que el juego sea justo.
 - La colisión es **AABB** con coordenadas flotantes. Dos rectángulos que solo
   comparten borde **no** colisionan.
-- El fondo es negro con 80 estrellas deterministas de 1–2 px; no hay scroll.
+- El fondo es negro con 80 estrellas deterministas de 1–2 px; no hay desplazamiento.
 
 ## 7. Recursos
 
@@ -152,7 +152,7 @@ módulos internos del motor: usa solo la API pública de `pypex`.
 ## 10. Fuera de alcance en 0.1
 
 - Audio y música.
-- Barreras destructibles, power-ups, jefes y varios niveles.
+- Barreras destructibles, mejoras, jefes y varios niveles.
 - Récord persistente, pausa, opciones, ratón y mando.
 - Animaciones complejas; solo parpadeo de invulnerabilidad y cambios de color.
 - Tutorial dentro del juego; el tutorial escrito es P01-04.

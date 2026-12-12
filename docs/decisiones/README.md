@@ -6,17 +6,17 @@ Este registro identifica acuerdos vigentes y decisiones que deben resolverse con
 
 | ID | Decisión | Motivo | Estado |
 | --- | --- | --- | --- |
-| D-001 | Motor 2D sobre Pygame, Python como lenguaje de motor y juegos. | Python First y menor trabajo multimedia repetido. | Aceptada |
-| D-002 | API principal con clases y callbacks. | POO enseñable y ciclo claro inspirado en LÖVE. | Aceptada; firmas validadas en 0.0 |
-| D-003 | Motor code first y Studio independiente en fase posterior. | Un juego completo debe funcionar sin editor. | Aceptada |
+| D-001 | Motor 2D sobre Pygame, Python como lenguaje de motor y juegos. | Python como base y menor trabajo multimedia repetido. | Aceptada |
+| D-002 | API principal con clases y métodos de ciclo de vida. | POO enseñable y ciclo claro inspirado en LÖVE. | Aceptada; firmas validadas en 0.0 |
+| D-003 | Motor desarrollado primero desde código y Studio independiente en fase posterior. | Un juego completo debe funcionar sin editor. | Aceptada |
 | D-004 | Linux y Windows como plataformas iniciales. | Alcance verificable para 0.1. | Aceptada |
 | D-005 | Acceso explícito a Pygame para casos avanzados, con bucle y ventana bajo control de PyPex. | Capacidad avanzada sin perder un ciclo de ejecución único. | Aceptada; interfaz fijada en D-018 |
 | D-006 | Una escena activa y transición explícita en 0.1, sin pila. | Sencillez de estados al estilo LÖVE. | Aceptada; detallada en el contrato |
 | D-007 | Juego de referencia 0.1 inspirado en Space Invaders. | Valida una experiencia completa y exige solo colisión sencilla. | Aceptada |
 | D-008 | Licencia objetivo del motor GPL-3.0-only y libertad de licencia para juegos creados con él. | Código abierto del motor y autonomía de autores de juegos. | Aceptada como intención; `LICENSE` y `LICENSE.exception` redactados, revisión legal pendiente (P00-07) |
 | D-009 | Entrada principal por acciones configurables. | Separar controles físicos de la intención del juego. | Aceptada; validada por el ejemplo de 0.0 |
-| D-010 | `pygame-ce` es la dependencia: `pygame-ce>=2.5.8,<2.6`, con `requires-python>=3.10`. | Distribución activa, wheels cp310–cp315, licencia LGPL-2.1 compatible con GPL-3.0-only y sin compilación en Linux. | Aceptada; Windows pendiente (P00-01) |
-| D-011 | `game.graphics` es un servicio por instancia inspirado en `love.graphics`. `scene.draw()` y `entity.draw()` no reciben argumentos y el juego nunca presenta el frame. | LÖVE separa dibujo y lienzo; el servicio evita estado global y conserva las firmas del contrato. | Aceptada; recursos y texto cerrados en P00-06 |
+| D-010 | `pygame-ce` es la dependencia: `pygame-ce>=2.5.8,<2.6`, con `requires-python>=3.10`. | Distribución activa, paquetes binarios cp310–cp315, licencia LGPL-2.1 compatible con GPL-3.0-only y sin compilación en Linux. | Aceptada; Windows pendiente (P00-01) |
+| D-011 | `game.graphics` es un servicio por instancia inspirado en `love.graphics`. `scene.draw()` y `entity.draw()` no reciben argumentos y el juego nunca presenta el fotograma. | LÖVE separa dibujo y lienzo; el servicio evita estado global y conserva las firmas del contrato. | Aceptada; recursos y texto cerrados en P00-06 |
 | D-012 | `entity.position` es un `pypex.Vec2` mutable en píxeles lógicos, con aritmética básica. | No expone tipos de Pygame en la API pública y basta para el juego de 0.1. | Aceptada; ampliar solo con un caso de uso |
 | D-013 | Bucle a 60 FPS objetivo y `dt` limitado a 0.1 s mediante `clamp_dt`. | Amortigua pausas largas y evita saltos de simulación; probado con `tests/test_lifecycle.py`. | Aceptada; revisar si el juego de 0.1 lo requiere |
 | D-014 | Una tecla se declara por nombre (`'left'`, `'a'`, `'space'`) o por código entero, sin exigir `pygame.init()`. | Mantiene legibles las acciones del juego y no obliga a usar constantes de Pygame. | Aceptada; nombres ampliables cuando un juego los necesite |
@@ -24,7 +24,7 @@ Este registro identifica acuerdos vigentes y decisiones que deben resolverse con
 | D-016 | La raíz de recursos es el directorio del script de entrada, con respaldo al directorio actual; `Game(..., root=...)` la fija de forma explícita. | Reproduce la carpeta del juego de LÖVE sin estado global; `root=` permite pruebas y lanzadores que no exponen el script. | Aceptada; probada en `tests/test_assets.py` |
 | D-017 | Los recursos se cargan desde `graphics`, como en LÖVE: `new_sprite(path)` → `Sprite`, `new_font(path=None, size=16)` → `Font`, `set_font`, `print` y `font.measure`. `Sprite(path)` deja de ser público. | Mantiene un único dueño de rutas y colores, y el vocabulario de LÖVE que guía el diseño. | Aceptada; probada en `tests/test_assets.py` |
 | D-018 | Acceso avanzado a Pygame: `game.surface` (superficie de la ventana, solo durante `run`) y `game.pygame` (módulo real). Prohibido consumir eventos, presentar, sustituir la ventana o cerrar Pygame. | Vía de escape explícita para lo que la API aún no cubre, sin ceder el bucle ni la ventana. | Aceptada; probada en `tests/test_advanced_access.py` |
-| D-019 | La última solicitud de escena prevalece, incluso cuando pide conservar la escena activa. Ante un fallo de callback, `Game` intenta `stop()`, desvincula la escena y sus entidades y cierra Pygame. Si `stop()` también falla, su error queda como causa del original; se cancelan las altas pendientes. | Hace deterministas las transiciones y el cierre tras errores, sin dejar enlaces activos ni ocultar el error principal. | Aceptada; `tests/test_lifecycle.py` y `tests/test_scenes.py` |
+| D-019 | La última solicitud de escena prevalece, incluso cuando pide conservar la escena activa. Ante un fallo de un método de ciclo de vida, `Game` intenta `stop()`, desvincula la escena y sus entidades y cierra Pygame. Si `stop()` también falla, su error queda como causa del original; se cancelan las altas pendientes. | Hace deterministas las transiciones y el cierre tras errores, sin dejar enlaces activos ni ocultar el error principal. | Aceptada; `tests/test_lifecycle.py` y `tests/test_scenes.py` |
 | D-020 | El juego de referencia 0.1 es **Invasores de PyPex**: 640×480, 3 vidas, formación de 4×8 enemigos, una bala propia activa, sin audio, sin barreras ni persistencia, con recursos generados. | Valida el núcleo sin añadir audio, física ni persistencia; mantiene la partida corta y verificable. | Aceptada para 0.1; audio y barreras quedan para 0.2 |
 | D-021 | `pypex.Rect(x, y, width, height)` con `overlaps(other)` es la API de colisión rectangular: AABB con coordenadas flotantes, bordes que se tocan no colisionan y no se expone `pygame.Rect`. | Cubre proyectiles, enemigos y nave sin filtrar tipos de Pygame; se prueba sin ventana. | Aceptada; `tests/test_rect.py` |
 
@@ -39,6 +39,7 @@ Este registro identifica acuerdos vigentes y decisiones que deben resolverse con
 | ID | Resolución | Evidencia |
 | --- | --- | --- |
 | A-001 | Distribución y versiones fijadas en D-010. | Instalación limpia y wheel `cp312 manylinux_x86_64` probados en Linux; Windows pendiente. |
+| A-007 | Se mantiene D-020 para Invasores de PyPex 0.1: 4×8 enemigos, sin audio, barreras ni récord persistente. | Confirmación del usuario el 12 de diciembre de 2026; diseño y plan ajustados. El borrador ampliado se conservó para una fase futura. |
 | A-005 | Límite de FPS y `dt` fijado en D-013. | `tests/test_lifecycle.py::test_clamp_dt_limits_long_pauses`. |
 | A-006 | Reutilización de escenas y entidades fijada en D-015. | `tests/test_scenes.py::test_reusing_a_scene_restarts_and_rebinds_its_entities`. |
 | A-004 | Carga de sprites, fuentes y texto fijada en D-016 y D-017. | `tests/test_assets.py` (15 pruebas de recursos, texto y raíz). |
