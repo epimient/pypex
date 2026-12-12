@@ -23,6 +23,7 @@ Este registro identifica acuerdos vigentes y decisiones que deben resolverse con
 | D-015 | Reactivar una escena reengancha sus entidades y vuelve a llamar a `start()`; una entidad retirada queda libre para otra escena. | Da un comportamiento determinista sin pila de escenas y se puede probar sin ventana. | Aceptada; probada en `tests/test_scenes.py` |
 | D-016 | La raíz de recursos es el directorio del script de entrada, con respaldo al directorio actual; `Game(..., root=...)` la fija de forma explícita. | Reproduce la carpeta del juego de LÖVE sin estado global; `root=` permite pruebas y lanzadores que no exponen el script. | Aceptada; probada en `tests/test_assets.py` |
 | D-017 | Los recursos se cargan desde `graphics`, como en LÖVE: `new_sprite(path)` → `Sprite`, `new_font(path=None, size=16)` → `Font`, `set_font`, `print` y `font.measure`. `Sprite(path)` deja de ser público. | Mantiene un único dueño de rutas y colores, y el vocabulario de LÖVE que guía el diseño. | Aceptada; probada en `tests/test_assets.py` |
+| D-018 | Acceso avanzado a Pygame: `game.surface` (superficie de la ventana, solo durante `run`) y `game.pygame` (módulo real). Prohibido consumir eventos, presentar, sustituir la ventana o cerrar Pygame. | Vía de escape explícita para lo que la API aún no cubre, sin ceder el bucle ni la ventana. | Aceptada; probada en `tests/test_advanced_access.py` |
 | D-019 | La última solicitud de escena prevalece, incluso cuando pide conservar la escena activa. Ante un fallo de callback, `Game` intenta `stop()`, desvincula la escena y sus entidades y cierra Pygame. Si `stop()` también falla, su error queda como causa del original; se cancelan las altas pendientes. | Hace deterministas las transiciones y el cierre tras errores, sin dejar enlaces activos ni ocultar el error principal. | Aceptada; `tests/test_lifecycle.py` y `tests/test_scenes.py` |
 
 ## Decisiones bloqueantes o abiertas
@@ -30,7 +31,6 @@ Este registro identifica acuerdos vigentes y decisiones que deben resolverse con
 | ID | Pregunta | Responsable de resolver | Límite |
 | --- | --- | --- | --- |
 | A-002 | ¿Cuál es el texto y alcance del permiso adicional a GPL-3.0-only? | P00-07 | Antes de publicar código o paquete. |
-| A-003 | ¿Cuál es el nombre y superficie del acceso avanzado a Pygame? | P00-05 | Cierre de 0.0. |
 
 ## Decisiones resueltas
 
@@ -40,6 +40,7 @@ Este registro identifica acuerdos vigentes y decisiones que deben resolverse con
 | A-005 | Límite de FPS y `dt` fijado en D-013. | `tests/test_lifecycle.py::test_clamp_dt_limits_long_pauses`. |
 | A-006 | Reutilización de escenas y entidades fijada en D-015. | `tests/test_scenes.py::test_reusing_a_scene_restarts_and_rebinds_its_entities`. |
 | A-004 | Carga de sprites, fuentes y texto fijada en D-016 y D-017. | `tests/test_assets.py` (15 pruebas de recursos, texto y raíz). |
+| A-003 | Acceso avanzado fijado en D-018: `game.surface` y `game.pygame`. | `tests/test_advanced_access.py` (4 pruebas: superficie antes, durante y después de `run`; dibujo real). |
 
 ## Plantilla para una nueva decisión
 

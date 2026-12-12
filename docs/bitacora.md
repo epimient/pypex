@@ -208,6 +208,29 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   ni se revirtieron.
 - **Pendientes:** revisión visual humana, P00-05, P00-08, P00-07 y Windows.
 
+## 2026-12-12 · P00-05: acceso avanzado a Pygame
+
+- **Objetivo:** cerrar A-003 con una vía de escape explícita que no ceda el
+  bucle ni la ventana.
+- **Archivos:** `src/pypex/core.py` (`game.surface` y `game.pygame`),
+  `tests/test_advanced_access.py` (nuevo, 4 pruebas),
+  `docs/decisiones/README.md`, `docs/contratos-api-0.1.md`,
+  `docs/plan-0.0-0.1.md`, `docs/compatibilidad.md`, `README.md`.
+- **Decisión:** D-018. A-003 pasa a resueltas.
+- **Contrato aplicado:** `game.surface` solo durante `run`, con `RuntimeError`
+  fuera; `game.pygame` siempre disponible. Prohibido consumir eventos,
+  presentar, sustituir la ventana o cerrar Pygame.
+- **Comandos y evidencia:**
+  - `.venv/bin/python -m pytest` → **62 passed**.
+  - Una entidad dibuja un círculo con `pygame.draw.circle(game.surface, ...)`;
+    la prueba comprueba el píxel rojo sobre el lienzo limpio y que el bucle
+    presenta el frame.
+  - `game.surface` falla antes y después de `run`; durante `start` coincide con
+    `pygame.display.get_surface()`.
+- **Incidentes:** ninguno.
+- **Pendientes:** P00-08 (integración y cierre), P00-07 (licencia), revisión
+  visual humana y Windows.
+
 ---
 
 ## Lecciones

@@ -21,6 +21,8 @@
 | `game.input` | Servicio de entrada por acciones. Se configura antes de `run` y puede consultarse durante callbacks. |
 | `game.graphics` | Servicio de dibujo y carga de recursos del frame actual (D-011, D-017). Disponible solo durante `run`, desde callbacks; fuera de `run` produce `RuntimeError`. |
 | `game.root` | Raíz de recursos ya resuelta, en formato `pathlib.Path` (D-016). |
+| `game.surface` | Superficie de la ventana, disponible solo durante `run` (D-018). Fuera de `run` produce `RuntimeError`. |
+| `game.pygame` | Módulo `pygame` real, siempre disponible, para casos avanzados (D-018). |
 | `game.run()` | Inicializa, ejecuta el bucle hasta recibir cierre y libera recursos. Es bloqueante; una instancia no se ejecuta dos veces ni en paralelo. |
 | `game.quit()` | Solicita cierre ordenado al terminar el frame actual. |
 
@@ -96,7 +98,13 @@ Para el Space Invaders sencillo, 0.1 necesita dibujar sprites, texto de puntuaci
 
 ## Acceso avanzado a Pygame
 
-El motor expondrá de forma explícita las capacidades de Pygame que no envuelva aún. El nombre y la superficie exactos se fijarán en 0.0. El acceso avanzado no autoriza a consumir eventos, presentar el frame, sustituir la ventana o cerrar Pygame mientras `Game.run()` está activo. Toda exposición pública de un tipo de Pygame debe declararse en la referencia de API y en la política de compatibilidad.
+`game.surface` y `game.pygame` son la vía de escape explícita para lo que la API de PyPex todavía no cubre (D-018). `game.surface` existe solo durante `run`; `game.pygame` es el módulo real. Un dibujo avanzado se hace desde `Scene.draw` o `Entity.draw`:
+
+```python
+self.game.pygame.draw.circle(self.game.surface, (255, 0, 0), (100, 100), 8)
+```
+
+El acceso avanzado no autoriza a consumir la cola de eventos, presentar el frame, sustituir la ventana ni cerrar Pygame mientras `Game.run()` está activo. El motor conserva la propiedad del bucle, la ventana y la presentación. Toda exposición pública de un tipo de Pygame debe declararse en esta sección y en la política de compatibilidad. Una función que exija `pygame.display.quit()` o `pygame.event.get()` queda fuera de 0.1.
 
 ## Comportamientos mínimos para probar
 

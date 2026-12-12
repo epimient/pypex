@@ -27,7 +27,7 @@ python -m pip install -e ".[dev]"
 python -m pytest
 ```
 
-- 58 pruebas superadas en `pytest 8.4.2`, sin pantalla real
+- 62 pruebas superadas en `pytest 8.4.2`, sin pantalla real
   (`SDL_VIDEODRIVER=dummy`).
 - La suite cubre la cancelación de una transición pendiente al volver a pedir
   la escena activa, la desvinculación tras fallos en `start`, `update` y `stop`,

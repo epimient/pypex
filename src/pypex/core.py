@@ -18,7 +18,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from ._pygame import Media
+from ._pygame import Media, pygame
 from .graphics import Graphics
 from .input import Input
 from .scene import Scene
@@ -79,6 +79,8 @@ class Game:
             Path(root).expanduser().resolve() if root is not None else _default_root()
         )
         self.input = Input()
+        # Módulo real para la vía de escape documentada (D-018).
+        self.pygame = pygame
         self._graphics: Graphics | None = None
         self._initial_scene: Scene | None = None
         self._active_scene: Scene | None = None
@@ -101,6 +103,20 @@ class Game:
                 "carga recursos en Scene.start o Entity.start."
             )
         return self._graphics
+
+    @property
+    def surface(self) -> pygame.Surface:
+        """Superficie de la ventana; disponible solo durante ``run`` (D-018).
+
+        Es la vía de escape para dibujar con ``game.pygame``. El juego no debe
+        presentarla, sustituirla, cerrar Pygame ni consumir sus eventos.
+        """
+        if not self._running or self._media is None:
+            raise RuntimeError(
+                "game.surface solo está disponible durante Game.run(); "
+                "dibuja desde Scene.draw o Entity.draw."
+            )
+        return self._media.surface
 
     def load_scene(self, scene: Scene) -> None:
         """Establece la escena inicial; no la inicia hasta ``run``."""
