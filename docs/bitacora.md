@@ -325,6 +325,15 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Pendientes:** revisión legal humana, metadatos y avisos, P00-07 cerrada,
   Windows y verificación visual.
 
+## 2026-12-12 · Registro del borrador de licencia
+
+- **Commit:** `eaf81a5` (GPLv3, permiso adicional, alcance y documentación).
+- **Evidencia:** `pytest` → **63 passed**; wheel con `LICENSE` y
+  `LICENSE.exception` en `dist-info/licenses/`.
+- **Estado:** P00-07 sigue **abierta**; el texto no está adoptado. La revisión
+  legal humana y los metadatos del paquete son el siguiente paso.
+- **Árbol:** limpio tras el commit.
+
 ---
 
 ## Lecciones
