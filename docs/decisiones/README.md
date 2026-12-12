@@ -1,0 +1,54 @@
+# Registro de decisiones de PyPex
+
+Este registro identifica acuerdos vigentes y decisiones que deben resolverse con el prototipo. Una decisión aceptada tiene prioridad sobre el borrador original `pypex.md`. Si se cambia, conserva el motivo y la fecha en un nuevo registro; no reescribas la historia para ocultar por qué se tomó.
+
+## Decisiones aceptadas
+
+| ID | Decisión | Motivo | Estado |
+| --- | --- | --- | --- |
+| D-001 | Motor 2D sobre Pygame, Python como lenguaje de motor y juegos. | Python First y menor trabajo multimedia repetido. | Aceptada |
+| D-002 | API principal con clases y callbacks. | POO enseñable y ciclo claro inspirado en LÖVE. | Aceptada; firmas provisionales |
+| D-003 | Motor code first y Studio independiente en fase posterior. | Un juego completo debe funcionar sin editor. | Aceptada |
+| D-004 | Linux y Windows como plataformas iniciales. | Alcance verificable para 0.1. | Aceptada |
+| D-005 | Acceso explícito a Pygame para casos avanzados, con bucle y ventana bajo control de PyPex. | Capacidad avanzada sin perder un ciclo de ejecución único. | Aceptada; interfaz pendiente |
+| D-006 | Una escena activa y transición explícita en 0.1, sin pila. | Sencillez de estados al estilo LÖVE. | Aceptada; detalles en contrato provisional |
+| D-007 | Juego de referencia 0.1 inspirado en Space Invaders. | Valida una experiencia completa y exige solo colisión sencilla. | Aceptada |
+| D-008 | Licencia objetivo del motor GPL-3.0-only y libertad de licencia para juegos creados con él. | Código abierto del motor y autonomía de autores de juegos. | Aceptada como intención; texto de permiso pendiente |
+| D-009 | Entrada principal por acciones configurables. | Separar controles físicos de la intención del juego. | Propuesta operativa para 0.0; validar ergonomía |
+| D-010 | `pygame-ce` es la dependencia: `pygame-ce>=2.5.8,<2.6`, con `requires-python>=3.10`. | Distribución activa, wheels cp310–cp315, licencia LGPL-2.1 compatible con GPL-3.0-only y sin compilación en Linux. | Aceptada; Windows pendiente (P00-01) |
+| D-011 | `game.graphics` es un servicio por instancia inspirado en `love.graphics`. `scene.draw()` y `entity.draw()` no reciben argumentos y el juego nunca presenta el frame. | LÖVE separa dibujo y lienzo; el servicio evita estado global y conserva las firmas del contrato. | Aceptada; `Sprite`, fuentes y texto se definen en P00-06 |
+| D-012 | `entity.position` es un `pypex.Vec2` mutable en píxeles lógicos, con aritmética básica. | No expone tipos de Pygame en la API pública y basta para el juego de 0.1. | Aceptada; ampliar solo con un caso de uso |
+| D-013 | Bucle a 60 FPS objetivo y `dt` limitado a 0.1 s mediante `clamp_dt`. | Amortigua pausas largas y evita saltos de simulación; probado con `tests/test_lifecycle.py`. | Aceptada; revisar si el juego de 0.1 lo requiere |
+| D-014 | Una tecla se declara por nombre (`'left'`, `'a'`, `'space'`) o por código entero, sin exigir `pygame.init()`. | Mantiene legibles las acciones del juego y no obliga a usar constantes de Pygame. | Aceptada; nombres ampliables cuando un juego los necesite |
+
+## Decisiones bloqueantes o abiertas
+
+| ID | Pregunta | Responsable de resolver | Límite |
+| --- | --- | --- | --- |
+| A-002 | ¿Cuál es el texto y alcance del permiso adicional a GPL-3.0-only? | P00-07 | Antes de publicar código o paquete. |
+| A-003 | ¿Cuál es el nombre y superficie del acceso avanzado a Pygame? | P00-05 | Cierre de 0.0. |
+| A-004 | ¿Qué API dibuja texto y cómo se cargan fuentes y sprites? | P00-06 | Cierre de 0.0. |
+| A-006 | ¿Cómo se reutilizan escenas o entidades retiradas? | P00-04 | Cierre de 0.0. |
+
+## Decisiones resueltas
+
+| ID | Resolución | Evidencia |
+| --- | --- | --- |
+| A-001 | Distribución y versiones fijadas en D-010. | Instalación limpia y wheel `cp312 manylinux_x86_64` probados en Linux; Windows pendiente. |
+| A-005 | Límite de FPS y `dt` fijado en D-013. | `tests/test_lifecycle.py::test_clamp_dt_limits_long_pauses`. |
+
+## Plantilla para una nueva decisión
+
+```text
+ID y título:
+Fecha:
+Estado: propuesta | aceptada | sustituida
+Contexto:
+Opciones consideradas:
+Decisión:
+Consecuencias:
+Documentos y tareas afectados:
+Evidencia o prueba:
+```
+
+No uses un registro de decisión para sustituir una prueba. Cuando una opción dependa del comportamiento de Pygame o de la ergonomía del juego, incorpora el resultado del prototipo.

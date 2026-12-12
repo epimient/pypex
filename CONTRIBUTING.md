@@ -1,0 +1,47 @@
+# Contribuir a PyPex
+
+## Estado y flujo
+
+PyPex tiene un prototipo 0.0 instalable: ciclo `Game`, escenas, entidades, entrada por acciones y dibujo de formas. Todavía no hay juego de referencia, editor, integración continua ni distribución pública. Los comandos siguientes están verificados en Linux; Windows sigue pendiente. No presentes una comprobación de una sola plataforma como validación de ambas.
+
+## Entorno de desarrollo
+
+```bash
+# Desde la raíz del repositorio
+python3 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+python -m pip install -e ".[dev]"
+
+# Pruebas del motor (sin ventana real)
+python -m pytest
+
+# Ejemplo mínimo con ventana
+python examples/minimal/main.py
+
+# Ejemplo sin pantalla, cierra tras 3 frames
+SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy \
+  python examples/minimal/main.py --frames 3
+```
+
+Dependencia fijada: `pygame-ce>=2.5.8,<2.6` con Python `>=3.10` (D-010). La única combinación probada es Python 3.12.3 en Linux; ver `docs/compatibilidad.md`.
+
+## Antes de empezar
+
+Lee `README.md`, la tarea correspondiente en `docs/plan-0.0-0.1.md`, el contrato en `docs/contratos-api-0.1.md` y las decisiones de `docs/decisiones/README.md`. Abre una tarea acotada con resultado observable. Si cambia una API pública, describe antes su efecto en el juego de referencia y en la documentación.
+
+## Criterios para aceptar un cambio
+
+- Resuelve un criterio de aceptación concreto del plan.
+- Mantiene los límites de `docs/arquitectura.md` y no obliga a usar el editor.
+- Incluye una prueba que comprueba comportamiento relevante cuando la capacidad puede probarse automáticamente. Las pruebas de pantalla, entrada física y audio tienen un procedimiento manual documentado.
+- Actualiza la referencia y los ejemplos afectados; los nombres, unidades y errores coinciden con la implementación.
+- Registra sistemas operativos, versión de Python y dependencia Pygame realmente probados.
+- Si una decisión anterior cambia, añade o actualiza un registro de decisión antes de considerarla cerrada.
+
+## Estilo de implementación
+
+Prefiere clases pequeñas, tipos explícitos en la API pública, mensajes de error accionables y responsabilidades claras. El núcleo administra recursos de Pygame y los libera incluso cuando falla un callback del juego. No ocultes excepciones del juego. Evita dependencias opcionales en el núcleo. Mantén los ejemplos de enseñanza cortos y ejecutables.
+
+## Licencia y recursos de ejemplo
+
+La licencia objetivo es GPL-3.0-only para el motor, junto con un permiso adicional aún pendiente para juegos de terceros. La publicación del código queda condicionada a formalizar ambos textos. Los sprites, fuentes y sonidos del ejemplo deben ser propios o contar con permisos de distribución documentados.

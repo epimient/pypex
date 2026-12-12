@@ -1,0 +1,106 @@
+# Contrato provisional de la API 0.1
+
+**Estado:** propuesta de trabajo, pendiente de validación en 0.0. Este archivo define el comportamiento esperado para coordinar implementaciones. Una firma puede cambiar durante 0.0 si el prototipo demuestra un problema; el cambio debe registrarse en `decisiones/README.md` y reflejarse en ejemplos y pruebas.
+
+## Reglas comunes
+
+- Las posiciones y tamaños se expresan en píxeles lógicos, con origen `(0, 0)` arriba a la izquierda y eje `y` positivo hacia abajo.
+- `dt` es un número de segundos transcurridos desde la actualización anterior. El motor lo calcula y lo entrega a cada `update(dt)`. El bucle apunta a 60 FPS y limita `dt` a `0.1` s (`clamp_dt`) para amortiguar pausas largas (D-013).
+- En 0.1 existe **una escena activa**. No hay pila, escenas superpuestas ni árbol de nodos obligatorio.
+- Los callbacks públicos de usuario se ejecutan en el hilo del bucle principal. Ningún sistema de 0.1 promete seguridad para uso concurrente.
+- Una excepción del código del juego conserva su traceback; el motor libera sus recursos antes de propagarla.
+- Los nombres de acciones de entrada son cadenas definidas por el juego. Las teclas se asignan aparte y no se codifican dentro de la lógica del jugador.
+
+## `Game`
+
+| Miembro propuesto | Contrato |
+| --- | --- |
+| `Game(title, width, height)` | Construye la configuración sin abrir ventana. `width` y `height` son enteros positivos. |
+| `game.load_scene(scene)` | Establece la escena inicial antes de `run`. No llama a `start` hasta que el entorno multimedia esté listo. Solo puede haber una inicial. |
+| `game.change_scene(scene)` | Solicita sustituir la escena activa. Durante un frame, el cambio se aplica después de `update` y antes de `draw`; no se actualiza la escena nueva en ese mismo frame. |
+| `game.input` | Servicio de entrada por acciones. Se configura antes de `run` y puede consultarse durante callbacks. |
+| `game.graphics` | Servicio de dibujo del frame actual (D-011). Disponible solo durante `run`, desde callbacks. |
+| `game.run()` | Inicializa, ejecuta el bucle hasta recibir cierre y libera recursos. Es bloqueante; una instancia no se ejecuta dos veces ni en paralelo. |
+| `game.quit()` | Solicita cierre ordenado al terminar el frame actual. |
+
+`Game.run()` requiere una escena inicial. Cerrar la ventana equivale a solicitar `quit`. Si `change_scene` se pide varias veces durante el mismo frame, **gana la última solicitud**; esta regla se probará y podrá ajustarse en 0.0 si produce sorpresas. La escena anterior recibe `stop()` una vez antes de que la nueva reciba `start()`. Si el inicio de la nueva falla, el motor limpia recursos y propaga el error. La política exacta de recuperación tras un fallo no forma parte de 0.1.
+
+## `Scene`
+
+| Miembro propuesto | Contrato |
+| --- | --- |
+| `scene.start()` | Callback del juego, una vez al entrar en la escena. Puede añadir entidades. |
+| `scene.update(dt)` | Callback de la escena, antes de actualizar sus entidades. |
+| `scene.draw()` | Callback de dibujo de fondo o elementos propios, antes de dibujar sus entidades. |
+| `scene.stop()` | Callback del juego al salir; luego se desvinculan sus entidades. |
+| `scene.add(entity)` | Añade una entidad a la escena. Si se llama durante `update`, la entidad empieza al final de esa actualización y se dibuja en el frame actual; se actualiza desde el siguiente. |
+| `scene.remove(entity)` | Solicita retirar una entidad. Si ocurre durante `update`, ya no se dibuja en el frame actual y se desvincula al terminar la actualización. |
+| `scene.game` | Referencia de solo lectura al `Game` que posee la escena mientras está activa. |
+| `scene.entities` | Tupla de solo lectura con las entidades incorporadas, en orden de incorporación. |
+
+Las entidades se actualizan y dibujan en orden de incorporación. Una misma entidad no puede añadirse dos veces ni pertenecer simultáneamente a dos escenas; el motor emite un error claro. Añadir entidades antes de entrar en la escena es válido; reciben `start()` al activarse. Las entidades presentes al terminar `Scene.update` se actualizan en ese frame; las añadidas durante `update` se actualizan desde el siguiente. Una entidad retirada durante `Scene.update` ya no se actualiza ni se dibuja en ese frame. `add` y `remove` solicitados fuera de `update` se aplican en el siguiente punto de aplicación del frame; ningún callback ve una colección mutando mientras itera. Si una escena se reutiliza tras salir, sus entidades reciben `start()` de nuevo al reactivarse; el comportamiento preciso de reutilización se validará en 0.0.
+
+## `Entity`
+
+| Miembro propuesto | Contrato |
+| --- | --- |
+| `Entity(x=0, y=0)` | Crea una entidad con posición inicial en píxeles lógicos. |
+| `entity.position` | `Vec2` mutable con componentes `x` e `y` en píxeles lógicos (D-012). |
+| `entity.start()` | Callback una vez por incorporación efectiva a una escena activa. |
+| `entity.update(dt)` | Callback de lógica después de `Scene.update(dt)`. |
+| `entity.draw()` | Callback de dibujo después de `Scene.draw()`. |
+| `entity.scene`, `entity.game` | Referencias de solo lectura mientras la entidad esté incorporada a una escena activa. |
+
+La entidad no controla por sí misma el bucle ni crea la ventana. Puede solicitar cambios mediante su escena o juego. Para 0.1 no se promete una jerarquía padre-hijo. El criterio de reutilización de una entidad retirada se decidirá en 0.0; hasta entonces, los ejemplos crearán instancias nuevas.
+
+## `Input`
+
+`game.input` es el servicio principal. Se propone:
+
+| Miembro propuesto | Contrato |
+| --- | --- |
+| `input.bind(action, key)` | Asocia una tecla con una acción. Se podrán asociar varias teclas a la misma acción. `key` es un nombre (`'left'`, `'a'`, `'space'`, `'f1'`) o un código entero de tecla; no exige constantes de Pygame ni `pygame.init()` (D-014). |
+| `input.is_pressed(action)` | Devuelve `True` mientras cualquier tecla asignada a la acción está sostenida. |
+| `input.just_pressed(action)` | Devuelve `True` solo en el frame en que la acción pasa de inactiva a activa. |
+| `input.just_released(action)` | Devuelve `True` solo en el frame en que pasa de activa a inactiva. |
+
+Una acción desconocida produce un error explícito, para detectar errores de escritura. El estado de entrada se actualiza una vez por frame, antes de los callbacks `update`. El juego de referencia vinculará como mínimo movimiento izquierda, movimiento derecha y disparo. Ratón, mando, remapeo en ejecución y combinaciones de teclas quedan para una fase posterior si el juego no los necesita.
+
+El borrador `pypex.md` muestra `Input.is_pressed(...)` como acceso global. Esta propuesta lo reemplaza por `game.input` para evitar estado global entre instancias; el juego puede acceder mediante `entity.game.input`. La ergonomía se medirá con el ejemplo de 0.0 antes de fijarla.
+
+## `Graphics`, sprites y recursos
+
+`game.graphics` es el único punto de dibujo de 0.1 (D-011). Las coordenadas y tamaños son los mismos píxeles lógicos de la sección común; el motor redondea al píxel más cercano al dibujar. Los colores usan el rango `0.0–1.0`, igual que en LÖVE.
+
+| Miembro implementado | Contrato |
+| --- | --- |
+| `graphics.set_color(r, g, b, alpha=1.0)` | Fija el color de las formas siguientes. Cada canal debe estar entre `0.0` y `1.0`; un valor fuera de rango produce `ValueError`. |
+| `graphics.rectangle(mode, x, y, width, height)` | Dibuja un rectángulo con `mode` `"fill"` o `"line"`. Un modo desconocido produce `ValueError`. |
+| `graphics.clear(color=None)` | Limpia el lienzo; sin argumento usa negro. |
+| `graphics.size` | `(ancho, alto)` del lienzo en píxeles lógicos. |
+
+El juego nunca presenta el frame ni modifica la ventana: eso pertenece a `Game.run`.
+
+Pendiente para P00-06, con el mismo criterio de no inventar API sin actualizar este contrato:
+
+- `Sprite(path)`: imagen cargada una sola vez desde una ruta relativa a la raíz del proyecto y dibujable con `graphics.draw(sprite, x, y)`.
+- `graphics.print(text, x, y)` y la carga explícita de fuentes.
+- Si falta un recurso, la excepción debe mostrar la ruta solicitada y la raíz desde la que se resolvió; una ruta absoluta será una elección explícita del juego.
+
+Para el Space Invaders sencillo, 0.1 necesita dibujar sprites, texto de puntuación y colisiones rectangulares. La función pública exacta de intersección se decide al implementar la primera colisión, antes de repartir las tareas de proyectiles y enemigos.
+
+## Acceso avanzado a Pygame
+
+El motor expondrá de forma explícita las capacidades de Pygame que no envuelva aún. El nombre y la superficie exactos se fijarán en 0.0. El acceso avanzado no autoriza a consumir eventos, presentar el frame, sustituir la ventana o cerrar Pygame mientras `Game.run()` está activo. Toda exposición pública de un tipo de Pygame debe declararse en la referencia de API y en la política de compatibilidad.
+
+## Comportamientos mínimos para probar
+
+1. `start` ocurre una vez antes del primer `update` y `draw` de cada activación de escena.
+2. El orden de `Scene.update`, `Entity.update`, `Scene.draw` y `Entity.draw` coincide con este contrato.
+3. Añadir y quitar entidades durante `update` produce el resultado definido arriba sin saltos ni dobles llamadas.
+4. Cambiar de escena durante `update` llama a `stop` y `start` en orden y dibuja la nueva escena sin actualizarla antes.
+5. Una excepción en un callback libera Pygame y conserva el traceback.
+6. `just_pressed` y `just_released` duran un frame; `is_pressed` refleja el estado sostenido.
+7. Falta de escena, acción o recurso produce mensajes útiles.
+
+Estado a 12 de diciembre de 2026: los puntos 1–6 están cubiertos por `tests/` y se ejecutan sin ventana real con `SDL_VIDEODRIVER=dummy`. El punto 7 está cubierto para escena y acción; la falta de recurso se probará con `Sprite` en P00-06. La verificación manual de ventana, entrada física y cierre en Linux está documentada en `docs/compatibilidad.md`; Windows sigue pendiente.

@@ -1,0 +1,169 @@
+"""Núcleo de PyPex: configuración, ciclo de ejecución y cierre garantizado.
+
+Orden de un frame (contrato 0.1):
+
+1. eventos de Pygame y actualización de ``Input``;
+2. cálculo de ``dt``;
+3. ``Scene.update`` y ``Entity.update``;
+4. aplicación de altas, bajas y cambio de escena pendientes;
+5. limpieza del lienzo, ``Scene.draw`` y ``Entity.draw``;
+6. presentación del frame.
+
+``Game`` es dueño de la ventana y del bucle; jamás se presenta el frame desde
+el juego.
+"""
+
+from __future__ import annotations
+
+from ._pygame import Media
+from .graphics import Graphics
+from .input import Input
+from .scene import Scene
+
+__all__ = ["Game", "FPS", "MAX_DT", "clamp_dt"]
+
+FPS = 60
+MAX_DT = 0.1
+
+
+def clamp_dt(raw: float) -> float:
+    """Limita ``dt`` a ``[0, MAX_DT]`` para amortiguar pausas largas."""
+    return min(max(raw, 0.0), MAX_DT)
+
+
+def _positive_size(name: str, value: int) -> int:
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise TypeError(f"{name} debe ser un entero, no {type(value).__name__}.")
+    if value <= 0:
+        raise ValueError(f"{name} debe ser positivo; se recibió {value}.")
+    return value
+
+
+class Game:
+    """Ventana, bucle principal y servicios de una ejecución de PyPex."""
+
+    def __init__(self, title: str, width: int, height: int) -> None:
+        if not isinstance(title, str) or not title:
+            raise ValueError("title debe ser texto no vacío.")
+        self.title = title
+        self.width = _positive_size("width", width)
+        self.height = _positive_size("height", height)
+        self.input = Input()
+        self.graphics: Graphics | None = None
+        self._initial_scene: Scene | None = None
+        self._active_scene: Scene | None = None
+        self._pending_scene: Scene | None = None
+        self._running = False
+        self._has_run = False
+        self._quit_requested = False
+        self._media: Media | None = None
+
+    def load_scene(self, scene: Scene) -> None:
+        """Establece la escena inicial; no la inicia hasta ``run``."""
+        if not isinstance(scene, Scene):
+            raise TypeError(
+                f"load_scene espera una Scene, recibió {type(scene).__name__}."
+            )
+        if self._has_run or self._running:
+            raise RuntimeError("La escena inicial debe fijarse antes de run().")
+        if self._initial_scene is not None:
+            raise RuntimeError("Ya existe una escena inicial para este Game.")
+        self._initial_scene = scene
+
+    def change_scene(self, scene: Scene) -> None:
+        """Solicita sustituir la escena activa al final del ``update`` actual."""
+        if not self._running:
+            raise RuntimeError(
+                "change_scene solo puede usarse durante run(); para la primera "
+                "escena usa load_scene."
+            )
+        if not isinstance(scene, Scene):
+            raise TypeError(
+                f"change_scene espera una Scene, recibió {type(scene).__name__}."
+            )
+        if scene is self._active_scene:
+            return
+        self._pending_scene = scene
+
+    def quit(self) -> None:
+        """Solicita cerrar de forma ordenada al terminar el frame actual."""
+        self._quit_requested = True
+
+    def run(self) -> None:
+        """Inicializa, ejecuta el bucle hasta el cierre y libera recursos."""
+        if self._running:
+            raise RuntimeError("Game.run() ya está en ejecución.")
+        if self._has_run:
+            raise RuntimeError("Una instancia de Game solo puede ejecutarse una vez.")
+        if self._initial_scene is None:
+            raise RuntimeError(
+                "Game.run() requiere una escena inicial; usa load_scene(scene)."
+            )
+
+        media = Media(self.title, self.width, self.height, FPS)
+        self._media = media
+        self._running = True
+        self._quit_requested = False
+        try:
+            surface = media.open()
+            self.graphics = Graphics(surface)
+            self._enter_scene(self._initial_scene)
+            self._loop(media)
+            self._exit_scene()
+        finally:
+            self.graphics = None
+            self._pending_scene = None
+            self._running = False
+            self._has_run = True
+            media.close()
+            self._media = None
+
+    def _loop(self, media: Media) -> None:
+        while not self._quit_requested:
+            events = media.poll_events()
+            if media.window_closed(events):
+                self._quit_requested = True
+                break
+            self.input._begin_frame(events)
+            dt = clamp_dt(media.tick())
+
+            scene = self._active_scene
+            assert scene is not None
+            scene.update(dt)
+            for entity in scene._entities_to_update():
+                entity.update(dt)
+            scene._flush_pending()
+            self._apply_scene_transition()
+
+            graphics = self.graphics
+            assert graphics is not None
+            graphics.clear()
+
+            scene = self._active_scene
+            assert scene is not None
+            scene.draw()
+            for entity in scene.entities:
+                entity.draw()
+            media.present()
+
+    def _apply_scene_transition(self) -> None:
+        target = self._pending_scene
+        if target is None:
+            return
+        self._pending_scene = None
+        self._exit_scene()
+        self._enter_scene(target)
+
+    def _enter_scene(self, scene: Scene) -> None:
+        scene._activate(self)
+        self._active_scene = scene
+        scene.start()
+        scene._flush_pending()
+
+    def _exit_scene(self) -> None:
+        scene = self._active_scene
+        if scene is None:
+            return
+        self._active_scene = None
+        scene.stop()
+        scene._deactivate()

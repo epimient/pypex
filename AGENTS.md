@@ -1,0 +1,29 @@
+# Instrucciones para agentes que trabajan en PyPex
+
+## Orden de lectura
+
+1. `README.md` y `PLAN_MAESTRO_PYPEX.md` para visión y alcance.
+2. `docs/decisiones/README.md` para acuerdos vigentes y cuestiones abiertas.
+3. `docs/arquitectura.md` y `docs/contratos-api-0.1.md` antes de tocar el núcleo.
+4. La tarea concreta en `docs/plan-0.0-0.1.md` y `CONTRIBUTING.md`.
+
+Si un documento antiguo contradice uno vigente, no mezcles ambas reglas. Registra el conflicto en la tarea y sigue el orden de autoridad: decisión aceptada más reciente, documento maestro, contrato de la versión y, por último, borrador `pypex.md`. Si una decisión afecta a varias tareas, actualiza primero el contrato y registra la decisión.
+
+## Cómo tomar una tarea
+
+- Escoge una tarea con dependencias terminadas y declara su identificador y alcance.
+- Inspecciona los archivos relacionados antes de editar. No presupongas que un módulo o comando ya existe.
+- Implementa solo la capacidad y las pruebas necesarias para el criterio de aceptación de esa tarea. No crees módulos futuros vacíos.
+- Conserva la separación entre motor, juego de ejemplo y futuro Studio. PyPex controla ventana, bucle, eventos y presentación del frame.
+- Trata las firmas de `docs/contratos-api-0.1.md` como **provisionales** hasta que el prototipo 0.0 las valide. No cambies una firma pública en silencio: registra motivo, ejemplo afectado y prueba.
+- Usa acciones configurables para la entrada normal del juego. El acceso directo a Pygame es excepcional, explícito y documentado.
+- No atribuyas a 0.1 capacidades previstas para 0.2 o posteriores.
+- No publiques el paquete ni declares que los juegos pueden usar cualquier licencia hasta que exista el permiso adicional revisado indicado en `docs/decisiones/README.md`.
+
+## Entrega de cada tarea
+
+Explica qué cambió, qué contrato cumple, qué verificaste y qué queda por comprobar. Una tarea de código debe actualizar sus ejemplos o documentación afectados. Usa los comandos reales disponibles en el repositorio; `CONTRIBUTING.md` describe la política de verificación. Si Linux o Windows no está disponible, registra el sistema probado y deja visible la comprobación pendiente.
+
+## Colaboración entre agentes
+
+Divide trabajo por archivos o módulos con dueño claro. Integra primero las tareas base del plan y después las dependientes. Si dos agentes necesitan cambiar el mismo contrato público, resuelvan la firma y la semántica en la documentación antes de paralelizar la implementación. Las decisiones técnicas locales pueden tomarse en la tarea; los cambios de alcance, licencia, plataforma o API pública requieren una decisión registrada.
