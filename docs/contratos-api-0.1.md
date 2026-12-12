@@ -8,22 +8,23 @@
 - `dt` es un número de segundos transcurridos desde la actualización anterior. El motor lo calcula y lo entrega a cada `update(dt)`. El bucle apunta a 60 FPS y limita `dt` a `0.1` s (`clamp_dt`) para amortiguar pausas largas (D-013).
 - En 0.1 existe **una escena activa**. No hay pila, escenas superpuestas ni árbol de nodos obligatorio.
 - Los callbacks públicos de usuario se ejecutan en el hilo del bucle principal. Ningún sistema de 0.1 promete seguridad para uso concurrente.
-- Una excepción del código del juego conserva su traceback; el motor libera sus recursos antes de propagarla.
+- Una excepción del código del juego se propaga con su traceback; el motor intenta detener y desvincular la escena activa y libera Pygame. Si `stop()` también falla, el error original sigue siendo el principal y el de cierre queda como causa.
 - Los nombres de acciones de entrada son cadenas definidas por el juego. Las teclas se asignan aparte y no se codifican dentro de la lógica del jugador.
 
 ## `Game`
 
 | Miembro propuesto | Contrato |
 | --- | --- |
-| `Game(title, width, height)` | Construye la configuración sin abrir ventana. `width` y `height` son enteros positivos. |
+| `Game(title, width, height, *, root=None)` | Construye la configuración sin abrir ventana. `width` y `height` son enteros positivos. `root` fija la raíz de recursos; por defecto es el directorio del script de entrada, con respaldo al directorio actual (D-016). |
 | `game.load_scene(scene)` | Establece la escena inicial antes de `run`. No llama a `start` hasta que el entorno multimedia esté listo. Solo puede haber una inicial. |
 | `game.change_scene(scene)` | Solicita sustituir la escena activa. Durante un frame, el cambio se aplica después de `update` y antes de `draw`; no se actualiza la escena nueva en ese mismo frame. |
 | `game.input` | Servicio de entrada por acciones. Se configura antes de `run` y puede consultarse durante callbacks. |
-| `game.graphics` | Servicio de dibujo del frame actual (D-011). Disponible solo durante `run`, desde callbacks. |
+| `game.graphics` | Servicio de dibujo y carga de recursos del frame actual (D-011, D-017). Disponible solo durante `run`, desde callbacks; fuera de `run` produce `RuntimeError`. |
+| `game.root` | Raíz de recursos ya resuelta, en formato `pathlib.Path` (D-016). |
 | `game.run()` | Inicializa, ejecuta el bucle hasta recibir cierre y libera recursos. Es bloqueante; una instancia no se ejecuta dos veces ni en paralelo. |
 | `game.quit()` | Solicita cierre ordenado al terminar el frame actual. |
 
-`Game.run()` requiere una escena inicial. Cerrar la ventana equivale a solicitar `quit`. Si `change_scene` se pide varias veces durante el mismo frame, **gana la última solicitud**; esta regla se probará y podrá ajustarse en 0.0 si produce sorpresas. La escena anterior recibe `stop()` una vez antes de que la nueva reciba `start()`. Si el inicio de la nueva falla, el motor limpia recursos y propaga el error. La política exacta de recuperación tras un fallo no forma parte de 0.1.
+`Game.run()` requiere una escena inicial. Cerrar la ventana equivale a solicitar `quit`. Si `change_scene` se pide varias veces durante el mismo frame, **gana la última solicitud**. Pedir la escena activa cancela una transición pendiente; no reinicia esa escena. La escena anterior recibe `stop()` una vez antes de que la nueva reciba `start()`. Si falla un callback durante `run`, el motor intenta `stop()` en la escena activa, desvincula escena y entidades y cierra Pygame. Un fallo adicional en `stop()` no sustituye al error original: queda como su causa. Si `stop()` es el único callback que falla, se propaga ese error tras desvincular la escena. No se admite reanudar la misma instancia de `Game` después de un fallo (D-019).
 
 ## `Scene`
 
@@ -38,7 +39,7 @@
 | `scene.game` | Referencia de solo lectura al `Game` que posee la escena mientras está activa. |
 | `scene.entities` | Tupla de solo lectura con las entidades incorporadas, en orden de incorporación. |
 
-Las entidades se actualizan y dibujan en orden de incorporación. Una misma entidad no puede añadirse dos veces ni pertenecer simultáneamente a dos escenas; el motor emite un error claro. Añadir entidades antes de entrar en la escena es válido; reciben `start()` al activarse. Las entidades presentes al terminar `Scene.update` se actualizan en ese frame; las añadidas durante `update` se actualizan desde el siguiente. Una entidad retirada durante `Scene.update` ya no se actualiza ni se dibuja en ese frame. `add` y `remove` solicitados fuera de `update` se aplican en el siguiente punto de aplicación del frame; ningún callback ve una colección mutando mientras itera. Si una escena se reutiliza tras salir, se reenganchan sus entidades y reciben `start()` de nuevo después de `Scene.start` (D-015).
+Las entidades se actualizan y dibujan en orden de incorporación. Una misma entidad no puede añadirse dos veces ni pertenecer simultáneamente a dos escenas; el motor emite un error claro. Añadir entidades antes de entrar en la escena es válido; reciben `start()` al activarse. Las entidades presentes al terminar `Scene.update` se actualizan en ese frame; las añadidas durante `update` se actualizan desde el siguiente. Una entidad retirada durante `Scene.update` ya no se actualiza ni se dibuja en ese frame. `add` y `remove` solicitados fuera de `update` se aplican en el siguiente punto de aplicación del frame; ningún callback ve una colección mutando mientras itera. Si una escena se reutiliza tras salir, se reenganchan sus entidades y reciben `start()` de nuevo después de `Scene.start` (D-015). Al desactivar una escena se cancelan las altas aún pendientes y se limpian las colas de cambios; esto también ocurre si `start()` falla (D-019).
 
 ## `Entity`
 
@@ -51,7 +52,7 @@ Las entidades se actualizan y dibujan en orden de incorporación. Una misma enti
 | `entity.draw()` | Callback de dibujo después de `Scene.draw()`. |
 | `entity.scene`, `entity.game` | Referencias de solo lectura mientras la entidad esté incorporada a una escena activa. |
 
-La entidad no controla por sí misma el bucle ni crea la ventana. Puede solicitar cambios mediante su escena o juego. Para 0.1 no se promete una jerarquía padre-hijo. El criterio de reutilización de una entidad retirada se decidirá en 0.0; hasta entonces, los ejemplos crearán instancias nuevas.
+La entidad no controla por sí misma el bucle ni crea la ventana. Puede solicitar cambios mediante su escena o juego. Para 0.1 no se promete una jerarquía padre-hijo. Una entidad retirada queda libre para incorporarse a otra escena (D-015); su callback `start()` se ejecuta de nuevo al incorporarse.
 
 ## `Input`
 
@@ -78,14 +79,18 @@ El borrador `pypex.md` muestra `Input.is_pressed(...)` como acceso global. Esta 
 | `graphics.rectangle(mode, x, y, width, height)` | Dibuja un rectángulo con `mode` `"fill"` o `"line"`. Un modo desconocido produce `ValueError`. |
 | `graphics.clear(color=None)` | Limpia el lienzo; sin argumento usa negro. |
 | `graphics.size` | `(ancho, alto)` del lienzo en píxeles lógicos. |
+| `graphics.root` | Raíz resuelta desde la que se cargan los recursos (D-016). |
+| `graphics.new_sprite(path)` | Carga una imagen y devuelve un `Sprite` con `.path`, `.width` y `.height`; equivale a `love.graphics.newImage`. Una ruta absoluta se usa tal cual; una relativa se resuelve contra `graphics.root` (D-017). |
+| `graphics.draw(sprite, x, y)` | Dibuja el sprite con su esquina superior izquierda en `(x, y)`, respetando su transparencia. Exige un `Sprite` creado por `new_sprite`; otro objeto produce `TypeError`. |
+| `graphics.new_font(path=None, size=16)` | Carga una fuente TrueType desde `root`; `path=None` usa la fuente incluida por Pygame. `size` debe ser un entero positivo. Equivale a `love.graphics.newFont`. |
+| `graphics.set_font(font)` | Fija la fuente que usará `print`. Exige un `Font` creado por `new_font`. |
+| `graphics.print(text, x, y)` | Dibuja texto con la fuente y el color activos. Sin `set_font` usa la fuente por defecto de 16 px. |
+| `font.measure(text)` | Devuelve `(ancho, alto)` que ocuparía el texto, en píxeles. |
+| `font.size`, `font.path` | Tamaño en puntos y ruta resuelta, o `None` para la fuente por defecto. |
+
+Cargar un recurso fuera de `Game.run` produce `RuntimeError` con la indicación de hacerlo en `Scene.start` o `Entity.start`. Un archivo ausente produce `FileNotFoundError` mostrando la ruta pedida y la raíz resuelta. Los juegos cargan sus recursos en `start`, no en `draw`, y no hay caché implícita: cada `new_sprite` o `new_font` hace una carga nueva, como en LÖVE.
 
 El juego nunca presenta el frame ni modifica la ventana: eso pertenece a `Game.run`.
-
-Pendiente para P00-06, con el mismo criterio de no inventar API sin actualizar este contrato:
-
-- `Sprite(path)`: imagen cargada una sola vez desde una ruta relativa a la raíz del proyecto y dibujable con `graphics.draw(sprite, x, y)`.
-- `graphics.print(text, x, y)` y la carga explícita de fuentes.
-- Si falta un recurso, la excepción debe mostrar la ruta solicitada y la raíz desde la que se resolvió; una ruta absoluta será una elección explícita del juego.
 
 Para el Space Invaders sencillo, 0.1 necesita dibujar sprites, texto de puntuación y colisiones rectangulares. La función pública exacta de intersección se decide al implementar la primera colisión, antes de repartir las tareas de proyectiles y enemigos.
 
@@ -99,8 +104,8 @@ El motor expondrá de forma explícita las capacidades de Pygame que no envuelva
 2. El orden de `Scene.update`, `Entity.update`, `Scene.draw` y `Entity.draw` coincide con este contrato.
 3. Añadir y quitar entidades durante `update` produce el resultado definido arriba sin saltos ni dobles llamadas.
 4. Cambiar de escena durante `update` llama a `stop` y `start` en orden y dibuja la nueva escena sin actualizarla antes.
-5. Una excepción en un callback libera Pygame y conserva el traceback.
+5. Una excepción en un callback desvincula escena y entidades, libera Pygame y conserva el error original; un error secundario en `stop()` queda como causa.
 6. `just_pressed` y `just_released` duran un frame; `is_pressed` refleja el estado sostenido.
 7. Falta de escena, acción o recurso produce mensajes útiles.
 
-Estado a 12 de diciembre de 2026: los puntos 1–6 están cubiertos por `tests/` y se ejecutan sin ventana real con `SDL_VIDEODRIVER=dummy`. El punto 7 está cubierto para escena y acción; la falta de recurso se probará con `Sprite` en P00-06. La verificación manual de ventana, entrada física y cierre en Linux está documentada en `docs/compatibilidad.md`; Windows sigue pendiente.
+Estado a 12 de diciembre de 2026: los puntos 1–6 están cubiertos por `tests/` y se ejecutan sin ventana real con `SDL_VIDEODRIVER=dummy`. Las pruebas incluyen cancelación de transición, errores en `start`, `update` y `stop`, y limpieza de altas pendientes. El punto 7 está cubierto para escena, acción y recursos: un sprite o una fuente ausentes muestran la ruta pedida y la raíz resuelta. La ejecución sin pantalla está documentada en `docs/compatibilidad.md`; la comprobación visual y de entrada física en Linux y toda la verificación de Windows siguen pendientes.

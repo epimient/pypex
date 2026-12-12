@@ -30,10 +30,10 @@ P00-07 puede avanzar en paralelo con el prototipo, pero bloquea la publicación 
 | --- | --- | --- |
 | P00-01 | Cerrada en Linux; Windows pendiente | D-010; `docs/compatibilidad.md` |
 | P00-02 | Cerrada en Linux | `pyproject.toml`, `.venv`, wheel instalado en entorno limpio y comandos verificados en `CONTRIBUTING.md` |
-| P00-03 | Cerrada en Linux | `Game`, `Scene`, `Entity` y `Graphics` en `src/pypex/`; orden, transición y cierre probados en `tests/test_lifecycle.py` y `tests/test_scenes.py` |
+| P00-03 | Cerrada para el prototipo en Linux; prueba física pendiente | `Game`, `Scene`, `Entity` y `Graphics` en `src/pypex/`; orden, transición, cancelación de cambio y cierre tras errores probados en `tests/test_lifecycle.py` y `tests/test_scenes.py` (D-019) |
 | P00-04 | Cerrada en Linux | Altas, bajas, orden y reutilización probados en `tests/test_entities.py` y `tests/test_scenes.py`; reglas añadidas al contrato y D-015 |
 | P00-05 | En curso | Entrada por acciones probada en `tests/test_input.py`; el acceso avanzado a Pygame sigue abierto (A-003) |
-| P00-06 | Pendiente | `Sprite`, rutas de recursos, fuentes y texto |
+| P00-06 | Cerrada en Linux | `Sprite`, `Font`, rutas, texto y dibujo probados en `tests/test_assets.py`; D-016 y D-017 añadidas al contrato |
 | P00-07 | Pendiente | Licencia y permiso adicional |
 | P00-08 | Pendiente | Integración del ejemplo y cierre del contrato |
 

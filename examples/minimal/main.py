@@ -38,11 +38,10 @@ class Player(Entity):
             game.quit()
 
     def draw(self) -> None:
-        assert self.game is not None and self.game.graphics is not None
-        self.game.graphics.set_color(0.25, 0.8, 1.0)
-        self.game.graphics.rectangle(
-            "fill", self.position.x, self.position.y, SIZE, SIZE
-        )
+        assert self.game is not None
+        graphics = self.game.graphics
+        graphics.set_color(0.25, 0.8, 1.0)
+        graphics.rectangle("fill", self.position.x, self.position.y, SIZE, SIZE)
 
 
 class DemoScene(Scene):
@@ -61,9 +60,10 @@ class DemoScene(Scene):
             self.game.quit()
 
     def draw(self) -> None:
-        assert self.game is not None and self.game.graphics is not None
-        self.game.graphics.set_color(0.35, 0.35, 0.45)
-        self.game.graphics.rectangle(
+        assert self.game is not None
+        graphics = self.game.graphics
+        graphics.set_color(0.35, 0.35, 0.45)
+        graphics.rectangle(
             "line", 40, 40, self.game.width - 80, self.game.height - 80
         )
 

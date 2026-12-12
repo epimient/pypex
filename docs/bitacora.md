@@ -165,6 +165,39 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Evidencia final:** `.venv/bin/python -m pytest` → **43 passed**.
 - **Estado:** árbol de trabajo limpio tras los commits.
 
+## 2026-12-12 · P00-06: sprites, recursos, fuentes y texto
+
+- **Objetivo:** cargar imágenes y fuentes desde la raíz del proyecto y dibujar
+  sprites y texto, con semántica de LÖVE.
+- **Archivos:** `src/pypex/graphics.py` (reescrito: `Sprite`, `Font`,
+  `new_sprite`, `draw`, `new_font`, `set_font`, `print`, `_resolve`),
+  `src/pypex/core.py` (raíz por defecto y `root=` explícito; `game.graphics`
+  pasa de atributo anulable a propiedad que falla fuera de `run`),
+  `src/pypex/__init__.py` exporta `Sprite` y `Font`, `tests/test_assets.py`
+  (nuevo, 15 pruebas), `examples/minimal/main.py` (usa la propiedad
+  `graphics`), `docs/decisiones/README.md`, `docs/contratos-api-0.1.md`,
+  `docs/plan-0.0-0.1.md`, `docs/compatibilidad.md`, `README.md`.
+- **Decisiones:** D-016 (raíz de recursos) y D-017 (cargadores estilo LÖVE).
+  A-004 pasa a resueltas.
+- **Contrato aplicado:** `Game(title, width, height, *, root=None)`;
+  `graphics.new_sprite(path)` → `Sprite` con `.path`, `.width`, `.height`;
+  `graphics.draw(sprite, x, y)`; `graphics.new_font(path=None, size=16)` →
+  `Font`; `graphics.set_font`; `graphics.print`; `font.measure`. Error de
+  recurso ausente con ruta pedida y raíz; ruta absoluta respetada; carga fuera
+  de `run` con `RuntimeError`.
+- **Incidentes y correcciones:** la fuente por defecto necesita el módulo de
+  fuentes inicializado si alguien usa `Graphics` fuera de `Game`; `new_font`
+  llama ahora a `pygame.font.init()`, que es idempotente. No se cambió ninguna
+  expectativa de prueba.
+- **Comandos y evidencia:**
+  - `.venv/bin/python -m pytest` → **58 passed**.
+  - `SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy .venv/bin/python
+    examples/minimal/main.py --frames 3` → código de salida 0.
+  - Las pruebas de píxeles confirman sprite opaco, transparencia, ancla
+    superior izquierda, texto con color activo y cambio de tamaño de fuente.
+- **Pendientes:** revisión visual humana de sprite y texto; P00-05 (acceso
+  avanzado), P00-08 (integración), P00-07 (licencia) y Windows.
+
 ---
 
 ## Lecciones
@@ -175,3 +208,40 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
    mismo cambio.
 3. No afirmar verificación visual, de teclado o de Windows sin evidencia.
 4. La bitácora se escribe al cerrar cada tarea, no al final del proyecto.
+
+## 2026-12-12 · Revisión documental del cierre de P00-03 (D-019)
+
+- **Objetivo:** dejar verificables las correcciones del ciclo de vida y de las
+  transiciones que se integraron en `7a662ed`, y contrastar todos los documentos
+  Markdown con la implementación actual.
+- **Código revisado:** `src/pypex/core.py`, `src/pypex/scene.py`,
+  `tests/test_lifecycle.py` y `tests/test_scenes.py`. El código de estas
+  correcciones ya estaba comprometido; esta entrada documenta su contrato.
+- **Documentos actualizados en esta revisión:** `PLAN_MAESTRO_PYPEX.md`,
+  `docs/arquitectura.md`, `docs/contratos-api-0.1.md`,
+  `docs/decisiones/README.md`, `docs/plan-0.0-0.1.md` y
+  `docs/compatibilidad.md`.
+- **Contrato y decisión:** D-019. Pedir la escena activa cancela una transición
+  pendiente. Un fallo en `start`, `update` o `stop` desvincula escena y
+  entidades; las altas pendientes se cancelan. Si `stop` falla durante la
+  recuperación de otro error, el error original se propaga y el de cierre
+  queda encadenado como causa.
+- **Revisión documental:** `README.md`, `AGENTS.md` y `CONTRIBUTING.md` ya
+  enlazaban la bitácora y exigían evidencia por tarea; `pypex.md` se conservó
+  como borrador histórico. Se actualizaron el diagrama y el texto de
+  arquitectura para reflejar que `Input` y `Graphics` usan Pygame directamente,
+  mientras `_pygame.Media` posee ventana, reloj, eventos y presentación.
+- **Comandos y evidencia:** `.venv/bin/python -m pytest` → **58 passed** en
+  Python 3.12.3/Linux; este resultado incluye pruebas nuevas de P00-06 que
+  otro agente tenía en curso. Comprobación de enlaces relativos → 14 archivos
+  Markdown, 0 enlaces rotos. `git diff --check` → sin errores.
+- **Colaboración:** durante la revisión aparecieron cambios sin comprometer de
+  P00-06 en `src/pypex/`, `examples/minimal/` y `tests/test_assets.py`; no se
+  editaron esos archivos. La cifra de 58 describe la suite observada en ese
+  momento y no cierra P00-06.
+- **Pendientes:** prueba visual y de teclado en Linux, verificación en Windows,
+  P00-05, P00-06, P00-07 y P00-08. Cambios documentales de esta entrada aún
+  sin commit separado.
+- **Veredicto de revisión de P00-03:** aceptada con observaciones; se
+  verificó la lógica automatizada, pero la prueba física de ventana y entrada
+  continúa pendiente.

@@ -15,6 +15,9 @@ el juego.
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
 from ._pygame import Media
 from .graphics import Graphics
 from .input import Input
@@ -24,6 +27,23 @@ __all__ = ["Game", "FPS", "MAX_DT", "clamp_dt"]
 
 FPS = 60
 MAX_DT = 0.1
+
+
+def _default_root() -> Path:
+    """Raíz del proyecto: directorio del script de entrada o directorio actual.
+
+    Es el equivalente a la carpeta del juego en LÖVE. Si no hay un script real
+    (REPL, pruebas), se usa el directorio de trabajo.
+    """
+    main = sys.modules.get("__main__")
+    main_file = getattr(main, "__file__", None)
+    if main_file:
+        return Path(main_file).resolve().parent
+    if sys.argv and sys.argv[0]:
+        candidate = Path(sys.argv[0])
+        if candidate.is_file():
+            return candidate.resolve().parent
+    return Path.cwd()
 
 
 def clamp_dt(raw: float) -> float:
@@ -42,14 +62,24 @@ def _positive_size(name: str, value: int) -> int:
 class Game:
     """Ventana, bucle principal y servicios de una ejecución de PyPex."""
 
-    def __init__(self, title: str, width: int, height: int) -> None:
+    def __init__(
+        self,
+        title: str,
+        width: int,
+        height: int,
+        *,
+        root: str | Path | None = None,
+    ) -> None:
         if not isinstance(title, str) or not title:
             raise ValueError("title debe ser texto no vacío.")
         self.title = title
         self.width = _positive_size("width", width)
         self.height = _positive_size("height", height)
+        self.root = (
+            Path(root).expanduser().resolve() if root is not None else _default_root()
+        )
         self.input = Input()
-        self.graphics: Graphics | None = None
+        self._graphics: Graphics | None = None
         self._initial_scene: Scene | None = None
         self._active_scene: Scene | None = None
         self._pending_scene: Scene | None = None
@@ -57,6 +87,20 @@ class Game:
         self._has_run = False
         self._quit_requested = False
         self._media: Media | None = None
+
+    @property
+    def graphics(self) -> Graphics:
+        """Servicio de dibujo; solo existe durante ``run``.
+
+        Carga sprites y fuentes en ``Scene.start`` o ``Entity.start``, no en
+        constructores ni en ``draw``.
+        """
+        if self._graphics is None:
+            raise RuntimeError(
+                "game.graphics solo está disponible durante Game.run(); "
+                "carga recursos en Scene.start o Entity.start."
+            )
+        return self._graphics
 
     def load_scene(self, scene: Scene) -> None:
         """Establece la escena inicial; no la inicia hasta ``run``."""
@@ -108,7 +152,7 @@ class Game:
         self._quit_requested = False
         try:
             surface = media.open()
-            self.graphics = Graphics(surface)
+            self._graphics = Graphics(surface, root=self.root)
             self._enter_scene(self._initial_scene)
             self._loop(media)
         except BaseException as original_error:
@@ -121,7 +165,7 @@ class Game:
         else:
             self._exit_scene()
         finally:
-            self.graphics = None
+            self._graphics = None
             self._pending_scene = None
             self._running = False
             self._has_run = True

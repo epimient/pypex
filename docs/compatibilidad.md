@@ -27,8 +27,11 @@ python -m pip install -e ".[dev]"
 python -m pytest
 ```
 
-- 43 pruebas superadas en `pytest 8.4.2`, sin pantalla real
+- 58 pruebas superadas en `pytest 8.4.2`, sin pantalla real
   (`SDL_VIDEODRIVER=dummy`).
+- La suite cubre la cancelación de una transición pendiente al volver a pedir
+  la escena activa, la desvinculación tras fallos en `start`, `update` y `stop`,
+  y la conservación del error original cuando también falla el cierre (D-019).
 - Construcción e instalación del wheel `pypex-0.0.0-py3-none-any.whl` en un
   entorno virtual limpio; importación y ejecución de un `Game` de un frame
   correctas.
@@ -40,6 +43,7 @@ python -m pytest
 | Instalación del paquete en entorno limpio | Hecha | Pendiente |
 | Ejemplo `examples/minimal/main.py` abre y cierra sin error | Hecha (ejecución de 5 frames) | Pendiente |
 | Confirmación visual de la ventana y del cuadrado en movimiento | Pendiente de revisión humana | Pendiente |
+| Sprite, texto y transparencia | Verificado por píxeles en pruebas automáticas; revisión humana pendiente | Pendiente |
 | Movimiento con flechas o `A`/`D` y cierre con `Escape` (entrada física) | Pendiente | Pendiente |
 | Cierre con el botón de la ventana | Pendiente (la ruta `QUIT` tiene prueba automática) | Pendiente |
 | Audio | No aplica a 0.0 | No aplica a 0.0 |
