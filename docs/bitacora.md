@@ -282,6 +282,20 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Observación de árbol:** `PLAN_MAESTRO_PYPEX.md` y `docs/arquitectura.md`
   conservan cambios de otro agente, ajenos a esta tarea y no revertidos.
 
+## 2026-12-12 · Verificación final del wheel 0.0
+
+- **Objetivo:** comprobar que el paquete publicado desde `src/` incluye la API
+  cerrada y funciona fuera del entorno de desarrollo.
+- **Comandos:**
+  - `.venv/bin/python -m pip wheel --no-deps -w dist .` → wheel
+    `pypex-0.0.0-py3-none-any.whl` (14 307 bytes).
+  - `python3 -m venv /tmp/opencode/pypex-clean2` e instalación del wheel.
+  - Ejecución headless de un `Game` que carga `player.png`, crea una fuente y
+    dibuja sprite y texto.
+- **Evidencia:** el proceso terminó con código 0 e imprimió
+  `wheel limpio: ejecuta sprite y texto`.
+- **Pendientes:** Windows, P00-07 y revisión visual humana.
+
 ---
 
 ## Lecciones

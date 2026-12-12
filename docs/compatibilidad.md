@@ -33,8 +33,8 @@ python -m pytest
   la escena activa, la desvinculación tras fallos en `start`, `update` y `stop`,
   y la conservación del error original cuando también falla el cierre (D-019).
 - Construcción e instalación del wheel `pypex-0.0.0-py3-none-any.whl` en un
-  entorno virtual limpio; importación y ejecución de un `Game` de un frame
-  correctas.
+  entorno virtual limpio; importación y ejecución de un `Game` con sprite y
+  texto cargados desde el ejemplo, correctas.
 
 ## Comprobaciones manuales
 
