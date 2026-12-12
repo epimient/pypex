@@ -39,9 +39,9 @@ La meta es reducir el trabajo repetitivo de configurar ventanas, entrada, tiempo
 
 PyPex ofrece la vía normal para escenas, entrada, gráficos, recursos y audio. El acceso a Pygame se ofrece de forma deliberada, en un punto identificable de la API y con ejemplos de cuándo usarlo. Un juego que emplee ese acceso sigue dejando a PyPex el control del bucle, la ventana, la cola de eventos y el orden de actualización. No se promete que los detalles internos de Pygame expuestos por esa vía permanezcan estables entre versiones de PyPex; el contrato de compatibilidad se definirá antes de 0.1.
 
-LÖVE ofrece callbacks de carga, actualización y dibujo, pero deja la organización de estados o escenas al juego. PyPex adoptará esa sencillez en 0.1: `Game` mantiene una única escena activa y el desarrollador pide su sustitución explícitamente. No habrá superposición, pausa mediante pila ni jerarquía visual obligatoria. Una escena podrá representar menú, partida o pantalla final. El cambio se aplicará en un punto definido del frame, con cierre de la escena anterior e inicio de la nueva; el orden exacto se documentará tras el prototipo.
+LÖVE ofrece callbacks de carga, actualización y dibujo, pero deja la organización de estados o escenas al juego. PyPex adoptará esa sencillez en 0.1: `Game` mantiene una única escena activa y el desarrollador pide su sustitución explícitamente. No habrá superposición, pausa mediante pila ni jerarquía visual obligatoria. Una escena podrá representar menú, partida o pantalla final. El prototipo 0.0 aplica el cambio después de `update` y antes de `draw`; el [contrato](docs/contratos-api-0.1.md) explica el orden y la cancelación de una transición pendiente.
 
-**Base por concretar:** el documento inicial propone `pygame-ce`. Es una candidata razonable y cuenta con [documentación propia](https://pyga.me/docs/), pero la dependencia exacta, las versiones compatibles y la política de actualización se fijarán con un prototipo y pruebas en Linux y Windows. No se intentará mantener compatibilidad simultánea con dos distribuciones de Pygame en 0.1 sin una necesidad demostrada.
+**Base elegida para el prototipo:** `pygame-ce>=2.5.8,<2.6` con Python `>=3.10` (D-010). La [matriz de compatibilidad](docs/compatibilidad.md) solo confirma Python 3.12.3 en Linux; Windows y las otras versiones de Python siguen pendientes de prueba. La política de actualización se revisará con esos resultados. No se intentará mantener compatibilidad simultánea con dos distribuciones de Pygame en 0.1 sin una necesidad demostrada.
 
 ### 3.2 Licencia del motor y libertad de los juegos
 
@@ -64,9 +64,9 @@ flowchart TB
     API --> Nucleo[Núcleo: ciclo de vida y tiempo]
     API --> Escenas[Escenas y entidades]
     API --> Recursos[Entrada, gráficos y recursos]
-    Nucleo --> Adaptador[Adaptador Pygame]
-    Escenas --> Adaptador
-    Recursos --> Adaptador
+    Nucleo --> Adaptador[Adaptador: ventana, eventos y tiempo]
+    Escenas --> Nucleo
+    Recursos --> Pygame
     Adaptador --> Pygame[Pygame]
 ```
 
@@ -80,6 +80,8 @@ flowchart TB
 6. Toda función pública llevará tipos, explicación, ejemplo mínimo y prueba de comportamiento relevante.
 
 El modelo inicial será orientado a objetos. Un sistema general de componentes, señales, serialización de escenas o scripting adicional se incorporará solo cuando un caso de uso lo justifique. El código Python del juego ya es el primer sistema de scripting.
+
+En el prototipo 0.0, el adaptador posee la ventana, el reloj, la cola de eventos y la presentación del frame. `Input` usa constantes de Pygame y `Graphics` usa sus primitivas de dibujo directamente; estos usos quedan acotados por el [documento de arquitectura](docs/arquitectura.md). Si falla un callback, el motor desvincula la escena y sus entidades antes de cerrar Pygame. Una segunda excepción durante `stop()` se conserva como causa de la excepción original.
 
 ## 6. Hoja de ruta por resultados
 

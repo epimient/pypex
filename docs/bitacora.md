@@ -356,3 +356,14 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Estado verificado:** P00-06 cerrada para el prototipo en Linux; 58 pruebas
   aprobadas. P00-05, P00-07, P00-08, prueba visual y Windows continúan
   pendientes.
+
+## 2026-12-12 · Actualización del acceso avanzado durante la revisión documental
+
+- **Contexto:** P00-05 se integró después de la evidencia de 58 pruebas de la
+  revisión anterior. Por eso «P00-05 pendiente» en aquella entrada es un
+  estado histórico.
+- **Commit observado:** `b7ede92` implementó D-018: `game.surface` durante
+  `run` y `game.pygame` como módulo real, con pruebas en
+  `tests/test_advanced_access.py`.
+- **Documento actualizado:** `docs/arquitectura.md` describe ahora esa vía de
+  acceso y deja abierta solo su política de compatibilidad para 0.1.
