@@ -22,7 +22,28 @@ Si un documento antiguo contradice uno vigente, no mezcles ambas reglas. Registr
 
 ## Entrega de cada tarea
 
-Explica qué cambió, qué contrato cumple, qué verificaste y qué queda por comprobar. Una tarea de código debe actualizar sus ejemplos o documentación afectados. Usa los comandos reales disponibles en el repositorio; `CONTRIBUTING.md` describe la política de verificación. Si Linux o Windows no está disponible, registra el sistema probado y deja visible la comprobación pendiente.
+Explica qué cambió, qué contrato cumple, qué verificaste y qué queda por comprobar. Una tarea de código debe actualizar sus ejemplos o documentación afectados. Usa los comandos reales disponibles en el repositorio; `CONTRIBUTING.md` describe la política de verificación. Si Linux o Windows no está disponible, registra el sistema probado y deja visible la comprobación pendiente. Añade además la entrada correspondiente en `docs/bitacora.md`, con la evidencia que permite a otro agente revisar el cierre sin repetir todo el trabajo.
+
+## Bitácora de trabajo
+
+Todo agente que cierre una tarea debe añadir una entrada en `docs/bitacora.md` antes de darla por terminada. La bitácora es **append-only** y permite que otro agente revise el trabajo sin reconstruirlo desde el código.
+
+Cada entrada incluye:
+
+- Fecha, identificador de tarea y objetivo.
+- Archivos creados, modificados o eliminados.
+- Comandos ejecutados y su resultado real (pruebas, ejecución, instalación).
+- Contrato o decisión aplicada, y cualquier cambio de API pública.
+- Incidentes, errores encontrados y cómo se corrigieron.
+- Verificaciones realizadas, sistemas probados y pendientes explícitos.
+- Commits asociados, si existen.
+
+Reglas:
+
+- Una entrada cerrada no se reescribe; un cambio posterior se añade como entrada nueva que la sustituye.
+- Una tarea no se declara terminada si su entrada falta o no incluye evidencia.
+- La bitácora no sustituye a las decisiones, el contrato ni las pruebas: los enlaza.
+- Al revisar una tarea ajena, el revisor añade una entrada nueva con el mismo formato y un veredicto: `aceptada`, `aceptada con observaciones` o `rechazada`, indicando qué evidencia comprobó.
 
 ## Colaboración entre agentes
 

@@ -27,7 +27,7 @@ Dependencia fijada: `pygame-ce>=2.5.8,<2.6` con Python `>=3.10` (D-010). La úni
 
 ## Antes de empezar
 
-Lee `README.md`, la tarea correspondiente en `docs/plan-0.0-0.1.md`, el contrato en `docs/contratos-api-0.1.md` y las decisiones de `docs/decisiones/README.md`. Abre una tarea acotada con resultado observable. Si cambia una API pública, describe antes su efecto en el juego de referencia y en la documentación.
+Lee `README.md`, la tarea correspondiente en `docs/plan-0.0-0.1.md`, el contrato en `docs/contratos-api-0.1.md` y las decisiones de `docs/decisiones/README.md`. Revisa `docs/bitacora.md` antes de empezar para no repetir trabajo ni contradecir una corrección reciente. Abre una tarea acotada con resultado observable. Si cambia una API pública, describe antes su efecto en el juego de referencia y en la documentación.
 
 ## Criterios para aceptar un cambio
 
@@ -37,6 +37,7 @@ Lee `README.md`, la tarea correspondiente en `docs/plan-0.0-0.1.md`, el contrato
 - Actualiza la referencia y los ejemplos afectados; los nombres, unidades y errores coinciden con la implementación.
 - Registra sistemas operativos, versión de Python y dependencia Pygame realmente probados.
 - Si una decisión anterior cambia, añade o actualiza un registro de decisión antes de considerarla cerrada.
+- Cierra la tarea con una entrada revisable en `docs/bitacora.md`; sin ella, la tarea sigue abierta.
 
 ## Estilo de implementación
 

@@ -14,7 +14,8 @@ El repositorio contiene el **prototipo 0.0** del motor: paquete instalable con c
 4. [Plan de trabajo 0.0 y 0.1](docs/plan-0.0-0.1.md): tareas, dependencias y criterios de aceptación.
 5. [Decisiones de arquitectura](docs/decisiones/README.md): acuerdos y asuntos pendientes.
 6. [Compatibilidad verificada](docs/compatibilidad.md): sistemas, versiones y pruebas reales.
-7. [Guía de contribución](CONTRIBUTING.md) y [guía para agentes](AGENTS.md).
+7. [Bitácora de trabajo](docs/bitacora.md): qué hizo cada agente, con evidencia y pendientes.
+8. [Guía de contribución](CONTRIBUTING.md) y [guía para agentes](AGENTS.md).
 
 El [borrador inicial](pypex.md) conserva la idea original. Ante una diferencia, rige la decisión aceptada más reciente en `docs/decisiones/` y luego el documento maestro. Los contratos provisionales se validarán con el prototipo 0.0 antes de considerarse estables.
 
