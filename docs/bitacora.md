@@ -270,6 +270,18 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   con el botón de la ventana; P00-07 (licencia y permiso adicional); toda la
   verificación de Windows. El prototipo 0.0 no se declara publicado.
 
+## 2026-12-12 · Cierre de P00-08 y del prototipo 0.0
+
+- **Commit:** `538f5d5` (ejemplo integrado, recurso, contrato y pruebas).
+- **Evidencia final:** `.venv/bin/python -m pytest` → **63 passed**;
+  ejemplo headless con `--frames 3` → código 0.
+- **Estado:** P00-01 a P00-06 y P00-08 cerradas en Linux. P00-07 (licencia)
+  sigue abierta y bloquea publicación. Windows, revisión visual humana,
+  entrada física y cierre con el botón de la ventana quedan pendientes.
+- **Siguiente hito:** P01-01, diseño del juego de referencia.
+- **Observación de árbol:** `PLAN_MAESTRO_PYPEX.md` y `docs/arquitectura.md`
+  conservan cambios de otro agente, ajenos a esta tarea y no revertidos.
+
 ---
 
 ## Lecciones
