@@ -61,6 +61,30 @@ def test_change_scene_last_request_wins_and_draws_without_update():
     assert "a.draw" not in log
 
 
+def test_request_for_current_scene_cancels_pending_transition():
+    log: list[str] = []
+
+    class Other(Scene):
+        def start(self):
+            log.append("other.start")
+
+    class Current(Scene):
+        def update(self, dt):
+            self.game.change_scene(other)
+            self.game.change_scene(self)
+            self.game.quit()
+
+        def stop(self):
+            log.append("current.stop")
+
+    other = Other()
+    game = Game("prueba", 160, 120)
+    game.load_scene(Current())
+    game.run()
+
+    assert log == ["current.stop"]
+
+
 def test_switch_detaches_entities_of_previous_scene():
     entity = Entity()
 

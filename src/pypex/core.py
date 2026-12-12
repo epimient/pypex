@@ -82,6 +82,8 @@ class Game:
                 f"change_scene espera una Scene, recibió {type(scene).__name__}."
             )
         if scene is self._active_scene:
+            # La última solicitud prevalece, incluso si cancela un cambio previo.
+            self._pending_scene = None
             return
         self._pending_scene = scene
 
@@ -109,6 +111,14 @@ class Game:
             self.graphics = Graphics(surface)
             self._enter_scene(self._initial_scene)
             self._loop(media)
+        except BaseException as original_error:
+            # Conservar el error original y mostrar el fallo secundario como causa.
+            try:
+                self._exit_scene()
+            except BaseException as close_error:
+                raise original_error from close_error
+            raise
+        else:
             self._exit_scene()
         finally:
             self.graphics = None
@@ -166,5 +176,7 @@ class Game:
         if scene is None:
             return
         self._active_scene = None
-        scene.stop()
-        scene._deactivate()
+        try:
+            scene.stop()
+        finally:
+            scene._deactivate()

@@ -87,16 +87,97 @@ def test_closing_the_window_stops_before_update():
 
 
 def test_exception_in_callback_releases_pygame_and_propagates():
+    entity = Entity()
+
     class Broken(Scene):
+        def start(self):
+            self.add(entity)
+
         def update(self, dt):
             raise ValueError("boom del juego")
 
     game = Game("prueba", 160, 120)
-    game.load_scene(Broken())
+    scene = Broken()
+    game.load_scene(scene)
 
     with pytest.raises(ValueError, match="boom del juego"):
         game.run()
 
+    assert pygame.get_init() is False
+    assert scene.game is None
+    assert entity.scene is None
+    assert entity.game is None
+    assert game._active_scene is None
+
+
+def test_stop_error_detaches_scene_and_entity():
+    entity = Entity()
+
+    class BrokenStop(Scene):
+        def start(self):
+            self.add(entity)
+
+        def update(self, dt):
+            self.game.quit()
+
+        def stop(self):
+            raise ValueError("fallo al cerrar")
+
+    game = Game("prueba", 160, 120)
+    scene = BrokenStop()
+    game.load_scene(scene)
+
+    with pytest.raises(ValueError, match="fallo al cerrar"):
+        game.run()
+
+    assert pygame.get_init() is False
+    assert scene.game is None
+    assert entity.scene is None
+    assert entity.game is None
+    assert game._active_scene is None
+
+
+def test_update_error_is_preserved_if_stop_also_fails():
+    class BothFail(Scene):
+        def update(self, dt):
+            raise ValueError("error original")
+
+        def stop(self):
+            raise RuntimeError("error secundario")
+
+    game = Game("prueba", 160, 120)
+    scene = BothFail()
+    game.load_scene(scene)
+
+    with pytest.raises(ValueError, match="error original") as error:
+        game.run()
+
+    assert isinstance(error.value.__cause__, RuntimeError)
+    assert str(error.value.__cause__) == "error secundario"
+    assert scene.game is None
+    assert game._active_scene is None
+    assert pygame.get_init() is False
+
+
+def test_start_error_cancels_pending_entity_addition():
+    entity = Entity()
+
+    class BrokenStart(Scene):
+        def start(self):
+            self.add(entity)
+            raise ValueError("fallo al iniciar")
+
+    scene = BrokenStart()
+    game = Game("prueba", 160, 120)
+    game.load_scene(scene)
+
+    with pytest.raises(ValueError, match="fallo al iniciar"):
+        game.run()
+
+    assert scene.game is None
+    assert entity.scene is None
+    assert entity._owner is None
+    assert scene.entities == ()
     assert pygame.get_init() is False
 
 

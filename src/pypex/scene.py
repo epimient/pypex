@@ -123,6 +123,13 @@ class Scene:
             entity.start()
 
     def _deactivate(self) -> None:
+        # Un callback puede fallar antes de que se apliquen las altas y bajas.
+        # Las altas pendientes no forman parte de la escena que se reactiva.
+        for entity in self._pending_add:
+            if entity._owner is self:
+                entity._owner = None
+        self._pending_add.clear()
+        self._pending_remove.clear()
         for entity in self._entities:
             entity._detach()
         self._game = None
