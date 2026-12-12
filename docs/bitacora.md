@@ -367,3 +367,17 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   `tests/test_advanced_access.py`.
 - **Documento actualizado:** `docs/arquitectura.md` describe ahora esa vía de
   acceso y deja abierta solo su política de compatibilidad para 0.1.
+
+## 2026-12-12 · Verificación final de la revisión documental
+
+- **Commit de esta revisión:** `8e95dd2` actualizó el documento maestro, la
+  arquitectura y la bitácora, separado del código del otro agente.
+- **Cambio concurrente observado:** P00-08 se integró en `538f5d5` y se
+  registró en `d92024c`; por eso las cifras y pendientes de las entradas
+  anteriores son instantáneas históricas.
+- **Comando y evidencia actual:** `.venv/bin/python -m pytest` → **63 passed**
+  en Python 3.12.3/Linux, tras P00-08. La verificación visual y Windows siguen
+  pendientes.
+- **Estado del árbol ajeno:** `LICENSE` y `LICENSE.exception` estaban sin
+  seguimiento y pertenecen al trabajo concurrente de P00-07; esta revisión
+  no los modificó ni los incluyó en un commit.
