@@ -15,7 +15,7 @@ Si un documento antiguo contradice uno vigente, no mezcles ambas reglas. Registr
 - Inspecciona los archivos relacionados antes de editar. No presupongas que un módulo o comando ya existe.
 - Implementa solo la capacidad y las pruebas necesarias para el criterio de aceptación de esa tarea. No crees módulos futuros vacíos.
 - Conserva la separación entre motor, juego de ejemplo y futuro Studio. PyPex controla ventana, bucle, eventos y presentación del frame.
-- Trata las firmas de `docs/contratos-api-0.1.md` como **provisionales** hasta que el prototipo 0.0 las valide. No cambies una firma pública en silencio: registra motivo, ejemplo afectado y prueba.
+- Las firmas de `docs/contratos-api-0.1.md` están validadas por el prototipo 0.0 en Linux; Windows sigue pendiente. No cambies una firma pública en silencio: registra motivo, ejemplo afectado y prueba.
 - Usa acciones configurables para la entrada normal del juego. El acceso directo a Pygame es excepcional, explícito y documentado.
 - No atribuyas a 0.1 capacidades previstas para 0.2 o posteriores.
 - No publiques el paquete ni declares que los juegos pueden usar cualquier licencia hasta que exista el permiso adicional revisado indicado en `docs/decisiones/README.md`.

@@ -4,13 +4,13 @@
 
 ## Estado
 
-El repositorio contiene el **prototipo 0.0** del motor: paquete instalable con ciclo de ejecución, escenas, entidades, entrada por acciones, dibujo de formas, sprites, fuentes, texto y acceso avanzado explícito a Pygame. El juego de referencia 0.1, audio y el editor todavía no existen. La evidencia de plataformas está en [compatibilidad](docs/compatibilidad.md); Windows sigue pendiente.
+El repositorio contiene el **prototipo 0.0** del motor: paquete instalable con ciclo de ejecución, escenas, entidades, entrada por acciones, dibujo de formas, sprites, fuentes, texto y acceso avanzado explícito a Pygame, más un ejemplo integrado. El juego de referencia 0.1, audio y el editor todavía no existen. La evidencia de plataformas está en [compatibilidad](docs/compatibilidad.md); Windows sigue pendiente.
 
 ## Empieza aquí
 
 1. [Documento maestro](PLAN_MAESTRO_PYPEX.md): visión, decisiones y hoja de ruta.
 2. [Arquitectura](docs/arquitectura.md): límites y dependencias de los sistemas.
-3. [Contrato provisional de la API 0.1](docs/contratos-api-0.1.md): comportamiento que debe ofrecer el núcleo.
+3. [Contrato de la API 0.1](docs/contratos-api-0.1.md): comportamiento que ofrece el núcleo.
 4. [Plan de trabajo 0.0 y 0.1](docs/plan-0.0-0.1.md): tareas, dependencias y criterios de aceptación.
 5. [Decisiones de arquitectura](docs/decisiones/README.md): acuerdos y asuntos pendientes.
 6. [Compatibilidad verificada](docs/compatibilidad.md): sistemas, versiones y pruebas reales.

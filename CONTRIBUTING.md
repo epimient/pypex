@@ -2,7 +2,7 @@
 
 ## Estado y flujo
 
-PyPex tiene un prototipo 0.0 instalable: ciclo `Game`, escenas, entidades, entrada por acciones y dibujo de formas. Todavía no hay juego de referencia, editor, integración continua ni distribución pública. Los comandos siguientes están verificados en Linux; Windows sigue pendiente. No presentes una comprobación de una sola plataforma como validación de ambas.
+PyPex tiene un prototipo 0.0 instalable: ciclo `Game`, escenas, entidades, entrada por acciones, dibujo de formas, sprites, fuentes, texto y acceso avanzado explícito a Pygame. Todavía no hay juego de referencia, editor, integración continua ni distribución pública. Los comandos siguientes están verificados en Linux; Windows sigue pendiente. No presentes una comprobación de una sola plataforma como validación de ambas.
 
 ## Entorno de desarrollo
 
@@ -21,6 +21,9 @@ python examples/minimal/main.py
 # Ejemplo sin pantalla, cierra tras 3 frames
 SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy \
   python examples/minimal/main.py --frames 3
+
+# Regenerar el sprite del ejemplo (solo si cambia el dibujo)
+python examples/minimal/assets/generate_player.py
 ```
 
 Dependencia fijada: `pygame-ce>=2.5.8,<2.6` con Python `>=3.10` (D-010). La única combinación probada es Python 3.12.3 en Linux; ver `docs/compatibilidad.md`.

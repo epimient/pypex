@@ -1,8 +1,8 @@
 """Ejemplo mínimo de PyPex.
 
-Un cuadrado se mueve con las flechas o A/D y el juego se cierra con Escape o
-cerrando la ventana. Sirve para comprobar el ciclo completo sin recursos
-externos.
+El jugador es un sprite que se mueve con las flechas o A/D, la escena muestra
+una puntuación de ejemplo y el juego se cierra con Escape o cerrando la
+ventana. Sirve para comprobar el ciclo completo con recursos propios.
 
 Uso::
 
@@ -14,34 +14,42 @@ from __future__ import annotations
 
 import argparse
 from collections.abc import Sequence
+from pathlib import Path
 
-from pypex import Entity, Game, Scene
+from pypex import Entity, Font, Game, Scene, Sprite
 
+ROOT = Path(__file__).resolve().parent
 SPEED = 220.0
-SIZE = 48
+SPRITE_PATH = "assets/player.png"
+SCORE_TEXT = "Puntos: 0"
 
 
 class Player(Entity):
+    def __init__(self) -> None:
+        super().__init__()
+        self._sprite: Sprite | None = None
+
     def start(self) -> None:
+        assert self.game is not None
+        self._sprite = self.game.graphics.new_sprite(SPRITE_PATH)
         self.position.x = 120
         self.position.y = 140
 
     def update(self, dt: float) -> None:
         game = self.game
-        assert game is not None
+        sprite = self._sprite
+        assert game is not None and sprite is not None
         if game.input.is_pressed("left"):
             self.position.x -= SPEED * dt
         if game.input.is_pressed("right"):
             self.position.x += SPEED * dt
-        self.position.x = min(max(self.position.x, 0), game.width - SIZE)
+        self.position.x = min(max(self.position.x, 0), game.width - sprite.width)
         if game.input.just_pressed("quit"):
             game.quit()
 
     def draw(self) -> None:
-        assert self.game is not None
-        graphics = self.game.graphics
-        graphics.set_color(0.25, 0.8, 1.0)
-        graphics.rectangle("fill", self.position.x, self.position.y, SIZE, SIZE)
+        assert self.game is not None and self._sprite is not None
+        self.game.graphics.draw(self._sprite, self.position.x, self.position.y)
 
 
 class DemoScene(Scene):
@@ -49,8 +57,11 @@ class DemoScene(Scene):
         super().__init__()
         self._frames = frames
         self._elapsed_frames = 0
+        self._font: Font | None = None
 
     def start(self) -> None:
+        assert self.game is not None
+        self._font = self.game.graphics.new_font(size=20)
         self.add(Player())
 
     def update(self, dt: float) -> None:
@@ -60,8 +71,11 @@ class DemoScene(Scene):
             self.game.quit()
 
     def draw(self) -> None:
-        assert self.game is not None
+        assert self.game is not None and self._font is not None
         graphics = self.game.graphics
+        graphics.set_color(1.0, 1.0, 1.0)
+        graphics.set_font(self._font)
+        graphics.print(SCORE_TEXT, 16, 12)
         graphics.set_color(0.35, 0.35, 0.45)
         graphics.rectangle(
             "line", 40, 40, self.game.width - 80, self.game.height - 80
@@ -69,7 +83,7 @@ class DemoScene(Scene):
 
 
 def build_game(frames: int | None = None) -> Game:
-    game = Game("PyPex — ejemplo mínimo", 640, 480)
+    game = Game("PyPex — ejemplo mínimo", 640, 480, root=ROOT)
     game.input.bind("left", "left")
     game.input.bind("left", "a")
     game.input.bind("right", "right")

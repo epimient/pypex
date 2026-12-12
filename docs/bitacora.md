@@ -231,6 +231,45 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Pendientes:** P00-08 (integración y cierre), P00-07 (licencia), revisión
   visual humana y Windows.
 
+## 2026-12-12 · Cierre de P00-05
+
+- **Commit:** `b7ede92` (acceso avanzado, pruebas y documentación).
+- **Evidencia final:** `.venv/bin/python -m pytest` → **62 passed**;
+  ejemplo headless con `--frames 3` → código 0.
+- **Pendientes:** P00-08, P00-07, revisión visual humana y Windows.
+
+## 2026-12-12 · P00-08: ejemplo integrado y cierre del contrato 0.0
+
+- **Objetivo:** cerrar 0.0 con un ejemplo real que use sprite y texto, un
+  recurso propio documentado y el contrato sin secciones pendientes.
+- **Archivos:** `examples/minimal/main.py` (nave con `Sprite`, puntuación con
+  `Font` y `print`, raíz explícita), `examples/minimal/assets/player.png`
+  (nuevo), `examples/minimal/assets/generate_player.py` (nuevo),
+  `examples/minimal/assets/README.md` (nuevo), `tests/test_example.py`
+  (nuevo), `docs/contratos-api-0.1.md`, `docs/decisiones/README.md`,
+  `docs/plan-0.0-0.1.md`, `docs/compatibilidad.md`, `README.md`,
+  `CONTRIBUTING.md`, `AGENTS.md`.
+- **Recurso:** nave de 32×32 RGBA generada solo con primitivas de Pygame;
+  origen y regeneración documentados en `assets/README.md`. Sin material de
+  terceros. La licencia del recurso queda pendiente con la del repositorio
+  (P00-07).
+- **Contrato:** título sin “provisional”, miembros sin “propuesto”, estado
+  validado en Linux y pendiente en Windows. Se actualizaron D-002, D-005,
+  D-006, D-009 y D-011 para reflejar lo validado.
+- **Comandos y evidencia:**
+  - `.venv/bin/python -m pytest` → **63 passed** (incluye ejecutar el ejemplo
+    en subproceso con `--frames 2`).
+  - `SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy .venv/bin/python
+    examples/minimal/main.py --frames 3` → código 0.
+  - `generate_player.py` escribe un PNG RGBA de 32×32; el píxel `(0, 0)` es
+    transparente y el archivo se carga en el ejemplo.
+- **Incidentes:** ninguno en el código. `PLAN_MAESTRO_PYPEX.md` y
+  `docs/arquitectura.md` siguen teniendo cambios de otro agente que no se
+  incluyen en este commit.
+- **Pendientes:** revisión visual humana del ejemplo, entrada física y cierre
+  con el botón de la ventana; P00-07 (licencia y permiso adicional); toda la
+  verificación de Windows. El prototipo 0.0 no se declara publicado.
+
 ---
 
 ## Lecciones
@@ -278,3 +317,16 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Veredicto de revisión de P00-03:** aceptada con observaciones; se
   verificó la lógica automatizada, pero la prueba física de ventana y entrada
   continúa pendiente.
+
+## 2026-12-12 · Actualización tras el cierre concurrente de P00-06
+
+- **Contexto:** P00-06 se cerró mientras se revisaba la documentación de
+  P00-03. La referencia a P00-06 «en curso» en la entrada anterior describe
+  el momento de aquella ejecución, no el estado final.
+- **Commits observados:** `1af0505` integró P00-06 y los ajustes de contrato,
+  decisiones, plan y compatibilidad hechos durante esta revisión; `01d08cb`
+  registró su cierre y la entrada anterior de revisión. Los cambios de
+  `PLAN_MAESTRO_PYPEX.md` y `docs/arquitectura.md` se mantienen separados.
+- **Estado verificado:** P00-06 cerrada para el prototipo en Linux; 58 pruebas
+  aprobadas. P00-05, P00-07, P00-08, prueba visual y Windows continúan
+  pendientes.

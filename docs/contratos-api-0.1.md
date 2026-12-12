@@ -1,6 +1,6 @@
-# Contrato provisional de la API 0.1
+# Contrato de la API 0.1
 
-**Estado:** propuesta de trabajo, pendiente de validación en 0.0. Este archivo define el comportamiento esperado para coordinar implementaciones. Una firma puede cambiar durante 0.0 si el prototipo demuestra un problema; el cambio debe registrarse en `decisiones/README.md` y reflejarse en ejemplos y pruebas.
+**Estado:** validado por el prototipo 0.0 en Linux; Windows pendiente. Este archivo define el comportamiento esperado de la API pública. Una firma puede cambiar en 0.1 si un juego demuestra un problema; el cambio debe registrarse en `decisiones/README.md` y reflejarse en ejemplos y pruebas.
 
 ## Reglas comunes
 
@@ -13,7 +13,7 @@
 
 ## `Game`
 
-| Miembro propuesto | Contrato |
+| Miembro | Contrato |
 | --- | --- |
 | `Game(title, width, height, *, root=None)` | Construye la configuración sin abrir ventana. `width` y `height` son enteros positivos. `root` fija la raíz de recursos; por defecto es el directorio del script de entrada, con respaldo al directorio actual (D-016). |
 | `game.load_scene(scene)` | Establece la escena inicial antes de `run`. No llama a `start` hasta que el entorno multimedia esté listo. Solo puede haber una inicial. |
@@ -30,7 +30,7 @@
 
 ## `Scene`
 
-| Miembro propuesto | Contrato |
+| Miembro | Contrato |
 | --- | --- |
 | `scene.start()` | Callback del juego, una vez al entrar en la escena. Puede añadir entidades. |
 | `scene.update(dt)` | Callback de la escena, antes de actualizar sus entidades. |
@@ -45,7 +45,7 @@ Las entidades se actualizan y dibujan en orden de incorporación. Una misma enti
 
 ## `Entity`
 
-| Miembro propuesto | Contrato |
+| Miembro | Contrato |
 | --- | --- |
 | `Entity(x=0, y=0)` | Crea una entidad con posición inicial en píxeles lógicos. |
 | `entity.position` | `Vec2` mutable con componentes `x` e `y` en píxeles lógicos (D-012). |
@@ -58,9 +58,9 @@ La entidad no controla por sí misma el bucle ni crea la ventana. Puede solicita
 
 ## `Input`
 
-`game.input` es el servicio principal. Se propone:
+`game.input` es el servicio principal. Expone:
 
-| Miembro propuesto | Contrato |
+| Miembro | Contrato |
 | --- | --- |
 | `input.bind(action, key)` | Asocia una tecla con una acción. Se podrán asociar varias teclas a la misma acción. `key` es un nombre (`'left'`, `'a'`, `'space'`, `'f1'`) o un código entero de tecla; no exige constantes de Pygame ni `pygame.init()` (D-014). |
 | `input.is_pressed(action)` | Devuelve `True` mientras cualquier tecla asignada a la acción está sostenida. |
@@ -69,7 +69,7 @@ La entidad no controla por sí misma el bucle ni crea la ventana. Puede solicita
 
 Una acción desconocida produce un error explícito, para detectar errores de escritura. El estado de entrada se actualiza una vez por frame, antes de los callbacks `update`. El juego de referencia vinculará como mínimo movimiento izquierda, movimiento derecha y disparo. Ratón, mando, remapeo en ejecución y combinaciones de teclas quedan para una fase posterior si el juego no los necesita.
 
-El borrador `pypex.md` muestra `Input.is_pressed(...)` como acceso global. Esta propuesta lo reemplaza por `game.input` para evitar estado global entre instancias; el juego puede acceder mediante `entity.game.input`. La ergonomía se medirá con el ejemplo de 0.0 antes de fijarla.
+El borrador `pypex.md` mostraba `Input.is_pressed(...)` como acceso global. El contrato usa `game.input` para evitar estado global entre instancias; el juego accede mediante `entity.game.input`. La ergonomía se validó con el ejemplo de 0.0.
 
 ## `Graphics`, sprites y recursos
 
