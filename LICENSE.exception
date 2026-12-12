@@ -1,0 +1,93 @@
+PyPex Game Exception
+Version 1.0 — DRAFT, pending legal review
+Copyright (C) 2026 the PyPex authors
+
+This additional permission is granted under section 7 of the GNU General
+Public License, version 3 ("GPLv3"), for PyPex, the 2D game engine whose
+source is distributed with this file. It is an additional permission on top
+of GPLv3, not a separate license and not a replacement for GPLv3.
+
+0. Definitions
+
+"PyPex" means the software distributed by the PyPex copyright holders under
+the GPLv3 together with this exception, including its source code,
+documentation, build scripts and bundled example code, but excluding your
+own Work and third-party components.
+
+"Work" means a game, plugin, tool, library or other software that you create
+and that links to, imports, embeds or otherwise combines with PyPex.
+
+1. Additional permission
+
+As a special exception, the copyright holders of PyPex give you permission
+to combine PyPex with your Work and to copy, modify and distribute the
+resulting combined work under terms of your choice, including proprietary
+terms, provided that you comply with all of the following conditions:
+
+  a. You comply with GPLv3 for PyPex itself and for every modification you
+     make to PyPex.
+
+  b. When you distribute a combined work, you also make the corresponding
+     source code of PyPex, including your modifications to PyPex, available
+     under GPLv3 together with this exception. This condition does not
+     require you to disclose the source code of your Work.
+
+  c. You keep intact all copyright notices, license notices and this
+     exception in PyPex and in the combined work.
+
+  d. You do not relicense PyPex, or any part of it, under terms other than
+     GPLv3 with this exception. Your Work may use the terms you choose.
+
+  e. You do not use the names, trademarks or logos of PyPex or its authors
+     to suggest that your Work is endorsed by them, except as required for
+     accurate attribution.
+
+  f. You comply with the licenses of third-party components included in
+     PyPex or in your Work. This exception does not alter those licenses.
+
+2. Modified engine
+
+If you modify PyPex and distribute the modified engine, you must distribute
+the modified PyPex under GPLv3 with this exception. You may distribute your
+own Work, which uses that modified engine, under the terms you choose,
+subject to the conditions above.
+
+3. Example code and assets
+
+The permission in section 1 also covers the example code and example assets
+bundled with PyPex when you copy or adapt them into your Work. The examples
+as distributed with PyPex remain under GPLv3 with this exception; this
+section does not allow redistributing the examples as a separate package
+under other terms.
+
+4. No warranty and no legal advice
+
+This exception is provided as-is, without warranty of any kind. It is a
+draft prepared for review and is not legal advice. Do not rely on it until
+the PyPex copyright holders have reviewed and formally adopted it.
+
+5. Severability
+
+If any part of this exception is held invalid or unenforceable, the remaining
+parts remain in effect and the GPLv3 applies to PyPex without the invalid
+part.
+
+6. How to apply this exception
+
+Attach the following notice to PyPex source files, or include it in the
+project's license documentation:
+
+    PyPex is free software: you can redistribute it and/or modify it under
+    the terms of the GNU General Public License as published by the Free
+    Software Foundation, version 3 only, together with the PyPex Game
+    Exception.
+
+    PyPex is distributed in the hope that it will be useful, but WITHOUT ANY
+    WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+    FOR A PARTICULAR PURPOSE. See the GNU General Public License for more
+    details.
+
+    You should have received a copy of the GNU General Public License along
+    with PyPex. If not, see <https://www.gnu.org/licenses/>.
+
+End of PyPex Game Exception.

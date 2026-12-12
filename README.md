@@ -15,7 +15,8 @@ El repositorio contiene el **prototipo 0.0** del motor: paquete instalable con c
 5. [Decisiones de arquitectura](docs/decisiones/README.md): acuerdos y asuntos pendientes.
 6. [Compatibilidad verificada](docs/compatibilidad.md): sistemas, versiones y pruebas reales.
 7. [Bitácora de trabajo](docs/bitacora.md): qué hizo cada agente, con evidencia y pendientes.
-8. [Guía de contribución](CONTRIBUTING.md) y [guía para agentes](AGENTS.md).
+8. [Licencia](docs/licencia.md): alcance de GPL-3.0-only y del permiso para juegos, en revisión.
+9. [Guía de contribución](CONTRIBUTING.md) y [guía para agentes](AGENTS.md).
 
 El [borrador inicial](pypex.md) conserva la idea original. Ante una diferencia, rige la decisión aceptada más reciente en `docs/decisiones/` y luego el documento maestro. Los contratos provisionales se validarán con el prototipo 0.0 antes de considerarse estables.
 
@@ -23,4 +24,4 @@ El [borrador inicial](pypex.md) conserva la idea original. Ante una diferencia, 
 
 Python First · Code First · AI Friendly · Education Friendly · Open Source.
 
-La licencia objetivo del motor es **GPL-3.0-only** con un permiso adicional para que los autores elijan la licencia de sus juegos. El permiso todavía debe redactarse y revisarse; este repositorio de planificación no incluye aún un archivo `LICENSE` definitivo.
+La licencia objetivo del motor es **GPL-3.0-only** con un permiso adicional para que los autores elijan la licencia de sus juegos. Los textos están en [`LICENSE`](LICENSE) y [`LICENSE.exception`](LICENSE.exception), con el alcance detallado en [`docs/licencia.md`](docs/licencia.md). **Todavía no están revisados ni declarados vigentes**: no se publica el paquete ni se afirma que los juegos pueden usar cualquier licencia hasta cerrar P00-07.

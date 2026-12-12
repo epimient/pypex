@@ -296,6 +296,35 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   `wheel limpio: ejecuta sprite y texto`.
 - **Pendientes:** Windows, P00-07 y revisión visual humana.
 
+## 2026-12-12 · P00-07: borrador de licencia y permiso adicional
+
+- **Objetivo:** redactar los textos de GPL-3.0-only y el permiso para juegos,
+  plugins y herramientas, y documentar su alcance antes de publicar.
+- **Archivos:** `LICENSE` (texto oficial de GPLv3, descargado de
+  `https://www.gnu.org/licenses/gpl-3.0.txt`, 674 líneas, SHA-256
+  `3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986`),
+  `LICENSE.exception` (nuevo), `docs/licencia.md` (nuevo), `README.md`,
+  `CONTRIBUTING.md`, `docs/decisiones/README.md`, `docs/plan-0.0-0.1.md`,
+  `pyproject.toml`, `examples/minimal/assets/README.md`.
+- **Contenido del permiso:** excepción de la sección 7 de GPLv3 para combinar
+  PyPex con un juego, plugin o herramienta bajo los términos que elija su
+  autor; exige liberar el código de PyPex y sus modificaciones, conservar
+  avisos, no relicenciar el motor y respetar las licencias de terceros.
+  También cubre la incorporación de código y recursos de ejemplo a un trabajo
+  propio, sin relicenciar los ejemplos tal como se distribuyen.
+- **Estado:** **P00-07 no se cierra.** El texto es un borrador y no es
+  asesoramiento jurídico. Falta revisión y adopción humana, incluir los textos
+  en el wheel/sdist, declarar la licencia en los metadatos y añadir avisos a
+  los archivos del motor.
+- **Comandos y evidencia:** `curl` del texto oficial y `sha256sum`; `pytest`
+  sin cambios de comportamiento. El wheel incluye `LICENSE` y
+  `LICENSE.exception` en `dist-info/licenses/`; falta comprobar el sdist. La
+  documentación enlaza el alcance y una lista de comprobación de publicación.
+- **Incidentes:** ninguno. No se declara vigente el permiso ni se publica el
+  paquete.
+- **Pendientes:** revisión legal humana, metadatos y avisos, P00-07 cerrada,
+  Windows y verificación visual.
+
 ---
 
 ## Lecciones

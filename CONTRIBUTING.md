@@ -48,4 +48,4 @@ Prefiere clases pequeñas, tipos explícitos en la API pública, mensajes de err
 
 ## Licencia y recursos de ejemplo
 
-La licencia objetivo es GPL-3.0-only para el motor, junto con un permiso adicional aún pendiente para juegos de terceros. La publicación del código queda condicionada a formalizar ambos textos. Los sprites, fuentes y sonidos del ejemplo deben ser propios o contar con permisos de distribución documentados.
+La licencia objetivo es GPL-3.0-only para el motor, junto con un permiso adicional para juegos de terceros. Los textos están en `LICENSE` y `LICENSE.exception`, y su alcance en `docs/licencia.md`. La publicación del código queda condicionada a la revisión y adopción de ambos textos (P00-07); hasta entonces no se declaran vigentes ni se publica el paquete. Los sprites, fuentes y sonidos del ejemplo deben ser propios o contar con permisos de distribución documentados.

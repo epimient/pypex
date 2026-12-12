@@ -13,7 +13,7 @@ Este registro identifica acuerdos vigentes y decisiones que deben resolverse con
 | D-005 | Acceso explícito a Pygame para casos avanzados, con bucle y ventana bajo control de PyPex. | Capacidad avanzada sin perder un ciclo de ejecución único. | Aceptada; interfaz fijada en D-018 |
 | D-006 | Una escena activa y transición explícita en 0.1, sin pila. | Sencillez de estados al estilo LÖVE. | Aceptada; detallada en el contrato |
 | D-007 | Juego de referencia 0.1 inspirado en Space Invaders. | Valida una experiencia completa y exige solo colisión sencilla. | Aceptada |
-| D-008 | Licencia objetivo del motor GPL-3.0-only y libertad de licencia para juegos creados con él. | Código abierto del motor y autonomía de autores de juegos. | Aceptada como intención; texto de permiso pendiente |
+| D-008 | Licencia objetivo del motor GPL-3.0-only y libertad de licencia para juegos creados con él. | Código abierto del motor y autonomía de autores de juegos. | Aceptada como intención; `LICENSE` y `LICENSE.exception` redactados, revisión legal pendiente (P00-07) |
 | D-009 | Entrada principal por acciones configurables. | Separar controles físicos de la intención del juego. | Aceptada; validada por el ejemplo de 0.0 |
 | D-010 | `pygame-ce` es la dependencia: `pygame-ce>=2.5.8,<2.6`, con `requires-python>=3.10`. | Distribución activa, wheels cp310–cp315, licencia LGPL-2.1 compatible con GPL-3.0-only y sin compilación en Linux. | Aceptada; Windows pendiente (P00-01) |
 | D-011 | `game.graphics` es un servicio por instancia inspirado en `love.graphics`. `scene.draw()` y `entity.draw()` no reciben argumentos y el juego nunca presenta el frame. | LÖVE separa dibujo y lienzo; el servicio evita estado global y conserva las firmas del contrato. | Aceptada; recursos y texto cerrados en P00-06 |
@@ -30,7 +30,7 @@ Este registro identifica acuerdos vigentes y decisiones que deben resolverse con
 
 | ID | Pregunta | Responsable de resolver | Límite |
 | --- | --- | --- | --- |
-| A-002 | ¿Cuál es el texto y alcance del permiso adicional a GPL-3.0-only? | P00-07 | Antes de publicar código o paquete. |
+| A-002 | ¿Cuál es el texto y alcance del permiso adicional a GPL-3.0-only? (borrador en `LICENSE.exception` y `docs/licencia.md`) | P00-07 | Antes de publicar código o paquete. |
 
 ## Decisiones resueltas
 

@@ -34,7 +34,7 @@ P00-07 puede avanzar en paralelo con el prototipo, pero bloquea la publicación 
 | P00-04 | Cerrada en Linux | Altas, bajas, orden y reutilización probados en `tests/test_entities.py` y `tests/test_scenes.py`; reglas añadidas al contrato y D-015 |
 | P00-05 | Cerrada en Linux | Entrada por acciones probada en `tests/test_input.py`; `game.surface` y `game.pygame` fijados por D-018 y probados en `tests/test_advanced_access.py` |
 | P00-06 | Cerrada en Linux | `Sprite`, `Font`, rutas, texto y dibujo probados en `tests/test_assets.py`; D-016 y D-017 añadidas al contrato |
-| P00-07 | Pendiente | Licencia y permiso adicional |
+| P00-07 | En revisión | `LICENSE`, `LICENSE.exception` y `docs/licencia.md` redactados; falta revisión legal humana y metadatos del paquete |
 | P00-08 | Cerrada en Linux; Windows y revisión visual pendientes | Ejemplo con sprite y texto en `examples/minimal`; recurso propio documentado en `examples/minimal/assets/README.md`; contrato validado por 63 pruebas |
 
 Las pruebas se ejecutan sin ventana real. La comprobación manual en Linux y la
