@@ -198,6 +198,16 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Pendientes:** revisión visual humana de sprite y texto; P00-05 (acceso
   avanzado), P00-08 (integración), P00-07 (licencia) y Windows.
 
+## 2026-12-12 · Cierre de P00-06
+
+- **Commit:** `1af0505` (sprites, fuentes, texto, raíz y documentación).
+- **Evidencia final:** `.venv/bin/python -m pytest` → **58 passed**;
+  ejemplo headless con `--frames 3` → código 0.
+- **Observación de árbol:** `PLAN_MAESTRO_PYPEX.md` y `docs/arquitectura.md`
+  tenían cambios de otro agente sin confirmar. No se incluyeron en este commit
+  ni se revirtieron.
+- **Pendientes:** revisión visual humana, P00-05, P00-08, P00-07 y Windows.
+
 ---
 
 ## Lecciones
