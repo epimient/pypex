@@ -1676,3 +1676,39 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   plantilla no llega a los juegos nuevos.
 - **Pendientes:** A-015 (nombre, bloquea publicar en PyPI), A-016 (fuente
   OFL), A-017 (DCO); Windows (P01-05).
+
+## 2026-12-13 · A-015, A-016, A-017 · Nombre del paquete, fuente por defecto y DCO
+
+- **Objetivo:** resolver lo que faltaba tras D-040 («vayamos con lo que
+  falta»). El autor eligió: paquete `pypex-engine`, Noto Sans Bold y DCO 1.1.
+- **Hallazgo:** `pypex` ya existe en PyPI (biblioteca de polígonos 2D de
+  mikecokina, 0.2.2, 12/02/2025; `curl https://pypi.org/pypi/pypex/json` → 200).
+  `pypex-engine`, `py-pex` y `pypexengine` → 404. Búsqueda web de marcas: sin
+  registros de «PyPex»; parecidos: `pygex` (motor sobre pygame), PEX.
+- **D-041:** `pyproject.toml` `name = "pypex-engine"`; `import pypex` y el
+  comando `pypex` no cambian. Reinstalado el entorno (`pip uninstall pypex`,
+  `pip install -e ".[dev]"`) → `pip show pypex-engine` correcto.
+- **D-042:** `src/pypex/fonts/NotoSans-Bold.ttf` (notofonts, hinted, 631 484
+  bytes) y `LICENSES/OFL-1.1.txt`. `graphics._default_font(size)` la carga al
+  0,6875 de `size` (factor de Pygame para su fuente); la usan `new_font()` sin
+  ruta y `--stats`. Medida a `size=20` con el texto «Oro: 60  Vidas: 10
+  ¡Mapa superado! Empezar oleada ÁÉÍÓÚñ»: ancho 413 px en ambas; alto de
+  línea 15 → 20 px. Prueba nueva
+  `tests/test_graphics.py::test_default_font_is_the_bundled_noto_sans_scaled_like_pygame`.
+  Capturas antes/después (título de los tres juegos; partida, pausa y
+  victoria de Fortín) revisadas: sin desbordes; el texto baja unos píxeles y
+  se corrige el espaciado de la fuente anterior («Empez ar»).
+- **D-043:** `CONTRIBUTING.md` exige `Signed-off-by` (DCO 1.1).
+- **Otros archivos:** `REUSE.toml` (fuentes OFL-1.1), `THIRD_PARTY_NOTICES.md`,
+  `pyproject.toml` (`MPL-2.0 AND 0BSD AND OFL-1.1`, sdist con OFL),
+  `docs/decisiones/README.md` (D-041 a D-043; A-015 a A-017 resueltas; sin
+  cuestiones abiertas), `docs/contrato-api.md`, `docs/referencia-api.md`,
+  `docs/licencia.md`, `docs/compatibilidad.md`, `AGENTS.md`, `README.md`,
+  `PLAN_MAESTRO_PYPEX.md`, `src/pypex/_stats.py`.
+- **Comandos y resultados:** `pytest` → 286 aprobadas; `reuse lint` →
+  conforme REUSE 3.3; `python -m build` → `pypex_engine-0.0.0` con la fuente y
+  las cinco licencias en `dist-info/licenses/`; instalación limpia del wheel
+  en un entorno nuevo + `pypex new` + `pypex run --headless --frames 20` →
+  código 0, fuente cargada desde `site-packages/pypex/fonts/`.
+- **Pendientes:** registrar la marca en la SIC es opcional y del autor;
+  Windows (P01-05); publicar en PyPI solo cuando el autor lo pida.

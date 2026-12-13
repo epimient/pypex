@@ -278,7 +278,7 @@ un sistema para cada uno.
 
 | Función | Qué hace |
 | --- | --- |
-| `new_font(path=None, size=16)` | Carga una fuente `.ttf`; sin ruta usa la fuente incluida. |
+| `new_font(path=None, size=16)` | Carga una fuente `.ttf`; sin ruta usa la incluida en PyPex (Noto Sans Bold). |
 | `set_font(font)` | Fuente que usará `print`. |
 | `print(text, x, y)` | Escribe texto (o un número) con la fuente y el color actuales. |
 | `font.measure(text)` | Devuelve `(ancho, alto)` del texto en píxeles. |

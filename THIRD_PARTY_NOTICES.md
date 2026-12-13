@@ -1,13 +1,15 @@
 # Avisos de terceros
 
-PyPex no incluye código ni archivos de terceros en su paquete: los usa como
-dependencias que `pip` instala por separado, cada una con su licencia.
+PyPex incluye en su paquete un solo archivo de terceros, la fuente por
+defecto. El resto lo usa como dependencias que `pip` instala por separado,
+cada una con su licencia.
 
 | Componente | Cómo lo usa PyPex | Licencia |
 | --- | --- | --- |
+| [Noto Sans](https://github.com/notofonts/latin-greek-cyrillic) Bold (`src/pypex/fonts/NotoSans-Bold.ttf`), © 2022 The Noto Project Authors | **Incluida.** Fuente por defecto de `new_font()` y de `--stats` (D-042). | [OFL-1.1](LICENSES/OFL-1.1.txt) |
 | [pygame-ce](https://github.com/pygame-community/pygame-ce) | Dependencia (`pygame-ce>=2.5.8,<2.6`). | LGPL-2.1-or-later |
 | SDL2 y las bibliotecas que trae el paquete de pygame-ce (SDL2_image, SDL2_mixer, SDL2_ttf, FreeType, HarfBuzz, libpng, libjpeg, libwebp, libtiff, FLAC, Vorbis, Opus, libsndfile, mpg123, FluidSynth, libxmp, PortMidi, ALSA…) | Dentro de pygame-ce. Varían según el sistema. | Las suyas: zlib, LGPL, BSD, MIT y otras |
-| GNU FreeFont (`freesansbold.ttf`) | Dentro de pygame-ce; PyPex la usa como fuente por defecto si el juego no elige otra. | GPL con excepción para incrustar la fuente en documentos |
+| GNU FreeFont (`freesansbold.ttf`) | Dentro de pygame-ce. PyPex ya no la usa (D-042), pero viaja con pygame-ce si se empaqueta. | GPL con excepción para incrustar la fuente en documentos |
 | Python | Entorno de ejecución. | PSF License |
 
 **Para quien distribuye un juego como carpeta con código:** basta con que

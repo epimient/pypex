@@ -16,6 +16,13 @@ precedence = "override"
 SPDX-FileCopyrightText = "2026 Eduardo Pimienta León"
 SPDX-License-Identifier = "0BSD"
 
+# Fuente por defecto incluida (D-042).
+[[annotations]]
+path = "src/pypex/fonts/**"
+precedence = "override"
+SPDX-FileCopyrightText = "2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)"
+SPDX-License-Identifier = "OFL-1.1"
+
 # Código de los juegos de ejemplo y de los tutoriales, mapas y generadores.
 [[annotations]]
 path = ["examples/**", "games/**"]

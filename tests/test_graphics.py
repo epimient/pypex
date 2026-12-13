@@ -127,6 +127,17 @@ def test_font_measure_and_errors(canvas):
         graphics.set_font("Arial")
 
 
+def test_default_font_is_the_bundled_noto_sans_scaled_like_pygame(canvas):
+    """D-042: sin ruta, Noto Sans Bold incluida, al tamaño de la antigua por defecto."""
+    assert graphics._DEFAULT_FONT_FILE.is_file()
+    bundled = pygame.font.Font(str(graphics._DEFAULT_FONT_FILE), round(20 * 0.6875))
+    font = graphics.new_font(size=20)
+    assert font.measure("Empezar oleada") == bundled.size("Empezar oleada")
+    old_width = pygame.font.Font(None, 20).size("Oro: 60  Vidas: 10  ¡Mapa superado!")[0]
+    new_width = font.measure("Oro: 60  Vidas: 10  ¡Mapa superado!")[0]
+    assert abs(new_width - old_width) <= old_width * 0.1
+
+
 def test_graphics_only_works_while_the_game_runs():
     with pytest.raises(RuntimeError, match="load"):
         graphics.rectangle("fill", 0, 0, 1, 1)

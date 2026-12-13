@@ -146,7 +146,7 @@ Para estar **preparado para agentes de IA**, el repositorio tendrá un mapa brev
 | Decisión | Momento límite | Criterio para resolverla |
 | --- | --- | --- |
 | `pygame-ce` u otra distribución y versiones de Python | Cierre de 0.0 | Instalación, soporte y ejecución comprobados en Linux y Windows. |
-| Nombre «PyPex» libre como paquete y marca (A-015) | Antes de publicar en PyPI | Búsquedas en PyPI, SIC, WIPO y dominios registradas. |
+| Registro de la marca «PyPex» (opcional) | Antes de difundir el proyecto | Consulta de antecedentes en el SIPI de la SIC (clases 9 y 42). En PyPI el paquete es `pypex-engine` (D-041). |
 | Nombre y reglas de la API avanzada de Pygame | Cierre de 0.0 | Un caso avanzado funciona sin apropiarse del bucle del motor. |
 | Detalles del juego tipo Space Invaders | Inicio de 0.1 | Mecánicas mínimas que ejerciten teclado, sprites, colisiones y pantallas sin física avanzada. Resuelto por D-020. |
 | Modelo de coordenadas y tiempo | Cierre de 0.0 | Unidades documentadas y comportamiento consistente en ejemplos y pruebas. |

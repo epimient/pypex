@@ -47,6 +47,11 @@ __all__ = [
 
 PathLike = str | os.PathLike[str]
 DEFAULT_FONT_SIZE = 16
+# Fuente por defecto incluida en PyPex (D-042, OFL-1.1). Se escala como la
+# antigua fuente por defecto de Pygame (``Font(None, size)``) para que el texto
+# ocupe casi el mismo ancho.
+_DEFAULT_FONT_FILE = Path(__file__).resolve().parent / "fonts" / "NotoSans-Bold.ttf"
+_DEFAULT_FONT_SCALE = 0.6875
 
 # Estado del módulo, como en LÖVE: una ventana por proceso.
 _surface: pygame.Surface | None = None
@@ -447,20 +452,25 @@ def new_sprite(path: PathLike) -> Sprite:
 
 
 def new_font(path: PathLike | None = None, size: int = DEFAULT_FONT_SIZE) -> Font:
-    """Carga una fuente TrueType; sin ruta usa la fuente incluida en Pygame."""
+    """Carga una fuente TrueType; sin ruta usa la incluida en PyPex (Noto Sans Bold)."""
     if isinstance(size, bool) or not isinstance(size, int):
         raise TypeError(f"size debe ser un entero, no {type(size).__name__}.")
     if size <= 0:
         raise ValueError(f"size debe ser positivo; se recibió {size}.")
     if path is None:
         _canvas()
-        return Font(pygame.font.Font(None, size), size, None)
+        return Font(_default_font(size), size, None)
     resolved = _require_file("la fuente", path)
     try:
         font = pygame.font.Font(str(resolved), size)
     except (pygame.error, OSError) as error:
         raise ValueError(f"No se pudo cargar la fuente {str(path)!r}: {error}") from error
     return Font(font, size, resolved)
+
+
+def _default_font(size: int) -> pygame.font.Font:
+    """La fuente incluida, al tamaño equivalente al de la antigua por defecto."""
+    return pygame.font.Font(str(_DEFAULT_FONT_FILE), max(1, round(size * _DEFAULT_FONT_SCALE)))
 
 
 def set_font(font: Font) -> Font:

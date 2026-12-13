@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import pygame
 
+from . import graphics
+
 PERIOD = 1.0  # segundos entre actualizaciones del texto
 
 
@@ -46,7 +48,7 @@ class Stats:
 
     def draw(self, surface: pygame.Surface) -> None:
         if self._image is None:
-            font = self._font = self._font or pygame.font.Font(None, 18)
+            font = self._font = self._font or graphics._default_font(18)
             text = font.render(self.text, True, (255, 255, 255))
             box = pygame.Surface((text.get_width() + 8, text.get_height() + 6), pygame.SRCALPHA)
             box.fill((0, 0, 0, 170))

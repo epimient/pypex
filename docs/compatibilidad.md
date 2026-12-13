@@ -27,7 +27,8 @@ python -m pip install -e ".[dev]"
 python -m pytest
 ```
 
-- **Actual (13/12/2026, tras 0.5):** 285 pruebas superadas en Linux.
+- **Actual (13/12/2026, tras D-042):** 286 pruebas superadas en Linux.
+- *13/12/2026, tras 0.5:* 285 pruebas.
 - *13/12/2026, tras 0.4:* 271 pruebas superadas en Linux, sin
   pantalla real (`SDL_VIDEODRIVER=dummy`, `SDL_AUDIODRIVER=dummy`), en unos 50 s.
   Incluyen el comando `pypex` en otro proceso (`python -m pypex`) y `--watch`.

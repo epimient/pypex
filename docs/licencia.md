@@ -20,6 +20,7 @@ si distribuyes archivos del motor (modificados o no), ofrezcas su código.
 | Ejemplos (`examples/`), juegos de referencia (`games/`) y código de los tutoriales | 0BSD | Copia y adapta lo que quieras en tu juego. |
 | Imágenes y sonidos de los ejemplos y juegos | [CC0 1.0](../LICENSES/CC0-1.0.txt) | Úsalos libremente. |
 | Documentación (`docs/`, guías, este archivo) | [CC BY 4.0](../LICENSES/CC-BY-4.0.txt) | Puedes copiarla, traducirla o usarla en cursos, también de pago, citando a PyPex. Los fragmentos de código que contiene son 0BSD. |
+| Fuente por defecto (Noto Sans Bold, `src/pypex/fonts/`) | [OFL 1.1](../LICENSES/OFL-1.1.txt) | Puedes usarla y distribuirla con tu juego; no puedes venderla sola. |
 | pygame-ce, SDL y demás dependencias | Las suyas | Ver [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md). |
 
 El reparto exacto por carpeta está en [`REUSE.toml`](../REUSE.toml) y se
@@ -58,15 +59,15 @@ bibliotecas (LGPL y otras): ver [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICE
 ## Contribuir
 
 Cada contribución se entrega con la licencia de la carpeta que modifica, y
-quien contribuye afirma que tiene derecho a hacerlo (`CONTRIBUTING.md`). Si se
-exigirá un DCO queda abierto (A-017).
+cada commit lleva `Signed-off-by` (`git commit -s`): quien contribuye certifica
+el Developer Certificate of Origin 1.1 (D-043, `CONTRIBUTING.md`).
 
-## Pendiente antes de publicar en PyPI
+## El paquete
 
-- **A-015:** comprobar que el nombre «PyPex» está libre como paquete y marca.
-- **A-016:** la fuente por defecto viene de pygame-ce (GNU FreeFont, GPL con
-  excepción para documentos). Se prevé incluir una fuente OFL 1.1 propia
-  antes del empaquetado de juegos.
+En PyPI el nombre `pypex` es de otro proyecto (una biblioteca de polígonos).
+PyPex se publicará como **`pypex-engine`** (D-041): se instala con
+`pip install pypex-engine` y se sigue usando con `import pypex` y el comando
+`pypex`. Aún no se ha publicado.
 
 ## Historia
 
