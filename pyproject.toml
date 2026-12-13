@@ -6,9 +6,9 @@ build-backend = "hatchling.build"
 # En PyPI «pypex» es otro proyecto: el paquete se llama pypex-engine y se
 # importa como pypex (D-041).
 name = "pypex-engine"
-version = "0.0.0"
+version = "0.5.0"
 description = "Motor 2D en Python sobre Pygame: Build worlds with Python."
-readme = "README.md"
+readme = "PYPI.md"
 requires-python = ">=3.10"
 dependencies = [
     "pygame-ce>=2.5.8,<2.6",
@@ -18,6 +18,18 @@ dependencies = [
 license = "MPL-2.0 AND 0BSD AND OFL-1.1"
 license-files = ["LICENSE", "LICENSES/MPL-2.0.txt", "LICENSES/0BSD.txt", "LICENSES/OFL-1.1.txt", "THIRD_PARTY_NOTICES.md"]
 authors = [{ name = "Eduardo Pimienta León" }]
+keywords = ["game engine", "2d", "pygame", "love2d", "gamedev", "educación"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Education",
+    "Natural Language :: Spanish",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Games/Entertainment",
+    "Topic :: Software Development :: Libraries :: pygame",
+]
 
 [project.scripts]
 pypex = "pypex.cli:main"
@@ -34,7 +46,7 @@ packages = ["src/pypex"]
 # plantilla 0BSD). Las pruebas necesitan los juegos y la documentación, que
 # están en el repositorio con sus propias licencias (REUSE.toml).
 [tool.hatch.build.targets.sdist]
-include = ["/src/pypex", "/LICENSE", "/LICENSES/MPL-2.0.txt", "/LICENSES/0BSD.txt", "/LICENSES/OFL-1.1.txt", "/THIRD_PARTY_NOTICES.md", "/README.md", "/pyproject.toml"]
+include = ["/src/pypex", "/LICENSE", "/LICENSES/MPL-2.0.txt", "/LICENSES/0BSD.txt", "/LICENSES/OFL-1.1.txt", "/THIRD_PARTY_NOTICES.md", "/README.md", "/PYPI.md", "/pyproject.toml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

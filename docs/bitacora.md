@@ -1712,3 +1712,28 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   código 0, fuente cargada desde `site-packages/pypex/fonts/`.
 - **Pendientes:** registrar la marca en la SIC es opcional y del autor;
   Windows (P01-05); publicar en PyPI solo cuando el autor lo pida.
+
+## 2026-12-13 · Publicación · Preparación de `pypex-engine` 0.5.0 para PyPI
+
+- **Objetivo:** el autor pidió publicar («publicalo»). Eligió versión 0.5.0 y
+  un README propio para PyPI (el repositorio no tiene remoto público).
+- **Archivos:** `PYPI.md` (nuevo: qué es, instalación, `pypex new`/`run`, un
+  ejemplo, qué incluye y licencia, sin enlaces al repositorio);
+  `pyproject.toml` (`version = "0.5.0"`, `readme = "PYPI.md"`, `keywords`,
+  `classifiers`: Beta, Linux, Python 3.12, sin clasificadores de licencia por
+  PEP 639); `src/pypex/__init__.py` (`__version__ = "0.5.0"`); `REUSE.toml`;
+  `docs/compatibilidad.md`.
+- **Comandos y resultados:**
+  - el ejemplo de `PYPI.md` con `pypex run --headless --frames 30
+    --screenshot` → código 0; captura revisada (texto y cuadrado).
+  - `python -m build -o dist` → `pypex_engine-0.5.0-py3-none-any.whl`
+    (383 438 bytes) y `pypex_engine-0.5.0.tar.gz` (369 754 bytes).
+  - `twine check --strict dist/*` → PASSED los dos.
+  - instalación limpia del wheel y del sdist en un entorno nuevo →
+    `pypex version` → `PyPex 0.5.0 · pygame-ce 2.5.8 · SDL 2.32.10 ·
+    Python 3.12.3 · linux`.
+  - `reuse lint` conforme; `pytest` → 286 aprobadas.
+- **Incidente evitado:** el primer borrador de `PYPI.md` decía «probada con
+  Python 3.10 a 3.12»; solo hay evidencia de 3.12, corregido.
+- **Pendiente:** la subida con `twine upload`, que necesita el token de PyPI
+  del autor (no hay credenciales en el equipo).

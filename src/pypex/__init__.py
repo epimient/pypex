@@ -25,4 +25,4 @@ from .rect import Rect  # noqa: E402
 
 __all__ = ["Rect", "audio", "graphics", "keyboard", "mouse", "quit", "run", "scene", "tilemap"]
 
-__version__ = "0.0.0"
+__version__ = "0.5.0"

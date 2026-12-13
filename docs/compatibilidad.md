@@ -11,7 +11,7 @@ queda como pendiente explícito.
 | Sistema operativo | Linux · Ubuntu 24.04 · kernel `7.0.0-44-generic` · `x86_64` |
 | Python | 3.12.3 |
 | Pygame | `pygame-ce 2.5.8` (SDL 2.32.10), wheel `cp312 manylinux_x86_64` |
-| Paquete | `pypex 0.0.0` instalado en modo editable y wheel |
+| Paquete | `pypex-engine 0.5.0` instalado en modo editable, wheel y sdist |
 | Fecha de la evidencia | 12 de diciembre de 2026 |
 
 Dependencia declarada: `pygame-ce>=2.5.8,<2.6` y `requires-python>=3.10`
