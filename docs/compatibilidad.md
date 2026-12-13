@@ -58,7 +58,7 @@ python -m pytest
 | Audio (0.2): carga, reproducción y modo silencioso | Verificado por pruebas con `SDL_AUDIODRIVER=dummy`; escucha real pendiente | Pendiente |
 | Ratón (0.3): clics, botones y posición | Verificado por pruebas y con eventos publicados en la cola real de la ventana (`DISPLAY=:1`); ratón físico pendiente | Pendiente |
 | Brinco (0.2): tres niveles, pantallas y reglas | Verificado por pruebas, bot con `dt` 1/60–0,1 y capturas revisadas por el agente; juego con teclado real pendiente | Pendiente |
-| Fortín (0.3): dos mapas, pantallas, ratón y reglas | Verificado por pruebas, bot con `dt` 1/60–0,1 y capturas revisadas por el agente; **jugado por el usuario en Linux** el 12 de diciembre de 2026, sin fallos comunicados | Pendiente |
+| Fortín (0.3): dos mapas, pantallas, ratón y reglas | Verificado por pruebas, bot con `dt` 1/60–0,1 y capturas revisadas por el agente; **jugado por el usuario en Linux** el 12 de diciembre de 2026, con ratón real y sonido comprobado, sin fallos | Pendiente |
 | Tutoriales (Invasores, Brinco y Fortín): cada paso arranca | Verificado por pruebas y en carpeta limpia | Pendiente |
 
 ```bash

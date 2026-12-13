@@ -1283,3 +1283,12 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   `docs/plan-0.3.md` (P03-08 y pendientes de 0.3).
 - **Pendientes:** Windows (P01-05); que una persona siga el tutorial de
   Fortín; licencia (P00-07).
+
+## 2026-12-12 · P03-08 · Sonido de Fortín comprobado en Linux
+
+- **Objetivo:** completar la entrada anterior, que dejaba el sonido sin
+  confirmar.
+- **Evidencia:** el usuario informa: «comprobado el sonido suena bien».
+- **Archivos modificados:** `docs/compatibilidad.md` (fila de Fortín).
+- **Pendientes:** Windows (P01-05); que una persona siga el tutorial de
+  Fortín; licencia (P00-07).
