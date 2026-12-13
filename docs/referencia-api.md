@@ -7,8 +7,8 @@ exacto (orden del fotograma, errores, casos límite) está en el
 [contrato de la API](contrato-api.md).
 
 **Novedades de 0.3** (en desarrollo): ratón (`px.mouse`, `mousepressed`,
-`mousereleased`), las formas `circle` y `line`, y la búsqueda de caminos
-(`level.find_path`).
+`mousereleased`), las formas `circle` y `line`, la búsqueda de caminos
+(`level.find_path`) y las partículas (`new_particle_system`).
 
 **Novedades de 0.2** (probadas en Linux): sonido (`px.audio`),
 mapas de mosaicos (`px.tilemap`, con `move` para chocar con el escenario),
@@ -180,7 +180,7 @@ px.graphics.line(200, 150, 260, 120)
 | Función | Qué hace |
 | --- | --- |
 | `new_sprite(path)` | Carga una imagen (PNG, JPG…) y devuelve un sprite con `.width`, `.height` y `.path`. |
-| `draw(sprite, x, y)` | Dibuja el sprite con su esquina superior izquierda en `(x, y)`. Respeta la transparencia. Admite además `quad=` y `flip_x=` (ver [Animaciones](#animaciones)). |
+| `draw(sprite, x, y)` | Dibuja el sprite con su esquina superior izquierda en `(x, y)`; sin `x` ni `y`, en `(0, 0)`. Respeta la transparencia. También dibuja partículas (ver [Partículas](#partículas)). Admite además `quad=` y `flip_x=` (ver [Animaciones](#animaciones)). |
 
 ```python
 def load():
@@ -220,6 +220,46 @@ def draw():
 ```
 
 `int(tiempo * fps) % n` es toda la cuenta de una animación que se repite.
+
+### Partículas
+
+Desde 0.3. Un **sistema de partículas** es un efecto: explosión, polvo,
+chispas. Se crea una vez en `load()` con su aspecto, y después se lanza tantas
+veces como haga falta:
+
+```python
+def load():
+    global boom
+    boom = px.graphics.new_particle_system(
+        colors=[(1, 0.55, 0.1), (1, 0.85, 0.25)],   # naranja y amarillo
+        speed=(60, 200),      # píxeles por segundo
+        life=(0.4, 0.7),      # segundos
+        size=(2, 5),          # lado de cada cuadrado
+    )
+
+def explode(x, y):
+    boom.emit(30, x, y)       # 30 partículas desde (x, y)
+
+def update(dt):
+    boom.update(dt)
+
+def draw():
+    px.graphics.draw(boom)
+```
+
+| Ajuste | Qué controla |
+| --- | --- |
+| `colors` | Colores posibles; cada partícula toma uno. |
+| `life` | Cuánto dura cada una, en segundos. Se desvanece hasta desaparecer. |
+| `speed` | Lo rápido que sale, en píxeles por segundo. |
+| `direction` | Hacia dónde, en grados: 0 derecha, 90 abajo, 180 izquierda, 270 arriba. Por defecto, en todas direcciones. |
+| `size` | Tamaño en píxeles. |
+| `gravity` | Si caen (positivo) o suben (negativo). |
+| `limit` | Máximo de partículas vivas (1000). |
+
+Cada ajuste admite un número o un par `(mínimo, máximo)`. `count()` dice
+cuántas quedan vivas y `clear()` las quita todas. Para efectos distintos, crea
+un sistema para cada uno.
 
 ### Texto
 

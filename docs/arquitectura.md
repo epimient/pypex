@@ -13,6 +13,7 @@ El motor es pequeño y el juego manda. PyPex abre la ventana, mueve el bucle y o
 | `pypex.core` | `run()` y `quit()`: busca las funciones del juego, abre la ventana, repite el fotograma y cierra Pygame siempre. | Conocer reglas del juego. |
 | `pypex.graphics` | Colores, formas, sprites, fuentes y texto sobre la ventana. Resuelve rutas desde la carpeta del juego. | Presentar el fotograma ni abrir la ventana. |
 | `pypex.audio` | Carga y reproducción de sonidos; modo silencioso sin salida de audio (D-023, desde 0.2). | Fallar si no hay tarjeta de sonido. |
+| `pypex.particles` | Sistemas de partículas: emitir, mover, desvanecer; se dibujan con `px.graphics.draw` (D-034, desde 0.3). | Choques o física de partículas. |
 | `pypex.tilemap` | Mapas de mosaicos como texto: consulta, cambio y dibujo de lo visible (D-025, desde 0.2). | Decidir qué es sólido o qué significa cada carácter. |
 | `pypex.mouse` | Posición del puntero, botones sostenidos y avisos `mousepressed` / `mousereleased` (D-032, desde 0.3). | Leer la cola de eventos por su cuenta. |
 | `pypex.keyboard` | Teclas sostenidas (`is_down`) y nombres de tecla para `keypressed` / `keyreleased`. | Leer la cola de eventos por su cuenta. |

@@ -2,7 +2,7 @@
 
 **Estado:** iniciado el 12 de diciembre de 2026. El usuario aprobó el plan,
 Fortín como tercer juego (D-030) y dejar la física fuera (D-031). P03-03
-y P03-04 cerradas en Linux.
+a P03-05 cerradas en Linux.
 
 **Antes de empezar a programar** conviene cerrar la verificación en Windows de
 0.1 y 0.2 (P01-05): cada versión que se añade encima encarece descubrir un
@@ -79,4 +79,5 @@ mapas, rotación de imágenes (Fortín no la necesita) y herramientas de 0.4.
 | P03-03 | Cerrada en Linux; Windows y ratón físico pendientes | `src/pypex/mouse.py`, `circle` y `line` en `px.graphics` (D-032); `tests/test_mouse.py` (10 pruebas); eventos de ratón publicados en la cola real de una ventana con `DISPLAY=:1` llegan al juego con la numeración de LÖVE. |
 | P03-04 | Cerrada en Linux; Windows pendiente | `TileMap.find_path` (D-033); `tests/test_pathfinding.py` (7 pruebas): camino más corto, desempate fijo, salida sólida, meta sólida, errores y rendimiento. Peor caso medido: laberinto de 30×20 con un camino de 281 casillas, ≈ 0,4 ms por búsqueda. |
 | P03-07 | Cerrada: sin física en 0.3 (D-031) | Aprobación del usuario. |
-| P03-05, P03-06, P03-08 y P03-09 | Pendientes | Siguiente: P03-05, partículas. Para P03-08: si muchos enemigos recalculan a la vez, vigilar el tiempo total por fotograma. Windows (P01-05) sigue sin hacer. |
+| P03-05 | Cerrada en Linux; Windows pendiente | `src/pypex/particles.py` y `px.graphics.new_particle_system` (D-034); `tests/test_particles.py` (16 pruebas). Medido: 2000 partículas en 640×480 cuestan ≈ 3,2 ms por fotograma (mover y dibujar). Captura de una explosión revisada. |
+| P03-06, P03-08 y P03-09 | Pendientes | Siguiente: P03-06, ayudas de interfaz. Para P03-08: si muchos enemigos recalculan a la vez, vigilar el tiempo total por fotograma. Windows (P01-05) sigue sin hacer. |

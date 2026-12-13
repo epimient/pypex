@@ -1141,3 +1141,27 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   el paso (`None`), que es lo que el juego deberá rechazar.
 - **Pendientes:** Windows; en P03-08, medir el tiempo cuando muchos enemigos
   recalculan a la vez; siguiente tarea P03-05 (partículas).
+
+## 2026-12-12 · P03-05 · Partículas (D-034)
+
+- **Objetivo:** explosiones, polvo y chispas para Fortín (sección 9 del
+  diseño), sin bajar de 60 FPS con muchas partículas.
+- **Archivos creados:** `src/pypex/particles.py` (`ParticleSystem`),
+  `tests/test_particles.py` (16 pruebas).
+- **Archivos modificados:** `src/pypex/graphics.py`
+  (`new_particle_system`; `draw` acepta un sistema de partículas y `x`, `y`
+  valen 0 por defecto), `docs/decisiones/README.md` (D-034),
+  `docs/contrato-api.md`, `docs/referencia-api.md`, `docs/arquitectura.md`,
+  `docs/plan-0.3.md`.
+- **API pública nueva:** `px.graphics.new_particle_system`, con `emit`,
+  `update`, `count` y `clear`; `px.graphics.draw(system, x=0, y=0)`. El
+  cambio de `draw` es compatible: solo añade valores por defecto.
+- **Rendimiento:** dibujar cada partícula semitransparente en una capa nueva
+  sería lento; cada sistema guarda los cuadrados ya preparados por tamaño,
+  color y uno de 16 niveles de transparencia, y los reutiliza.
+- **Comandos y resultados:** `.venv/bin/python -m pytest` → 186 aprobadas.
+  2000 partículas en una ventana de 640×480 sin pantalla: ≈ 3,2 ms por
+  fotograma (`update` + `draw`, media de 60). La prueba exige menos de 8 ms.
+  Captura de una explosión y de una nube de polvo revisada a ojo.
+- **Pendientes:** Windows; medir en el juego real con pantalla; siguiente
+  tarea P03-06 (ayudas de interfaz).

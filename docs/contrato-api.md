@@ -97,7 +97,7 @@ Solo funciona mientras `px.run()` está en marcha; fuera produce `RuntimeError` 
 
 Las tres formas usan el color actual con su transparencia y se desplazan con `translate`.
 | `new_sprite(path)` | Carga una imagen relativa a la carpeta del juego y devuelve un `Sprite` con `width`, `height` y `path`. Equivale a `love.graphics.newImage`. Archivo ausente → `FileNotFoundError` con la ruta pedida y la carpeta del juego. |
-| `draw(sprite, x, y, *, quad=None, flip_x=False)` | Dibuja el sprite con su esquina superior izquierda en `(x, y)`, respetando la transparencia. Exige un `Sprite`. Desde 0.2 (D-027): con `quad` dibuja solo ese recorte; un recorte que se sale de la imagen → `ValueError`, otro tipo → `TypeError`. Con `flip_x=True` lo dibuja volteado en horizontal ocupando el mismo rectángulo. |
+| `draw(sprite, x=0, y=0, *, quad=None, flip_x=False)` | Desde 0.3, `x` e `y` valen 0 por defecto y también acepta un sistema de partículas (D-034); con partículas, `quad` o `flip_x` → `TypeError`. Dibuja el sprite con su esquina superior izquierda en `(x, y)`, respetando la transparencia. Exige un `Sprite`. Desde 0.2 (D-027): con `quad` dibuja solo ese recorte; un recorte que se sale de la imagen → `ValueError`, otro tipo → `TypeError`. Con `flip_x=True` lo dibuja volteado en horizontal ocupando el mismo rectángulo. |
 | `new_quad(x, y, width, height)` | Desde 0.2 (D-027). Recorte de una imagen (`Quad` con `x`, `y`, `width`, `height`). Enteros (`TypeError` si no); `x`, `y` no negativos y tamaño positivo (`ValueError`). Se comprueba contra la imagen al dibujar. |
 | `new_font(path=None, size=16)` | Carga una fuente TrueType o, sin ruta, la incluida en Pygame. `size` entero positivo. |
 | `set_font(font)` | Fuente que usará `print`. Exige un `Font`. |
@@ -155,6 +155,31 @@ Un mismo `Source` suena una sola vez a la vez; para superponer el mismo efecto, 
 
 Columnas de izquierda a derecha y filas de arriba abajo, desde 0. Qué es sólido, peligroso o recogible lo decide el juego.
 
+## Partículas (desde 0.3, D-034)
+
+`px.graphics.new_particle_system(**ajustes)` devuelve un sistema. Ajustes, todos opcionales:
+
+| Ajuste | Por defecto | Contrato |
+| --- | --- | --- |
+| `colors` | `[(1, 1, 1)]` | Lista no vacía de `(r, g, b)` o `(r, g, b, a)` con canales de 0 a 1; cada partícula toma uno al azar. |
+| `life` | `(0.5, 1.0)` | Segundos; mayor que 0. |
+| `speed` | `(50, 100)` | Píxeles por segundo; 0 o más. |
+| `direction` | `(0, 360)` | Grados: 0 derecha, 90 abajo, 180 izquierda, 270 arriba. |
+| `size` | `(2, 4)` | Lado del cuadrado en píxeles; 1 o más. |
+| `gravity` | `0` | px/s² hacia abajo (negativo: hacia arriba). |
+| `limit` | `1000` | Máximo de partículas vivas; las que no caben al emitir no se crean. |
+
+Los rangos aceptan un número o un par `(mínimo, máximo)`; cada partícula toma un valor al azar dentro (módulo `random` de Python). Un par con el mínimo mayor que el máximo, o fuera de los límites, → `ValueError`; un tipo incorrecto → `TypeError`.
+
+| Método | Contrato |
+| --- | --- |
+| `system.emit(count, x, y)` | Lanza `count` partículas desde `(x, y)`. `count` negativo o no entero → `ValueError`. |
+| `system.update(dt)` | Suma la gravedad a la velocidad, mueve, envejece y quita las que superan su vida. |
+| `system.count()` | Partículas vivas. |
+| `system.clear()` | Las quita todas. |
+
+Se dibujan con `px.graphics.draw(system, x=0, y=0)`: `(x, y)` desplaza todo el sistema y la cámara se aplica como al resto. La opacidad baja de forma lineal con la edad, en 16 niveles. Un sistema puede crearse fuera de `run`; dibujarlo exige el juego en marcha.
+
 ## Colisión rectangular: `px.Rect`
 
 Sin cambios respecto a D-021: `Rect(x, y, width, height)` en píxeles, con `left`, `top`, `right`, `bottom`, `overlaps(other)`, `copy()` y `as_tuple()`. Solo colisionan rectángulos que comparten área positiva; tocarse por el borde no cuenta. Dimensiones negativas → `ValueError`; comparar con otro tipo → `TypeError`.
@@ -173,7 +198,7 @@ El motor no impone escenas ni entidades. Lo habitual es:
 3. `px.quit()` en `load` cierra sin fotogramas; cerrar la ventana no ejecuta `update`.
 4. Un error del juego se propaga, cierra Pygame y deja `px.graphics` inutilizable hasta el siguiente `run`.
 5. `is_down` refleja las teclas sostenidas; `keypressed` y `keyreleased` reciben nombres legibles (`tests/test_keyboard.py`). Ratón, orden de los avisos, foco y formas `circle` y `line` (`tests/test_mouse.py`).
-6. Dibujo, colores, sprites, transparencia, fuentes y errores de recursos (`tests/test_graphics.py`); sonido, volumen, bucle y modo silencioso (`tests/test_audio.py`); mapas de mosaicos y niveles de Brinco (`tests/test_tilemap.py`); choques con el escenario y física de Brinco con distintos `dt` (`tests/test_tile_collision.py`); búsqueda de caminos, desempate fijo y rendimiento (`tests/test_pathfinding.py`).
+6. Dibujo, colores, sprites, transparencia, fuentes y errores de recursos (`tests/test_graphics.py`); sonido, volumen, bucle y modo silencioso (`tests/test_audio.py`); mapas de mosaicos y niveles de Brinco (`tests/test_tilemap.py`); choques con el escenario y física de Brinco con distintos `dt` (`tests/test_tile_collision.py`); búsqueda de caminos, desempate fijo y rendimiento (`tests/test_pathfinding.py`); partículas, ajustes, límites, cámara y rendimiento (`tests/test_particles.py`).
 7. El ejemplo mínimo, las reglas de Invasores y los pasos del tutorial (`tests/test_example.py`, `tests/test_invaders.py`, `tests/test_tutorial.py`).
 
 Las pruebas se ejecutan sin ventana real con `SDL_VIDEODRIVER=dummy`. La comprobación visual, la entrada física en Linux y toda la verificación de Windows siguen pendientes.

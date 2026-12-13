@@ -13,6 +13,8 @@ from pathlib import Path
 
 import pygame
 
+from .particles import ParticleSystem
+
 __all__ = [
     "Font",
     "Quad",
@@ -25,6 +27,7 @@ __all__ = [
     "get_width",
     "line",
     "new_font",
+    "new_particle_system",
     "new_quad",
     "new_sprite",
     "origin",
@@ -307,9 +310,9 @@ def new_quad(x: int, y: int, width: int, height: int) -> Quad:
 
 
 def draw(
-    sprite: Sprite,
-    x: float,
-    y: float,
+    drawable: Sprite | ParticleSystem,
+    x: float = 0,
+    y: float = 0,
     *,
     quad: Quad | None = None,
     flip_x: bool = False,
@@ -318,15 +321,38 @@ def draw(
 
     ``quad`` dibuja solo ese recorte (un fotograma). ``flip_x=True`` lo dibuja
     volteado en horizontal, en el mismo sitio: sirve para mirar a la izquierda.
+    También dibuja un sistema de partículas; ``(x, y)`` lo desplaza.
     """
+    if isinstance(drawable, ParticleSystem):
+        if quad is not None or flip_x:
+            raise TypeError("quad y flip_x solo sirven para sprites, no para partículas.")
+        canvas = _canvas()
+        drawable._render(canvas, lambda px_, py_: _px(px_ + x, py_ + y))
+        return
+    sprite = drawable
     if not isinstance(sprite, Sprite):
         raise TypeError(
-            f"draw espera un Sprite creado con new_sprite, recibió "
-            f"{type(sprite).__name__}."
+            f"draw espera un Sprite creado con new_sprite o un sistema de partículas, "
+            f"recibió {type(sprite).__name__}."
         )
     if quad is not None and not isinstance(quad, Quad):
         raise TypeError(f"quad debe crearse con new_quad, no ser {type(quad).__name__}.")
     _canvas().blit(sprite._image(quad, bool(flip_x)), _px(x, y))
+
+
+def new_particle_system(**settings) -> ParticleSystem:
+    """Sistema de partículas (``love.graphics.newParticleSystem``), más sencillo.
+
+    Ajustes, todos opcionales; los rangos aceptan un número o ``(mín, máx)``:
+
+    - ``colors``: lista de colores ``(r, g, b)`` o ``(r, g, b, a)``; cada
+      partícula toma uno al azar.
+    - ``life``: segundos que dura cada partícula. ``speed``: píxeles por
+      segundo. ``direction``: grados (0 derecha, 90 abajo). ``size``: lado en
+      píxeles. ``gravity``: px/s² hacia abajo. ``limit``: máximo de
+      partículas vivas.
+    """
+    return ParticleSystem(**settings)
 
 
 def print(text: object, x: float, y: float) -> None:  # noqa: A001 - como love.graphics.print
