@@ -1083,3 +1083,39 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Comandos:** sin cambios de código; no se ejecutaron pruebas nuevas.
 - **Pendientes:** aprobación del usuario (A-009, A-010); se recomienda
   cerrar Windows (P01-05) antes de P03-03.
+
+## 2026-12-12 · Aprobación de 0.3 y P03-03 · Ratón y formas (D-030 a D-032)
+
+- **Aprobación:** el usuario respondió «procedamos» a la pregunta de aprobar
+  Fortín y dejar la física fuera de 0.3. Registrado como D-030 (Fortín) y
+  D-031 (sin física; cierra P03-07); A-009 y A-010 resueltas. P03-01 y P03-02
+  cerradas.
+- **Objetivo de P03-03:** saber dónde está el puntero, reaccionar a clics y
+  dibujar círculos y líneas, como pide la sección 10 del diseño.
+- **Archivos creados:** `src/pypex/mouse.py`, `tests/test_mouse.py` (10
+  pruebas).
+- **Archivos modificados:** `src/pypex/core.py` (funciones `mousepressed` y
+  `mousereleased`; los eventos se recorren una sola vez y los avisos de
+  teclado y ratón salen en su orden), `src/pypex/keyboard.py` (`_process`
+  pasa a `_handle`, por evento; mismo comportamiento), `src/pypex/graphics.py`
+  (`circle`, `line` y una función común para la transparencia de las formas),
+  `src/pypex/__init__.py`, `docs/decisiones/README.md`,
+  `docs/contrato-api.md`, `docs/referencia-api.md`, `docs/arquitectura.md`,
+  `docs/plan-0.3.md`, `docs/diseno-defensa.md`, `docs/compatibilidad.md`,
+  `PLAN_MAESTRO_PYPEX.md`, `README.md`.
+- **API pública nueva:** `px.mouse.get_position`, `get_x`, `get_y`,
+  `is_down`; funciones del juego `mousepressed(x, y, button)` y
+  `mousereleased(x, y, button)`; `px.graphics.circle` y `px.graphics.line`.
+  Botones con la numeración de LÖVE (Pygame usa 2 para el central y 3 para el
+  derecho; se traducen).
+- **Incidentes:** dos pruebas mías estaban mal: esperaban la lista de
+  posiciones un fotograma tarde, y buscaban el borde del círculo en
+  `x + radio` cuando Pygame lo pinta en `x + radio − 1` (comprobado con una
+  superficie aparte).
+- **Comandos y resultados:** `.venv/bin/python -m pytest` → 163 aprobadas.
+  Con ventana real (`DISPLAY=:1`), eventos de ratón publicados en la cola de
+  Pygame: `mousepressed(100, 120, 2)` para el botón derecho, `is_down(2)`
+  verdadero mientras se mantiene, `mousereleased` al soltar; captura con un
+  círculo semitransparente y una línea que siguen al puntero, revisada a ojo.
+- **Pendientes:** probar con un ratón físico; Windows; siguiente tarea P03-04
+  (búsqueda de caminos).

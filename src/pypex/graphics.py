@@ -17,11 +17,13 @@ __all__ = [
     "Font",
     "Quad",
     "Sprite",
+    "circle",
     "clear",
     "draw",
     "get_height",
     "get_surface",
     "get_width",
+    "line",
     "new_font",
     "new_quad",
     "new_sprite",
@@ -234,19 +236,56 @@ def clear(r: float = 0.0, g: float = 0.0, b: float = 0.0) -> None:
     _canvas().fill(_rgba(r, g, b, 1.0))
 
 
-def rectangle(mode: str, x: float, y: float, width: float, height: float) -> None:
-    """Rectángulo relleno (``"fill"``) o solo su contorno (``"line"``)."""
+def _check_mode(mode: str) -> int:
+    """Grosor de Pygame para un modo: 0 rellena, 1 solo contorno."""
     if mode not in ("fill", "line"):
         raise ValueError(f"Modo desconocido: {mode!r}; usa 'fill' o 'line'.")
-    rect = pygame.Rect(_px(x, y), (round(width), round(height)))
-    border = 0 if mode == "fill" else 1
+    return 0 if mode == "fill" else 1
+
+
+def _shape(bounds: pygame.Rect, paint) -> None:
+    """Dibuja una forma con ``paint(superficie, dx, dy)``.
+
+    Con color opaco pinta directamente. Con color semitransparente pinta en una
+    capa del tamaño de ``bounds`` y la mezcla con lo de debajo.
+    """
     if _color[3] == 255:
-        pygame.draw.rect(_canvas(), _color, rect, border)
+        paint(_canvas(), 0, 0)
         return
-    # Color semitransparente: se dibuja aparte y se mezcla con lo de debajo.
-    layer = pygame.Surface(rect.size, pygame.SRCALPHA)
-    pygame.draw.rect(layer, _color, layer.get_rect(), border)
-    _canvas().blit(layer, rect.topleft)
+    if bounds.width <= 0 or bounds.height <= 0:
+        return
+    layer = pygame.Surface(bounds.size, pygame.SRCALPHA)
+    paint(layer, -bounds.x, -bounds.y)
+    _canvas().blit(layer, bounds.topleft)
+
+
+def rectangle(mode: str, x: float, y: float, width: float, height: float) -> None:
+    """Rectángulo relleno (``"fill"``) o solo su contorno (``"line"``)."""
+    border = _check_mode(mode)
+    rect = pygame.Rect(_px(x, y), (round(width), round(height)))
+    _shape(rect, lambda surface, dx, dy: pygame.draw.rect(surface, _color, rect.move(dx, dy), border))
+
+
+def circle(mode: str, x: float, y: float, radius: float) -> None:
+    """Círculo relleno (``"fill"``) o su contorno (``"line"``) con centro en ``(x, y)``."""
+    border = _check_mode(mode)
+    if isinstance(radius, bool) or not isinstance(radius, (int, float)):
+        raise TypeError(f"radius debe ser un número, no {type(radius).__name__}.")
+    if radius <= 0:
+        raise ValueError(f"radius debe ser positivo; se recibió {radius}.")
+    cx, cy = _px(x, y)
+    r = round(radius)
+    bounds = pygame.Rect(cx - r, cy - r, 2 * r + 1, 2 * r + 1)
+    _shape(bounds, lambda surface, dx, dy: pygame.draw.circle(surface, _color, (cx + dx, cy + dy), r, border))
+
+
+def line(x1: float, y1: float, x2: float, y2: float) -> None:
+    """Línea de un píxel de grosor de ``(x1, y1)`` a ``(x2, y2)``."""
+    start, end = _px(x1, y1), _px(x2, y2)
+    left, top = min(start[0], end[0]), min(start[1], end[1])
+    bounds = pygame.Rect(left, top, abs(end[0] - start[0]) + 1, abs(end[1] - start[1]) + 1)
+    _shape(bounds, lambda surface, dx, dy: pygame.draw.line(
+        surface, _color, (start[0] + dx, start[1] + dy), (end[0] + dx, end[1] + dy)))
 
 
 def new_quad(x: int, y: int, width: int, height: int) -> Quad:

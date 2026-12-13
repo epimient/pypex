@@ -1,7 +1,8 @@
 # Fortín — diseño del tercer juego de referencia (0.3)
 
-**Estado:** propuesto el 12 de diciembre de 2026 (P03-02). Espera la
-aprobación del usuario (A-009). Las cifras se pueden ajustar al implementar si
+**Estado:** aprobado por el usuario el 12 de diciembre de 2026 (D-030); la
+física queda fuera de 0.3 (D-031), así que el Rebotador de la sección 10 no se
+hará. Las cifras se pueden ajustar al implementar si
 una prueba de juego lo justifica; cada cambio se registra en
 `docs/bitacora.md`.
 

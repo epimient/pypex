@@ -48,10 +48,10 @@ está usando el Python del sistema y no el del entorno.
 6. [Contrato de la API](docs/contrato-api.md): comportamiento exacto de 0.1 y 0.2, con la versión de cada función.
 7. [Plan de trabajo 0.0 y 0.1](docs/plan-0.0-0.1.md): tareas, dependencias y criterios de aceptación.
 8. [Plan de trabajo 0.2](docs/plan-0.2.md): audio, mosaicos, cámara, animaciones, colisiones y segundo juego.
-9. [Plan de trabajo 0.3](docs/plan-0.3.md): ratón, caminos, partículas e interfaz (propuesto).
+9. [Plan de trabajo 0.3](docs/plan-0.3.md): ratón, caminos, partículas e interfaz (en marcha).
 10. [Diseño de Invasores de PyPex](docs/diseno-space-invaders.md): reglas y recursos del juego de referencia 0.1.
 11. [Diseño de Brinco](docs/diseno-plataformas.md): el juego de plataformas que guía la versión 0.2.
-12. [Diseño de Fortín](docs/diseno-defensa.md): el juego de defensa de torres propuesto para 0.3.
+12. [Diseño de Fortín](docs/diseno-defensa.md): el juego de defensa de torres de 0.3.
 13. [Ejecutar Invasores de PyPex](games/invaders/README.md): controles y estructura del ejemplo completo.
 14. [Jugar a Brinco](games/platformer/README.md): controles, reglas y estructura del juego de plataformas de 0.2.
 15. [Decisiones de arquitectura](docs/decisiones/README.md): acuerdos y asuntos pendientes.

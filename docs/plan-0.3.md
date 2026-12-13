@@ -1,8 +1,8 @@
 # Plan de trabajo para PyPex 0.3 — Sistemas avanzados
 
-**Estado:** propuesto el 12 de diciembre de 2026 (P03-01). El tercer juego,
-Fortín, está diseñado en [`diseno-defensa.md`](diseno-defensa.md) y espera la
-aprobación del usuario (A-009). No se ha escrito código de 0.3.
+**Estado:** iniciado el 12 de diciembre de 2026. El usuario aprobó el plan,
+Fortín como tercer juego (D-030) y dejar la física fuera (D-031). P03-03
+cerrada en Linux.
 
 **Antes de empezar a programar** conviene cerrar la verificación en Windows de
 0.1 y 0.2 (P01-05): cada versión que se añade encima encarece descubrir un
@@ -74,6 +74,8 @@ mapas, rotación de imágenes (Fortín no la necesita) y herramientas de 0.4.
 
 | ID | Estado | Evidencia |
 | --- | --- | --- |
-| P03-01 | Escrito; revisión del usuario pendiente | Este documento. |
-| P03-02 | Diseño escrito; aprobación del usuario pendiente (A-009) | [`diseno-defensa.md`](diseno-defensa.md) |
-| P03-03 a P03-09 | Pendientes | Se empieza tras aprobar el diseño; se recomienda cerrar antes Windows (P01-05). |
+| P03-01 | Cerrada: aprobada por el usuario | Este documento. |
+| P03-02 | Cerrada: aprobada por el usuario (D-030) | [`diseno-defensa.md`](diseno-defensa.md) |
+| P03-03 | Cerrada en Linux; Windows y ratón físico pendientes | `src/pypex/mouse.py`, `circle` y `line` en `px.graphics` (D-032); `tests/test_mouse.py` (10 pruebas); eventos de ratón publicados en la cola real de una ventana con `DISPLAY=:1` llegan al juego con la numeración de LÖVE. |
+| P03-07 | Cerrada: sin física en 0.3 (D-031) | Aprobación del usuario. |
+| P03-04 a P03-06, P03-08 y P03-09 | Pendientes | Siguiente: P03-04, búsqueda de caminos. Windows (P01-05) sigue sin hacer. |

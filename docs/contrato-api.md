@@ -50,8 +50,10 @@ Todas son opcionales. `px.run()` las busca por nombre.
 | `draw()` | Cada fotograma, después de `update`, con la pantalla ya limpia. |
 | `keypressed(key)` | Al pulsar una tecla; `key` es su nombre (`"space"`, `"a"`, `"return"`, `"f1"`). |
 | `keyreleased(key)` | Al soltarla. |
+| `mousepressed(x, y, button)` | Desde 0.3 (D-032). Al pulsar un botón del ratón; `(x, y)` en píxeles de la ventana y `button` como en `px.mouse`. |
+| `mousereleased(x, y, button)` | Desde 0.3. Al soltarlo. Una suelta sin pulsación previa en la ventana no se avisa. |
 
-Orden de un fotograma: eventos → `keypressed` / `keyreleased` → `update(dt)` → limpieza con el color de fondo → `draw()` → presentación. El juego nunca presenta el fotograma ni lee la cola de eventos.
+Orden de un fotograma: eventos → avisos de teclado y ratón en el orden en que llegaron → `update(dt)` → limpieza con el color de fondo → `draw()` → presentación. El juego nunca presenta el fotograma ni lee la cola de eventos.
 
 ## `px.run` y `px.quit`
 
@@ -68,7 +70,17 @@ Orden de un fotograma: eventos → `keypressed` / `keyreleased` → `update(dt)`
 | --- | --- |
 | `px.keyboard.is_down(*keys)` | `True` si alguna de las teclas nombradas está pulsada. Acepta varias para dar controles alternativos: `is_down("left", "a")`. Sin teclas produce `TypeError`; un nombre desconocido, `ValueError`. |
 
-Nombres válidos: letras, dígitos, `f1`–`f12`, flechas (`left`, `right`, `up`, `down`), `space`, `return` (o `enter`), `escape` (o `esc`), `tab`, `backspace`, modificadores (`shift`, `ctrl`, `alt` y sus variantes `l`/`r`) y signos de puntuación comunes. `keypressed` recibe el nombre principal (`"return"`, `"escape"`, `"shift"`). Si la ventana pierde el foco, el motor suelta todas las teclas y llama a `keyreleased` por cada una, para que ninguna quede pulsada. Para pulsaciones únicas, como disparar una vez o empezar la partida, se usa `keypressed`; para movimiento continuo, `is_down`. Ratón y mando quedan para una fase posterior.
+Nombres válidos: letras, dígitos, `f1`–`f12`, flechas (`left`, `right`, `up`, `down`), `space`, `return` (o `enter`), `escape` (o `esc`), `tab`, `backspace`, modificadores (`shift`, `ctrl`, `alt` y sus variantes `l`/`r`) y signos de puntuación comunes. `keypressed` recibe el nombre principal (`"return"`, `"escape"`, `"shift"`). Si la ventana pierde el foco, el motor suelta todas las teclas y llama a `keyreleased` por cada una, para que ninguna quede pulsada. Para pulsaciones únicas, como disparar una vez o empezar la partida, se usa `keypressed`; para movimiento continuo, `is_down`. El mando queda para una fase posterior.
+
+## `px.mouse` (desde 0.3, D-032)
+
+| Miembro | Contrato |
+| --- | --- |
+| `get_position()` | `(x, y)` del puntero en píxeles de la ventana, enteros. Al abrir la ventana, donde esté el puntero; después, según los eventos. Sin cámara: para coordenadas del mundo, sumar el desplazamiento de la cámara. |
+| `get_x()`, `get_y()` | Cada coordenada por separado. |
+| `is_down(*buttons)` | `True` si alguno está pulsado. Sin argumentos o con un valor que no es entero → `TypeError`; un entero fuera de 1–5 → `ValueError`. |
+
+Botones como en LÖVE: 1 izquierdo, 2 derecho, 3 central, 4 y 5 laterales. La rueda no es un botón y no genera avisos. Si la ventana pierde el foco, el motor suelta los botones pulsados y llama a `mousereleased` por cada uno, como con el teclado. Al terminar `run`, la posición vuelve a `(0, 0)` y no hay botones pulsados.
 
 ## `px.graphics`
 
@@ -80,6 +92,10 @@ Solo funciona mientras `px.run()` está en marcha; fuera produce `RuntimeError` 
 | `set_background_color(r, g, b)` | Color con el que el motor limpia la pantalla cada fotograma; negro por defecto. |
 | `clear(r=0, g=0, b=0)` | Rellena la pantalla en ese momento. |
 | `rectangle(mode, x, y, width, height)` | `mode` es `"fill"` o `"line"`; otro valor → `ValueError`. |
+| `circle(mode, x, y, radius)` | Desde 0.3 (D-032). Centro en `(x, y)`; `mode` como en `rectangle`. `radius` no numérico → `TypeError`; no positivo → `ValueError`. |
+| `line(x1, y1, x2, y2)` | Desde 0.3. Línea de un píxel de grosor entre los dos puntos, ambos incluidos. |
+
+Las tres formas usan el color actual con su transparencia y se desplazan con `translate`.
 | `new_sprite(path)` | Carga una imagen relativa a la carpeta del juego y devuelve un `Sprite` con `width`, `height` y `path`. Equivale a `love.graphics.newImage`. Archivo ausente → `FileNotFoundError` con la ruta pedida y la carpeta del juego. |
 | `draw(sprite, x, y, *, quad=None, flip_x=False)` | Dibuja el sprite con su esquina superior izquierda en `(x, y)`, respetando la transparencia. Exige un `Sprite`. Desde 0.2 (D-027): con `quad` dibuja solo ese recorte; un recorte que se sale de la imagen → `ValueError`, otro tipo → `TypeError`. Con `flip_x=True` lo dibuja volteado en horizontal ocupando el mismo rectángulo. |
 | `new_quad(x, y, width, height)` | Desde 0.2 (D-027). Recorte de una imagen (`Quad` con `x`, `y`, `width`, `height`). Enteros (`TypeError` si no); `x`, `y` no negativos y tamaño positivo (`ValueError`). Se comprueba contra la imagen al dibujar. |
@@ -155,7 +171,7 @@ El motor no impone escenas ni entidades. Lo habitual es:
 2. Todas las funciones son opcionales y se encuentran por nombre en el archivo que llama, en un módulo, un diccionario o un objeto.
 3. `px.quit()` en `load` cierra sin fotogramas; cerrar la ventana no ejecuta `update`.
 4. Un error del juego se propaga, cierra Pygame y deja `px.graphics` inutilizable hasta el siguiente `run`.
-5. `is_down` refleja las teclas sostenidas; `keypressed` y `keyreleased` reciben nombres legibles (`tests/test_keyboard.py`).
+5. `is_down` refleja las teclas sostenidas; `keypressed` y `keyreleased` reciben nombres legibles (`tests/test_keyboard.py`). Ratón, orden de los avisos, foco y formas `circle` y `line` (`tests/test_mouse.py`).
 6. Dibujo, colores, sprites, transparencia, fuentes y errores de recursos (`tests/test_graphics.py`); sonido, volumen, bucle y modo silencioso (`tests/test_audio.py`); mapas de mosaicos y niveles de Brinco (`tests/test_tilemap.py`); choques con el escenario y física de Brinco con distintos `dt` (`tests/test_tile_collision.py`).
 7. El ejemplo mínimo, las reglas de Invasores y los pasos del tutorial (`tests/test_example.py`, `tests/test_invaders.py`, `tests/test_tutorial.py`).
 

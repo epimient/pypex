@@ -7,8 +7,6 @@ el motor la llama con el nombre de la tecla (``"space"``, ``"a"``, ``"f1"``).
 
 from __future__ import annotations
 
-from collections.abc import Sequence
-
 import pygame
 
 __all__ = ["is_down"]
@@ -104,23 +102,21 @@ def is_down(*keys: str) -> bool:
     return any(_code(key) in _down for key in keys)
 
 
-def _process(events: Sequence[pygame.event.Event]) -> list[tuple[str, str]]:
-    """Actualiza las teclas sostenidas y devuelve los avisos para el juego."""
-    notices: list[tuple[str, str]] = []
-    for event in events:
-        if event.type == pygame.KEYDOWN:
-            _down.add(event.key)
-            notices.append(("keypressed", name(event.key)))
-        elif event.type == pygame.KEYUP:
-            _down.discard(event.key)
-            notices.append(("keyreleased", name(event.key)))
-        elif event.type == pygame.WINDOWFOCUSLOST:
-            # Sin foco no llegan los KEYUP: se sueltan todas para que no se
-            # queden pegadas (la nave seguiría moviéndose sola).
-            for code in sorted(_down):
-                notices.append(("keyreleased", name(code)))
-            _down.clear()
-    return notices
+def _handle(event: pygame.event.Event) -> list[tuple[str, tuple[str]]]:
+    """Actualiza las teclas sostenidas con un evento y devuelve los avisos."""
+    if event.type == pygame.KEYDOWN:
+        _down.add(event.key)
+        return [("keypressed", (name(event.key),))]
+    if event.type == pygame.KEYUP:
+        _down.discard(event.key)
+        return [("keyreleased", (name(event.key),))]
+    if event.type == pygame.WINDOWFOCUSLOST:
+        # Sin foco no llegan los KEYUP: se sueltan todas para que no se
+        # queden pegadas (la nave seguiría moviéndose sola).
+        notices = [("keyreleased", (name(code),)) for code in sorted(_down)]
+        _down.clear()
+        return notices
+    return []
 
 
 def _reset() -> None:

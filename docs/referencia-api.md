@@ -6,7 +6,10 @@ y sigue con el [tutorial de Brinco](tutorial/brinco.md). El comportamiento
 exacto (orden del fotograma, errores, casos límite) está en el
 [contrato de la API](contrato-api.md).
 
-**Novedades de 0.2** (en desarrollo, probadas en Linux): sonido (`px.audio`),
+**Novedades de 0.3** (en desarrollo): ratón (`px.mouse`, `mousepressed`,
+`mousereleased`) y las formas `circle` y `line`.
+
+**Novedades de 0.2** (probadas en Linux): sonido (`px.audio`),
 mapas de mosaicos (`px.tilemap`, con `move` para chocar con el escenario),
 cámara (`px.graphics.translate`, `push`, `pop`, `origin`) y animaciones
 (`px.graphics.new_quad` y los argumentos `quad` y `flip_x` de `draw`). El resto
@@ -20,8 +23,9 @@ import pypex as px
 | --- | --- |
 | [`px.run`](#pxrun) | Abre la ventana y ejecuta el juego. |
 | [`px.quit`](#pxquit) | Cierra el juego. |
-| [Funciones del juego](#funciones-que-escribes-tú) | `load`, `update`, `draw`, `keypressed`, `keyreleased`. |
+| [Funciones del juego](#funciones-que-escribes-tú) | `load`, `update`, `draw`, `keypressed`, `keyreleased`, `mousepressed`, `mousereleased`. |
 | [`px.keyboard`](#pxkeyboard) | Teclado. |
+| [`px.mouse`](#pxmouse) | Ratón (desde 0.3). |
 | [`px.graphics`](#pxgraphics) | Dibujo, imágenes, fuentes y texto. |
 | [`px.audio`](#pxaudio) | Efectos de sonido y música. |
 | [`px.tilemap`](#pxtilemap) | Niveles hechos de casillas, escritos como texto. |
@@ -38,8 +42,10 @@ Defínelas en tu archivo con estos nombres; todas son opcionales.
 | `draw()` | Cada fotograma, después de `update`, con la pantalla ya limpia. |
 | `keypressed(key)` | Al pulsar una tecla. `key` es su nombre: `"space"`, `"a"`, `"escape"`… |
 | `keyreleased(key)` | Al soltarla. También se llama si la ventana pierde el foco. |
+| `mousepressed(x, y, button)` | Al pulsar un botón del ratón en `(x, y)`. `button`: 1 izquierdo, 2 derecho, 3 central. |
+| `mousereleased(x, y, button)` | Al soltarlo. |
 
-Orden de cada fotograma: teclas → `update(dt)` → limpiar pantalla → `draw()` →
+Orden de cada fotograma: teclas y ratón → `update(dt)` → limpiar pantalla → `draw()` →
 mostrar. El juego va a unos 60 fotogramas por segundo.
 
 ```python
@@ -97,6 +103,35 @@ if px.keyboard.is_down("left", "a"):
 `"leftbracket"`, `"rightbracket"`, `"grave"`. Un nombre desconocido produce
 un error que lo indica.
 
+## `px.mouse`
+
+Desde 0.3. Los botones se numeran como en LÖVE: **1 izquierdo, 2 derecho,
+3 central**.
+
+| Función | Qué hace |
+| --- | --- |
+| `get_position()` | Dónde está el puntero: `(x, y)` en píxeles de la ventana. |
+| `get_x()`, `get_y()` | Cada coordenada por separado. |
+| `is_down(*buttons)` | `True` si alguno de esos botones está pulsado. |
+
+Para reaccionar a **un clic**, usa `mousepressed`; para algo que dura
+**mientras se mantiene** el botón, `is_down`:
+
+```python
+def mousepressed(x, y, button):
+    if button == 1:
+        col, row = level.cell_at(x, y)        # casilla bajo el puntero
+        level.set(col, row, "T")
+
+def draw():
+    x, y = px.mouse.get_position()
+    px.graphics.set_color(1, 1, 1, 0.3)
+    px.graphics.circle("line", x, y, 96)       # alcance bajo el puntero
+```
+
+Si usas cámara, la posición es de la ventana: suma el desplazamiento de la
+cámara para saber qué hay debajo en el nivel (`x + camera_x`).
+
 ## `px.graphics`
 
 Solo funciona con el juego en marcha: carga recursos en `load()` y dibuja en
@@ -123,6 +158,20 @@ izquierda.
 
 ```python
 px.graphics.rectangle("line", 40, 40, 560, 400)
+```
+
+Desde 0.3 hay también círculos y líneas:
+
+| Función | Qué dibuja |
+| --- | --- |
+| `circle(mode, x, y, radius)` | Círculo relleno o su borde, con centro en `(x, y)`. |
+| `line(x1, y1, x2, y2)` | Línea de un píxel entre dos puntos. |
+
+```python
+px.graphics.set_color(0.2, 1, 0.4, 0.25)   # verde semitransparente
+px.graphics.circle("fill", 200, 150, 96)
+px.graphics.set_color(1, 1, 1)
+px.graphics.line(200, 150, 260, 120)
 ```
 
 ### Imágenes

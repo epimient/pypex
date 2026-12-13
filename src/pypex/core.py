@@ -7,9 +7,11 @@ El juego define funciones sueltas y llama a ``px.run()``::
     def draw(): ...           # cada fotograma, con la pantalla ya limpia
     def keypressed(key): ...  # al pulsar una tecla
     def keyreleased(key): ... # al soltarla
+    def mousepressed(x, y, button): ...   # al pulsar un botón del ratón
+    def mousereleased(x, y, button): ...  # al soltarlo
 
-Todas son opcionales. Orden de un fotograma: eventos y ``keypressed`` /
-``keyreleased``, ``update(dt)``, limpieza de pantalla, ``draw()`` y
+Todas son opcionales. Orden de un fotograma: eventos y avisos de teclado y
+ratón en el orden en que llegaron, ``update(dt)``, limpieza de pantalla, ``draw()`` y
 presentación. El motor es dueño de la ventana y del bucle.
 """
 
@@ -21,14 +23,14 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any
 
-from . import audio, graphics, keyboard
+from . import audio, graphics, keyboard, mouse
 from ._pygame import Media
 
 __all__ = ["FPS", "MAX_DT", "CALLBACKS", "clamp_dt", "quit", "run"]
 
 FPS = 60
 MAX_DT = 0.1
-CALLBACKS = ("load", "update", "draw", "keypressed", "keyreleased")
+CALLBACKS = ("load", "update", "draw", "keypressed", "keyreleased", "mousepressed", "mousereleased")
 
 _running = False
 _quit_requested = False
@@ -80,8 +82,9 @@ def run(
 ) -> None:
     """Abre la ventana y ejecuta el juego hasta que se cierre.
 
-    Por defecto busca ``load``, ``update``, ``draw``, ``keypressed`` y
-    ``keyreleased`` en el archivo que llama a ``run``. ``game`` permite
+    Por defecto busca ``load``, ``update``, ``draw``, ``keypressed``,
+    ``keyreleased``, ``mousepressed`` y ``mousereleased`` en el archivo que
+    llama a ``run``. ``game`` permite
     indicar otro módulo, diccionario u objeto con esas funciones. Las rutas de
     recursos se resuelven desde la carpeta de ese archivo, o desde ``root``.
     """
@@ -104,6 +107,7 @@ def run(
         graphics._open(media.open(), folder)
         audio._open(folder)
         keyboard._reset()
+        mouse._open()
         if "load" in callbacks:
             callbacks["load"]()
         _loop(media, callbacks)
@@ -112,6 +116,7 @@ def run(
         audio._close()
         graphics._close()
         keyboard._reset()
+        mouse._reset()
         media.close()
 
 
@@ -122,9 +127,11 @@ def _loop(media: Media, callbacks: dict[str, Callable[..., Any]]) -> None:
         events = media.poll_events()
         if media.window_closed(events):
             break
-        for name, key in keyboard._process(events):
-            if name in callbacks:
-                callbacks[name](key)
+        for event in events:
+            # Teclado y ratón, en el orden en que llegaron.
+            for name, args in keyboard._handle(event) + mouse._handle(event):
+                if name in callbacks:
+                    callbacks[name](*args)
         dt = clamp_dt(media.tick())
         if update is not None:
             update(dt)

@@ -14,6 +14,7 @@ El motor es pequeño y el juego manda. PyPex abre la ventana, mueve el bucle y o
 | `pypex.graphics` | Colores, formas, sprites, fuentes y texto sobre la ventana. Resuelve rutas desde la carpeta del juego. | Presentar el fotograma ni abrir la ventana. |
 | `pypex.audio` | Carga y reproducción de sonidos; modo silencioso sin salida de audio (D-023, desde 0.2). | Fallar si no hay tarjeta de sonido. |
 | `pypex.tilemap` | Mapas de mosaicos como texto: consulta, cambio y dibujo de lo visible (D-025, desde 0.2). | Decidir qué es sólido o qué significa cada carácter. |
+| `pypex.mouse` | Posición del puntero, botones sostenidos y avisos `mousepressed` / `mousereleased` (D-032, desde 0.3). | Leer la cola de eventos por su cuenta. |
 | `pypex.keyboard` | Teclas sostenidas (`is_down`) y nombres de tecla para `keypressed` / `keyreleased`. | Leer la cola de eventos por su cuenta. |
 | `pypex.rect` | `Rect` para colisión rectangular. | Depender de Pygame. |
 | `pypex._pygame` | Adaptador interno: inicializa Pygame, lee eventos, mide el tiempo, presenta y cierra. | Conocer el juego. |
@@ -25,6 +26,7 @@ flowchart LR
   Juego[Juego: load / update / draw] --> Run[px.run]
   Juego --> G[px.graphics]
   Juego --> K[px.keyboard]
+  Juego --> MO[px.mouse]
   Juego --> AU[px.audio]
   Juego --> TM[px.tilemap]
   TM --> G
@@ -42,7 +44,7 @@ flowchart LR
 ## Flujo de un fotograma
 
 1. El adaptador lee los eventos. Si se cerró la ventana, el bucle termina.
-2. `keyboard` actualiza las teclas sostenidas y el motor llama a `keypressed(key)` / `keyreleased(key)`.
+2. `keyboard` y `mouse` actualizan teclas y botones sostenidos, y el motor llama a `keypressed` / `keyreleased` / `mousepressed` / `mousereleased` en el orden en que llegaron los eventos.
 3. Se calcula `dt`, limitado a 0,1 s.
 4. `update(dt)`.
 5. Se anula el desplazamiento de la cámara (`translate`), se limpia la pantalla con el color de fondo y se llama a `draw()`.
