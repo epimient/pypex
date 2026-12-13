@@ -49,18 +49,20 @@ está usando el Python del sistema y no el del entorno.
 7. [Contrato de la API](docs/contrato-api.md): comportamiento exacto de 0.1 y 0.2, con la versión de cada función.
 8. [Plan de trabajo 0.0 y 0.1](docs/plan-0.0-0.1.md): tareas, dependencias y criterios de aceptación.
 9. [Plan de trabajo 0.2](docs/plan-0.2.md): audio, mosaicos, cámara, animaciones, colisiones y segundo juego.
-10. [Plan de trabajo 0.3](docs/plan-0.3.md): ratón, caminos, partículas e interfaz (en marcha).
-11. [Diseño de Invasores de PyPex](docs/diseno-space-invaders.md): reglas y recursos del juego de referencia 0.1.
-12. [Diseño de Brinco](docs/diseno-plataformas.md): el juego de plataformas que guía la versión 0.2.
-13. [Diseño de Fortín](docs/diseno-defensa.md): el juego de defensa de torres de 0.3.
-14. [Jugar a Fortín](games/defense/README.md): controles, reglas y estructura del juego de defensa de torres de 0.3.
-15. [Ejecutar Invasores de PyPex](games/invaders/README.md): controles y estructura del ejemplo completo.
-16. [Jugar a Brinco](games/platformer/README.md): controles, reglas y estructura del juego de plataformas de 0.2.
-17. [Decisiones de arquitectura](docs/decisiones/README.md): acuerdos y asuntos pendientes.
-18. [Compatibilidad verificada](docs/compatibilidad.md): sistemas, versiones y pruebas reales.
-19. [Bitácora de trabajo](docs/bitacora.md): qué hizo cada agente, con evidencia y pendientes.
-20. [Licencia](docs/licencia.md): alcance de GPL-3.0-only y del permiso para juegos, en revisión.
-21. [Guía de contribución](CONTRIBUTING.md) y [guía para agentes](AGENTS.md).
+10. [Plan de trabajo 0.3](docs/plan-0.3.md): ratón, caminos, partículas e interfaz (cerrado en Linux).
+11. [Plan de trabajo 0.4](docs/plan-0.4.md): comando `pypex`, plantilla, diagnóstico, perfilado y recarga (propuesto).
+12. [Diseño de las herramientas de 0.4](docs/diseno-herramientas.md): el recorrido de una persona haciendo su primer juego.
+13. [Diseño de Invasores de PyPex](docs/diseno-space-invaders.md): reglas y recursos del juego de referencia 0.1.
+14. [Diseño de Brinco](docs/diseno-plataformas.md): el juego de plataformas que guía la versión 0.2.
+15. [Diseño de Fortín](docs/diseno-defensa.md): el juego de defensa de torres de 0.3.
+16. [Jugar a Fortín](games/defense/README.md): controles, reglas y estructura del juego de defensa de torres de 0.3.
+17. [Ejecutar Invasores de PyPex](games/invaders/README.md): controles y estructura del ejemplo completo.
+18. [Jugar a Brinco](games/platformer/README.md): controles, reglas y estructura del juego de plataformas de 0.2.
+19. [Decisiones de arquitectura](docs/decisiones/README.md): acuerdos y asuntos pendientes.
+20. [Compatibilidad verificada](docs/compatibilidad.md): sistemas, versiones y pruebas reales.
+21. [Bitácora de trabajo](docs/bitacora.md): qué hizo cada agente, con evidencia y pendientes.
+22. [Licencia](docs/licencia.md): alcance de GPL-3.0-only y del permiso para juegos, en revisión.
+23. [Guía de contribución](CONTRIBUTING.md) y [guía para agentes](AGENTS.md).
 
 El [borrador inicial](pypex.md) conserva la idea original. Ante una diferencia, rige la decisión aceptada más reciente en `docs/decisiones/` y luego el documento maestro. El contrato de 0.1 está validado por el prototipo 0.0 en Linux; Windows sigue pendiente.
 

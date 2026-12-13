@@ -46,6 +46,10 @@ Este registro identifica acuerdos vigentes y decisiones que deben resolverse con
 
 | ID | Pregunta | Responsable de resolver | Límite |
 | --- | --- | --- | --- |
+| A-011 | ¿Los comandos de 0.4 van en inglés (`new`, `run`, `doctor`) o en español? Propuesta: inglés, con mensajes en español (`docs/diseno-herramientas.md`, §9). | Usuario (P04-02) | Antes de P04-03. |
+| A-012 | ¿`pypex run --watch` reinicia el juego al guardar o recarga en caliente? Propuesta: reiniciar; imágenes sin reiniciar solo si se pide. | Usuario (P04-02) | Antes de P04-09. |
+| A-013 | ¿Una plantilla de proyecto o varias? Propuesta: una, mínima. | Usuario (P04-02) | Antes de P04-06. |
+| A-014 | Si el juego falla, ¿error solo en la terminal o también en la ventana, como LÖVE? Propuesta: solo terminal en 0.4. | Usuario (P04-02) | Antes de P04-04. |
 | A-002 | ¿Cuál es el texto y alcance del permiso adicional a GPL-3.0-only? (borrador en `LICENSE.exception` y `docs/licencia.md`) | P00-07 | Antes de publicar código o paquete. |
 
 ## Decisiones resueltas

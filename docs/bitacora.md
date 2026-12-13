@@ -1319,3 +1319,25 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   `tests/test_tutorial_fortin.py`.
 - **Comandos y resultados:** `.venv/bin/python -m pytest` → 227 aprobadas.
 - **Pendientes:** que una persona siga el tutorial; Windows.
+
+## 2026-12-12 · P04-01 y P04-02 · Plan y diseño de 0.4 (propuestos)
+
+- **Objetivo:** planificar 0.4, «Herramientas de desarrollo», a petición del
+  usuario.
+- **Evidencia reunida:** cuatro errores de principiante reproducidos con
+  PyPex 0.3 en Linux (programas en la carpeta temporal de la sesión):
+  `def updte(dt)` no avisa y el juego no se mueve; `def update():` sin `dt` da
+  un `TypeError` en inglés que señala `core.py`; una ruta mal escrita da un
+  buen mensaje pero sin sugerencia; olvidar `px.run()` termina en silencio.
+  Además, el desarrollo de 0.2 y 0.3 necesitó unos diez programas sueltos para
+  sacar capturas sin pantalla, hacer jugar a bots y medir tiempos.
+- **Archivos creados:** `docs/plan-0.4.md` (P04-01 a P04-10),
+  `docs/diseno-herramientas.md` (recorrido de referencia, comandos
+  `new`/`run`/`doctor`/`version`, mensajes de error, recarga, rendimiento,
+  pruebas).
+- **Archivos modificados:** `docs/decisiones/README.md` (A-011 a A-014
+  abiertas), `README.md`, `PLAN_MAESTRO_PYPEX.md`.
+- **API pública:** ningún cambio todavía. El diseño propone no tocar la API
+  de juego (sin `px.timer`) y mejorar solo los mensajes de `px.run()`.
+- **Pendientes:** aprobación del usuario del plan, del diseño y de A-011 a
+  A-014; Windows (P01-05) antes de programar el comando.
