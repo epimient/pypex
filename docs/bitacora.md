@@ -805,3 +805,28 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   como ejemplo aparte.
 - **Pendientes:** escucha real por una persona, Windows, y aprobación del
   segundo juego (A-008) para seguir con P02-02.
+
+## 2026-12-12 · Fusión en `main` y P02-02 · Diseño de Brinco
+
+- **Git:** a petición del usuario, `api-estilo-love` se fusionó en `main` por
+  avance rápido (`main` pasa de `deb82c4` a `8011164`) y la rama se eliminó con
+  `git branch -d` (ya fusionada, sin pérdida). Los stashes `stash@{0}` y
+  `stash@{1}` se conservan: borrarlos no se puede deshacer y se pidió
+  confirmación aparte.
+- **Objetivo de P02-02:** diseñar el segundo juego de referencia de 0.2.
+- **Archivos creados:** `docs/diseno-plataformas.md`.
+- **Archivos modificados:** `docs/decisiones/README.md` (D-024; A-008 pasa a
+  resueltas), `docs/plan-0.2.md`, `README.md`.
+- **Decisión:** D-024, Brinco: juego de plataformas de 3 niveles en texto, con
+  las piezas de 0.2 y sin física general.
+- **Comprobaciones:** física calculada antes de fijar cifras: con gravedad
+  1500 px/s² y salto de 520 px/s la altura máxima es 90 px (2,8 mosaicos) y el
+  alcance 111 px (3,5 mosaicos); a +2 mosaicos, 2,7. De ahí las reglas de
+  niveles (huecos ≤ 3, escalones ≤ 2). Con caída máxima de 600 px/s y `dt` de
+  0,1, se caen 60 px por fotograma, más que un mosaico: requisito explícito
+  para P02-06. El ejemplo de nivel del diseño tenía una plataforma a 3
+  mosaicos (inalcanzable); se corrigió a 2 y se volvió a comprobar con un
+  script.
+- **Sin cambios de código ni de API.**
+- **Pendientes:** revisión de detalles del diseño por el usuario; P02-03
+  (mosaicos) es la siguiente tarea.

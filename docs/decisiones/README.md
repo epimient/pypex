@@ -29,13 +29,13 @@ Este registro identifica acuerdos vigentes y decisiones que deben resolverse con
 | D-021 | `pypex.Rect(x, y, width, height)` con `overlaps(other)` es la API de colisión rectangular: AABB con coordenadas flotantes, bordes que se tocan no colisionan y no se expone `pygame.Rect`. | Cubre proyectiles, enemigos y nave sin filtrar tipos de Pygame; se prueba sin ventana. | Aceptada; `tests/test_rect.py` |
 | D-022 | API al estilo de LÖVE (12 de diciembre de 2026): el juego define funciones sueltas `load()`, `update(dt)`, `draw()`, `keypressed(key)` y `keyreleased(key)` y llama a `px.run(title, width, height)`. `px.graphics` y `px.keyboard` son módulos con estado propio (una ventana por proceso). `px.keyboard.is_down(*keys)` consulta teclas por nombre, sin acciones. Se eliminan `Game`, `Scene`, `Entity`, `Input`, `Vec2` y la clase `Graphics`; se conservan `Rect`, `Sprite` y `Font`. | Con clases, mover una nave exigía entender `Game`, `Scene`, `Entity`, herencia, cambios de escena y `self.game.graphics`; Invasores necesitaba `Session`, `GameScene` y tres escenas solo para cumplir la estructura del motor. La filosofía de LÖVE pone el juego primero y deja la organización al autor. Confirmado por el usuario: módulos globales, sin clases de escena y teclas directas. | Aceptada; `tests/test_run.py`, `tests/test_keyboard.py`, `tests/test_graphics.py`, `tests/test_invaders.py` |
 | D-023 | Audio al estilo de `love.audio` (12 de diciembre de 2026, inicio de 0.2): `px.audio.new_source(path)` devuelve un `Source` con `play`, `stop`, `pause`, `is_playing`, `set_looping`, `set_volume` y `get_duration`; `px.audio.set_volume`, `get_volume`, `stop` e `is_available` actúan sobre todos. `play()` reinicia el sonido si ya sonaba. Sin salida de audio, **modo silencioso**: todo funciona y nada suena. Los sonidos se cargan en `load()` desde la carpeta del juego. | Mismo vocabulario y forma que `px.graphics` (módulo, carga en `load()`, rutas relativas). El modo silencioso evita que un equipo sin tarjeta de sonido rompa el juego. Sustituye al prototipo de `stash@{1}`, escrito para la API de clases. | Aceptada; `tests/test_audio.py` (7 pruebas) y `tests/test_invaders.py::test_shooting_plays_the_shoot_sound` |
+| D-024 | El segundo juego de referencia de 0.2 es **Brinco**, un juego de plataformas: 3 niveles en archivos de texto (mosaicos de 32 px, 15 de alto, 60–100 de ancho), 3 vidas, monedas, enemigos que patrullan y se pisan, bandera de meta, cámara horizontal, animaciones por hojas de imágenes y 5 efectos de sonido. Diseño en `docs/diseno-plataformas.md`. | Necesita justo las piezas de 0.2 (mosaicos, cámara, animaciones, colisiones contra el escenario, audio) sin física general. Aprobado por el usuario el 12 de diciembre de 2026. | Aceptada; cifras ajustables al implementar con registro en bitácora |
 
 ## Decisiones bloqueantes o abiertas
 
 | ID | Pregunta | Responsable de resolver | Límite |
 | --- | --- | --- | --- |
 | A-002 | ¿Cuál es el texto y alcance del permiso adicional a GPL-3.0-only? (borrador en `LICENSE.exception` y `docs/licencia.md`) | P00-07 | Antes de publicar código o paquete. |
-| A-008 | ¿Cuál es el segundo juego de referencia de 0.2? Propuesta: un juego de plataformas corto (`docs/plan-0.2.md`, P02-02). | Usuario | Antes de empezar P02-03. |
 
 ## Decisiones resueltas
 
@@ -43,6 +43,7 @@ Este registro identifica acuerdos vigentes y decisiones que deben resolverse con
 | --- | --- | --- |
 | A-001 | Distribución y versiones fijadas en D-010. | Instalación limpia y wheel `cp312 manylinux_x86_64` probados en Linux; Windows pendiente. |
 | A-007 | Se mantiene D-020 para Invasores de PyPex 0.1: 4×8 enemigos, sin audio, barreras ni récord persistente. | Confirmación del usuario el 12 de diciembre de 2026; diseño y plan ajustados. El borrador ampliado se conservó para una fase futura. |
+| A-008 | El segundo juego es un juego de plataformas: D-024. | Aprobación del usuario el 12 de diciembre de 2026; diseño en `docs/diseno-plataformas.md`. |
 | A-005 | Límite de FPS y `dt` fijado en D-013. | `tests/test_run.py::test_clamp_dt_limits_long_pauses` (antes en `tests/test_lifecycle.py`). |
 | A-006 | Reutilización de escenas y entidades fijada en D-015. | `tests/test_scenes.py::test_reusing_a_scene_restarts_and_rebinds_its_entities`; sustituida por D-022, prueba retirada. |
 | A-004 | Carga de sprites, fuentes y texto fijada en D-016 y D-017. | `tests/test_assets.py` (15 pruebas); desde D-022, en `tests/test_graphics.py` y `tests/test_run.py`. |

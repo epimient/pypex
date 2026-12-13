@@ -1,7 +1,7 @@
 # Plan de trabajo para PyPex 0.2 — Mecánicas de juego
 
-**Estado:** iniciado el 12 de diciembre de 2026. P02-01 cerrada en Linux; el
-resto pendiente. La 0.1 sigue abierta solo por Windows (P01-05) y la licencia
+**Estado:** iniciado el 12 de diciembre de 2026. P02-01 cerrada en Linux;
+P02-02 con diseño escrito; el resto pendiente. La 0.1 sigue abierta solo por Windows (P01-05) y la licencia
 (P00-07), que no bloquean el diseño de 0.2 pero sí cualquier publicación.
 
 ## Objetivo
@@ -28,7 +28,7 @@ D-022: módulos y funciones, sin clases obligatorias.
 | P02-07 | Implementar el segundo juego. | P02-03 a P02-06 | Se puede empezar, jugar, ganar, perder y reiniciar usando solo la API pública. |
 | P02-08 | Tutorial y referencia de 0.2. | P02-07 | Una persona puede reconstruir el segundo juego siguiendo solo la documentación. |
 
-## Propuesta para P02-02 (pendiente de aprobación)
+## Segundo juego: Brinco (P02-02, D-024)
 
 Un **juego de plataformas corto**: un personaje que corre y salta por dos o tres
 niveles, recoge monedas y llega a la meta, con enemigos sencillos que patrullan.
@@ -37,12 +37,14 @@ nivel), cámara (niveles más anchos que la ventana), animaciones (correr y
 saltar), colisiones contra el suelo y las paredes, y sonido (saltar, moneda,
 golpe). Igual que Invasores, usaría nombre, arte y sonidos originales.
 
-Esta propuesta es una pregunta abierta (A-008) hasta que el usuario la apruebe.
+El usuario aprobó el tipo de juego (A-008 resuelta en D-024). El diseño completo
+está en [`diseno-plataformas.md`](diseno-plataformas.md); su sección 9 enumera
+lo que el motor debe ofrecer en P02-03 a P02-06.
 
 ## Estado a 12 de diciembre de 2026
 
 | ID | Estado | Evidencia |
 | --- | --- | --- |
 | P02-01 | Cerrada en Linux; escucha real y Windows pendientes | `src/pypex/audio.py`; D-023; `tests/test_audio.py` (7 pruebas, incluido el modo silencioso); Invasores con tres efectos originales (`games/invaders/sounds/`); paso 9 del tutorial; sección `px.audio` en el contrato y la referencia. |
-| P02-02 | Propuesta escrita; esperando aprobación (A-008) | Sección anterior. |
+| P02-02 | Diseño escrito; revisión de detalles por el usuario pendiente | `docs/diseno-plataformas.md`: pantallas, controles, física comprobada (salto de 2,8 mosaicos, alcance de 3,5), reglas, puntuación, formato de niveles, animaciones, necesidades del motor, recursos y pruebas. D-024. |
 | P02-03 a P02-08 | Pendientes | — |
