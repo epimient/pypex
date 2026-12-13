@@ -11,10 +11,10 @@ como funciones normales y llama a ``px.run()``::
     px.run("Hola", 640, 480)
 """
 
-from . import graphics, keyboard
+from . import audio, graphics, keyboard
 from .core import quit, run
 from .rect import Rect
 
-__all__ = ["Rect", "graphics", "keyboard", "quit", "run"]
+__all__ = ["Rect", "audio", "graphics", "keyboard", "quit", "run"]
 
 __version__ = "0.0.0"

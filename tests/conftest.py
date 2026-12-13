@@ -14,7 +14,7 @@ import pygame  # noqa: E402
 import pytest  # noqa: E402
 
 import pypex as px  # noqa: E402
-from pypex import graphics  # noqa: E402
+from pypex import audio, graphics  # noqa: E402
 from pypex._pygame import Media  # noqa: E402
 
 
@@ -23,6 +23,7 @@ def clean_pygame():
     """Garantiza que cada prueba empieza y termina con Pygame cerrado."""
     pygame.quit()
     yield
+    audio._close()
     graphics._close()
     pygame.quit()
 

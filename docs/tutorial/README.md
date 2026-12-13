@@ -2,7 +2,7 @@
 
 En este tutorial construirás, desde cero, el juego de referencia de PyPex: una
 nave que dispara a una formación de invasores. Cada paso es un programa
-completo que puedes ejecutar y añade **una sola idea**. Al terminar el paso 8
+completo que puedes ejecutar y añade **una sola idea**. Al terminar el paso 9
 tendrás el juego de [`games/invaders/main.py`](../../games/invaders/main.py).
 
 Solo necesitas saber lo básico de Python: variables, `if`, `for`, listas,
@@ -616,9 +616,10 @@ Ya es un juego: se puede ganar, perder y volver a empezar.
 
 ## Paso 8 · Disparos enemigos y vidas
 
-El último paso añade el peligro. Con él, tu archivo hace lo mismo que
-[`games/invaders/main.py`](../../games/invaders/main.py) (solo cambian algunos
-comentarios). Aquí se muestran completas todas las partes nuevas o cambiadas.
+Este paso añade el peligro. Con él, tu archivo hace lo mismo que
+[`games/invaders/main.py`](../../games/invaders/main.py) salvo el sonido, que
+llega en el paso 9 (y algunos comentarios). Aquí se muestran completas todas
+las partes nuevas o cambiadas.
 
 **Nuevas constantes y reglas.** Las balas enemigas tienen su velocidad y un
 máximo en pantalla; los enemigos disparan más a menudo cuanto más avanza la
@@ -894,7 +895,59 @@ if __name__ == "__main__":
 Así el juego arranca al ejecutar el archivo, pero las pruebas automáticas
 pueden importarlo sin abrir la ventana. Para tus propios juegos es opcional.
 
-¡Listo! Ejecuta `python games/invaders/main.py` y compara con el tuyo.
+## Paso 9 · Sonido
+
+Copia también la carpeta `games/invaders/sounds/` dentro de la tuya. Tiene tres
+efectos originales (`shoot.wav`, `explosion.wav` y `hit.wav`) creados por
+`generate_sounds.py`, un script que puedes leer para ver cómo se fabrica un
+sonido con números.
+
+Los sonidos se cargan en `load()`, igual que las imágenes, con
+`px.audio.new_source`. Añade esto al final de tu `load()` (y `sounds` a su
+línea `global`):
+
+```python
+    sounds = {
+        name: px.audio.new_source(f"sounds/{name}.wav")
+        for name in ("shoot", "explosion", "hit")
+    }
+```
+
+Después, una línea en cada sitio donde pasa algo:
+
+```python
+        sounds["shoot"].play()
+```
+
+va en `move_player`, justo después de crear la bala;
+
+```python
+            sounds["explosion"].play()
+```
+
+en `check_player_bullet`, después de sumar los puntos; y
+
+```python
+    sounds["hit"].play()
+```
+
+en `hit_player`, después de `lives -= 1`.
+
+`play()` reproduce el sonido desde el principio; si ya estaba sonando, vuelve a
+empezar. Si el ordenador no tiene salida de audio, PyPex sigue funcionando en
+silencio: no hace falta comprobar nada.
+
+Para tus propios juegos, la música de fondo es un sonido que se repite:
+
+```python
+# Ejemplo aparte: no forma parte de Invasores.
+musica = px.audio.new_source("sounds/musica.ogg")
+musica.set_looping(True)
+musica.play()
+```
+
+¡Listo! Ahora tu juego es igual que `games/invaders/main.py`. Ejecútalo con
+`python games/invaders/main.py` y compara.
 
 ## ¿Y ahora qué?
 

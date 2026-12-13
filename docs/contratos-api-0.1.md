@@ -91,6 +91,27 @@ No hay caché implícita: cada `new_sprite` o `new_font` carga de nuevo. Los rec
 
 **Acceso avanzado:** con `get_surface()` y `import pygame` se puede dibujar lo que PyPex aún no cubre, desde `draw()`. Está prohibido presentar el fotograma, leer la cola de eventos, sustituir la ventana o cerrar Pygame mientras corre `px.run()`.
 
+## `px.audio` (desde 0.2, D-023)
+
+Solo carga sonidos mientras `px.run()` está en marcha; fuera produce `RuntimeError` con la indicación de cargar en `load()`.
+
+| Miembro | Contrato |
+| --- | --- |
+| `new_source(path)` | Carga un WAV u OGG relativo a la carpeta del juego y devuelve un `Source`. Archivo ausente → `FileNotFoundError` con la ruta pedida y la carpeta; archivo ilegible → `ValueError`. Equivale a `love.audio.newSource`. |
+| `source.play()` | Reproduce desde el principio; si ya sonaba, se reinicia. Si estaba en pausa, reanuda. |
+| `source.stop()`, `source.pause()` | Detiene, o pausa hasta el siguiente `play()`. |
+| `source.is_playing()` | `True` mientras suena; `False` en pausa, detenido o terminado. |
+| `source.set_looping(bool)`, `is_looping()` | Repetición sin fin; se aplica en el siguiente `play()`. |
+| `source.set_volume(v)`, `get_volume()` | Volumen propio de `0.0` a `1.0`; fuera de rango → `ValueError`, otro tipo → `TypeError`. El volumen real es el propio por el general. |
+| `source.get_duration()`, `source.path` | Duración en segundos y ruta resuelta. |
+| `set_volume(v)`, `get_volume()` | Volumen general de todos los sonidos. Vuelve a `1.0` en cada `run`. |
+| `stop()` | Detiene todos los sonidos. |
+| `is_available()` | `True` si hay salida de audio. |
+
+**Modo silencioso:** si Pygame no puede abrir el mezclador, `new_source` sigue comprobando el archivo pero devuelve un `Source` que no suena: `play()` no hace nada, `is_playing()` es `False` y `get_duration()` es `0.0`. El juego no necesita comprobar nada. Al terminar `run`, todos los sonidos se detienen.
+
+Un mismo `Source` suena una sola vez a la vez; para superponer el mismo efecto, carga varias copias.
+
 ## Colisión rectangular: `px.Rect`
 
 Sin cambios respecto a D-021: `Rect(x, y, width, height)` en píxeles, con `left`, `top`, `right`, `bottom`, `overlaps(other)`, `copy()` y `as_tuple()`. Solo colisionan rectángulos que comparten área positiva; tocarse por el borde no cuenta. Dimensiones negativas → `ValueError`; comparar con otro tipo → `TypeError`.
@@ -109,7 +130,7 @@ El motor no impone escenas ni entidades. Lo habitual es:
 3. `px.quit()` en `load` cierra sin fotogramas; cerrar la ventana no ejecuta `update`.
 4. Un error del juego se propaga, cierra Pygame y deja `px.graphics` inutilizable hasta el siguiente `run`.
 5. `is_down` refleja las teclas sostenidas; `keypressed` y `keyreleased` reciben nombres legibles (`tests/test_keyboard.py`).
-6. Dibujo, colores, sprites, transparencia, fuentes y errores de recursos (`tests/test_graphics.py`).
+6. Dibujo, colores, sprites, transparencia, fuentes y errores de recursos (`tests/test_graphics.py`); sonido, volumen, bucle y modo silencioso (`tests/test_audio.py`).
 7. El ejemplo mínimo, las reglas de Invasores y los pasos del tutorial (`tests/test_example.py`, `tests/test_invaders.py`, `tests/test_tutorial.py`).
 
 Las pruebas se ejecutan sin ventana real con `SDL_VIDEODRIVER=dummy`. La comprobación visual, la entrada física en Linux y toda la verificación de Windows siguen pendientes.

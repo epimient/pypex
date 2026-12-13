@@ -38,6 +38,7 @@ Todo el juego está en `main.py`, al estilo de un `main.lua` de LÖVE:
 - La nave, los enemigos y las balas son diccionarios (`{"x": ..., "y": ...}`) en listas.
 - `load()` carga imágenes y fuente, `keypressed(key)` empieza o sale, `update(dt)` mueve y comprueba choques con `px.Rect`, y `draw()` pinta según `state`.
 - `assets/` contiene los gráficos originales y su generador reproducible.
+- `sounds/` contiene tres efectos originales (disparo, explosión, impacto) y su generador; se añadieron en 0.2 con `px.audio` (D-023). Sin salida de audio el juego funciona en silencio.
 
-El juego solo usa `pypex` (`px.run`, `px.graphics`, `px.keyboard`, `px.Rect`);
+El juego solo usa `pypex` (`px.run`, `px.graphics`, `px.keyboard`, `px.audio`, `px.Rect`);
 no maneja la ventana, los eventos ni la presentación de fotogramas.

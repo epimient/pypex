@@ -5,6 +5,7 @@ Uso::
     python games/invaders/main.py
 
 Flechas o A/D para moverse, Espacio para disparar, Escape para salir.
+Desde 0.2 tiene efectos de sonido; sin salida de audio, el juego sigue en silencio.
 """
 
 import pypex as px
@@ -58,7 +59,7 @@ state = "start"  # "start", "play" o "result"
 
 
 def load():
-    global images, font
+    global images, font, sounds
     images = {
         name: px.graphics.new_sprite(f"assets/{name}.png")
         for name in (
@@ -72,6 +73,10 @@ def load():
     }
     font = px.graphics.new_font(size=28)
     px.graphics.set_font(font)
+    sounds = {
+        name: px.audio.new_source(f"sounds/{name}.wav")
+        for name in ("shoot", "explosion", "hit")
+    }
 
 
 def new_game():
@@ -161,6 +166,7 @@ def move_player(dt):
         player["blink"] += dt
     if bullet is None and px.keyboard.is_down("space"):
         bullet = {"x": player["x"] + 14, "y": player["y"] - images["bullet_player"].height}
+        sounds["shoot"].play()
 
 
 def move_formation(dt):
@@ -226,6 +232,7 @@ def check_player_bullet(travel=0.0):
             bullet = None
             destroyed += 1
             score += points_for_row(enemy["row"])
+            sounds["explosion"].play()
             return
 
 
@@ -246,6 +253,7 @@ def hit_player():
     if player["invulnerable"] > 0:
         return
     lives -= 1
+    sounds["hit"].play()
     enemy_bullets = []
     player["x"] = (WIDTH - images["player"].width) / 2
     player["invulnerable"], player["blink"] = 1.0, 0.0

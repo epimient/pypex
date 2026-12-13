@@ -16,6 +16,7 @@ import pypex as px
 | [Funciones del juego](#funciones-que-escribes-tú) | `load`, `update`, `draw`, `keypressed`, `keyreleased`. |
 | [`px.keyboard`](#pxkeyboard) | Teclado. |
 | [`px.graphics`](#pxgraphics) | Dibujo, imágenes, fuentes y texto. |
+| [`px.audio`](#pxaudio) | Efectos de sonido y música. |
 | [`px.Rect`](#pxrect) | Rectángulos para detectar choques. |
 
 ## Funciones que escribes tú
@@ -173,6 +174,45 @@ def draw():
     pygame.draw.circle(px.graphics.get_surface(), (255, 0, 0), (100, 100), 8)
 ```
 
+## `px.audio`
+
+Sonidos al estilo de `love.audio`. Se cargan en `load()`, con rutas relativas a
+la carpeta del juego. Formatos: WAV y OGG.
+
+| Función | Qué hace |
+| --- | --- |
+| `new_source(path)` | Carga un sonido y lo devuelve. |
+| `set_volume(v)`, `get_volume()` | Volumen general, de 0 a 1. |
+| `stop()` | Detiene todos los sonidos. |
+| `is_available()` | `True` si el equipo tiene salida de audio. |
+
+Cada sonido tiene:
+
+| Método | Qué hace |
+| --- | --- |
+| `play()` | Lo reproduce desde el principio (si ya sonaba, vuelve a empezar; si estaba en pausa, sigue). |
+| `stop()`, `pause()` | Lo detiene o lo pausa. |
+| `is_playing()` | `True` mientras suena. |
+| `set_looping(True)` | Repetir sin fin, para música de fondo. |
+| `set_volume(v)`, `get_volume()` | Su volumen, de 0 a 1. |
+| `get_duration()` | Duración en segundos. |
+
+```python
+def load():
+    global disparo, musica
+    disparo = px.audio.new_source("sounds/shoot.wav")
+    musica = px.audio.new_source("sounds/musica.ogg")
+    musica.set_looping(True)
+    musica.play()
+
+def keypressed(key):
+    if key == "space":
+        disparo.play()
+```
+
+Si el ordenador no tiene salida de audio, todo sigue funcionando en silencio.
+Un mismo sonido no se superpone consigo mismo: para eso, carga varias copias.
+
 ## `px.Rect`
 
 ```python
@@ -203,6 +243,6 @@ if bala.overlaps(enemigo):
 | --- | --- |
 | `ModuleNotFoundError: No module named 'pypex'` | El entorno `.venv` no está activado: `source .venv/bin/activate`. |
 | `px.graphics solo funciona con el juego en marcha` | Se cargó o dibujó fuera de `load()`/`draw()`, por ejemplo al importar el archivo. |
-| `No se encontró la imagen ...` | La ruta no existe dentro de la carpeta del juego; el mensaje muestra dónde se buscó. |
+| `No se encontró la imagen ...` / `el sonido ...` | La ruta no existe dentro de la carpeta del juego; el mensaje muestra dónde se buscó. |
 | `Tecla desconocida: ...` | El nombre no está en la lista de teclas de arriba. |
 | `El canal 'r' vale 255; los colores usan el rango 0.0–1.0` | Los colores van de 0 a 1: divide entre 255. |

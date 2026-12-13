@@ -12,6 +12,7 @@ El motor es pequeño y el juego manda. PyPex abre la ventana, mueve el bucle y o
 | --- | --- | --- |
 | `pypex.core` | `run()` y `quit()`: busca las funciones del juego, abre la ventana, repite el fotograma y cierra Pygame siempre. | Conocer reglas del juego. |
 | `pypex.graphics` | Colores, formas, sprites, fuentes y texto sobre la ventana. Resuelve rutas desde la carpeta del juego. | Presentar el fotograma ni abrir la ventana. |
+| `pypex.audio` | Carga y reproducción de sonidos; modo silencioso sin salida de audio (D-023, desde 0.2). | Fallar si no hay tarjeta de sonido. |
 | `pypex.keyboard` | Teclas sostenidas (`is_down`) y nombres de tecla para `keypressed` / `keyreleased`. | Leer la cola de eventos por su cuenta. |
 | `pypex.rect` | `Rect` para colisión rectangular. | Depender de Pygame. |
 | `pypex._pygame` | Adaptador interno: inicializa Pygame, lee eventos, mide el tiempo, presenta y cierra. | Conocer el juego. |
@@ -23,6 +24,8 @@ flowchart LR
   Juego[Juego: load / update / draw] --> Run[px.run]
   Juego --> G[px.graphics]
   Juego --> K[px.keyboard]
+  Juego --> AU[px.audio]
+  AU --> PG
   Juego --> R[px.Rect]
   Run --> G
   Run --> K
@@ -45,11 +48,11 @@ flowchart LR
 
 ## Estado global
 
-`graphics` y `keyboard` guardan estado de módulo (ventana, color, fuente, teclas), igual que `love.graphics` y `love.keyboard`. Por eso solo hay una ventana por proceso y `run` no puede anidarse. Es una elección deliberada: elimina `self.game.graphics` y las referencias opcionales que había que comprobar en cada método.
+`graphics`, `keyboard` y `audio` guardan estado de módulo (ventana, color, fuente, teclas, volumen), igual que `love.graphics` y `love.keyboard`. Por eso solo hay una ventana por proceso y `run` no puede anidarse. Es una elección deliberada: elimina `self.game.graphics` y las referencias opcionales que había que comprobar en cada método.
 
 ## Fuera del núcleo 0.1
 
-Escenas, entidades, física, mapas de mosaicos, ratón, mando, audio, serialización, CLI, editor y exportación. Un juego que necesite escenas puede hacerlas con una variable de estado o con sus propias clases; el motor no las impone. Toda dependencia nueva debe justificar qué aporta y en qué versión.
+Escenas, entidades, física, mapas de mosaicos, ratón, mando, serialización, CLI, editor y exportación. Un juego que necesite escenas puede hacerlas con una variable de estado o con sus propias clases; el motor no las impone. Toda dependencia nueva debe justificar qué aporta y en qué versión.
 
 ## Pendiente
 

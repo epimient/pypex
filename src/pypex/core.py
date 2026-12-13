@@ -21,7 +21,7 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any
 
-from . import graphics, keyboard
+from . import audio, graphics, keyboard
 from ._pygame import Media
 
 __all__ = ["FPS", "MAX_DT", "CALLBACKS", "clamp_dt", "quit", "run"]
@@ -102,12 +102,14 @@ def run(
     _running, _quit_requested = True, False
     try:
         graphics._open(media.open(), folder)
+        audio._open(folder)
         keyboard._reset()
         if "load" in callbacks:
             callbacks["load"]()
         _loop(media, callbacks)
     finally:
         _running = False
+        audio._close()
         graphics._close()
         keyboard._reset()
         media.close()

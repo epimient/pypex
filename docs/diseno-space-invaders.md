@@ -118,7 +118,7 @@ ejemplo mínimo. No se usan fuentes, sonidos ni imágenes de terceros.
 | `bullet_enemy.png` | PNG 6×10 RGBA | Disparo enemigo. |
 | Fuente | Fuente por defecto de Pygame | Marcador, vidas y pantallas. |
 | Fondo | Dibujado por el juego | Estrellas deterministas. |
-| Audio | Ninguno en 0.1 | Se valora en 0.2. |
+| Audio | Ninguno en 0.1; desde 0.2, tres efectos originales (`sounds/`: disparo, explosión, impacto) | Añadido con `px.audio` (D-023); ver `games/invaders/sounds/README.md`. |
 
 Cada recurso llevará su origen en `games/invaders/assets/README.md`. El
 generador será `games/invaders/assets/generate_assets.py`.

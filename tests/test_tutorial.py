@@ -76,7 +76,11 @@ def test_tutorial_code_matches_the_real_programs():
     tutorial = (root / "docs" / "tutorial" / "README.md").read_text()
     sources = [*STEPS.glob("paso*.py"), root / "games" / "invaders" / "main.py"]
     known = {line.rstrip() for path in sources for line in path.read_text().splitlines()}
-    blocks = re.findall(r"```python\n(.*?)```", tutorial, re.S)
+    blocks = [
+        block for block in re.findall(r"```python\n(.*?)```", tutorial, re.S)
+        # Los ejemplos ilustrativos se marcan así y no se comparan.
+        if not block.startswith("# Ejemplo aparte")
+    ]
     assert len(blocks) > 20
     missing = [
         line for block in blocks for line in block.splitlines()

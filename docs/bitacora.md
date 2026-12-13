@@ -766,3 +766,42 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   de clases anterior a D-022.
 - **Pendiente:** hacer commit de D-022, P01-06 y P01-04 cuando el usuario lo
   apruebe; adaptar los stashes a D-022 antes de usarlos en 0.2.
+
+## 2026-12-12 · Commit de D-022, P01-06 y P01-04
+
+- **Commit:** `7416a3d` en la rama nueva `api-estilo-love` (creada desde
+  `main` en `deb82c4`), con aprobación del usuario. Incluye la API al estilo de
+  LÖVE, las correcciones de Invasores, el tutorial y la referencia. `main` no
+  se ha modificado; falta fusionar la rama cuando el usuario lo decida.
+
+## 2026-12-12 · P02-01 · Audio al estilo de `love.audio` (D-023)
+
+- **Objetivo:** primera pieza de 0.2: sonido con la misma forma que el resto
+  de la API.
+- **Archivos creados:** `src/pypex/audio.py`, `tests/test_audio.py`,
+  `games/invaders/sounds/generate_sounds.py`, `games/invaders/sounds/README.md`,
+  `games/invaders/sounds/{shoot,explosion,hit}.wav`, `docs/plan-0.2.md`.
+- **Archivos modificados:** `src/pypex/__init__.py` y `core.py` (abrir y cerrar
+  el audio en `run`), `tests/conftest.py`, `tests/test_invaders.py`,
+  `tests/test_tutorial.py` (los bloques marcados «# Ejemplo aparte» no se
+  comparan), `games/invaders/main.py` (carga y tres `play()`),
+  `games/invaders/README.md`, `docs/tutorial/README.md` (paso 9),
+  `docs/referencia-api.md`, `docs/contratos-api-0.1.md`, `docs/arquitectura.md`,
+  `docs/decisiones/README.md` (D-023 y pregunta abierta A-008),
+  `docs/diseno-space-invaders.md`, `docs/compatibilidad.md`, `README.md`,
+  `PLAN_MAESTRO_PYPEX.md`.
+- **API pública nueva:** `px.audio.new_source`, `set_volume`, `get_volume`,
+  `stop`, `is_available` y `Source` (`play`, `stop`, `pause`, `is_playing`,
+  `set_looping`, `is_looping`, `set_volume`, `get_volume`, `get_duration`,
+  `path`). Sin cambios en la API existente.
+- **Origen:** se partió del prototipo de `stash@{1}` (carga, errores con ruta
+  y modo silencioso), reescrito para D-022. El stash se conserva; puede
+  borrarse cuando el usuario lo apruebe.
+- **Comandos y resultados:** `.venv/bin/python -m pytest` → 71 aprobadas
+  (`SDL_AUDIODRIVER=dummy`). Con el audio real del equipo: mezclador
+  disponible, los tres sonidos cargan (0,12 s, 0,35 s, 0,45 s), `shoot` se
+  reproduce y el juego cierra sin errores. La prueba antidesfase del tutorial
+  detectó un ejemplo de música que no existe en ningún programa; se marcó
+  como ejemplo aparte.
+- **Pendientes:** escucha real por una persona, Windows, y aprobación del
+  segundo juego (A-008) para seguir con P02-02.

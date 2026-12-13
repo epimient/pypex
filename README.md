@@ -4,7 +4,7 @@
 
 ## Estado
 
-El repositorio contiene el **prototipo 0.0** del motor, con una API al estilo de LÖVE (D-022): el juego escribe `load()`, `update(dt)` y `draw()` y llama a `px.run()`. Incluye teclado, dibujo de formas, sprites, fuentes, texto, colisión rectangular y acceso avanzado explícito a Pygame.
+El repositorio contiene el **prototipo 0.0** del motor, con una API al estilo de LÖVE (D-022): el juego escribe `load()`, `update(dt)` y `draw()` y llama a `px.run()`. Incluye teclado, dibujo de formas, sprites, fuentes, texto, colisión rectangular, sonido (`px.audio`, primera pieza de 0.2) y acceso avanzado explícito a Pygame.
 
 ```python
 import pypex as px
@@ -46,13 +46,14 @@ está usando el Python del sistema y no el del entorno.
 4. [Arquitectura](docs/arquitectura.md): límites y dependencias de los sistemas.
 5. [Contrato de la API 0.1](docs/contratos-api-0.1.md): comportamiento que ofrece el núcleo.
 6. [Plan de trabajo 0.0 y 0.1](docs/plan-0.0-0.1.md): tareas, dependencias y criterios de aceptación.
-7. [Diseño de Invasores de PyPex](docs/diseno-space-invaders.md): reglas y recursos del juego de referencia 0.1.
-8. [Ejecutar Invasores de PyPex](games/invaders/README.md): controles y estructura del ejemplo completo.
-9. [Decisiones de arquitectura](docs/decisiones/README.md): acuerdos y asuntos pendientes.
-10. [Compatibilidad verificada](docs/compatibilidad.md): sistemas, versiones y pruebas reales.
-11. [Bitácora de trabajo](docs/bitacora.md): qué hizo cada agente, con evidencia y pendientes.
-12. [Licencia](docs/licencia.md): alcance de GPL-3.0-only y del permiso para juegos, en revisión.
-13. [Guía de contribución](CONTRIBUTING.md) y [guía para agentes](AGENTS.md).
+7. [Plan de trabajo 0.2](docs/plan-0.2.md): audio, mosaicos, cámara, animaciones, colisiones y segundo juego.
+8. [Diseño de Invasores de PyPex](docs/diseno-space-invaders.md): reglas y recursos del juego de referencia 0.1.
+9. [Ejecutar Invasores de PyPex](games/invaders/README.md): controles y estructura del ejemplo completo.
+10. [Decisiones de arquitectura](docs/decisiones/README.md): acuerdos y asuntos pendientes.
+11. [Compatibilidad verificada](docs/compatibilidad.md): sistemas, versiones y pruebas reales.
+12. [Bitácora de trabajo](docs/bitacora.md): qué hizo cada agente, con evidencia y pendientes.
+13. [Licencia](docs/licencia.md): alcance de GPL-3.0-only y del permiso para juegos, en revisión.
+14. [Guía de contribución](CONTRIBUTING.md) y [guía para agentes](AGENTS.md).
 
 El [borrador inicial](pypex.md) conserva la idea original. Ante una diferencia, rige la decisión aceptada más reciente en `docs/decisiones/` y luego el documento maestro. El contrato de 0.1 está validado por el prototipo 0.0 en Linux; Windows sigue pendiente.
 

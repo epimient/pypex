@@ -149,3 +149,14 @@ def test_formation_crossing_the_defense_line_loses(frames):
 
     play(frames, [[key("space")], [], []], hook=push_down)
     assert (invaders.state, invaders.won) == ("result", False)
+
+
+def test_shooting_plays_the_shoot_sound(frames):
+    heard = []
+
+    def listen(frame):
+        if frame == 2:
+            heard.append(invaders.sounds["shoot"].is_playing())
+
+    play(frames, [[key("space")], [key("space", down=False)], [key("space")], []], hook=listen)
+    assert heard == [True]
