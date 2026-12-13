@@ -1920,3 +1920,26 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   `git ls-remote --tags origin`.
 - Pendiente: subir la 0.5.0 a PyPI (lo hace el autor con twine) y
   comprobar `pip install pypex-engine`.
+
+## 2026-12-13 · Documentación · Menos referencias a LÖVE
+
+- **Objetivo:** a petición del autor, que la documentación no dé la
+  impresión de copia. Se quitan los «como en LÖVE» y «equivale a
+  `love.…`» de la documentación para usuarios y de las docstrings (que se
+  ven con `help()`), y se deja un único reconocimiento explícito, con
+  enlace, en `README.md` y `PYPI.md` (sección «Inspiración»: PyPex es
+  independiente y no contiene código de LÖVE).
+- **Archivos modificados:** `README.md`, `PYPI.md`, `pyproject.toml`
+  (palabra clave `love2d` quitada), `CHANGELOG.md`, `CONTRIBUTING.md`,
+  `docs/referencia-api.md`, `docs/contrato-api.md`, `docs/arquitectura.md`,
+  `docs/tutorial/README.md`, `brinco.md`, `fortin.md`,
+  `games/invaders/README.md` y las docstrings y comentarios de
+  `src/pypex/` (`__init__`, `core`, `cli`, `audio`, `keyboard`, `mouse`,
+  `graphics`, `particles`, `timer`, `window`).
+- **Sin tocar, a propósito:** el registro interno (decisiones, bitácora,
+  planes, diseños, revisión de la API, plan maestro), que explica por qué se
+  decidió cada cosa; las pruebas. Ninguna firma ni comportamiento cambia.
+- **Comandos:** `pytest -q` → 303 pasan; `uvx reuse lint` → conforme.
+- **Nota:** los archivos de la 0.5.0 ya construidos en `dist/` llevan el
+  `PYPI.md` anterior («al estilo de LÖVE» en la primera línea); el cambio se
+  verá en PyPI desde la siguiente versión.

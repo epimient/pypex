@@ -5,7 +5,7 @@
 ::
 
     pypex new mi_juego          # crea una carpeta con un juego mínimo
-    pypex run [carpeta]         # ejecuta main.py, como «love .»
+    pypex run [carpeta]         # ejecuta main.py
     pypex doctor [carpeta]      # revisa el entorno y el proyecto
     pypex version               # versiones para pedir ayuda
 
@@ -97,7 +97,7 @@ def _parser() -> argparse.ArgumentParser:
     new = commands.add_parser("new", help="crea una carpeta con un juego mínimo que funciona")
     new.add_argument("folder", metavar="carpeta", help="carpeta nueva o vacía")
 
-    run = commands.add_parser("run", help="ejecuta main.py de una carpeta, como «love .»")
+    run = commands.add_parser("run", help="ejecuta main.py de una carpeta")
     run.add_argument(
         "target", nargs="?", default=".", metavar="carpeta",
         help="carpeta con main.py o un archivo .py (por defecto, la actual)",

@@ -31,7 +31,7 @@ Se pierde al agotar las vidas o cuando un enemigo alcanza la línea de defensa.
 
 ## Cómo está hecho
 
-Todo el juego está en `main.py`, al estilo de un `main.lua` de LÖVE:
+Todo el juego está en `main.py`, en funciones sueltas:
 
 - Constantes y reglas puras arriba (`points_for_row`, `formation_speed`, `fire_interval`).
 - `state` indica la pantalla: `"start"`, `"play"` o `"result"`. No hay clases de escena.

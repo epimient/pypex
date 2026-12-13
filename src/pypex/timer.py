@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Eduardo Pimienta León
 # SPDX-License-Identifier: MPL-2.0
-"""Tiempo del juego (desde 0.6, D-052), como ``love.timer``.
+"""Tiempo del juego (desde 0.6, D-052).
 
 ::
 

@@ -184,7 +184,7 @@ Programa completo: [`paso2_saltar.py`](../../examples/tutorial_brinco/paso2_salt
 ## Paso 3 · La cámara
 
 El nivel mide 1920 píxeles y la ventana 640. Para recorrerlo se **desplaza
-todo el dibujo**, como en LÖVE:
+todo el dibujo**:
 
 - `px.graphics.translate(dx, dy)` desplaza todo lo que se dibuje después.
 - `px.graphics.push()` guarda el desplazamiento actual y `px.graphics.pop()`

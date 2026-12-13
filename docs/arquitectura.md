@@ -1,10 +1,10 @@
 # Arquitectura de PyPex
 
-**Estado:** vigente desde D-022 (API al estilo de LÖVE). Sustituye a la arquitectura de `Game`, `Scene` y `Entity`.
+**Estado:** vigente desde D-022 (API de funciones). Sustituye a la arquitectura de `Game`, `Scene` y `Entity`.
 
 ## Principio
 
-El motor es pequeño y el juego manda. PyPex abre la ventana, mueve el bucle y ofrece módulos para dibujar y leer el teclado. Cómo se organiza el juego (pantallas, enemigos, puntuación) es decisión de quien lo escribe, como en LÖVE.
+El motor es pequeño y el juego manda. PyPex abre la ventana, mueve el bucle y ofrece módulos para dibujar y leer el teclado. Cómo se organiza el juego (pantallas, enemigos, puntuación) es decisión de quien lo escribe.
 
 ## Piezas
 
@@ -63,7 +63,7 @@ flowchart LR
 
 ## Estado global
 
-`graphics`, `keyboard` y `audio` guardan estado de módulo (ventana, color, fuente, teclas, volumen), igual que `love.graphics` y `love.keyboard`. Por eso solo hay una ventana por proceso y `run` no puede anidarse. Es una elección deliberada: elimina `self.game.graphics` y las referencias opcionales que había que comprobar en cada método.
+`graphics`, `keyboard` y `audio` guardan estado de módulo (ventana, color, fuente, teclas, volumen). Por eso solo hay una ventana por proceso y `run` no puede anidarse. Es una elección deliberada: elimina `self.game.graphics` y las referencias opcionales que había que comprobar en cada método.
 
 ## Fuera del núcleo 0.1
 

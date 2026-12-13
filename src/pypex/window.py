@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Eduardo Pimienta León
 # SPDX-License-Identifier: MPL-2.0
-"""La ventana del juego (desde 0.6, D-050), como ``love.window``.
+"""La ventana del juego (desde 0.6, D-050).
 
 ``px.run`` abre la ventana; este módulo la cambia mientras el juego está en
 marcha::
@@ -32,7 +32,7 @@ def _require(name: str):
 
 
 def set_fullscreen(enabled: bool) -> None:
-    """Pone o quita la pantalla completa (``love.window.setFullscreen``)."""
+    """Pone o quita la pantalla completa."""
     media = _require("set_fullscreen")
     if not isinstance(enabled, bool):
         raise TypeError(f"set_fullscreen espera True o False, no {type(enabled).__name__}.")

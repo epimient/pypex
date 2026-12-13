@@ -1,11 +1,11 @@
 # SPDX-FileCopyrightText: 2026 Eduardo Pimienta León
 # SPDX-License-Identifier: MPL-2.0
-"""Dibujo y carga de recursos, al estilo de ``love.graphics``.
+"""Dibujo y carga de recursos.
 
 Se usa como módulo: ``px.graphics.rectangle("fill", 10, 10, 50, 20)``.
 Las funciones solo funcionan mientras ``px.run()`` está en marcha; carga los
 recursos en ``load()`` y dibuja en ``draw()``. Los colores usan el rango
-0.0–1.0, como en LÖVE.
+0.0–1.0.
 """
 
 from __future__ import annotations
@@ -54,7 +54,7 @@ DEFAULT_FONT_SIZE = 16
 _DEFAULT_FONT_FILE = Path(__file__).resolve().parent / "fonts" / "NotoSans-Bold.ttf"
 _DEFAULT_FONT_SCALE = 0.6875
 
-# Estado del módulo, como en LÖVE: una ventana por proceso.
+# Estado del módulo: una ventana por proceso.
 _surface: pygame.Surface | None = None
 _root: Path = Path.cwd()
 _color: tuple[int, int, int, int] = (255, 255, 255, 255)
@@ -209,7 +209,7 @@ def get_height() -> int:
     return _canvas().get_height()
 
 
-# --- Cámara: translate, push, pop y origin, como en LÖVE ----------------------
+# --- Cámara: translate, push, pop y origin ----------------------
 
 
 def translate(dx: float, dy: float) -> None:
@@ -274,8 +274,8 @@ def get_surface() -> pygame.Surface:
 def clear(r: float | None = None, g: float | None = None, b: float | None = None) -> None:
     """Rellena toda la pantalla (el motor ya la limpia en cada fotograma).
 
-    Sin argumentos usa el color de fondo de ``set_background_color``, como
-    ``love.graphics.clear()`` (desde 0.6, D-049); con ``r, g, b``, ese color.
+    Sin argumentos usa el color de fondo de ``set_background_color``
+    (desde 0.6, D-049); con ``r, g, b``, ese color.
     """
     given = [value is not None for value in (r, g, b)]
     if not any(given):
@@ -339,7 +339,7 @@ def line(x1: float, y1: float, x2: float, y2: float) -> None:
 
 
 def new_quad(x: int, y: int, width: int, height: int) -> Quad:
-    """Recorte de una imagen (``love.graphics.newQuad``): un fotograma de una hoja.
+    """Recorte de una imagen: un fotograma de una hoja.
 
     ``(x, y)`` es la esquina superior izquierda del recorte dentro de la imagen.
     Para una hoja de fotogramas iguales puestos en fila::
@@ -374,7 +374,7 @@ def draw(
     ``quad`` dibuja solo ese recorte (un fotograma). ``flip_x=True`` lo dibuja
     volteado en horizontal, en el mismo sitio: sirve para mirar a la izquierda.
 
-    Desde 0.6 (D-051), como ``love.graphics.draw``: ``angle`` lo gira en
+    Desde 0.6 (D-051): ``angle`` lo gira en
     radianes, en el sentido de las agujas del reloj; ``scale_x`` y ``scale_y``
     lo amplían (``scale_y`` vale ``scale_x`` si no se da; un valor negativo lo
     refleja); ``origin_x`` y ``origin_y`` son el punto de la imagen, en sus
@@ -450,7 +450,7 @@ def _draw_transformed(
 
 
 def new_particle_system(**settings) -> ParticleSystem:
-    """Sistema de partículas (``love.graphics.newParticleSystem``), más sencillo.
+    """Sistema de partículas: chispas, humo y explosiones.
 
     Ajustes, todos opcionales; los rangos aceptan un número o ``(mín, máx)``:
 
@@ -464,7 +464,7 @@ def new_particle_system(**settings) -> ParticleSystem:
     return ParticleSystem(**settings)
 
 
-def print(text: object, x: float, y: float) -> None:  # noqa: A001 - como love.graphics.print
+def print(text: object, x: float, y: float) -> None:  # noqa: A001 - nombre corto a propósito
     """Escribe texto con la fuente y el color actuales."""
     canvas = _canvas()
     font = _font if _font is not None else set_font(new_font())
@@ -475,7 +475,7 @@ def print(text: object, x: float, y: float) -> None:  # noqa: A001 - como love.g
 
 
 def printf(text: object, x: float, y: float, width: float, align: str = "left") -> None:
-    """Texto dentro de un ancho, como ``love.graphics.printf``.
+    """Texto dentro de un ancho, alineado a izquierda, centro o derecha.
 
     Parte las líneas por palabras para que no pasen de ``width`` píxeles (y
     también en cada ``\n``), y las alinea con ``align``: ``"left"``,
@@ -542,7 +542,7 @@ def _require_file(kind: str, path: PathLike) -> Path:
 
 
 def new_sprite(path: PathLike) -> Sprite:
-    """Carga una imagen relativa a la carpeta del juego (``love.graphics.newImage``)."""
+    """Carga una imagen relativa a la carpeta del juego."""
     resolved = _require_file("la imagen", path)
     try:
         image = pygame.image.load(str(resolved))
@@ -608,7 +608,7 @@ def _reset_transform() -> None:
 
 
 def _begin_frame() -> None:
-    _reset_transform()  # como en LÖVE, cada fotograma empieza sin desplazamiento
+    _reset_transform()  # cada fotograma empieza sin desplazamiento
     _canvas().fill(_background)
 
 

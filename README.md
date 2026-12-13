@@ -4,7 +4,7 @@
 
 ## Estado
 
-El repositorio contiene el **prototipo 0.0** del motor, con una API al estilo de LÖVE (D-022): el juego escribe `load()`, `update(dt)` y `draw()` y llama a `px.run()`. Incluye teclado, dibujo de formas, sprites, fuentes, texto, colisión rectangular, sonido (`px.audio`, primera pieza de 0.2) y acceso avanzado explícito a Pygame.
+El repositorio contiene el **prototipo 0.0** del motor, con una API de funciones (D-022): el juego escribe `load()`, `update(dt)` y `draw()` y llama a `px.run()`. Incluye teclado, dibujo de formas, sprites, fuentes, texto, colisión rectangular, sonido (`px.audio`, primera pieza de 0.2) y acceso avanzado explícito a Pygame.
 
 ```python
 import pypex as px
@@ -72,6 +72,10 @@ está usando el Python del sistema y no el del entorno.
 27. [Guía de contribución](CONTRIBUTING.md) y [guía para agentes](AGENTS.md).
 
 El [borrador inicial](pypex.md) conserva la idea original. Ante una diferencia, rige la decisión aceptada más reciente en `docs/decisiones/` y luego el documento maestro. El contrato de 0.1 está validado por el prototipo 0.0 en Linux; Windows sigue pendiente.
+
+## Inspiración
+
+La forma de escribir un juego en PyPex (funciones `load`, `update(dt)` y `draw` que el motor llama) se inspira en [LÖVE](https://love2d.org), el motor 2D de Lua, al que agradecemos su sencillez. PyPex es un proyecto independiente: no contiene código de LÖVE y su API está pensada para Python y en español.
 
 ## Principios
 

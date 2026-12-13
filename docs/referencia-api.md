@@ -140,7 +140,7 @@ un error que lo indica.
 
 ## `px.mouse`
 
-Desde 0.3. Los botones se numeran como en LÖVE: **1 izquierdo, 2 derecho,
+Desde 0.3. Los botones se numeran así: **1 izquierdo, 2 derecho,
 3 central**.
 
 | Función | Qué hace |
@@ -170,7 +170,7 @@ cámara para saber qué hay debajo en el nivel (`x + camera_x`).
 ## `px.graphics`
 
 Solo funciona con el juego en marcha: carga recursos en `load()` y dibuja en
-`draw()`. Los colores van de `0` a `1`, como en LÖVE: `(1, 0, 0)` es rojo.
+`draw()`. Los colores van de `0` a `1`: `(1, 0, 0)` es rojo.
 
 ### Colores
 
@@ -344,8 +344,7 @@ Antes de 0.3 se centraba midiendo el texto:
 
 ### Cámara
 
-Para niveles más grandes que la ventana, se desplaza todo el dibujo, como en
-LÖVE:
+Para niveles más grandes que la ventana, se desplaza todo el dibujo:
 
 | Función | Qué hace |
 | --- | --- |
@@ -426,7 +425,7 @@ def draw():
 
 ## `px.audio`
 
-Sonidos al estilo de `love.audio`. Se cargan en `load()`, con rutas relativas a
+Efectos de sonido y música. Se cargan en `load()`, con rutas relativas a
 la carpeta del juego. Formatos: WAV y OGG.
 
 | Función | Qué hace |
@@ -645,7 +644,7 @@ usan con `import estado` y `estado.record`.
 
 ## Receta: un botón
 
-PyPex no trae botones, como LÖVE: se hacen con un `Rect`, el ratón y
+PyPex no trae botones: se hacen con un `Rect`, el ratón y
 `printf`. El botón actúa al **soltar** dentro de él, como en casi todos los
 programas, para que se pueda cancelar arrastrando fuera:
 

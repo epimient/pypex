@@ -1,6 +1,6 @@
 # PyPex
 
-**Motor 2D en Python, sencillo, al estilo de LÖVE.** Escribes tres funciones,
+**Motor 2D en Python, sencillo.** Escribes tres funciones,
 `load`, `update(dt)` y `draw`, y PyPex se encarga de la ventana, el bucle, el
 teclado, el ratón, las imágenes y el sonido. Funciona sobre
 [pygame-ce](https://pypi.org/project/pygame-ce/). La documentación, en
@@ -66,6 +66,11 @@ px.run("Mi juego", 640, 480)
   `doctor` para diagnosticar el entorno y el proyecto, y `version`.
 - **Errores en español** que señalan la línea de tu juego y sugieren el
   nombre correcto («¿Quisiste decir…?»).
+
+## Inspiración
+
+La forma de trabajar con tres funciones se inspira en [LÖVE](https://love2d.org),
+el motor 2D de Lua. PyPex es independiente y no contiene código de LÖVE.
 
 ## Licencia
 

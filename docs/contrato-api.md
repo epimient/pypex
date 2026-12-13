@@ -2,11 +2,11 @@
 
 **Estado:** contrato vigente de 0.1 a 0.5 en un solo documento (D-029). Sustituye al contrato de clases (`Game`, `Scene`, `Entity`, `Input`) por decisión D-022 del 12 de diciembre de 2026. Validado por pruebas sin pantalla en Linux; Windows pendiente. Un cambio de firma debe registrarse en `decisiones/README.md` y reflejarse en ejemplos y pruebas.
 
-**Versiones:** lo que no lleva marca existe desde 0.1. Lo añadido después se marca con «desde 0.2» y la decisión que lo aprobó, como hace la wiki de LÖVE con cada función. Hasta 0.1 este documento se llamó `contratos-api-0.1.md`.
+**Versiones:** lo que no lleva marca existe desde 0.1. Lo añadido después se marca con «desde 0.2» y la decisión que lo aprobó. Hasta 0.1 este documento se llamó `contratos-api-0.1.md`.
 
 ## Idea
 
-PyPex se usa como LÖVE: el juego escribe funciones normales y llama a `px.run()`. No hay que heredar de ninguna clase ni registrar nada.
+En PyPex el juego escribe funciones normales y llama a `px.run()`. No hay que heredar de ninguna clase ni registrar nada.
 
 ```python
 import pypex as px
@@ -35,8 +35,8 @@ px.run("Mi juego", 640, 480)
 
 - Posiciones y tamaños en píxeles, origen `(0, 0)` arriba a la izquierda, `y` positivo hacia abajo. Se aceptan decimales; se redondean al dibujar.
 - `dt` son los segundos desde el fotograma anterior. El bucle apunta a 60 FPS y limita `dt` a `0.1` s (`clamp_dt`, D-013).
-- Hay una sola ventana por proceso, como en LÖVE. `px.graphics` y `px.keyboard` son módulos con estado propio.
-- Los colores van de `0.0` a `1.0`, como en LÖVE.
+- Hay una sola ventana por proceso. `px.graphics` y `px.keyboard` son módulos con estado propio.
+- Los colores van de `0.0` a `1.0`.
 - Una excepción del juego se propaga con su traceback; el motor cierra Pygame antes. Desde 0.4 (D-037) los mensajes señalan el archivo y la línea del juego (ver «Mensajes de error»).
 
 ## Funciones que escribe el juego
@@ -83,7 +83,7 @@ Nombres válidos: letras, dígitos, `f1`–`f12`, flechas (`left`, `right`, `up`
 | `get_x()`, `get_y()` | Cada coordenada por separado. |
 | `is_down(*buttons)` | `True` si alguno está pulsado. Sin argumentos o con un valor que no es entero → `TypeError`; un entero fuera de 1–5 → `ValueError`. |
 
-Botones como en LÖVE: 1 izquierdo, 2 derecho, 3 central, 4 y 5 laterales. La rueda no es un botón: desde 0.6 se avisa con `wheelmoved(x, y)`. Si la ventana pierde el foco, el motor suelta los botones pulsados y llama a `mousereleased` por cada uno, como con el teclado. Al terminar `run`, la posición vuelve a `(0, 0)` y no hay botones pulsados.
+Botones: 1 izquierdo, 2 derecho, 3 central, 4 y 5 laterales. La rueda no es un botón: desde 0.6 se avisa con `wheelmoved(x, y)`. Si la ventana pierde el foco, el motor suelta los botones pulsados y llama a `mousereleased` por cada uno, como con el teclado. Al terminar `run`, la posición vuelve a `(0, 0)` y no hay botones pulsados.
 
 ## `px.graphics`
 
@@ -93,12 +93,12 @@ Solo funciona mientras `px.run()` está en marcha; fuera produce `RuntimeError` 
 | --- | --- |
 | `set_color(r, g, b, a=1.0)` | Color de las formas y el texto siguientes. Canal fuera de `0.0–1.0` → `ValueError`. |
 | `set_background_color(r, g, b)` | Color con el que el motor limpia la pantalla cada fotograma; negro por defecto. |
-| `clear(r=None, g=None, b=None)` | Rellena la pantalla en ese momento. Desde 0.6 (D-049), sin argumentos usa el color de fondo, como `love.graphics.clear()` (antes, negro); con los tres canales, ese color; con solo uno o dos → `TypeError`. |
+| `clear(r=None, g=None, b=None)` | Rellena la pantalla en ese momento. Desde 0.6 (D-049), sin argumentos usa el color de fondo (antes, negro); con los tres canales, ese color; con solo uno o dos → `TypeError`. |
 | `rectangle(mode, x, y, width, height)` | `mode` es `"fill"` o `"line"`; otro valor → `ValueError`. |
 | `circle(mode, x, y, radius)` | Desde 0.3 (D-032). Centro en `(x, y)`; `mode` como en `rectangle`. `radius` no numérico → `TypeError`; no positivo → `ValueError`. |
 | `line(x1, y1, x2, y2)` | Desde 0.3. Línea de un píxel de grosor entre los dos puntos, ambos incluidos. |
-| `new_sprite(path)` | Carga una imagen relativa a la carpeta del juego y devuelve un `Sprite` con `width`, `height` y `path`, de solo lectura desde 0.6 (D-049: asignarlos → `AttributeError`). Equivale a `love.graphics.newImage`. Archivo ausente → `FileNotFoundError` con la ruta pedida y la carpeta del juego. |
-| `draw(sprite, x=0, y=0, *, quad=None, flip_x=False)` | Desde 0.3, `x` e `y` valen 0 por defecto y también acepta un sistema de partículas (D-034); con partículas, `quad` o `flip_x` → `TypeError`. Dibuja el sprite con su esquina superior izquierda en `(x, y)`, respetando la transparencia. Exige un `Sprite`. Desde 0.2 (D-027): con `quad` dibuja solo ese recorte; un recorte que se sale de la imagen → `ValueError`, otro tipo → `TypeError`. Con `flip_x=True` lo dibuja volteado en horizontal ocupando el mismo rectángulo. Desde 0.6 (D-051) acepta además, solo por nombre, `angle=0`, `scale_x=1`, `scale_y=None`, `origin_x=0` y `origin_y=0`, como `love.graphics.draw`: el punto `(origin_x, origin_y)` de la imagen, en sus píxeles sin escalar, queda en `(x, y)`; `angle` gira alrededor de ese punto, en radianes y en el sentido de las agujas del reloj; `scale_y` vale `scale_x` si no se da; una escala negativa refleja la imagen alrededor del origen y una escala cero no dibuja nada. Valor no numérico → `TypeError`; infinito o `nan` → `ValueError`. La escala usa el vecino más próximo, para que el pixel art no se emborrone. Con partículas, cualquiera de ellos → `TypeError`. |
+| `new_sprite(path)` | Carga una imagen relativa a la carpeta del juego y devuelve un `Sprite` con `width`, `height` y `path`, de solo lectura desde 0.6 (D-049: asignarlos → `AttributeError`). Archivo ausente → `FileNotFoundError` con la ruta pedida y la carpeta del juego. |
+| `draw(sprite, x=0, y=0, *, quad=None, flip_x=False)` | Desde 0.3, `x` e `y` valen 0 por defecto y también acepta un sistema de partículas (D-034); con partículas, `quad` o `flip_x` → `TypeError`. Dibuja el sprite con su esquina superior izquierda en `(x, y)`, respetando la transparencia. Exige un `Sprite`. Desde 0.2 (D-027): con `quad` dibuja solo ese recorte; un recorte que se sale de la imagen → `ValueError`, otro tipo → `TypeError`. Con `flip_x=True` lo dibuja volteado en horizontal ocupando el mismo rectángulo. Desde 0.6 (D-051) acepta además, solo por nombre, `angle=0`, `scale_x=1`, `scale_y=None`, `origin_x=0` y `origin_y=0`: el punto `(origin_x, origin_y)` de la imagen, en sus píxeles sin escalar, queda en `(x, y)`; `angle` gira alrededor de ese punto, en radianes y en el sentido de las agujas del reloj; `scale_y` vale `scale_x` si no se da; una escala negativa refleja la imagen alrededor del origen y una escala cero no dibuja nada. Valor no numérico → `TypeError`; infinito o `nan` → `ValueError`. La escala usa el vecino más próximo, para que el pixel art no se emborrone. Con partículas, cualquiera de ellos → `TypeError`. |
 | `new_quad(x, y, width, height)` | Desde 0.2 (D-027). Recorte de una imagen (`Quad` con `x`, `y`, `width`, `height`, de solo lectura desde 0.6). Enteros (`TypeError` si no); `x`, `y` no negativos y tamaño positivo (`ValueError`). Se comprueba contra la imagen al dibujar. |
 | `new_font(path=None, size=16)` | Carga una fuente TrueType o, sin ruta, la incluida en PyPex: Noto Sans Bold (desde 0.5, D-042; antes, la de Pygame) al 0,6875 de `size`, como la antigua, para que el texto ocupe casi el mismo ancho. `size` entero positivo; `font.size` devuelve el valor pedido; `size` y `path` son de solo lectura desde 0.6. |
 | `set_font(font)` | Fuente que usará `print`. Exige un `Font`. |
@@ -121,7 +121,7 @@ Cada fotograma empieza con desplazamiento cero y la pila vacía, aunque el fotog
 
 ## `px.window` (desde 0.6, D-050)
 
-Como `love.window`. Solo funciona con el juego en marcha (desde `load()`); fuera → `RuntimeError`.
+Solo funciona con el juego en marcha (desde `load()`); fuera → `RuntimeError`.
 
 | Miembro | Contrato |
 | --- | --- |
@@ -132,7 +132,7 @@ Como `love.window`. Solo funciona con el juego en marcha (desde `load()`); fuera
 
 ## `px.timer` (desde 0.6, D-052)
 
-Como `love.timer`. Solo funciona con el juego en marcha (desde `load()`); fuera → `RuntimeError`.
+Solo funciona con el juego en marcha (desde `load()`); fuera → `RuntimeError`.
 
 | Miembro | Contrato |
 | --- | --- |
@@ -146,7 +146,7 @@ Solo carga sonidos mientras `px.run()` está en marcha; fuera produce `RuntimeEr
 
 | Miembro | Contrato |
 | --- | --- |
-| `new_source(path)` | Carga un WAV u OGG relativo a la carpeta del juego y devuelve un `Source`. Archivo ausente → `FileNotFoundError` con la ruta pedida y la carpeta; archivo ilegible → `ValueError`. Equivale a `love.audio.newSource`. |
+| `new_source(path)` | Carga un WAV u OGG relativo a la carpeta del juego y devuelve un `Source`. Archivo ausente → `FileNotFoundError` con la ruta pedida y la carpeta; archivo ilegible → `ValueError`. |
 | `source.play()` | Reproduce desde el principio; si ya sonaba, se reinicia. Si estaba en pausa, reanuda. |
 | `source.stop()`, `source.pause()` | Detiene, o pausa hasta el siguiente `play()`. |
 | `source.is_playing()` | `True` mientras suena; `False` en pausa, detenido o terminado. |

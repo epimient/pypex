@@ -1,13 +1,13 @@
 # SPDX-FileCopyrightText: 2026 Eduardo Pimienta León
 # SPDX-License-Identifier: MPL-2.0
-"""Ratón al estilo de ``love.mouse``.
+"""Ratón.
 
 ``px.mouse.get_position()`` dice dónde está el puntero, en píxeles de la
 ventana, y ``px.mouse.is_down(1)`` si un botón está pulsado. Para reaccionar a
 un clic, define en tu juego ``mousepressed(x, y, button)`` y
 ``mousereleased(x, y, button)``.
 
-Los botones se numeran como en LÖVE: 1 izquierdo, 2 derecho, 3 central, y 4 y
+Los botones se numeran así: 1 izquierdo, 2 derecho, 3 central, y 4 y
 5 los laterales si el ratón los tiene. La rueda no es un botón.
 """
 
@@ -18,7 +18,7 @@ import pygame
 __all__ = ["get_position", "get_x", "get_y", "is_down"]
 
 # Pygame numera 1 izquierdo, 2 central, 3 derecho, 4 y 5 la rueda y 6 y 7 los
-# laterales; LÖVE (y PyPex) usan 1 izquierdo, 2 derecho, 3 central.
+# laterales; PyPex usa 1 izquierdo, 2 derecho, 3 central.
 _FROM_PYGAME = {1: 1, 2: 3, 3: 2, 6: 4, 7: 5}
 BUTTONS = (1, 2, 3, 4, 5)
 
@@ -70,7 +70,7 @@ def _handle(event: pygame.event.Event) -> list[tuple[str, tuple[int, int, int]]]
         _down.discard(button)
         return [("mousereleased", (*_position, button))]
     if event.type == pygame.MOUSEWHEEL:
-        # Como love.wheelmoved: y positivo hacia arriba, x hacia la derecha
+        # y positivo hacia arriba, x hacia la derecha
         # (desde 0.6, D-053).
         return [("wheelmoved", (event.x, event.y))]
     if event.type == pygame.WINDOWFOCUSLOST:

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MPL-2.0
 """PyPex — Build worlds with Python.
 
-Motor 2D al estilo de LÖVE: escribe ``load()``, ``update(dt)`` y ``draw()``
+Motor 2D sencillo: escribe ``load()``, ``update(dt)`` y ``draw()``
 como funciones normales y llama a ``px.run()``::
 
     import pypex as px

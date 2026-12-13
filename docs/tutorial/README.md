@@ -47,7 +47,7 @@ Escribes funciones con nombres fijos y PyPex las llama por ti:
 | `keypressed(key)` | Cada vez que se pulsa una tecla. |
 
 Todas son opcionales. Al final del archivo, `px.run(...)` abre la ventana y
-empieza a llamarlas. Es la misma idea que LÖVE, el motor de Lua.
+empieza a llamarlas.
 
 ## Paso 1 · Una ventana con un texto
 

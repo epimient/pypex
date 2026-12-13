@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Eduardo Pimienta León
 # SPDX-License-Identifier: MPL-2.0
-"""Bucle principal de PyPex, al estilo de LÖVE.
+"""Bucle principal de PyPex.
 
 El juego define funciones sueltas y llama a ``px.run()``::
 
@@ -65,7 +65,7 @@ def clamp_dt(raw: float) -> float:
     return min(max(raw, 0.0), MAX_DT)
 
 
-def quit() -> None:  # noqa: A001 - como love.event.quit
+def quit() -> None:  # noqa: A001 - nombre corto, como print
     """Cierra el juego al terminar el fotograma actual."""
     global _quit_requested
     _quit_requested = True

@@ -898,7 +898,7 @@ Programa completo: [`paso5_efectos.py`](../../examples/tutorial_fortin/paso5_efe
 
 ## Paso 6 · Panel, botones y oleadas
 
-PyPex no trae botones, como LÖVE: se hacen con un `Rect`, el ratón y
+PyPex no trae botones: se hacen con un `Rect`, el ratón y
 `printf`. Un botón es un diccionario con su rectángulo, su texto, la función
 que llama y otra que dice si está activo:
 

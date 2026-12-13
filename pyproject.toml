@@ -18,7 +18,7 @@ dependencies = [
 license = "MPL-2.0 AND 0BSD AND OFL-1.1"
 license-files = ["LICENSE", "LICENSES/MPL-2.0.txt", "LICENSES/0BSD.txt", "LICENSES/OFL-1.1.txt", "THIRD_PARTY_NOTICES.md"]
 authors = [{ name = "Eduardo Pimienta León" }]
-keywords = ["game engine", "2d", "pygame", "love2d", "gamedev", "educación"]
+keywords = ["game engine", "2d", "pygame", "gamedev", "educación"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",

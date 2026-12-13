@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Eduardo Pimienta León
 # SPDX-License-Identifier: MPL-2.0
-"""Teclado al estilo de ``love.keyboard``.
+"""Teclado.
 
 ``px.keyboard.is_down("left", "a")`` consulta teclas por nombre. Para
 reaccionar a una pulsación concreta, define ``keypressed(key)`` en tu juego:

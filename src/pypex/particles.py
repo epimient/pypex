@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Eduardo Pimienta León
 # SPDX-License-Identifier: MPL-2.0
-"""Partículas al estilo de ``love.graphics.newParticleSystem``, más sencillas.
+"""Partículas: chispas, humo y explosiones.
 
 Un sistema guarda la configuración de un efecto (colores, velocidad, vida,
 tamaño, dirección y gravedad) y las partículas vivas. Se crea con

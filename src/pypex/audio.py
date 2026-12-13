@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Eduardo Pimienta León
 # SPDX-License-Identifier: MPL-2.0
-"""Sonido al estilo de ``love.audio``.
+"""Efectos de sonido y música.
 
 Se usa como módulo::
 
@@ -38,7 +38,7 @@ __all__ = [
 
 PathLike = str | os.PathLike[str]
 
-# Estado del módulo, como en LÖVE.
+# Estado del módulo.
 _running = False
 _root: Path = Path.cwd()
 _master = 1.0
@@ -57,7 +57,7 @@ class Source:
     """Sonido cargado con ``new_source``.
 
     Cada ``play()`` lo reproduce desde el principio; si ya sonaba, se reinicia,
-    como en LÖVE. Para que el mismo efecto suene varias veces a la vez, carga
+    Para que el mismo efecto suene varias veces a la vez, carga
     varias copias con ``new_source``.
     """
 
@@ -137,7 +137,7 @@ def is_available() -> bool:
 def new_source(path: PathLike) -> Source:
     """Carga un sonido (WAV u OGG) relativo a la carpeta del juego.
 
-    Equivale a ``love.audio.newSource``. Si el archivo no existe, el error
+    Si el archivo no existe, el error
     muestra la ruta pedida y la carpeta del juego.
     """
     if not _running:

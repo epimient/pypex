@@ -2,7 +2,7 @@
 
 ## Estado y flujo
 
-PyPex tiene un prototipo 0.0 instalable: API al estilo de LÖVE (`px.run` con `load`, `update` y `draw`; D-022), teclado, dibujo de formas, sprites, fuentes, texto, colisión rectangular y acceso avanzado explícito a Pygame. El juego de referencia 0.1 ya se ejecuta sin pantalla real; la revisión visual sigue pendiente. Todavía no hay editor, integración continua ni distribución pública. Los comandos siguientes están verificados en Linux; Windows sigue pendiente. No presentes una comprobación de una sola plataforma como validación de ambas.
+PyPex tiene un prototipo 0.0 instalable: API de funciones (`px.run` con `load`, `update` y `draw`; D-022), teclado, dibujo de formas, sprites, fuentes, texto, colisión rectangular y acceso avanzado explícito a Pygame. El juego de referencia 0.1 ya se ejecuta sin pantalla real; la revisión visual sigue pendiente. Todavía no hay editor, integración continua ni distribución pública. Los comandos siguientes están verificados en Linux; Windows sigue pendiente. No presentes una comprobación de una sola plataforma como validación de ambas.
 
 ## Entorno de desarrollo
 
@@ -56,7 +56,7 @@ Toda documentación nueva o actualizada se redacta en español. Mantén literale
 
 ## Estilo de implementación
 
-Sigue la filosofía de LÖVE (D-022): el juego escribe funciones y el motor no impone clases. Prefiere funciones pequeñas, tipos explícitos en la API pública, mensajes de error accionables y responsabilidades claras. El núcleo administra recursos de Pygame y los libera incluso cuando falla un método de ciclo de vida del juego. No ocultes excepciones del juego. Evita dependencias opcionales en el núcleo. Mantén los ejemplos de enseñanza cortos y ejecutables.
+Sigue la filosofía de D-022: el juego escribe funciones y el motor no impone clases. Prefiere funciones pequeñas, tipos explícitos en la API pública, mensajes de error accionables y responsabilidades claras. El núcleo administra recursos de Pygame y los libera incluso cuando falla un método de ciclo de vida del juego. No ocultes excepciones del juego. Evita dependencias opcionales en el núcleo. Mantén los ejemplos de enseñanza cortos y ejecutables.
 
 ## Licencia y recursos de ejemplo
 
