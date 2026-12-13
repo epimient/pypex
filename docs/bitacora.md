@@ -1906,3 +1906,9 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   (Linux): `get_fullscreen()` → `True` y la resolución sigue en 600×300.
 - **Pendientes:** pantalla completa, rueda y escritura con teclado real en
   Windows (P10-08); jugar a mano la escritura con acentos en Linux.
+
+## 2026-12-13 · P10-04 · Evidencia de integración continua
+
+- Commit `f578ca2`: ejecución 49087313910 de `pruebas.yml` en verde, los 11
+  trabajos (ubuntu y windows × Python 3.10–3.14, y «Paquete y licencias»).
+  Las 17 pruebas nuevas pasan también en Windows (sin pantalla real).
