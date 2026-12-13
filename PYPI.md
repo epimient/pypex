@@ -6,8 +6,8 @@ teclado, el ratón, las imágenes y el sonido. Funciona sobre
 [pygame-ce](https://pypi.org/project/pygame-ce/). La documentación está en
 español.
 
-> Versión 0.5, beta. Requiere Python 3.10 o posterior; probada en Linux con
-> Python 3.12. Windows y macOS aún sin comprobar.
+> Versión 0.5, beta. Probada en Linux con Python 3.10 a 3.14. Windows y
+> macOS aún sin comprobar.
 
 ## Instalación
 

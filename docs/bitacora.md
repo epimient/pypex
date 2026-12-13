@@ -1737,3 +1737,15 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   Python 3.10 a 3.12»; solo hay evidencia de 3.12, corregido.
 - **Pendiente:** la subida con `twine upload`, que necesita el token de PyPI
   del autor (no hay credenciales en el equipo).
+
+## 2026-12-13 · Compatibilidad · Python 3.10 a 3.14 con el wheel 0.5.0
+
+- **Objetivo:** `requires-python >=3.10` solo tenía evidencia en 3.12.
+- **Comandos:** `uv venv -p 3.10|3.11|3.13|3.14`, instalación del wheel
+  `pypex_engine-0.5.0` y `pytest` desde la raíz del repositorio.
+- **Resultados:** 3.11.13, 3.13.15 y 3.14.7 → 286 aprobadas; 3.10.21 → 284
+  aprobadas y 2 omitidas (`tests/test_hints.py:159` y `:177`, `add_note` es de
+  3.11). pygame-ce 2.5.8 instala en las cinco versiones.
+- **Archivos:** `pyproject.toml` (clasificadores 3.10–3.14), `PYPI.md`,
+  `docs/compatibilidad.md`; `dist/` reconstruido (sobrescrito), `twine check`
+  PASSED.
