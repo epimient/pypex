@@ -660,3 +660,5 @@ Con esto tienes el juego completo. Compara tu programa con
   añádelo a `SOLID`: si no, se podrá atravesar.
 - Consulta la [referencia de la API](../referencia-api.md) y el
   [diseño de Brinco](../diseno-plataformas.md).
+- Sigue con el [tutorial de Fortín](fortin.md): ratón, búsqueda de caminos,
+  partículas y botones (PyPex 0.3).

@@ -1,12 +1,13 @@
 # Referencia de la API de PyPex
 
-Todo lo que ofrece PyPex 0.1 y 0.2, con un ejemplo por función. Para
+Todo lo que ofrece PyPex 0.1, 0.2 y 0.3, con un ejemplo por función. Para
 aprender desde cero, empieza por el [tutorial de Invasores](tutorial/README.md)
-y sigue con el [tutorial de Brinco](tutorial/brinco.md). El comportamiento
+y sigue con los de [Brinco](tutorial/brinco.md) y
+[Fortín](tutorial/fortin.md). El comportamiento
 exacto (orden del fotograma, errores, casos límite) está en el
 [contrato de la API](contrato-api.md).
 
-**Novedades de 0.3** (en desarrollo): ratón (`px.mouse`, `mousepressed`,
+**Novedades de 0.3**: ratón (`px.mouse`, `mousepressed`,
 `mousereleased`), las formas `circle` y `line`, la búsqueda de caminos
 (`level.find_path`), las partículas (`new_particle_system`) y dos ayudas para
 interfaces: `printf` y `Rect.contains`.

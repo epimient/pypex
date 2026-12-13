@@ -1241,3 +1241,34 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
     explosiones, barras de vida, virotes y balas), victoria y el panel.
 - **Pendientes:** Windows; jugar con ratón real y escuchar los sonidos;
   siguiente tarea P03-09 (tutorial).
+
+## 2026-12-12 · P03-09 · Tutorial de Fortín y referencia de 0.3
+
+- **Objetivo:** que una persona pueda reconstruir Fortín siguiendo solo la
+  documentación, con prueba de que el código del tutorial existe en los
+  programas reales.
+- **Archivos creados:** `docs/tutorial/fortin.md` (7 pasos),
+  `examples/tutorial_fortin/{paso1_mapa,paso2_torres,paso3_enemigos,paso4_disparos,paso5_efectos,paso6_panel}.py`,
+  `examples/tutorial_fortin/README.md`, copias de `assets/`, `sounds/` y
+  `maps/1.txt`, `tests/test_tutorial_fortin.py` (10 pruebas).
+- **Archivos modificados:** `docs/referencia-api.md` (cubre 0.1–0.3; sin
+  «en desarrollo»), `docs/tutorial/README.md` y `docs/tutorial/brinco.md`
+  (enlace al siguiente tutorial), `README.md`, `docs/compatibilidad.md`,
+  `docs/plan-0.3.md` (P03-09 y 0.3 cerradas en Linux),
+  `PLAN_MAESTRO_PYPEX.md`.
+- **Cómo se hizo:** los pasos 3 a 6 copian funciones tal cual de
+  `games/defense/main.py` cuando ya son las definitivas y usan versiones más
+  sencillas cuando no (sin sonido, sin puntos, un grupo fijo de enemigos en
+  lugar de oleadas). El texto del tutorial toma cada bloque de código de los
+  pasos o del juego final; la prueba de deriva lo comprueba línea a línea.
+- **Incidentes:** al extraer `ENEMIES` para el paso 3, el corte se quedaba en
+  la primera `}` de la primera fila; se corrigió el extractor. Una prueba mía
+  suponía que una sola ballesta derrota a los seis caracoles de la oleada 1 (derrota
+  a tres); se corrigió la prueba.
+- **Comandos y resultados:** `.venv/bin/python -m pytest` → 225 aprobadas.
+  Pasos 1 y 6 ejecutados desde una carpeta fuera del repositorio con solo
+  `assets/`, `sounds/` y `maps/`: arrancan y siguen en marcha. Captura del
+  paso 6 en la oleada 2 revisada a ojo.
+- **Pendientes:** que una persona siga el tutorial de principio a fin;
+  Windows; licencia (P00-07). Con esta entrada, todas las tareas de 0.3 quedan
+  cerradas en Linux.

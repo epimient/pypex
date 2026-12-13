@@ -59,7 +59,7 @@ python -m pytest
 | Ratón (0.3): clics, botones y posición | Verificado por pruebas y con eventos publicados en la cola real de la ventana (`DISPLAY=:1`); ratón físico pendiente | Pendiente |
 | Brinco (0.2): tres niveles, pantallas y reglas | Verificado por pruebas, bot con `dt` 1/60–0,1 y capturas revisadas por el agente; juego con teclado real pendiente | Pendiente |
 | Fortín (0.3): dos mapas, pantallas, ratón y reglas | Verificado por pruebas, bot con `dt` 1/60–0,1 y capturas revisadas por el agente; juego con ratón real y escucha de sonidos pendientes | Pendiente |
-| Tutoriales (Invasores y Brinco): cada paso arranca | Verificado por pruebas y en carpeta limpia | Pendiente |
+| Tutoriales (Invasores, Brinco y Fortín): cada paso arranca | Verificado por pruebas y en carpeta limpia | Pendiente |
 
 ```bash
 # Ejemplo mínimo con ventana real

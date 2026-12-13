@@ -1,8 +1,9 @@
 # Plan de trabajo para PyPex 0.3 — Sistemas avanzados
 
 **Estado:** iniciado el 12 de diciembre de 2026. El usuario aprobó el plan,
-Fortín como tercer juego (D-030) y dejar la física fuera (D-031). P03-03
-a P03-06 y P03-08 cerradas en Linux.
+Fortín como tercer juego (D-030) y dejar la física fuera (D-031). Todas las
+tareas cerradas en Linux el mismo día (P03-07 por decisión, sin física); falta
+Windows, como en 0.1 y 0.2.
 
 **Antes de empezar a programar** conviene cerrar la verificación en Windows de
 0.1 y 0.2 (P01-05): cada versión que se añade encima encarece descubrir un
@@ -82,4 +83,5 @@ mapas, rotación de imágenes (Fortín no la necesita) y herramientas de 0.4.
 | P03-05 | Cerrada en Linux; Windows pendiente | `src/pypex/particles.py` y `px.graphics.new_particle_system` (D-034); `tests/test_particles.py` (16 pruebas). Medido: 2000 partículas en 640×480 cuestan ≈ 3,2 ms por fotograma (mover y dibujar). Captura de una explosión revisada. |
 | P03-06 | Cerrada en Linux; Windows pendiente | `printf` y `Rect.contains` (D-035); `tests/test_interface.py` (6 pruebas). Borrador de Fortín en `games/defense/` con los dos mapas, menú de inicio, panel, pausa, botones hechos en el juego, vista previa verde o roja con su motivo, colocar y vender torres sin cerrar el camino; `tests/test_defense.py` (9 pruebas). |
 | P03-08 | Cerrada en Linux; Windows, ratón real y sonido pendientes | `games/defense/` completo; `tests/test_defense.py` (23 pruebas): reglas, caminos, torres, interfaz, mapas y un bot que gana los dos mapas con `dt` 0,1 y 1/30 (y, fuera de las pruebas, 1/60); sin torres se pierde. Coste medido de los caminos: comprobar una casilla del camino con 16 enemigos, 2,7 ms en el peor caso (0,26 ms de media en todo el mapa); recalcular todos tras poner una torre, 2,8 ms. Sin cambios en la API pública. |
-| P03-09 | Pendiente | Siguiente: tutorial de Fortín y repaso de la referencia de 0.3. Windows (P01-05) sigue sin hacer. |
+| P03-09 | Cerrada en Linux; Windows pendiente | `docs/tutorial/fortin.md` (7 pasos) y `examples/tutorial_fortin/` (pasos 1–6); `tests/test_tutorial_fortin.py` (10 pruebas): cada paso arranca y hace lo que promete, el paso 6 se puede ganar, cada línea de código del tutorial existe en un paso o en `games/defense/main.py` y los enlaces existen. Pasos 1 y 6 ejecutados en una carpeta limpia. La referencia ya recogía todo lo de 0.3; se quitó «en desarrollo». |
+| 0.3 en conjunto | Cerrada en Linux | Pendientes comunes con 0.1 y 0.2: Windows (P01-05), licencia (P00-07) y pruebas manuales (ratón real, sonido de Fortín). |
