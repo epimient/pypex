@@ -1603,3 +1603,20 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Archivos modificados:** `docs/compatibilidad.md`, `docs/plan-0.5.md`,
   `PLAN_MAESTRO_PYPEX.md`.
 - **Pendientes:** Windows (P01-05) y licencia (P00-07).
+
+## 2026-12-13 · P00-07 · Preguntas para la revisión legal de la licencia
+
+- **Objetivo:** a petición del usuario (opción B), preparar lo que necesita la
+  persona que revise la licencia. No resuelve P00-07: falta la revisión.
+- **Archivo creado:** `docs/licencia-preguntas.md` (16 preguntas en seis
+  grupos: permiso adicional, titularidad, partes que no son el motor,
+  terceros, nombre y alternativa permisiva; y lo que debe responder el autor).
+- **Archivo modificado:** `docs/licencia.md` (enlace).
+- **Hechos comprobados para el documento:** el wheel de pygame-ce 2.5.8
+  declara `License: LGPL v2.1` pero no incluye textos de licencia en
+  `dist-info`; `pygame_ce.libs/` trae 28 bibliotecas compiladas (SDL2 y sus
+  módulos, FreeType, HarfBuzz, mpg123, FluidSynth…); la fuente por defecto es
+  `pygame/freesansbold.ttf` (GNU FreeFont, «Copyright 2002 Free Software
+  Foundation»), usada por los tres juegos al llamar a `new_font` sin ruta.
+- **Pendientes:** la revisión legal y las respuestas del autor (sección 4 del
+  documento).

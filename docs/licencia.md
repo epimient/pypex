@@ -78,6 +78,10 @@ licencia:
 
 ## Situación actual
 
+Las dudas para la revisión legal están ordenadas en
+[`licencia-preguntas.md`](licencia-preguntas.md) (13 de diciembre de 2026).
+
+
 D-008 fija la intención: GPL-3.0-only para el motor y libertad de licencia
 para los juegos. A-002 sigue abierta hasta que la revisión anterior termine.
 Mientras tanto, el repositorio no se publica y `pyproject.toml` no declara
