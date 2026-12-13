@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import math
 import os
+from collections import deque
 from collections.abc import Mapping
 from pathlib import Path
 
@@ -130,6 +131,54 @@ class TileMap:
             for row in range(first_row, last_row + 1)
             for col in range(first_col, last_col + 1)
         ]
+
+    def find_path(
+        self, start: tuple[int, int], goal: tuple[int, int], solid: str = "#"
+    ) -> list[tuple[int, int]] | None:
+        """Camino más corto de ``start`` a ``goal``, casilla a casilla.
+
+        Devuelve la lista de ``(col, row)`` desde ``start`` hasta ``goal``,
+        ambas incluidas, moviéndose en 4 direcciones (sin diagonales) y sin
+        pisar casillas cuyo carácter esté en ``solid``. Si no hay camino,
+        devuelve ``None``. Entre varios caminos igual de cortos elige siempre
+        el mismo. La casilla de salida puede ser sólida: así algo que está
+        encima de una casilla recién bloqueada todavía puede salir.
+        """
+        if not isinstance(solid, str):
+            raise TypeError(f"solid debe ser un texto con caracteres, como \"#T\"; se recibió {solid!r}.")
+        start, goal = self._cell_arg("start", start), self._cell_arg("goal", goal)
+        if self.get(*goal) in solid:
+            return None
+        # Búsqueda en anchura: con pasos de igual coste da el camino más corto.
+        came_from: dict[tuple[int, int], tuple[int, int] | None] = {start: None}
+        frontier = deque([start])
+        while frontier:
+            cell = frontier.popleft()
+            if cell == goal:
+                path = []
+                while cell is not None:
+                    path.append(cell)
+                    cell = came_from[cell]
+                return path[::-1]
+            col, row = cell
+            # Orden fijo de vecinos: el desempate es siempre el mismo.
+            for step in ((col + 1, row), (col, row + 1), (col - 1, row), (col, row - 1)):
+                if step not in came_from and self.inside(*step) and self.get(*step) not in solid:
+                    came_from[step] = cell
+                    frontier.append(step)
+        return None
+
+    def _cell_arg(self, name: str, cell: object) -> tuple[int, int]:
+        """Comprueba que ``cell`` es una casilla ``(col, row)`` dentro del mapa."""
+        if (
+            not isinstance(cell, tuple)
+            or len(cell) != 2
+            or any(isinstance(v, bool) or not isinstance(v, int) for v in cell)
+        ):
+            raise TypeError(f"{name} debe ser una casilla (col, row) de enteros; se recibió {cell!r}.")
+        if not self.inside(*cell):
+            raise ValueError(f"{name} {cell} está fuera del mapa de {self.width}x{self.height}.")
+        return cell
 
     def move(self, rect: Rect, dx: float, dy: float, solid: str = "#") -> Hit:
         """Mueve ``rect`` sin meterlo en casillas sólidas y dice dónde chocó.

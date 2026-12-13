@@ -150,6 +150,7 @@ Un mismo `Source` suena una sola vez a la vez; para superponer el mismo efecto, 
 | `map.cell_rect(col, row)` | `Rect` en píxeles de la casilla. |
 | `map.cells_in(rect)` | Casillas que se solapan con un `Rect`, incluidas las de fuera del mapa. Igual que `Rect.overlaps`, tocar un borde no cuenta. |
 | `map.move(rect, dx, dy, solid="#")` | Desde 0.2 (D-028). Mueve `rect` (un `px.Rect`, que se modifica) `dx` en horizontal y después `dy` en vertical, en pasos de `tile_size / 2` como mucho. Al entrar en una casilla cuyo carácter está en `solid`, se detiene en ese eje pegado a ella. Devuelve un `Hit` con `left`, `right`, `top`, `bottom`; `bool(hit)` es verdadero si chocó por algún lado. Fuera del mapa nada es sólido. Si `rect` ya empieza dentro de una casilla sólida, el resultado no está definido. `rect` que no es `Rect`, `dx`/`dy` no numéricos o `solid` que no es texto → `TypeError`. |
+| `map.find_path(start, goal, solid="#")` | Desde 0.3 (D-033). Camino más corto entre dos casillas `(col, row)` en 4 direcciones, sin pisar caracteres de `solid`. Devuelve la lista de casillas de `start` a `goal`, ambas incluidas (`[start]` si son la misma), o `None` si no hay camino o `goal` es sólida. `start` puede ser sólida. Entre caminos igual de cortos elige siempre el mismo (vecinos en orden derecha, abajo, izquierda, arriba). Casilla que no es una tupla de dos enteros, o `solid` que no es texto → `TypeError`; casilla fuera del mapa → `ValueError`. |
 | `map.draw(images, x=0, y=0)` | Dibuja con `px.graphics.draw` la imagen de cada carácter que aparezca en `images`; los demás no se dibujan. `(x, y)` es la esquina del mapa. Solo recorre las casillas visibles. |
 
 Columnas de izquierda a derecha y filas de arriba abajo, desde 0. Qué es sólido, peligroso o recogible lo decide el juego.
@@ -172,7 +173,7 @@ El motor no impone escenas ni entidades. Lo habitual es:
 3. `px.quit()` en `load` cierra sin fotogramas; cerrar la ventana no ejecuta `update`.
 4. Un error del juego se propaga, cierra Pygame y deja `px.graphics` inutilizable hasta el siguiente `run`.
 5. `is_down` refleja las teclas sostenidas; `keypressed` y `keyreleased` reciben nombres legibles (`tests/test_keyboard.py`). Ratón, orden de los avisos, foco y formas `circle` y `line` (`tests/test_mouse.py`).
-6. Dibujo, colores, sprites, transparencia, fuentes y errores de recursos (`tests/test_graphics.py`); sonido, volumen, bucle y modo silencioso (`tests/test_audio.py`); mapas de mosaicos y niveles de Brinco (`tests/test_tilemap.py`); choques con el escenario y física de Brinco con distintos `dt` (`tests/test_tile_collision.py`).
+6. Dibujo, colores, sprites, transparencia, fuentes y errores de recursos (`tests/test_graphics.py`); sonido, volumen, bucle y modo silencioso (`tests/test_audio.py`); mapas de mosaicos y niveles de Brinco (`tests/test_tilemap.py`); choques con el escenario y física de Brinco con distintos `dt` (`tests/test_tile_collision.py`); búsqueda de caminos, desempate fijo y rendimiento (`tests/test_pathfinding.py`).
 7. El ejemplo mínimo, las reglas de Invasores y los pasos del tutorial (`tests/test_example.py`, `tests/test_invaders.py`, `tests/test_tutorial.py`).
 
 Las pruebas se ejecutan sin ventana real con `SDL_VIDEODRIVER=dummy`. La comprobación visual, la entrada física en Linux y toda la verificación de Windows siguen pendientes.

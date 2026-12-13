@@ -1119,3 +1119,25 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   círculo semitransparente y una línea que siguen al puntero, revisada a ojo.
 - **Pendientes:** probar con un ratón físico; Windows; siguiente tarea P03-04
   (búsqueda de caminos).
+
+## 2026-12-12 · P03-04 · Búsqueda de caminos (D-033)
+
+- **Objetivo:** que los enemigos de Fortín encuentren el camino más corto
+  hasta el castillo y lo recalculen cuando cambia el mapa.
+- **Archivos creados:** `tests/test_pathfinding.py` (7 pruebas).
+- **Archivos modificados:** `src/pypex/tilemap.py` (`find_path` y
+  comprobación de casillas), `docs/decisiones/README.md` (D-033),
+  `docs/contrato-api.md`, `docs/referencia-api.md`, `docs/plan-0.3.md`.
+- **API pública nueva:** `TileMap.find_path(start, goal, solid="#")`.
+- **Incidentes:** dos pruebas mías tenían datos mal: el camino de la sala de
+  prueba mide 15 pasos, no 13 (hay que subir a la fila 0 para rodear la
+  segunda pared), y la meta del laberinto caía sobre una pared. Se comprobó
+  con el propio motor y se corrigieron los datos, no el código.
+- **Comandos y resultados:** `.venv/bin/python -m pytest` → 170 aprobadas.
+  Peor caso: laberinto de 30×20 con camino de 281 casillas, ≈ 0,4 ms por
+  búsqueda (100 repeticiones). Mapa de ejemplo del diseño de Fortín: camino
+  de 27 pasos (igual que el script del diseño); una torre en mitad del camino
+  se rodea con otro camino de 27 pasos; una torre delante del castillo cierra
+  el paso (`None`), que es lo que el juego deberá rechazar.
+- **Pendientes:** Windows; en P03-08, medir el tiempo cuando muchos enemigos
+  recalculan a la vez; siguiente tarea P03-05 (partículas).

@@ -7,7 +7,8 @@ exacto (orden del fotograma, errores, casos límite) está en el
 [contrato de la API](contrato-api.md).
 
 **Novedades de 0.3** (en desarrollo): ratón (`px.mouse`, `mousepressed`,
-`mousereleased`) y las formas `circle` y `line`.
+`mousereleased`), las formas `circle` y `line`, y la búsqueda de caminos
+(`level.find_path`).
 
 **Novedades de 0.2** (probadas en Linux): sonido (`px.audio`),
 mapas de mosaicos (`px.tilemap`, con `move` para chocar con el escenario),
@@ -355,6 +356,7 @@ El mapa que devuelven tiene:
 | `cell_rect(col, row)` | El `Rect` de una casilla, para choques. |
 | `cells_in(rect)` | Casillas que toca un `Rect`. |
 | `move(rect, dx, dy, solid="#")` | Mueve un `Rect` sin atravesar los caracteres de `solid`; devuelve por qué lados chocó. |
+| `find_path(start, goal, solid="#")` | Camino más corto entre dos casillas, o `None` si no hay (desde 0.3). |
 | `draw(images)` | Dibuja el mapa; `images` dice qué imagen lleva cada carácter. |
 
 ```python
@@ -391,6 +393,25 @@ def keypressed(key):
 Avanza en pasos de medio mosaico, así que no atraviesa nada aunque el juego
 vaya lento. Fuera del mapa no hay nada sólido: si el jugador cae por un
 hueco, lo detecta el juego con `box.top > level.pixel_height`.
+
+### Buscar un camino
+
+Desde 0.3. `find_path` da la lista de casillas que hay que recorrer, de la
+salida a la meta, moviéndose en horizontal y vertical:
+
+```python
+start, goal = level.find("S")[0], level.find("C")[0]
+route = level.find_path(start, goal, solid="#T")
+if route is None:
+    print("No hay camino")
+else:
+    col, row = route[1]          # la siguiente casilla a la que ir
+```
+
+Para mover algo por el camino, ve de centro en centro de casilla
+(`level.cell_rect(col, row)` da su `Rect`). Si el mapa cambia, por ejemplo al
+poner un obstáculo, vuelve a pedir el camino. Para comprobar si un obstáculo
+cerraría el paso, ponlo con `set`, busca y, si da `None`, quítalo.
 
 Qué significa cada carácter lo decides tú: el mapa solo guarda letras.
 Si cambias muchas casillas a la vez según sus vecinas, decide primero todas y
