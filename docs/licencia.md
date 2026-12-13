@@ -80,6 +80,8 @@ licencia:
 
 Las dudas para la revisión legal están ordenadas en
 [`licencia-preguntas.md`](licencia-preguntas.md) (13 de diciembre de 2026).
+La primera revisión recomienda cambiar a MPL-2.0 y está resumida en
+[`licencia-revision.md`](licencia-revision.md); pendiente de decisión.
 
 
 D-008 fija la intención: GPL-3.0-only para el motor y libertad de licencia

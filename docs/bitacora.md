@@ -1620,3 +1620,17 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   Foundation»), usada por los tres juegos al llamar a `new_font` sin ruta.
 - **Pendientes:** la revisión legal y las respuestas del autor (sección 4 del
   documento).
+
+## 2026-12-13 · P00-07 · Primera revisión de la licencia recibida
+
+- **Objetivo:** registrar la revisión que el usuario pegó en la conversación
+  como respuesta a `docs/licencia-preguntas.md`. No adopta nada.
+- **Archivo creado:** `docs/licencia-revision.md` (recomendación MPL-2.0 y
+  licencias por componente, respuestas por grupo, observaciones del agente y
+  decisiones pendientes del autor).
+- **Archivos modificados:** `docs/decisiones/README.md` (A-002 anota la
+  propuesta), `docs/licencia.md` (enlace).
+- **Sin cambios:** `LICENSE`, `LICENSE.exception`, `pyproject.toml`, D-008.
+- **Pendientes:** que el autor elija la licencia del motor y confirme la
+  titularidad; después, nueva decisión que sustituya a D-008 y aplicación
+  técnica.

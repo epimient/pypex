@@ -50,7 +50,7 @@ Este registro identifica acuerdos vigentes y decisiones que deben resolverse con
 
 | ID | Pregunta | Responsable de resolver | Límite |
 | --- | --- | --- | --- |
-| A-002 | ¿Cuál es el texto y alcance del permiso adicional a GPL-3.0-only? (borrador en `LICENSE.exception` y `docs/licencia.md`) | P00-07 | Antes de publicar código o paquete. |
+| A-002 | ¿Cuál es el texto y alcance del permiso adicional a GPL-3.0-only? (borrador en `LICENSE.exception` y `docs/licencia.md`). Desde el 13/12/2026 hay una revisión que propone sustituirlo por MPL-2.0 para el motor, 0BSD para plantilla y ejemplos, CC BY 4.0 para la documentación y CC0 para los recursos (`docs/licencia-revision.md`); pendiente de decisión del autor. | P00-07 | Antes de publicar código o paquete. |
 
 ## Decisiones resueltas
 
