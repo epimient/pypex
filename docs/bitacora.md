@@ -1272,3 +1272,14 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Pendientes:** que una persona siga el tutorial de principio a fin;
   Windows; licencia (P00-07). Con esta entrada, todas las tareas de 0.3 quedan
   cerradas en Linux.
+
+## 2026-12-12 · P03-08 · Prueba manual de Fortín en Linux
+
+- **Objetivo:** registrar la prueba manual pendiente de la entrada de P03-08.
+- **Evidencia:** el usuario informa: «juego probado en linux». No comunicó
+  fallos. Jugarlo exige el ratón real; el usuario no dijo nada concreto del
+  sonido, así que no se da por comprobado por separado.
+- **Archivos modificados:** `docs/compatibilidad.md` (fila de Fortín),
+  `docs/plan-0.3.md` (P03-08 y pendientes de 0.3).
+- **Pendientes:** Windows (P01-05); que una persona siga el tutorial de
+  Fortín; licencia (P00-07).
