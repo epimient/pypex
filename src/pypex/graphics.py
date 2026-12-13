@@ -33,6 +33,7 @@ __all__ = [
     "origin",
     "pop",
     "print",
+    "printf",
     "push",
     "rectangle",
     "set_background_color",
@@ -363,6 +364,49 @@ def print(text: object, x: float, y: float) -> None:  # noqa: A001 - como love.g
     if _color[3] < 255:
         image.set_alpha(_color[3])
     canvas.blit(image, _px(x, y))
+
+
+def printf(text: object, x: float, y: float, width: float, align: str = "left") -> None:
+    """Texto dentro de un ancho, como ``love.graphics.printf``.
+
+    Parte las líneas por palabras para que no pasen de ``width`` píxeles (y
+    también en cada ``\n``), y las alinea con ``align``: ``"left"``,
+    ``"center"`` o ``"right"``. Sirve para centrar el texto de un botón::
+
+        px.graphics.printf("Jugar", button.x, button.y + 10, button.width, "center")
+    """
+    if align not in ("left", "center", "right"):
+        raise ValueError(f"align desconocido: {align!r}; usa 'left', 'center' o 'right'.")
+    if isinstance(width, bool) or not isinstance(width, (int, float)) or width <= 0:
+        raise ValueError(f"width debe ser un número positivo; se recibió {width!r}.")
+    _canvas()
+    font = _font if _font is not None else set_font(new_font())
+    line_height = font._font.get_linesize()
+    for i, line in enumerate(_wrap(font, str(text), width)):
+        line_width, _ = font.measure(line)
+        if align == "center":
+            offset = (width - line_width) / 2
+        elif align == "right":
+            offset = width - line_width
+        else:
+            offset = 0
+        print(line, x + offset, y + i * line_height)
+
+
+def _wrap(font: Font, text: str, width: float) -> list[str]:
+    """Líneas de ``text`` que caben en ``width``; una palabra más larga queda sola."""
+    lines: list[str] = []
+    for paragraph in text.split("\n"):
+        current = ""
+        for word in paragraph.split(" "):
+            candidate = word if not current else f"{current} {word}"
+            if current and font.measure(candidate)[0] > width:
+                lines.append(current)
+                current = word
+            else:
+                current = candidate
+        lines.append(current)
+    return lines
 
 
 # --- Recursos ----------------------------------------------------------------

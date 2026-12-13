@@ -79,6 +79,17 @@ class Rect:
             and self.bottom > other.y
         )
 
+    def contains(self, x: float, y: float) -> bool:
+        """Indica si el punto ``(x, y)`` está dentro, por ejemplo el puntero.
+
+        Como en ``overlaps``, los bordes derecho e inferior no cuentan: un
+        punto pertenece a un solo rectángulo de una rejilla.
+        """
+        for name, value in (("x", x), ("y", y)):
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                raise TypeError(f"{name} debe ser un número, no {type(value).__name__}.")
+        return self.x <= x < self.right and self.y <= y < self.bottom
+
     def copy(self) -> Rect:
         """Devuelve una copia independiente."""
         return Rect(self.x, self.y, self.width, self.height)

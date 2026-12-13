@@ -1165,3 +1165,37 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   Captura de una explosión y de una nube de polvo revisada a ojo.
 - **Pendientes:** Windows; medir en el juego real con pantalla; siguiente
   tarea P03-06 (ayudas de interfaz).
+
+## 2026-12-12 · P03-06 · Ayudas de interfaz y borrador de Fortín (D-035)
+
+- **Objetivo:** añadir al motor solo lo que la interfaz de Fortín demuestre
+  necesario (plan 0.3).
+- **Evidencia previa:** Invasores y Brinco definen cada uno una función
+  `centered` que mide el texto para centrarlo (la de Brinco cambia de fuente
+  y la restaura); comprobar si el puntero está sobre un botón exigía
+  `overlaps(Rect(x, y, 1, 1))`.
+- **Archivos creados:** `tests/test_interface.py` (6 pruebas),
+  `tests/test_defense.py` (9 pruebas), `games/defense/{__init__.py,main.py,README.md}`,
+  `games/defense/maps/{1,2}.txt`.
+- **Archivos modificados:** `src/pypex/graphics.py` (`printf`),
+  `src/pypex/rect.py` (`Rect.contains`), `docs/decisiones/README.md` (D-035),
+  `docs/contrato-api.md`, `docs/referencia-api.md` (sección de `printf` y
+  receta de un botón), `docs/plan-0.3.md`, `README.md`.
+- **API pública nueva:** `px.graphics.printf(text, x, y, width,
+  align="left")` y `Rect.contains(x, y)`.
+- **Borrador de Fortín:** menú de inicio, mapa con colores provisionales,
+  panel con botones de torre (apagados sin oro), «Empezar oleada» y «×2» aún
+  sin efecto, vista previa verde o roja con alcance y motivo, colocar y
+  vender torres (sin cerrar el camino: se prueba con `set` y `find_path`) y
+  menú de pausa. Los botones ocupan ≈ 35 líneas del juego.
+- **Mapas:** 1 (camino de 27 pasos) y 2 (dos salidas: 26 y 25 pasos hasta el
+  castillo), validados por prueba.
+- **Incidentes:** el borrador no vaciaba las torres al reiniciar el mapa; se
+  corrigió antes de probar.
+- **Comandos y resultados:** `.venv/bin/python -m pytest` → 200 aprobadas.
+  Sesión simulada con eventos de ratón: Jugar, dos ballestas (oro 60 → 20),
+  intento de cerrar el paso rechazado («Bloquearía el camino.»), venta (+10),
+  sin oro para una tercera, pausa y «Continuar». Capturas de inicio, vista
+  previa roja y pausa revisadas a ojo.
+- **Pendientes:** Windows; ratón físico; siguiente tarea P03-08 (juego
+  completo).

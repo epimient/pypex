@@ -102,6 +102,7 @@ Las tres formas usan el color actual con su transparencia y se desplazan con `tr
 | `new_font(path=None, size=16)` | Carga una fuente TrueType o, sin ruta, la incluida en Pygame. `size` entero positivo. |
 | `set_font(font)` | Fuente que usará `print`. Exige un `Font`. |
 | `print(text, x, y)` | Escribe texto con la fuente y el color activos; sin `set_font` usa la fuente de 16 px. Acepta números u otros valores y los convierte a texto. |
+| `printf(text, x, y, width, align="left")` | Desde 0.3 (D-035). Como `print`, pero parte el texto en líneas por palabras (y en cada `\n`) para no pasar de `width` píxeles; una palabra más larga que `width` ocupa su propia línea. Cada línea se alinea dentro de `width` con `align` (`"left"`, `"center"`, `"right"`; otro → `ValueError`). Las líneas se separan con el interlineado de la fuente. `width` no positivo → `ValueError`. |
 | `font.measure(text)` | `(ancho, alto)` del texto en píxeles. |
 | `get_width()`, `get_height()` | Tamaño de la ventana. |
 | `get_surface()` | Superficie de Pygame de la ventana, para casos avanzados (sustituye a `game.surface`, D-018). No aplica `translate`. |
@@ -182,7 +183,7 @@ Se dibujan con `px.graphics.draw(system, x=0, y=0)`: `(x, y)` desplaza todo el s
 
 ## Colisión rectangular: `px.Rect`
 
-Sin cambios respecto a D-021: `Rect(x, y, width, height)` en píxeles, con `left`, `top`, `right`, `bottom`, `overlaps(other)`, `copy()` y `as_tuple()`. Solo colisionan rectángulos que comparten área positiva; tocarse por el borde no cuenta. Dimensiones negativas → `ValueError`; comparar con otro tipo → `TypeError`.
+`Rect(x, y, width, height)` en píxeles (D-021), con `left`, `top`, `right`, `bottom`, `overlaps(other)`, `copy()` y `as_tuple()`. Desde 0.3, `contains(x, y)` (D-035): `True` si `left <= x < right` y `top <= y < bottom`; coordenadas no numéricas → `TypeError`. Solo colisionan rectángulos que comparten área positiva; tocarse por el borde no cuenta. Dimensiones negativas → `ValueError`; comparar con otro tipo → `TypeError`.
 
 ## Organizar un juego más grande
 
@@ -198,7 +199,7 @@ El motor no impone escenas ni entidades. Lo habitual es:
 3. `px.quit()` en `load` cierra sin fotogramas; cerrar la ventana no ejecuta `update`.
 4. Un error del juego se propaga, cierra Pygame y deja `px.graphics` inutilizable hasta el siguiente `run`.
 5. `is_down` refleja las teclas sostenidas; `keypressed` y `keyreleased` reciben nombres legibles (`tests/test_keyboard.py`). Ratón, orden de los avisos, foco y formas `circle` y `line` (`tests/test_mouse.py`).
-6. Dibujo, colores, sprites, transparencia, fuentes y errores de recursos (`tests/test_graphics.py`); sonido, volumen, bucle y modo silencioso (`tests/test_audio.py`); mapas de mosaicos y niveles de Brinco (`tests/test_tilemap.py`); choques con el escenario y física de Brinco con distintos `dt` (`tests/test_tile_collision.py`); búsqueda de caminos, desempate fijo y rendimiento (`tests/test_pathfinding.py`); partículas, ajustes, límites, cámara y rendimiento (`tests/test_particles.py`).
+6. Dibujo, colores, sprites, transparencia, fuentes y errores de recursos (`tests/test_graphics.py`); sonido, volumen, bucle y modo silencioso (`tests/test_audio.py`); mapas de mosaicos y niveles de Brinco (`tests/test_tilemap.py`); choques con el escenario y física de Brinco con distintos `dt` (`tests/test_tile_collision.py`); búsqueda de caminos, desempate fijo y rendimiento (`tests/test_pathfinding.py`); partículas, ajustes, límites, cámara y rendimiento (`tests/test_particles.py`); `printf` y `Rect.contains` (`tests/test_interface.py`) y los botones del borrador de Fortín (`tests/test_defense.py`).
 7. El ejemplo mínimo, las reglas de Invasores y los pasos del tutorial (`tests/test_example.py`, `tests/test_invaders.py`, `tests/test_tutorial.py`).
 
 Las pruebas se ejecutan sin ventana real con `SDL_VIDEODRIVER=dummy`. La comprobación visual, la entrada física en Linux y toda la verificación de Windows siguen pendientes.

@@ -52,13 +52,14 @@ está usando el Python del sistema y no el del entorno.
 10. [Diseño de Invasores de PyPex](docs/diseno-space-invaders.md): reglas y recursos del juego de referencia 0.1.
 11. [Diseño de Brinco](docs/diseno-plataformas.md): el juego de plataformas que guía la versión 0.2.
 12. [Diseño de Fortín](docs/diseno-defensa.md): el juego de defensa de torres de 0.3.
-13. [Ejecutar Invasores de PyPex](games/invaders/README.md): controles y estructura del ejemplo completo.
-14. [Jugar a Brinco](games/platformer/README.md): controles, reglas y estructura del juego de plataformas de 0.2.
-15. [Decisiones de arquitectura](docs/decisiones/README.md): acuerdos y asuntos pendientes.
-16. [Compatibilidad verificada](docs/compatibilidad.md): sistemas, versiones y pruebas reales.
-17. [Bitácora de trabajo](docs/bitacora.md): qué hizo cada agente, con evidencia y pendientes.
-18. [Licencia](docs/licencia.md): alcance de GPL-3.0-only y del permiso para juegos, en revisión.
-19. [Guía de contribución](CONTRIBUTING.md) y [guía para agentes](AGENTS.md).
+13. [Fortín, en construcción](games/defense/README.md): estado del juego de defensa de torres de 0.3.
+14. [Ejecutar Invasores de PyPex](games/invaders/README.md): controles y estructura del ejemplo completo.
+15. [Jugar a Brinco](games/platformer/README.md): controles, reglas y estructura del juego de plataformas de 0.2.
+16. [Decisiones de arquitectura](docs/decisiones/README.md): acuerdos y asuntos pendientes.
+17. [Compatibilidad verificada](docs/compatibilidad.md): sistemas, versiones y pruebas reales.
+18. [Bitácora de trabajo](docs/bitacora.md): qué hizo cada agente, con evidencia y pendientes.
+19. [Licencia](docs/licencia.md): alcance de GPL-3.0-only y del permiso para juegos, en revisión.
+20. [Guía de contribución](CONTRIBUTING.md) y [guía para agentes](AGENTS.md).
 
 El [borrador inicial](pypex.md) conserva la idea original. Ante una diferencia, rige la decisión aceptada más reciente en `docs/decisiones/` y luego el documento maestro. El contrato de 0.1 está validado por el prototipo 0.0 en Linux; Windows sigue pendiente.
 

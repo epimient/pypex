@@ -8,7 +8,8 @@ exacto (orden del fotograma, errores, casos límite) está en el
 
 **Novedades de 0.3** (en desarrollo): ratón (`px.mouse`, `mousepressed`,
 `mousereleased`), las formas `circle` y `line`, la búsqueda de caminos
-(`level.find_path`) y las partículas (`new_particle_system`).
+(`level.find_path`), las partículas (`new_particle_system`) y dos ayudas para
+interfaces: `printf` y `Rect.contains`.
 
 **Novedades de 0.2** (probadas en Linux): sonido (`px.audio`),
 mapas de mosaicos (`px.tilemap`, con `move` para chocar con el escenario),
@@ -268,7 +269,8 @@ un sistema para cada uno.
 | `new_font(path=None, size=16)` | Carga una fuente `.ttf`; sin ruta usa la fuente incluida. |
 | `set_font(font)` | Fuente que usará `print`. |
 | `print(text, x, y)` | Escribe texto (o un número) con la fuente y el color actuales. |
-| `font.measure(text)` | Devuelve `(ancho, alto)` del texto en píxeles; útil para centrar. |
+| `font.measure(text)` | Devuelve `(ancho, alto)` del texto en píxeles. |
+| `printf(text, x, y, width, align="left")` | Escribe dentro de un ancho: parte las líneas largas y alinea a `"left"`, `"center"` o `"right"` (desde 0.3). |
 
 ```python
 def load():
@@ -277,10 +279,12 @@ def load():
     px.graphics.set_font(font)
 
 def draw():
-    texto = "VICTORIA"
-    ancho, _ = font.measure(texto)
-    px.graphics.print(texto, (640 - ancho) / 2, 200)
+    px.graphics.printf("VICTORIA", 0, 200, 640, "center")   # centrado en la ventana
+    px.graphics.printf("Un mensaje largo se parte en varias líneas.", 20, 300, 150)
 ```
+
+Antes de 0.3 se centraba midiendo el texto:
+`ancho, _ = font.measure(texto)` y `print(texto, (640 - ancho) / 2, 200)`.
 
 ### Cámara
 
@@ -472,6 +476,7 @@ Rectángulo para detectar choques. Tiene `x`, `y`, `width`, `height`, los bordes
 | Método | Qué hace |
 | --- | --- |
 | `overlaps(otro)` | `True` si los dos rectángulos se solapan. Tocarse solo por el borde no cuenta. |
+| `contains(x, y)` | `True` si el punto está dentro; por ejemplo, el puntero sobre un botón (desde 0.3). |
 | `copy()` | Copia independiente. |
 | `as_tuple()` | `(x, y, width, height)`. |
 
@@ -483,6 +488,42 @@ enemigo = Rect(enemy["x"] + 2, enemy["y"] + 3, 20, 18)
 if bala.overlaps(enemigo):
     print("¡Impacto!")
 ```
+
+## Receta: un botón
+
+PyPex no trae botones, como LÖVE: se hacen con un `Rect`, el ratón y
+`printf`. El botón actúa al **soltar** dentro de él, como en casi todos los
+programas, para que se pueda cancelar arrastrando fuera:
+
+```python
+def load():
+    global play_button, pressed
+    play_button = px.Rect(240, 250, 160, 44)
+    pressed = False
+
+def mousepressed(x, y, button):
+    global pressed
+    pressed = button == 1 and play_button.contains(x, y)
+
+def mousereleased(x, y, button):
+    global pressed
+    if pressed and play_button.contains(x, y):
+        start_game()
+    pressed = False
+
+def draw():
+    b = play_button
+    if b.contains(*px.mouse.get_position()):   # el puntero está encima
+        px.graphics.set_color(0.4, 0.45, 0.6)
+    else:
+        px.graphics.set_color(0.28, 0.3, 0.4)
+    px.graphics.rectangle("fill", b.x, b.y, b.width, b.height)
+    px.graphics.set_color(1, 1, 1)
+    px.graphics.printf("Jugar", b.x, b.y + 12, b.width, "center")
+```
+
+Con varios botones, guárdalos en una lista de diccionarios con su `Rect`, su
+texto y la función que llaman, como hace `games/defense/main.py`.
 
 ## Errores frecuentes
 
