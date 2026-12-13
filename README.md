@@ -45,7 +45,7 @@ está usando el Python del sistema y no el del entorno.
 3. [Referencia de la API](docs/referencia-api.md): cada función de `px.run`, `px.graphics`, `px.keyboard`, `px.audio`, `px.tilemap` y `px.Rect`, con ejemplos.
 4. [Documento maestro](PLAN_MAESTRO_PYPEX.md): visión, decisiones y hoja de ruta.
 5. [Arquitectura](docs/arquitectura.md): límites y dependencias de los sistemas.
-6. [Contrato de la API 0.1](docs/contratos-api-0.1.md): comportamiento que ofrece el núcleo.
+6. [Contrato de la API](docs/contrato-api.md): comportamiento exacto de 0.1 y 0.2, con la versión de cada función.
 7. [Plan de trabajo 0.0 y 0.1](docs/plan-0.0-0.1.md): tareas, dependencias y criterios de aceptación.
 8. [Plan de trabajo 0.2](docs/plan-0.2.md): audio, mosaicos, cámara, animaciones, colisiones y segundo juego.
 9. [Diseño de Invasores de PyPex](docs/diseno-space-invaders.md): reglas y recursos del juego de referencia 0.1.

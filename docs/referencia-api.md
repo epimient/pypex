@@ -4,7 +4,7 @@ Todo lo que ofrece PyPex 0.1 y 0.2, con un ejemplo por función. Para
 aprender desde cero, empieza por el [tutorial de Invasores](tutorial/README.md)
 y sigue con el [tutorial de Brinco](tutorial/brinco.md). El comportamiento
 exacto (orden del fotograma, errores, casos límite) está en el
-[contrato de la API](contratos-api-0.1.md).
+[contrato de la API](contrato-api.md).
 
 **Novedades de 0.2** (en desarrollo, probadas en Linux): sonido (`px.audio`),
 mapas de mosaicos (`px.tilemap`, con `move` para chocar con el escenario),

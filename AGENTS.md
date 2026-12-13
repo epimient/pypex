@@ -4,7 +4,7 @@
 
 1. `README.md` y `PLAN_MAESTRO_PYPEX.md` para visión y alcance.
 2. `docs/decisiones/README.md` para acuerdos vigentes y cuestiones abiertas.
-3. `docs/arquitectura.md` y `docs/contratos-api-0.1.md` antes de tocar el núcleo.
+3. `docs/arquitectura.md` y `docs/contrato-api.md` antes de tocar el núcleo.
 4. La tarea concreta en `docs/plan-0.0-0.1.md` y `CONTRIBUTING.md`.
 
 Si un documento antiguo contradice uno vigente, no mezcles ambas reglas. Registra el conflicto en la tarea y sigue el orden de autoridad: decisión aceptada más reciente, documento maestro, contrato de la versión y, por último, borrador `pypex.md`. Si una decisión afecta a varias tareas, actualiza primero el contrato y registra la decisión.
@@ -15,7 +15,7 @@ Si un documento antiguo contradice uno vigente, no mezcles ambas reglas. Registr
 - Inspecciona los archivos relacionados antes de editar. No presupongas que un módulo o comando ya existe.
 - Implementa solo la capacidad y las pruebas necesarias para el criterio de aceptación de esa tarea. No crees módulos futuros vacíos.
 - Conserva la separación entre motor, juego de ejemplo y futuro Studio. PyPex controla ventana, bucle, eventos y presentación del fotograma.
-- Las firmas de `docs/contratos-api-0.1.md` están validadas por el prototipo 0.0 en Linux; Windows sigue pendiente. No cambies una firma pública en silencio: registra motivo, ejemplo afectado y prueba.
+- Las firmas de `docs/contrato-api.md` están validadas por pruebas en Linux; Windows sigue pendiente. Las funciones nuevas se marcan con la versión en que aparecen («desde 0.2»). No cambies una firma pública en silencio: registra motivo, ejemplo afectado y prueba.
 - Sigue la filosofía de LÖVE (D-022): los juegos son funciones `load`, `update(dt)` y `draw` ejecutadas por `px.run()`. No añadas clases, escenas ni registros obligatorios al camino principal. La entrada normal usa `px.keyboard.is_down(...)` y `keypressed(key)`. El acceso directo a Pygame (`px.graphics.get_surface()`) es excepcional, explícito y documentado.
 - No atribuyas a 0.1 capacidades previstas para 0.2 o posteriores.
 - No publiques el paquete ni declares que los juegos pueden usar cualquier licencia hasta que exista el permiso adicional revisado indicado en `docs/decisiones/README.md`.

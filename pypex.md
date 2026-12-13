@@ -1,4 +1,4 @@
-> **Nota (12 de diciembre de 2026):** este es el borrador inicial y se conserva como historia. La API de clases que describe (`Game`, `Scene`, `Entity`, `Input`) fue sustituida por funciones al estilo de LÖVE en la decisión D-022; la referencia vigente es [`docs/contratos-api-0.1.md`](docs/contratos-api-0.1.md).
+> **Nota (12 de diciembre de 2026):** este es el borrador inicial y se conserva como historia. La API de clases que describe (`Game`, `Scene`, `Entity`, `Input`) fue sustituida por funciones al estilo de LÖVE en la decisión D-022; la referencia vigente es [`docs/contrato-api.md`](docs/contrato-api.md).
 
 # PyPex — Motor de videojuegos 2D
 

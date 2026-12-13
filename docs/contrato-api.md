@@ -1,0 +1,162 @@
+# Contrato de la API de PyPex
+
+**Estado:** contrato vigente de 0.1 y 0.2 en un solo documento (D-029). Sustituye al contrato de clases (`Game`, `Scene`, `Entity`, `Input`) por decisión D-022 del 12 de diciembre de 2026. Validado por pruebas sin pantalla en Linux; Windows pendiente. Un cambio de firma debe registrarse en `decisiones/README.md` y reflejarse en ejemplos y pruebas.
+
+**Versiones:** lo que no lleva marca existe desde 0.1. Lo añadido después se marca con «desde 0.2» y la decisión que lo aprobó, como hace la wiki de LÖVE con cada función. Hasta 0.1 este documento se llamó `contratos-api-0.1.md`.
+
+## Idea
+
+PyPex se usa como LÖVE: el juego escribe funciones normales y llama a `px.run()`. No hay que heredar de ninguna clase ni registrar nada.
+
+```python
+import pypex as px
+
+def load():
+    global nave, x
+    nave = px.graphics.new_sprite("assets/player.png")
+    x = 300
+
+def update(dt):
+    global x
+    if px.keyboard.is_down("left", "a"):
+        x -= 220 * dt
+
+def keypressed(key):
+    if key == "escape":
+        px.quit()
+
+def draw():
+    px.graphics.draw(nave, x, 424)
+
+px.run("Mi juego", 640, 480)
+```
+
+## Reglas comunes
+
+- Posiciones y tamaños en píxeles, origen `(0, 0)` arriba a la izquierda, `y` positivo hacia abajo. Se aceptan decimales; se redondean al dibujar.
+- `dt` son los segundos desde el fotograma anterior. El bucle apunta a 60 FPS y limita `dt` a `0.1` s (`clamp_dt`, D-013).
+- Hay una sola ventana por proceso, como en LÖVE. `px.graphics` y `px.keyboard` son módulos con estado propio.
+- Los colores van de `0.0` a `1.0`, como en LÖVE.
+- Una excepción del juego se propaga con su traceback; el motor cierra Pygame antes.
+
+## Funciones que escribe el juego
+
+Todas son opcionales. `px.run()` las busca por nombre.
+
+| Función | Cuándo se llama |
+| --- | --- |
+| `load()` | Una vez, con la ventana ya abierta. Aquí se cargan imágenes y fuentes. |
+| `update(dt)` | Cada fotograma, después de los avisos de teclado. |
+| `draw()` | Cada fotograma, después de `update`, con la pantalla ya limpia. |
+| `keypressed(key)` | Al pulsar una tecla; `key` es su nombre (`"space"`, `"a"`, `"return"`, `"f1"`). |
+| `keyreleased(key)` | Al soltarla. |
+
+Orden de un fotograma: eventos → `keypressed` / `keyreleased` → `update(dt)` → limpieza con el color de fondo → `draw()` → presentación. El juego nunca presenta el fotograma ni lee la cola de eventos.
+
+## `px.run` y `px.quit`
+
+| Miembro | Contrato |
+| --- | --- |
+| `px.run(title="PyPex", width=800, height=600, *, game=None, root=None)` | Abre la ventana, llama a `load()` y repite el fotograma hasta que se cierre. Bloquea hasta terminar y siempre cierra Pygame. Sin `game`, busca las funciones en el archivo que llama a `run`. `game` acepta un módulo, un diccionario o un objeto (también una instancia con métodos). Puede llamarse de nuevo al terminar, pero no dentro de otro `run` (`RuntimeError`). `width` y `height` deben ser enteros positivos; un nombre de función que no sea invocable produce `TypeError`. |
+| `px.quit()` | Cierra el juego al terminar el fotograma actual. Cerrar la ventana tiene el mismo efecto, pero sin ejecutar ese fotograma. |
+
+**Carpeta del juego:** las rutas relativas de recursos se resuelven desde la carpeta del archivo que define las funciones (su `__file__`), con respaldo al directorio actual. `root=` la fija de forma explícita (D-016). Así `python games/invaders/main.py` funciona desde cualquier directorio.
+
+## `px.keyboard`
+
+| Miembro | Contrato |
+| --- | --- |
+| `px.keyboard.is_down(*keys)` | `True` si alguna de las teclas nombradas está pulsada. Acepta varias para dar controles alternativos: `is_down("left", "a")`. Sin teclas produce `TypeError`; un nombre desconocido, `ValueError`. |
+
+Nombres válidos: letras, dígitos, `f1`–`f12`, flechas (`left`, `right`, `up`, `down`), `space`, `return` (o `enter`), `escape` (o `esc`), `tab`, `backspace`, modificadores (`shift`, `ctrl`, `alt` y sus variantes `l`/`r`) y signos de puntuación comunes. `keypressed` recibe el nombre principal (`"return"`, `"escape"`, `"shift"`). Si la ventana pierde el foco, el motor suelta todas las teclas y llama a `keyreleased` por cada una, para que ninguna quede pulsada. Para pulsaciones únicas, como disparar una vez o empezar la partida, se usa `keypressed`; para movimiento continuo, `is_down`. Ratón y mando quedan para una fase posterior.
+
+## `px.graphics`
+
+Solo funciona mientras `px.run()` está en marcha; fuera produce `RuntimeError` con la indicación de cargar en `load()` y dibujar en `draw()`.
+
+| Miembro | Contrato |
+| --- | --- |
+| `set_color(r, g, b, a=1.0)` | Color de las formas y el texto siguientes. Canal fuera de `0.0–1.0` → `ValueError`. |
+| `set_background_color(r, g, b)` | Color con el que el motor limpia la pantalla cada fotograma; negro por defecto. |
+| `clear(r=0, g=0, b=0)` | Rellena la pantalla en ese momento. |
+| `rectangle(mode, x, y, width, height)` | `mode` es `"fill"` o `"line"`; otro valor → `ValueError`. |
+| `new_sprite(path)` | Carga una imagen relativa a la carpeta del juego y devuelve un `Sprite` con `width`, `height` y `path`. Equivale a `love.graphics.newImage`. Archivo ausente → `FileNotFoundError` con la ruta pedida y la carpeta del juego. |
+| `draw(sprite, x, y, *, quad=None, flip_x=False)` | Dibuja el sprite con su esquina superior izquierda en `(x, y)`, respetando la transparencia. Exige un `Sprite`. Desde 0.2 (D-027): con `quad` dibuja solo ese recorte; un recorte que se sale de la imagen → `ValueError`, otro tipo → `TypeError`. Con `flip_x=True` lo dibuja volteado en horizontal ocupando el mismo rectángulo. |
+| `new_quad(x, y, width, height)` | Desde 0.2 (D-027). Recorte de una imagen (`Quad` con `x`, `y`, `width`, `height`). Enteros (`TypeError` si no); `x`, `y` no negativos y tamaño positivo (`ValueError`). Se comprueba contra la imagen al dibujar. |
+| `new_font(path=None, size=16)` | Carga una fuente TrueType o, sin ruta, la incluida en Pygame. `size` entero positivo. |
+| `set_font(font)` | Fuente que usará `print`. Exige un `Font`. |
+| `print(text, x, y)` | Escribe texto con la fuente y el color activos; sin `set_font` usa la fuente de 16 px. Acepta números u otros valores y los convierte a texto. |
+| `font.measure(text)` | `(ancho, alto)` del texto en píxeles. |
+| `get_width()`, `get_height()` | Tamaño de la ventana. |
+| `get_surface()` | Superficie de Pygame de la ventana, para casos avanzados (sustituye a `game.surface`, D-018). No aplica `translate`. |
+| `translate(dx, dy)` | Desde 0.2 (D-026). Suma un desplazamiento a todo lo que se dibuje después: `rectangle`, `draw`, `print` y `TileMap.draw`; `clear` no se desplaza. Valores no numéricos → `TypeError`. |
+| `push()`, `pop()` | Desde 0.2 (D-026). Guardan y recuperan el desplazamiento. `pop()` sin `push()` previo → `RuntimeError`. Solo se apila el desplazamiento, no el color ni la fuente. |
+| `origin()` | Desde 0.2 (D-026). Vuelve a desplazamiento cero. |
+
+Cada fotograma empieza con desplazamiento cero y la pila vacía, aunque el fotograma anterior terminara con un `push()` sin `pop()`. El redondeo al píxel se aplica después de desplazar. No hay caché implícita: cada `new_sprite` o `new_font` carga de nuevo. Los recursos se cargan en `load()`, no en `draw()`.
+
+**Acceso avanzado:** con `get_surface()` y `import pygame` se puede dibujar lo que PyPex aún no cubre, desde `draw()`. Está prohibido presentar el fotograma, leer la cola de eventos, sustituir la ventana o cerrar Pygame mientras corre `px.run()`.
+
+## `px.audio` (desde 0.2, D-023)
+
+Solo carga sonidos mientras `px.run()` está en marcha; fuera produce `RuntimeError` con la indicación de cargar en `load()`.
+
+| Miembro | Contrato |
+| --- | --- |
+| `new_source(path)` | Carga un WAV u OGG relativo a la carpeta del juego y devuelve un `Source`. Archivo ausente → `FileNotFoundError` con la ruta pedida y la carpeta; archivo ilegible → `ValueError`. Equivale a `love.audio.newSource`. |
+| `source.play()` | Reproduce desde el principio; si ya sonaba, se reinicia. Si estaba en pausa, reanuda. |
+| `source.stop()`, `source.pause()` | Detiene, o pausa hasta el siguiente `play()`. |
+| `source.is_playing()` | `True` mientras suena; `False` en pausa, detenido o terminado. |
+| `source.set_looping(bool)`, `is_looping()` | Repetición sin fin; se aplica en el siguiente `play()`. |
+| `source.set_volume(v)`, `get_volume()` | Volumen propio de `0.0` a `1.0`; fuera de rango → `ValueError`, otro tipo → `TypeError`. El volumen real es el propio por el general. |
+| `source.get_duration()`, `source.path` | Duración en segundos y ruta resuelta. |
+| `set_volume(v)`, `get_volume()` | Volumen general de todos los sonidos. Vuelve a `1.0` en cada `run`. |
+| `stop()` | Detiene todos los sonidos. |
+| `is_available()` | `True` si hay salida de audio. |
+
+**Modo silencioso:** si Pygame no puede abrir el mezclador, `new_source` sigue comprobando el archivo pero devuelve un `Source` que no suena: `play()` no hace nada, `is_playing()` es `False` y `get_duration()` es `0.0`. El juego no necesita comprobar nada. Al terminar `run`, todos los sonidos se detienen y pasan a modo silencioso: usarlos después no falla ni suena (corregido en P02-07).
+
+Un mismo `Source` suena una sola vez a la vez; para superponer el mismo efecto, carga varias copias.
+
+## `px.tilemap` (desde 0.2, D-025)
+
+| Miembro | Contrato |
+| --- | --- |
+| `load(path, tile_size=32)` | Lee un archivo de texto UTF-8 relativo a la carpeta del juego. Solo durante `run` (`RuntimeError` fuera). Archivo ausente → `FileNotFoundError` con ruta y carpeta. |
+| `from_text(text, tile_size=32)` | Igual, desde un texto; funciona sin el juego en marcha. |
+| Formato | Un carácter por casilla, una línea por fila. Se ignoran las líneas vacías al principio y al final. Todas las filas deben medir lo mismo (`ValueError` indicando la fila); un mapa vacío o `tile_size` no positivo → `ValueError`; texto de otro tipo → `TypeError`. |
+| `map.width`, `map.height` | Columnas y filas. `pixel_width`, `pixel_height`: tamaño en píxeles. `tile_size`, `path`. |
+| `map.get(col, row, default=".")` | Carácter de la casilla; fuera del mapa devuelve `default`. |
+| `map.set(col, row, char)` | Cambia una casilla. `char` debe ser un solo carácter (`ValueError`); fuera del mapa → `IndexError`. |
+| `map.find(char)` | Lista de `(col, row)` con ese carácter, recorriendo fila a fila. |
+| `map.inside(col, row)` | `True` si la casilla existe. |
+| `map.cell_at(x, y)` | Casilla que contiene el píxel (redondeo hacia abajo; puede quedar fuera del mapa). |
+| `map.cell_rect(col, row)` | `Rect` en píxeles de la casilla. |
+| `map.cells_in(rect)` | Casillas que se solapan con un `Rect`, incluidas las de fuera del mapa. Igual que `Rect.overlaps`, tocar un borde no cuenta. |
+| `map.move(rect, dx, dy, solid="#")` | Desde 0.2 (D-028). Mueve `rect` (un `px.Rect`, que se modifica) `dx` en horizontal y después `dy` en vertical, en pasos de `tile_size / 2` como mucho. Al entrar en una casilla cuyo carácter está en `solid`, se detiene en ese eje pegado a ella. Devuelve un `Hit` con `left`, `right`, `top`, `bottom`; `bool(hit)` es verdadero si chocó por algún lado. Fuera del mapa nada es sólido. Si `rect` ya empieza dentro de una casilla sólida, el resultado no está definido. `rect` que no es `Rect`, `dx`/`dy` no numéricos o `solid` que no es texto → `TypeError`. |
+| `map.draw(images, x=0, y=0)` | Dibuja con `px.graphics.draw` la imagen de cada carácter que aparezca en `images`; los demás no se dibujan. `(x, y)` es la esquina del mapa. Solo recorre las casillas visibles. |
+
+Columnas de izquierda a derecha y filas de arriba abajo, desde 0. Qué es sólido, peligroso o recogible lo decide el juego.
+
+## Colisión rectangular: `px.Rect`
+
+Sin cambios respecto a D-021: `Rect(x, y, width, height)` en píxeles, con `left`, `top`, `right`, `bottom`, `overlaps(other)`, `copy()` y `as_tuple()`. Solo colisionan rectángulos que comparten área positiva; tocarse por el borde no cuenta. Dimensiones negativas → `ValueError`; comparar con otro tipo → `TypeError`.
+
+## Organizar un juego más grande
+
+El motor no impone escenas ni entidades. Lo habitual es:
+
+- **Pantallas:** una variable `state = "start"` y un `if` en `update`, `draw` y `keypressed`. Si crecen, un diccionario de módulos o funciones por pantalla.
+- **Objetos del juego:** diccionarios o listas (`enemies = [{"x": 10, "y": 20}]`), o clases propias si el autor las prefiere. El motor no las necesita.
+
+## Comportamientos que se prueban
+
+1. `load` ocurre una vez antes del primer fotograma; el orden del fotograma coincide con este contrato (`tests/test_run.py`).
+2. Todas las funciones son opcionales y se encuentran por nombre en el archivo que llama, en un módulo, un diccionario o un objeto.
+3. `px.quit()` en `load` cierra sin fotogramas; cerrar la ventana no ejecuta `update`.
+4. Un error del juego se propaga, cierra Pygame y deja `px.graphics` inutilizable hasta el siguiente `run`.
+5. `is_down` refleja las teclas sostenidas; `keypressed` y `keyreleased` reciben nombres legibles (`tests/test_keyboard.py`).
+6. Dibujo, colores, sprites, transparencia, fuentes y errores de recursos (`tests/test_graphics.py`); sonido, volumen, bucle y modo silencioso (`tests/test_audio.py`); mapas de mosaicos y niveles de Brinco (`tests/test_tilemap.py`); choques con el escenario y física de Brinco con distintos `dt` (`tests/test_tile_collision.py`).
+7. El ejemplo mínimo, las reglas de Invasores y los pasos del tutorial (`tests/test_example.py`, `tests/test_invaders.py`, `tests/test_tutorial.py`).
+
+Las pruebas se ejecutan sin ventana real con `SDL_VIDEODRIVER=dummy`. La comprobación visual, la entrada física en Linux y toda la verificación de Windows siguen pendientes.

@@ -1023,3 +1023,39 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   monedas.
 - **Pendientes:** que una persona siga el tutorial de principio a fin;
   Windows. Con esta tarea, todas las de 0.2 están cerradas en Linux.
+
+## 2026-12-12 · Mantenimiento · Estados del plan 0.1 y contrato único (D-029)
+
+- **Objetivo:** poner al día los estados de `docs/plan-0.0-0.1.md` que seguían
+  diciendo «revisión visual pendiente» y decidir qué hacer con el contrato,
+  que ya incluía 0.2 aunque se llamaba `contratos-api-0.1.md`.
+- **Estados, según la evidencia de esta bitácora:**
+  - P01-03 y P01-06 → «Cerrada en Linux; Windows pendiente». Evidencia: la
+    entrada «Revisión manual en Linux · Invasores de PyPex» (el usuario jugó
+    con teclado real y confirmó que funciona). Se quitó la mención a
+    `--frames 3`, opción que ya no existe desde D-022.
+  - P00-08 → «Cerrada en Linux; Windows pendiente». No había evidencia de una
+    revisión visual del ejemplo mínimo, así que se hizo ahora: ejecutado con
+    `DISPLAY=:1` (pantalla real), tecla derecha simulada durante 60
+    fotogramas, captura revisada por el agente (marco, «Puntos: 0» y nave con
+    transparencia en x = 333) y `Escape` cierra con código 0. Queda escrito
+    que no hubo confirmación humana de ese ejemplo concreto.
+  - P00-03 → «Sustituida por D-022», como ya decía su evidencia.
+- **Contrato (D-029):** se renombró a `docs/contrato-api.md`, un solo
+  documento vivo para todas las versiones; lo posterior a 0.1 lleva «desde
+  0.2» y su decisión (se añadió la marca que faltaba a `push`, `pop` y
+  `origin`, y «desde P02-06» pasó a «desde 0.2»). Se descartó dividirlo
+  porque el orden del fotograma, los errores y las rutas son comunes.
+  `docs/contratos-api-0.1.md` queda como página de traslado para que sigan
+  funcionando los enlaces de entradas cerradas de esta bitácora.
+- **Archivos:** `docs/contrato-api.md` (renombrado con `git mv`),
+  `docs/contratos-api-0.1.md` (página de traslado), `docs/decisiones/README.md`
+  (D-029), `docs/plan-0.0-0.1.md`, `docs/compatibilidad.md` (recuento actual
+  de 153 pruebas, filas de Brinco y tutoriales, registros de antes de D-022
+  marcados como históricos), `docs/referencia-api.md`, `README.md`,
+  `AGENTS.md`, `PLAN_MAESTRO_PYPEX.md`, `pypex.md` (solo el enlace).
+- **Comandos y resultados:** `.venv/bin/python -m pytest` → 153 aprobadas;
+  búsqueda de `contratos-api-0.1` fuera de la bitácora: solo quedan las
+  menciones al nombre antiguo, a propósito.
+- **Pendientes:** sin cambios: Windows (P01-05), licencia (P00-07), cierre con
+  el botón de la ventana y Brinco con teclado real.
