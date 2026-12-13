@@ -5,7 +5,11 @@ integración continua. Las pruebas de ventana, entrada física y sonido siguen
 siendo manuales.
 """
 
+import importlib
+import importlib.util
 import os
+import sys
+from pathlib import Path
 
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
@@ -74,3 +78,23 @@ def playing(brinco, **overrides):
         brinco.new_game()
 
     return {**vars(brinco), "load": load, **overrides}
+
+
+DEFENSE = Path(__file__).resolve().parents[1] / "games" / "defense"
+
+
+def defense(name):
+    """Un módulo de Fortín (desde 0.5 son varios archivos que se importan entre sí).
+
+    ``main`` se carga como ``fortin_main`` para no ocupar el nombre ``main``.
+    """
+    if str(DEFENSE) not in sys.path:
+        sys.path.insert(0, str(DEFENSE))
+    if name == "main":
+        if "fortin_main" not in sys.modules:
+            spec = importlib.util.spec_from_file_location("fortin_main", DEFENSE / "main.py")
+            module = importlib.util.module_from_spec(spec)
+            sys.modules["fortin_main"] = module
+            spec.loader.exec_module(module)
+        return sys.modules["fortin_main"]
+    return importlib.import_module(name)

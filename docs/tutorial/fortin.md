@@ -4,7 +4,10 @@ En este tutorial construirás el juego de defensa de torres de PyPex 0.3:
 enemigos que buscan el camino más corto hasta un castillo y torres que el
 jugador coloca con el ratón para detenerlos. Cada paso es un programa completo
 que puedes ejecutar y añade **una idea nueva** de PyPex 0.3. Al terminar el
-paso 7 tendrás el juego de [`games/defense/main.py`](../../games/defense/main.py).
+paso 7 tendrás el juego completo en un solo archivo,
+[`paso7_juego.py`](../../examples/tutorial_fortin/paso7_juego.py). El de
+[`games/defense/`](../../games/defense/) es el mismo juego organizado en
+escenas (desde 0.5); la [guía de escenas](escenas.md) explica el cambio.
 
 Conviene haber hecho antes el [tutorial de Invasores](README.md) y el de
 [Brinco](brinco.md): aquí se dan por sabidos `load`, `update(dt)`, `draw`,
@@ -1177,7 +1180,7 @@ Programa completo: [`paso6_panel.py`](../../examples/tutorial_fortin/paso6_panel
 ## Paso 7 · El juego completo
 
 El juego final añade lo que ya sabes hacer de los otros tutoriales. Estas son
-las partes de [`main.py`](../../games/defense/main.py) que cambian.
+las partes de [`paso7_juego.py`](../../examples/tutorial_fortin/paso7_juego.py) que cambian.
 
 **Pantallas.** `state` tiene más valores, y cada pantalla tiene sus botones:
 
@@ -1538,7 +1541,9 @@ def draw_screen():
         px.graphics.printf(line, 0, 190 + i * 24, WIDTH, "center")
 ```
 
-Programa completo: [`main.py`](../../games/defense/main.py).
+Programa completo: [`paso7_juego.py`](../../examples/tutorial_fortin/paso7_juego.py).
+Para seguir creciendo sin que un archivo se haga enorme, sigue con la
+[guía de escenas](escenas.md).
 
 ## ¿Y ahora qué?
 

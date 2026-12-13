@@ -17,10 +17,10 @@ import os
 # versiones se consultan con «pypex version» (desde 0.4).
 os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
 
-from . import audio, graphics, keyboard, mouse, tilemap  # noqa: E402
+from . import audio, graphics, keyboard, mouse, scene, tilemap  # noqa: E402
 from .core import quit, run  # noqa: E402
 from .rect import Rect  # noqa: E402
 
-__all__ = ["Rect", "audio", "graphics", "keyboard", "mouse", "quit", "run", "tilemap"]
+__all__ = ["Rect", "audio", "graphics", "keyboard", "mouse", "quit", "run", "scene", "tilemap"]
 
 __version__ = "0.0.0"

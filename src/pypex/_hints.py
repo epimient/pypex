@@ -72,6 +72,8 @@ PARAMETERS = {
     "mousepressed": "x, y, button",
     "mousereleased": "x, y, button",
 }
+# Una escena (desde 0.5) puede tener además estas; enter acepta lo que se le pase.
+SCENE_PARAMETERS = {**PARAMETERS, "enter": "...", "leave": "", "pause": "", "resume": ""}
 
 
 def _where(function: Callable[..., Any]) -> str:
@@ -81,10 +83,14 @@ def _where(function: Callable[..., Any]) -> str:
     return f"{show(code.co_filename)}, línea {code.co_firstlineno}"
 
 
-def check_parameters(callbacks: dict[str, Callable[..., Any]]) -> None:
+def check_parameters(
+    callbacks: dict[str, Callable[..., Any]], table: dict[str, str] = PARAMETERS
+) -> None:
     """``TypeError`` en español si una función no acepta lo que PyPex le pasará."""
     for name, function in callbacks.items():
-        expected = PARAMETERS[name]
+        expected = table[name]
+        if expected == "...":
+            continue  # enter recibe lo que el juego le pase a switch o push
         try:
             signature = inspect.signature(function)
         except (TypeError, ValueError):
@@ -106,33 +112,41 @@ def _normalized(name: str) -> str:
     return name.replace("_", "").lower()
 
 
-def similar(name: str, missing: list[str]) -> str | None:
+def similar(
+    name: str, missing: list[str], table: dict[str, str] = PARAMETERS
+) -> str | None:
     """La función de PyPex que falta y a la que ``name`` se parece, si hay una."""
-    if name in PARAMETERS or name.startswith("_"):
+    if name in table or name.startswith("_"):
         return None
     for wanted in missing:
         if _normalized(name) == wanted:
             return wanted
-    match = difflib.get_close_matches(name.lower(), missing, n=1, cutoff=0.85)
+    # Parecidos aproximados solo con las funciones de siempre: enter, leave,
+    # pause y resume se parecen a nombres españoles normales (resumen, entra).
+    fuzzy = [wanted for wanted in missing if wanted in PARAMETERS]
+    match = difflib.get_close_matches(name.lower(), fuzzy, n=1, cutoff=0.85)
     return match[0] if match else None
 
 
 def similar_notice(name: str, wanted: str, where: str) -> str:
     place = f"{where}: " if where else ""
+    parameters = SCENE_PARAMETERS[wanted]
     return (
         f"PyPex: aviso: {place}la función {name} se parece a {wanted}, pero "
-        f"PyPex solo llama a {wanted}. ¿Querías escribir def {wanted}({PARAMETERS[wanted]}):?"
+        f"PyPex solo llama a {wanted}. ¿Querías escribir def {wanted}({parameters}):?"
     )
 
 
-def similar_names(names: dict[str, Any], defined: set[str]) -> list[str]:
+def similar_names(
+    names: dict[str, Any], defined: set[str], table: dict[str, str] = PARAMETERS
+) -> list[str]:
     """Avisos para funciones cuyo nombre se parece a una de PyPex que falta."""
-    missing = [name for name in PARAMETERS if name not in defined]
+    missing = [name for name in table if name not in defined]
     notices = []
     for name, value in names.items():
         if not (inspect.isfunction(value) or inspect.ismethod(value)):
             continue
-        wanted = similar(name, missing)
+        wanted = similar(name, missing, table)
         if wanted is not None:
             notices.append(similar_notice(name, wanted, _where(value)))
     return notices

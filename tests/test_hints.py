@@ -59,13 +59,16 @@ def test_no_warning_when_the_real_function_exists_or_names_are_far(frames, tmp_p
 
 def test_games_and_examples_give_no_warnings(frames, capsys):
     """Ningún juego de referencia dispara un aviso falso."""
-    from games.defense import main as defense
     from games.invaders import main as invaders
     from games.platformer import main as platformer
 
-    for game in (invaders, platformer, defense):
+    from .conftest import DEFENSE, defense
+
+    for game in (invaders, platformer):
         frames([[]])
         px.run(game=game)
+    frames([[]])
+    px.run(game=defense("main"), root=DEFENSE)   # con sus escenas
     assert "aviso" not in capsys.readouterr().err
 
 

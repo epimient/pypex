@@ -151,25 +151,51 @@ def _project(report: Report, target: Path) -> None:
             "o indica el archivo del juego.",
         )
         return
-    where = _hints.show(main)
-    source = main.read_text(encoding="utf-8")
-    try:
-        tree = ast.parse(source, filename=str(main))
-    except SyntaxError as error:
-        report.line(
-            "error",
-            f"{where}, línea {error.lineno}: error de sintaxis ({error.msg}). "
-            "Python no puede leer el archivo hasta que se corrija.",
-        )
+    folder = main.parent
+    trees = {}
+    for path in [main, *sorted(p for p in folder.glob("*.py") if p.resolve() != main.resolve())]:
+        try:
+            trees[path] = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        except SyntaxError as error:
+            report.line(
+                "error",
+                f"{_hints.show(path)}, línea {error.lineno}: error de sintaxis ({error.msg}). "
+                "Python no puede leer el archivo hasta que se corrija.",
+            )
+    if main not in trees:
         return
     errors = report.errors
-    _check_run(report, tree, where)
-    _check_functions(report, tree, where)
-    _check_resources(report, tree, main.parent, where)
+    _check_run(report, trees[main], _hints.show(main))
+    _check_functions(report, trees[main], _hints.show(main), _hints.PARAMETERS)
+    for path in _scene_files(trees, folder):
+        if path in trees and path != main:
+            _check_functions(report, trees[path], _hints.show(path), _hints.SCENE_PARAMETERS)
+    _check_resources(report, trees, folder)
     if report.errors > errors:
         report.line("omitido", "Prueba de arranque: corrige antes los errores de arriba.")
         return
     _check_start(report, main)
+
+
+def _scene_files(trees: dict[Path, ast.Module], folder: Path) -> list[Path]:
+    """Archivos del proyecto que se usan como escena: ``px.scene.switch(partida)``."""
+    found = []
+    for tree in trees.values():
+        modules = {}
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    modules[alias.asname or alias.name] = alias.name
+        for node in ast.walk(tree):
+            if not (isinstance(node, ast.Call) and node.args):
+                continue
+            call, first = node.func, node.args[0]
+            if (isinstance(call, ast.Attribute) and call.attr in ("switch", "push")
+                    and isinstance(first, ast.Name) and first.id in modules):
+                path = folder / f"{modules[first.id]}.py"
+                if path.is_file() and path not in found:
+                    found.append(path)
+    return found
 
 
 def _check_run(report: Report, tree: ast.Module, where: str) -> None:
@@ -207,15 +233,17 @@ def _accepts(arguments: ast.arguments, count: int) -> bool:
     )
 
 
-def _check_functions(report: Report, tree: ast.Module, where: str) -> None:
+def _check_functions(
+    report: Report, tree: ast.Module, where: str, table: dict[str, str]
+) -> None:
     defined = {
         node.name: node for node in tree.body
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
     }
     good = True
     for name, node in defined.items():
-        expected = _hints.PARAMETERS.get(name)
-        if expected is None:
+        expected = table.get(name)
+        if expected is None or expected == "...":
             continue
         count = len(expected.split(", ")) if expected else 0
         if not _accepts(node.args, count):
@@ -227,18 +255,22 @@ def _check_functions(report: Report, tree: ast.Module, where: str) -> None:
                 f"(escribe def {name}({expected}):); está escrita como "
                 f"{name}({ast.unparse(node.args)}).",
             )
-    missing = [name for name in _hints.PARAMETERS if name not in defined]
+    missing = [name for name in table if name not in defined]
     for name, node in defined.items():
-        wanted = _hints.similar(name, missing)
+        wanted = _hints.similar(name, missing, table)
         if wanted is not None:
             good = False
             notice = _hints.similar_notice(name, wanted, f"{where}, línea {node.lineno}")
             report.notices.add(notice)
             report.line("aviso", notice.removeprefix("PyPex: aviso: "))
-    used = sorted(set(defined) & set(_hints.PARAMETERS))
+    used = [name for name in table if name in defined]
     if good:
-        found = ", ".join(used) if used else "ninguna (el juego no hará nada)"
-        report.line("ok", f"Funciones de PyPex: {found}.")
+        if table is _hints.PARAMETERS:
+            found = ", ".join(used) if used else "ninguna (el juego no hará nada)"
+            report.line("ok", f"Funciones de PyPex: {found}.")
+        else:
+            found = ", ".join(used) if used else "ninguna"
+            report.line("ok", f"Escena {where}: {found}.")
 
 
 def _resource_calls(tree: ast.Module):
@@ -266,13 +298,17 @@ def _pattern(node: ast.JoinedStr) -> re.Pattern[str]:
     return re.compile("".join(parts))
 
 
-def _check_resources(report: Report, tree: ast.Module, folder: Path, where: str) -> None:
+def _check_resources(report: Report, trees: dict[Path, ast.Module], folder: Path) -> None:
     from . import tilemap
 
     files = [path.relative_to(folder).as_posix() for path in _hints._files(folder)]
     checked = unknown = 0
     problems = False
-    for kind, node in _resource_calls(tree):
+    calls = [
+        (_hints.show(path), kind, node)
+        for path, tree in trees.items() for kind, node in _resource_calls(tree)
+    ]
+    for where, kind, node in calls:
         argument = node.args[0]
         if isinstance(argument, ast.Constant) and isinstance(argument.value, str):
             names = [argument.value] if (folder / argument.value).is_file() else []
@@ -306,7 +342,10 @@ def _check_resources(report: Report, tree: ast.Module, folder: Path, where: str)
                 problems = True
                 report.line("error", f"{name}: {error}")
     if not problems:
-        text = f"Recursos con nombre fijo: {_count(checked, 'comprobado', 'comprobados')}; todos existen."
+        text = (
+            f"Recursos con nombre fijo: {_count(checked, 'comprobado', 'comprobados')}; todos existen."
+            if checked else "Recursos con nombre fijo: ninguno."
+        )
         if unknown:
             text += f" Otros {unknown} se calculan al ejecutar y se prueban al arrancar."
         report.line("ok", text)

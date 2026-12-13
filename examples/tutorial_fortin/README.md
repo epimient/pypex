@@ -16,8 +16,9 @@ python examples/tutorial_fortin/paso3_enemigos.py
 | 4 | `paso4_disparos.py` | Las torres disparan; `1` y `2` eligen torre. |
 | 5 | `paso5_efectos.py` | Partículas y sonido. |
 | 6 | `paso6_panel.py` | Panel con botones y las cinco oleadas del mapa 1. |
+| 7 | `paso7_juego.py` | El juego completo, en un solo archivo: dos mapas, pausa y resultado. |
 
-`assets/`, `sounds/` y `maps/1.txt` son copias de los de
+`assets/`, `sounds/` y `maps/` son copias de los de
 [`games/defense/`](../../games/defense/): imágenes y sonidos originales del
 proyecto, generados por `generate_assets.py` y `generate_sounds.py` (ver los
 `README.md` de esas carpetas).

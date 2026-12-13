@@ -1,13 +1,14 @@
 # Fortín
 
-Juego de defensa de torres de referencia de PyPex 0.3: **coloca torres para
+Juego de defensa de torres de referencia de PyPex 0.3, organizado en escenas
+desde 0.5: **coloca torres para
 que los enemigos no lleguen al castillo**. Las torres son obstáculos: al
 poner una, los enemigos buscan otro camino, pero nunca se puede cerrar el paso
 del todo. Dos mapas de cinco oleadas; una partida dura unos minutos.
 
 ```bash
 source .venv/bin/activate
-python games/defense/main.py
+python games/defense/main.py      # o: pypex run games/defense
 ```
 
 El diseño está en [`docs/diseno-defensa.md`](../../docs/diseno-defensa.md).
@@ -43,11 +44,24 @@ puede construir; en rojo si no, con el motivo en el panel.
 
 | Archivo | Qué contiene |
 | --- | --- |
-| `main.py` | Todo el juego: estados, botones, torres, enemigos, oleadas y dibujo. |
+| `main.py` | Arranca: carga los recursos y abre el título (40 líneas). |
+| `titulo.py` | Escena del título: «Jugar» y «Salir». |
+| `partida.py` | Escena de la partida: mapa, torres, enemigos, oleadas, panel y dibujo. |
+| `pausa.py` | Escena de pausa, encima de la partida congelada (`px.scene.push`). |
+| `mapa_superado.py` | Escena «¡Mapa superado!», encima de la partida; pasa al mapa 2. |
+| `resultado.py` | Escena de victoria o derrota, encima de la partida. |
+| `datos.py` | Medidas, torres, enemigos y oleadas: lo que no cambia. |
+| `recursos.py` | Imágenes, sonidos y fuentes, cargados una vez para todas las escenas. |
+| `estado.py` | Lo que comparten las escenas: puntos, enemigos derrotados y mapa actual. |
+| `interfaz.py` | Botones y pantallas con velo. |
 | `maps/1.txt`, `maps/2.txt` | Mapas de 20×13: `.` hierba, `#` roca, `~` agua, `S` salida, `C` castillo. |
 | `assets/` | Imágenes originales y su generador ([README](assets/README.md)). |
 | `sounds/` | Sonidos originales y su generador ([README](sounds/README.md)). |
 
 Solo usa la API pública de PyPex: ratón, `find_path`, partículas, `printf`,
-`circle`, `line` y `px.audio`. Las pruebas están en `tests/test_defense.py`,
+`circle`, `line`, `px.audio` y, desde 0.5, `px.scene`. El mismo juego en un
+solo archivo es el paso 7 del tutorial
+([`paso7_juego.py`](../../examples/tutorial_fortin/paso7_juego.py)); la
+[guía de escenas](../../docs/tutorial/escenas.md) explica cómo se pasa de uno a
+otro. Las pruebas están en `tests/test_defense.py`,
 con un bot que gana los dos mapas.

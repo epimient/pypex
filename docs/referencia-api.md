@@ -1,12 +1,16 @@
 # Referencia de la API de PyPex
 
-Todo lo que ofrece PyPex de 0.1 a 0.4, con un ejemplo por función. Para
+Todo lo que ofrece PyPex de 0.1 a 0.5, con un ejemplo por función. Para
 empezar, la [guía de inicio rápido](inicio-rapido.md); para aprender desde cero,
 el [tutorial de Invasores](tutorial/README.md)
 y sigue con los de [Brinco](tutorial/brinco.md) y
 [Fortín](tutorial/fortin.md). El comportamiento
 exacto (orden del fotograma, errores, casos límite) está en el
 [contrato de la API](contrato-api.md).
+
+**Novedades de 0.5**: [escenas](#pxscene) (`px.scene.switch`, `push`, `pop`)
+para repartir un juego en un archivo por pantalla; ver la
+[guía de escenas](tutorial/escenas.md).
 
 **Novedades de 0.4**: el [comando `pypex`](#el-comando-pypex) (`new`, `run`,
 `doctor`, `version`) y mensajes de error que señalan el archivo y la línea de
@@ -38,6 +42,7 @@ import pypex as px
 | [`px.audio`](#pxaudio) | Efectos de sonido y música. |
 | [`px.tilemap`](#pxtilemap) | Niveles hechos de casillas, escritos como texto. |
 | [`px.Rect`](#pxrect) | Rectángulos para detectar choques. |
+| [`px.scene`](#pxscene) | Escenas: un archivo por pantalla (desde 0.5). |
 | [`pypex`](#el-comando-pypex) | El comando para crear, ejecutar y revisar juegos (desde 0.4). |
 
 ## Funciones que escribes tú
@@ -496,6 +501,67 @@ if bala.overlaps(enemigo):
     print("¡Impacto!")
 ```
 
+## `px.scene`
+
+Desde 0.5. Para repartir un juego con varias pantallas en un archivo por
+pantalla. Es opcional. La [guía de escenas](tutorial/escenas.md) lo explica
+paso a paso.
+
+Una **escena** es un archivo con las funciones de siempre (`update`, `draw`,
+`keypressed`…). También puede ser un diccionario de funciones o un objeto.
+Además puede tener estas:
+
+| Función de la escena | Cuándo la llama PyPex |
+| --- | --- |
+| `enter(...)` | Cada vez que se pone arriba; recibe lo que pasaste a `switch` o `push`. |
+| `leave()` | Cuando se quita. |
+| `pause()` | Cuando otra escena se pone encima. |
+| `resume()` | Cuando vuelve a quedar arriba. |
+
+| Función | Qué hace |
+| --- | --- |
+| `px.scene.switch(escena, ...)` | Cambia a esa escena; las demás se quitan. |
+| `px.scene.push(escena, ...)` | La pone encima de la actual, que se congela (pero se sigue viendo). |
+| `px.scene.pop()` | Quita la de arriba; la de debajo sigue donde estaba. |
+| `px.scene.current()` | La escena de arriba, o `None`. |
+
+Solo la escena de arriba recibe `update` y el teclado y el ratón; todas se
+dibujan, de abajo arriba.
+
+```python
+# main.py
+import pypex as px
+import titulo
+
+def load():
+    px.scene.switch(titulo)
+
+px.run("Mi juego", 640, 480)
+
+# titulo.py
+import pypex as px
+import juego
+
+def keypressed(key):
+    if key == "return":
+        px.scene.switch(juego, segundos=20)   # juego.enter(segundos=20)
+
+# juego.py
+import pypex as px
+import pausa
+
+def enter(segundos):
+    global time_left
+    time_left = segundos
+
+def keypressed(key):
+    if key == "escape":
+        px.scene.push(pausa)      # pausa.py llama a px.scene.pop() para volver
+```
+
+Para compartir datos entre escenas, un archivo propio (`estado.py`) que todas
+usan con `import estado` y `estado.record`.
+
 ## Receta: un botón
 
 PyPex no trae botones, como LÖVE: se hacen con un `Rect`, el ratón y
@@ -633,6 +699,8 @@ mi_juego` encuentra muchos de ellos antes de ejecutar.
 | `No se encontró la imagen ...` / `el sonido ...` / `el mapa ...` | La ruta no existe dentro de la carpeta del juego; el mensaje muestra dónde se buscó y, desde 0.4, `¿Quisiste decir ...?` si hay un archivo parecido. |
 | `PyPex: aviso: ... la función updte se parece a update` | Una función tiene el nombre mal escrito y PyPex no la llamará. Corrige el nombre. |
 | `update debe recibir dt (escribe def update(dt):)` | A una función le faltan o le sobran parámetros. El mensaje dice cómo escribirla y dónde está. |
+| `px.scene.pop() necesita una escena debajo` | Se llamó a `pop` sin un `push` antes; para cambiar de pantalla, usa `switch`. |
+| `se recibió la clase ... Pasa un objeto` | A `switch` y `push` se les pasa un objeto (`Pausa()`), no la clase. |
 | `... terminó sin llamar a px.run()` | Falta `px.run("Mi juego", 640, 480)` al final de `main.py`. |
 | `El recorte ... se sale de la imagen` | Un `new_quad` pide una zona más grande que la hoja: revisa ancho, alto y número de fotogramas. |
 | `pop() sin un push() antes` | Hay más `pop()` que `push()` en el fotograma. |

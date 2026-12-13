@@ -483,10 +483,14 @@ def _open(surface: pygame.Surface, root: Path) -> None:
     _stack.clear()
 
 
-def _begin_frame() -> None:
+def _reset_transform() -> None:
     global _offset
-    _offset = (0.0, 0.0)  # como en LÖVE, cada fotograma empieza sin desplazamiento
+    _offset = (0.0, 0.0)
     _stack.clear()
+
+
+def _begin_frame() -> None:
+    _reset_transform()  # como en LÖVE, cada fotograma empieza sin desplazamiento
     _canvas().fill(_background)
 
 

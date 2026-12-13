@@ -1501,3 +1501,94 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   y `entry_points.txt`. En un entorno virtual nuevo, `pip install` del wheel
   crea `bin/pypex`; `pypex new` y `pypex run … --headless --frames 20` → código
   0; `python -m pypex version` → versiones. Solo Linux.
+
+## 2026-12-13 · P05-01 y P05-02 · Plan y diseño de 0.5: estructura en lugar de Studio
+
+- **Objetivo:** decidir qué es 0.5. En conversación, el usuario pidió
+  respetar *code first* y entender «escenas e inspector» como organización
+  del código, para que un juego no sea solo un `main.py`. Aprobó las tres
+  formas de escena (módulo, diccionario, objeto), `push`/`pop` y los datos
+  compartidos en un módulo propio («va las 3. si hagamosla compartir, ok me
+  aprece, procedamos»). El caso de referencia (reorganizar Fortín) era la
+  propuesta del agente y se tomó como aprobado con «procedamos».
+- **Evidencia medida:** Invasores, 314 líneas y 7 preguntas por `state`;
+  Brinco, 388 y 11; Fortín, 673 y 19, con `paused_from` para la pausa.
+- **Decisiones:** D-038 (0.5 pasa a ser estructura; Studio, sin fecha) y
+  D-039 (API de `px.scene`). D-006 anotada.
+- **Archivos creados:** `docs/plan-0.5.md`, `docs/diseno-escenas.md`.
+- **Archivos modificados:** `docs/decisiones/README.md`,
+  `PLAN_MAESTRO_PYPEX.md` (hoja de ruta y estado), `README.md`.
+
+## 2026-12-13 · P05-03 · `px.scene`
+
+- **Archivos creados:** `src/pypex/scene.py`, `tests/test_scene.py`
+  (8 pruebas).
+- **Archivos modificados:** `src/pypex/core.py` (reparte avisos, `update` y
+  `draw` a la escena de arriba / a todas; abre y cierra la pila con `run`),
+  `src/pypex/graphics.py` (`_reset_transform`, usado antes de dibujar cada
+  escena), `src/pypex/_hints.py` (`SCENE_PARAMETERS`; `enter` acepta
+  cualquier parámetro), `src/pypex/__init__.py` (`px.scene`),
+  `docs/contrato-api.md` (sección «Escenas»).
+- **Incidente:** el aviso de nombres parecidos confundía `resumen` con
+  `resume`. Para `enter`, `leave`, `pause` y `resume` solo vale ahora la
+  coincidencia sin mayúsculas ni `_`; probado con `resumen` y `entra`.
+- **API pública:** nuevo módulo `px.scene` (D-039); nada de lo anterior
+  cambia.
+
+## 2026-12-13 · P05-04 · Fortín organizado en escenas
+
+- **Archivos creados:** `games/defense/datos.py`, `estado.py`,
+  `recursos.py`, `interfaz.py`, `titulo.py`, `partida.py`, `pausa.py`,
+  `mapa_superado.py`, `resultado.py`;
+  `examples/tutorial_fortin/paso7_juego.py` (el `main.py` de 0.3, que pasa a
+  ser el paso 7 del tutorial) y `examples/tutorial_fortin/maps/2.txt`.
+- **Archivos modificados:** `games/defense/main.py` (40 líneas),
+  `games/defense/README.md`, `tests/test_defense.py` (mismas 23 pruebas con
+  escenas), `tests/conftest.py` (`defense(nombre)` importa los módulos de
+  Fortín; `main` como `fortin_main`), `tests/test_hints.py`,
+  `tests/test_tutorial_fortin.py` y `docs/tutorial/fortin.md` (el paso 7 es
+  ahora `paso7_juego.py`; editado a mano, el script generador de la sesión
+  anterior ya no es la fuente), `examples/tutorial_fortin/README.md`,
+  `docs/diseno-defensa.md`.
+- **Medidas:** preguntas por la pantalla, de 19 a 0 (quedan 4 por la fase de
+  la partida); `paused_from` desaparece; `global`, de 25 a 28 repartidos (no
+  mejora); archivo más largo, de 673 a 500 líneas.
+- **Verificación:** el bot gana los dos mapas con `dt` 0,1 y 1/30; sin torres
+  se pierde. Capturas sin pantalla del título, la pausa (partida congelada
+  debajo, con caracol, torre y «+5») y «¡Mapa 1 superado!», revisadas.
+- **Cambio visible:** el título dibuja el mapa 1 sin el panel inferior.
+- **Incidentes:** una prueba nueva que comprobaba la pausa por píxeles
+  capturaba la pantalla en el `draw` del juego, que va antes que las escenas;
+  se retiró (lo cubre `tests/test_scene.py`). La prueba del botón «Jugar»
+  esperaba el título en el primer fotograma, pero el clic llega antes del
+  primer `update`; se añadió un fotograma vacío.
+
+## 2026-12-13 · P05-05 · Guía de escenas y ejemplo
+
+- **Archivos creados:** `docs/tutorial/escenas.md`, `examples/escenas/`
+  (`main.py`, `titulo.py`, `juego.py`, `pausa.py`, `resultado.py`,
+  `estado.py`: recoger monedas en 20 s), `tests/test_guia_escenas.py`
+  (6 pruebas: el ejemplo con el comando, una partida entera con pausa, la
+  pausa congela y deja ver la partida, cada línea de código de la guía existe
+  en el código real, enlaces y `doctor`).
+- **Aviso:** el ejemplo y Fortín usan nombres de archivo iguales (`titulo`,
+  `pausa`…). Cada juego en su proceso no tiene problema; en las pruebas, la
+  ayuda `example` los aísla en `sys.modules`. Probado en los dos órdenes.
+
+## 2026-12-13 · P05-06 · `pypex doctor` con proyectos de varios archivos
+
+- **Archivo modificado:** `src/pypex/_doctor.py`: lee todos los `.py` de la
+  carpeta del juego (sin subcarpetas), busca los recursos en todos y revisa
+  las funciones de cada archivo que se pasa a `px.scene.switch` o `push`.
+  Con cero recursos fijos dice «ninguno».
+- **Resultados:** Fortín, cinco escenas sin avisos y 4 recursos con nombre
+  fijo; `examples/escenas`, cuatro escenas sin avisos.
+
+## 2026-12-13 · 0.5 · Cierre en Linux
+
+- **Comandos y resultados:** `.venv/bin/python -m pytest` → 285 aprobadas
+  (antes, 271).
+- **Documentación:** `docs/referencia-api.md` (sección `px.scene`, novedades
+  y errores), `docs/arquitectura.md`, `docs/compatibilidad.md`, `README.md`.
+- **Pendientes:** P05-07, que el usuario juegue a Fortín reorganizado y al
+  ejemplo con ventana real; Windows (P01-05); licencia (P00-07).

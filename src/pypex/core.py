@@ -27,7 +27,7 @@ from typing import Any
 
 import pygame
 
-from . import _hints, audio, graphics, keyboard, mouse
+from . import _hints, audio, graphics, keyboard, mouse, scene
 from ._pygame import Media
 from ._stats import Stats
 
@@ -142,6 +142,7 @@ def run(
         audio._open(folder)
         keyboard._reset()
         mouse._open()
+        scene._open()
         if "load" in callbacks:
             callbacks["load"]()
         _loop(media, callbacks)
@@ -153,6 +154,7 @@ def run(
         raise
     finally:
         _running = False
+        scene._close()
         audio._close()
         graphics._close()
         keyboard._reset()
@@ -174,14 +176,17 @@ def _loop(media: Media, callbacks: dict[str, Callable[..., Any]]) -> None:
             for name, args in keyboard._handle(event) + mouse._handle(event):
                 if name in callbacks:
                     callbacks[name](*args)
+                scene._dispatch(name, args)
         dt = clamp_dt(media.tick())
         start = time.perf_counter()
         if update is not None:
             update(dt)
+        scene._dispatch("update", (dt,))
         middle = time.perf_counter()
         graphics._begin_frame()
         if draw is not None:
             draw()
+        scene._draw()
         if stats is not None:
             end = time.perf_counter()
             stats.add(middle - start, end - middle, end)

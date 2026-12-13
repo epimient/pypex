@@ -38,6 +38,7 @@ def test_every_step_file_is_covered():
         "paso4_disparos.py",
         "paso5_efectos.py",
         "paso6_panel.py",
+        "paso7_juego.py",
     ]
 
 
@@ -103,7 +104,7 @@ def test_step6_can_be_won(frames):
 def test_tutorial_code_matches_the_real_programs():
     """Cada línea de código del tutorial existe en un paso o en el juego final."""
     tutorial = (ROOT / "docs" / "tutorial" / "fortin.md").read_text()
-    sources = [*STEPS.glob("paso*.py"), ROOT / "games" / "defense" / "main.py"]
+    sources = list(STEPS.glob("paso*.py"))
     known = {line.rstrip() for path in sources for line in path.read_text().splitlines()}
     blocks = re.findall(r"```python\n(.*?)```", tutorial, re.S)
     assert len(blocks) > 20
@@ -170,7 +171,7 @@ def test_the_text_alone_rebuilds_every_step():
     finals = {n: STEPS / name for n, name in enumerate(
         ["paso1_mapa.py", "paso2_torres.py", "paso3_enemigos.py", "paso4_disparos.py",
          "paso5_efectos.py", "paso6_panel.py"], start=1)}
-    finals[7] = ROOT / "games" / "defense" / "main.py"
+    finals[7] = STEPS / "paso7_juego.py"
     for number, path in finals.items():
         real = program_parts(path.read_text())
         mine = rebuilt[number]

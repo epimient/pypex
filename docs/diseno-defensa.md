@@ -320,3 +320,12 @@ la primera oleada del mapa 1. Lo que sí cambió respecto al diseño:
 | Coste de esa comprobación | — | Si la casilla no está en el camino de nadie, no se busca | La vista previa la hace en cada fotograma; así cuesta 0,26 ms de media y 2,7 ms en el peor caso medido. |
 | ×2 y `Espacio` | ×2 solo durante la oleada | ×2 en preparación y oleada | Más sencillo de explicar y de programar. |
 | Recursos | Sección 11 | `water1.png` y `water2.png` en vez de una hoja; enemigos con nombre en español | `map.draw` usa un sprite por carácter. |
+
+
+## Desde 0.5: organizado en escenas
+
+El 13 de diciembre de 2026 (P05-04) Fortín se repartió en escenas (`titulo`,
+`partida`, `pausa`, `mapa_superado`, `resultado`) y módulos compartidos
+(`datos`, `recursos`, `estado`, `interfaz`), sin cambiar reglas ni cifras. El
+único cambio visible es que el título dibuja el mapa 1 sin el panel inferior.
+Detalles y medidas en [`diseno-escenas.md`](diseno-escenas.md), sección 5.

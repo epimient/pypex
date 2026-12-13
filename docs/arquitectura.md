@@ -16,6 +16,7 @@ El motor es pequeño y el juego manda. PyPex abre la ventana, mueve el bucle y o
 | `pypex.particles` | Sistemas de partículas: emitir, mover, desvanecer; se dibujan con `px.graphics.draw` (D-034, desde 0.3). | Choques o física de partículas. |
 | `pypex.tilemap` | Mapas de mosaicos como texto: consulta, cambio y dibujo de lo visible (D-025, desde 0.2). | Decidir qué es sólido o qué significa cada carácter. |
 | `pypex.mouse` | Posición del puntero, botones sostenidos y avisos `mousepressed` / `mousereleased` (D-032, desde 0.3). | Leer la cola de eventos por su cuenta. |
+| `pypex.scene` | Desde 0.5 (D-039): pila de escenas; reparte `update`, la entrada y `draw` entre las funciones del juego y las de las escenas. | Imponer escenas: un juego sin ellas no cambia. Guardar datos del juego. |
 | `pypex.keyboard` | Teclas sostenidas (`is_down`) y nombres de tecla para `keypressed` / `keyreleased`. | Leer la cola de eventos por su cuenta. |
 | `pypex.rect` | `Rect` para colisión rectangular. | Depender de Pygame. |
 | `pypex._pygame` | Adaptador interno: inicializa Pygame, lee eventos, mide el tiempo (o da un `dt` fijo con `--headless`), presenta y cierra. | Conocer el juego. |
@@ -51,8 +52,8 @@ flowchart LR
 1. El adaptador lee los eventos. Si se cerró la ventana, el bucle termina.
 2. `keyboard` y `mouse` actualizan teclas y botones sostenidos, y el motor llama a `keypressed` / `keyreleased` / `mousepressed` / `mousereleased` en el orden en que llegaron los eventos.
 3. Se calcula `dt`, limitado a 0,1 s.
-4. `update(dt)`.
-5. Se anula el desplazamiento de la cámara (`translate`), se limpia la pantalla con el color de fondo y se llama a `draw()`.
+4. `update(dt)` del juego y, desde 0.5, de la escena de arriba (los avisos del paso 2 también van a ella).
+5. Se anula el desplazamiento de la cámara (`translate`), se limpia la pantalla con el color de fondo y se llama a `draw()` del juego y, desde 0.5, al de cada escena de la pila, de abajo arriba, anulando el desplazamiento antes de cada una.
 6. Con `--stats`, se dibuja la caja de rendimiento encima de todo.
 7. Se presenta el fotograma. Con `--frames N`, el bucle termina tras `N` fotogramas.
 
