@@ -1853,3 +1853,18 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   (clasificador Windows; `[project.urls]` al repositorio público),
   `CHANGELOG.md` (la corrección de Windows entra en 0.5.0, aún sin subir),
   `docs/compatibilidad.md`.
+
+## 2026-12-13 · P10-04 · Revisión final de la API (hecha; cambios pendientes de aprobación)
+
+- **Objetivo:** revisar cada nombre público antes de congelar la API.
+- **Método:** volcado con `inspect` de `__all__` de `pypex` y de los 6
+  módulos, firmas y métodos públicos de cada clase; lectura de `clear`,
+  `TileMap.move`/`find_path` (`solid`), atributos de `Sprite`, `Font`,
+  `Quad`, `Rect`; uso de `TileMap.width` en juegos y tutoriales (ninguno).
+- **Archivo creado:** `docs/revision-api-1.0.md`: todo se mantiene salvo
+  C1 (`clear()` sin argumentos usa el color de fondo), C2 (atributos de
+  `Sprite`, `Font` y `Quad` de solo lectura) y C3 (los constructores de las
+  clases exportadas no son API). Carencias aditivas F1 (pantalla completa),
+  F2 (rotar y escalar), F3 (timer), F4 (`textinput`, rueda), F5 (`quit`).
+- **Pendiente:** aprobación del autor de C1–C3 y de qué carencias entran en
+  1.0.
