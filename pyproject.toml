@@ -25,6 +25,7 @@ classifiers = [
     "Intended Audience :: Education",
     "Natural Language :: Spanish",
     "Operating System :: POSIX :: Linux",
+    "Operating System :: Microsoft :: Windows",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
@@ -34,6 +35,11 @@ classifiers = [
     "Topic :: Games/Entertainment",
     "Topic :: Software Development :: Libraries :: pygame",
 ]
+
+[project.urls]
+"Código y documentación" = "https://github.com/epimient/pypex"
+"Registro de cambios" = "https://github.com/epimient/pypex/blob/main/CHANGELOG.md"
+"Errores" = "https://github.com/epimient/pypex/issues"
 
 [project.scripts]
 pypex = "pypex.cli:main"

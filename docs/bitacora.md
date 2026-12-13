@@ -1842,3 +1842,14 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   `as_posix()`). `CHANGELOG.md` actualizado.
 - **Verificación local:** `pytest` → 286 aprobadas en Linux. Windows: se
   comprueba en la siguiente ejecución.
+
+## 2026-12-13 · P10-08 · Windows en verde
+
+- **Ejecución 49085631582** (commit `7e39635`, con la corrección de rutas):
+  los 11 trabajos en verde: Linux y Windows con Python 3.10–3.14 y «Paquete
+  y licencias». Es la primera evidencia de PyPex en Windows (P01-05 abierta
+  desde 0.1). Falta la prueba manual en un PC con Windows.
+- **Archivos:** `PYPI.md` (Windows por pruebas automáticas), `pyproject.toml`
+  (clasificador Windows; `[project.urls]` al repositorio público),
+  `CHANGELOG.md` (la corrección de Windows entra en 0.5.0, aún sin subir),
+  `docs/compatibilidad.md`.

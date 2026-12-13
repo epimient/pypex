@@ -27,6 +27,7 @@ python -m pip install -e ".[dev]"
 python -m pytest
 ```
 
+- **Windows (13/12/2026, integración continua):** `windows-latest` con Python 3.10–3.14 → todas aprobadas (3.10 con 2 omitidas) tras corregir las rutas en los mensajes; ejecución 49085631582, commit `7e39635`. Primera evidencia en Windows de PyPex; falta la prueba manual con ventana, teclado y sonido reales.
 - **Actual (13/12/2026, tras D-042):** 286 pruebas superadas en Linux con Python 3.12.3 (entorno del proyecto). Con el wheel `pypex_engine-0.5.0` instalado en entornos de `uv`: 3.11.13, 3.13.15 y 3.14.7 → 286 aprobadas; 3.10.21 → 284 aprobadas y 2 omitidas (la nota «En tu juego» usa `add_note`, de Python 3.11). pygame-ce 2.5.8 en todas.
 - *13/12/2026, tras 0.5:* 285 pruebas.
 - *13/12/2026, tras 0.4:* 271 pruebas superadas en Linux, sin

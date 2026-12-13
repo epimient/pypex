@@ -3,11 +3,14 @@
 **Motor 2D en Python, sencillo, al estilo de LÖVE.** Escribes tres funciones,
 `load`, `update(dt)` y `draw`, y PyPex se encarga de la ventana, el bucle, el
 teclado, el ratón, las imágenes y el sonido. Funciona sobre
-[pygame-ce](https://pypi.org/project/pygame-ce/). La documentación está en
-español.
+[pygame-ce](https://pypi.org/project/pygame-ce/). La documentación, en
+español, está en [github.com/epimient/pypex](https://github.com/epimient/pypex):
+[inicio rápido](https://github.com/epimient/pypex/blob/main/docs/inicio-rapido.md),
+[tutoriales](https://github.com/epimient/pypex/blob/main/docs/tutorial/README.md) y
+[referencia de la API](https://github.com/epimient/pypex/blob/main/docs/referencia-api.md).
 
-> Versión 0.5, beta. Probada en Linux con Python 3.10 a 3.14. Windows y
-> macOS aún sin comprobar.
+> Versión 0.5, beta. Probada en Linux y Windows con Python 3.10 a 3.14
+> (pruebas automáticas; en Windows aún sin jugar a mano). macOS sin comprobar.
 
 ## Instalación
 

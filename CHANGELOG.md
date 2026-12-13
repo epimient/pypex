@@ -9,13 +9,6 @@ El paquete se publica en PyPI como `pypex-engine`.
 
 ### Añadido
 - Plan de trabajo de la 1.0 (`docs/plan-1.0.md`) y política de versiones.
-- Pruebas automáticas en Linux y Windows con Python 3.10 a 3.14.
-
-### Corregido
-- En Windows, los mensajes de recurso no encontrado mostraban las rutas con
-  las barras invertidas duplicadas (`C:\\\\Users\\\\…`); ahora salen tal cual.
-  La sugerencia «¿Quisiste decir…?» usa siempre `/`, que también vale en
-  Windows.
 
 ## [0.5.0] - 2026-12-13
 
@@ -38,6 +31,13 @@ Primera versión publicada. Reúne todo lo construido de 0.1 a 0.5.
 - **Estructura (0.5):** escenas opcionales (`px.scene.switch`, `push`, `pop`,
   `current`) con `enter`, `leave`, `pause` y `resume`.
 - Fuente por defecto incluida: Noto Sans Bold (OFL-1.1).
+- Pruebas automáticas en Linux y Windows con Python 3.10 a 3.14.
+
+### Corregido antes de publicar
+- En Windows, los mensajes de recurso no encontrado mostraban las rutas con
+  las barras invertidas duplicadas (`C:\\Users\\…`); ahora salen tal cual.
+  La sugerencia «¿Quisiste decir…?» usa siempre `/`, que también vale en
+  Windows.
 
 ### Licencia
 - Motor MPL-2.0; plantilla de `pypex new` 0BSD. Los juegos eligen su
