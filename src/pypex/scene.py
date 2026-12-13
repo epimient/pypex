@@ -138,6 +138,14 @@ def _dispatch(name: str, args: tuple[Any, ...]) -> None:
         _call(_stack[-1][1], name, *args)
 
 
+def _quit_cancelled() -> bool:
+    """``quit`` de la escena de arriba; ``True`` si pide no cerrar."""
+    if not _stack:
+        return False
+    function = _stack[-1][1].get("quit")
+    return function is not None and function() is True
+
+
 def _draw() -> None:
     """Todas las escenas, de abajo arriba; cada una empieza sin desplazamiento."""
     for _, callbacks in list(_stack):

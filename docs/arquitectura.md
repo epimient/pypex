@@ -16,6 +16,8 @@ El motor es pequeño y el juego manda. PyPex abre la ventana, mueve el bucle y o
 | `pypex.particles` | Sistemas de partículas: emitir, mover, desvanecer; se dibujan con `px.graphics.draw` (D-034, desde 0.3). | Choques o física de partículas. |
 | `pypex.tilemap` | Mapas de mosaicos como texto: consulta, cambio y dibujo de lo visible (D-025, desde 0.2). | Decidir qué es sólido o qué significa cada carácter. |
 | `pypex.mouse` | Posición del puntero, botones sostenidos y avisos `mousepressed` / `mousereleased` (D-032, desde 0.3). | Leer la cola de eventos por su cuenta. |
+| `pypex.window` | Desde 0.6 (D-050): pantalla completa, título y tamaño con el juego en marcha; pide a `_pygame.Media` la superficie nueva y se la pasa a `graphics`. | Abrir o cerrar la ventana: eso es de `px.run`. |
+| `pypex.timer` | Desde 0.6 (D-052): suma los `dt` que el bucle le pasa y mide los FPS del último segundo. | Medir el tiempo real por su cuenta: con `--headless` todo es repetible. |
 | `pypex.scene` | Desde 0.5 (D-039): pila de escenas; reparte `update`, la entrada y `draw` entre las funciones del juego y las de las escenas. | Imponer escenas: un juego sin ellas no cambia. Guardar datos del juego. |
 | `pypex.keyboard` | Teclas sostenidas (`is_down`) y nombres de tecla para `keypressed` / `keyreleased`. | Leer la cola de eventos por su cuenta. |
 | `pypex.rect` | `Rect` para colisión rectangular. | Depender de Pygame. |

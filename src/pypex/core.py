@@ -11,6 +11,9 @@ El juego define funciones sueltas y llama a ``px.run()``::
     def keyreleased(key): ... # al soltarla
     def mousepressed(x, y, button): ...   # al pulsar un botón del ratón
     def mousereleased(x, y, button): ...  # al soltarlo
+    def textinput(text): ...  # texto escrito (desde 0.6)
+    def wheelmoved(x, y): ... # rueda del ratón (desde 0.6)
+    def quit(): ...           # al cerrar; devolver True lo impide (desde 0.6)
 
 Todas son opcionales. Orden de un fotograma: eventos y avisos de teclado y
 ratón en el orden en que llegaron, ``update(dt)``, limpieza de pantalla, ``draw()`` y
@@ -29,7 +32,7 @@ from typing import Any
 
 import pygame
 
-from . import _hints, audio, graphics, keyboard, mouse, scene
+from . import _hints, audio, graphics, keyboard, mouse, scene, timer, window
 from ._pygame import Media
 from ._stats import Stats
 
@@ -37,7 +40,7 @@ __all__ = ["FPS", "MAX_DT", "CALLBACKS", "clamp_dt", "quit", "run"]
 
 FPS = 60
 MAX_DT = 0.1
-CALLBACKS = ("load", "update", "draw", "keypressed", "keyreleased", "mousepressed", "mousereleased")
+CALLBACKS = tuple(_hints.PARAMETERS)  # las funciones que puede escribir el juego
 
 _running = False
 _quit_requested = False
@@ -141,6 +144,8 @@ def run(
     _running, _quit_requested = True, False
     try:
         graphics._open(media.open(), folder)
+        window._open(media)
+        timer._open()
         audio._open(folder)
         keyboard._reset()
         mouse._open()
@@ -157,6 +162,8 @@ def run(
     finally:
         _running = False
         scene._close()
+        timer._close()
+        window._close()
         audio._close()
         graphics._close()
         keyboard._reset()
@@ -164,14 +171,29 @@ def run(
         media.close()
 
 
+def _confirm_quit(callbacks: dict[str, Callable[..., Any]]) -> bool:
+    """Llama a ``quit`` del juego y de la escena de arriba; ``True`` en alguna lo impide."""
+    cancel = False
+    if "quit" in callbacks and callbacks["quit"]() is True:
+        cancel = True
+    if scene._quit_cancelled():
+        cancel = True
+    return not cancel
+
+
 def _loop(media: Media, callbacks: dict[str, Callable[..., Any]]) -> None:
+    global _quit_requested
     update = callbacks.get("update")
     draw = callbacks.get("draw")
     stats = Stats() if _options.stats else None
     frames = 0
-    while not _quit_requested:
+    while True:
+        if _quit_requested:
+            _quit_requested = False
+            if _confirm_quit(callbacks):
+                break
         events = media.poll_events()
-        if media.window_closed(events):
+        if media.window_closed(events) and _confirm_quit(callbacks):
             break
         for event in events:
             # Teclado y ratón, en el orden en que llegaron.
@@ -180,6 +202,7 @@ def _loop(media: Media, callbacks: dict[str, Callable[..., Any]]) -> None:
                     callbacks[name](*args)
                 scene._dispatch(name, args)
         dt = clamp_dt(media.tick())
+        timer._tick(dt)
         start = time.perf_counter()
         if update is not None:
             update(dt)

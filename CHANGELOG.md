@@ -9,6 +9,22 @@ El paquete se publica en PyPI como `pypex-engine`.
 
 ### Añadido
 - Plan de trabajo de la 1.0 (`docs/plan-1.0.md`) y política de versiones.
+- `px.window`: pantalla completa (sin deformar el juego), título y tamaño
+  de la ventana con el juego en marcha.
+- `px.timer`: `get_time()`, `get_delta()` y `get_fps()`.
+- `px.graphics.draw` gira y escala: `angle`, `scale_x`, `scale_y`,
+  `origin_x` y `origin_y`, como en LÖVE.
+- Funciones del juego `textinput(text)` para escribir, `wheelmoved(x, y)`
+  para la rueda del ratón y `quit()` para guardar o impedir el cierre.
+
+### Cambiado
+- `px.graphics.clear()` sin argumentos limpia con el color de fondo, no con
+  negro, como `love.graphics.clear()`.
+- `width`, `height` y `path` de las imágenes, `size` y `path` de las fuentes
+  y los campos de los recortes son de solo lectura: asignarlos da un error
+  que explica qué hacer (antes no daba error, pero tampoco cambiaba nada).
+- Los constructores de `Sprite`, `Font`, `Quad`, `Source`, `TileMap` y `Hit`
+  no forman parte de la API: se crean con `new_sprite`, `new_font`, etc.
 
 ## [0.5.0] - 2026-12-13
 

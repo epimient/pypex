@@ -69,6 +69,10 @@ def _handle(event: pygame.event.Event) -> list[tuple[str, tuple[int, int, int]]]
             return []  # se pulsó fuera de la ventana
         _down.discard(button)
         return [("mousereleased", (*_position, button))]
+    if event.type == pygame.MOUSEWHEEL:
+        # Como love.wheelmoved: y positivo hacia arriba, x hacia la derecha
+        # (desde 0.6, D-053).
+        return [("wheelmoved", (event.x, event.y))]
     if event.type == pygame.WINDOWFOCUSLOST:
         # Igual que con el teclado: sin foco no llega la suelta del botón.
         notices = [("mousereleased", (*_position, button)) for button in sorted(_down)]

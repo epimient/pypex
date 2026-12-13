@@ -73,6 +73,10 @@ PARAMETERS = {
     "keyreleased": "key",
     "mousepressed": "x, y, button",
     "mousereleased": "x, y, button",
+    # Desde 0.6 (D-053).
+    "textinput": "text",
+    "wheelmoved": "x, y",
+    "quit": "",
 }
 # Una escena (desde 0.5) puede tener además estas; enter acepta lo que se le pase.
 SCENE_PARAMETERS = {**PARAMETERS, "enter": "...", "leave": "", "pause": "", "resume": ""}

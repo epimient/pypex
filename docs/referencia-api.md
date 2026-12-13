@@ -35,7 +35,7 @@ import pypex as px
 | --- | --- |
 | [`px.run`](#pxrun) | Abre la ventana y ejecuta el juego. |
 | [`px.quit`](#pxquit) | Cierra el juego. |
-| [Funciones del juego](#funciones-que-escribes-tú) | `load`, `update`, `draw`, `keypressed`, `keyreleased`, `mousepressed`, `mousereleased`. |
+| [Funciones del juego](#funciones-que-escribes-tú) | `load`, `update`, `draw`, `keypressed`, `keyreleased`, `mousepressed`, `mousereleased`, `textinput`, `wheelmoved`, `quit`. |
 | [`px.keyboard`](#pxkeyboard) | Teclado. |
 | [`px.mouse`](#pxmouse) | Ratón (desde 0.3). |
 | [`px.graphics`](#pxgraphics) | Dibujo, imágenes, fuentes y texto. |
@@ -43,6 +43,8 @@ import pypex as px
 | [`px.tilemap`](#pxtilemap) | Niveles hechos de casillas, escritos como texto. |
 | [`px.Rect`](#pxrect) | Rectángulos para detectar choques. |
 | [`px.scene`](#pxscene) | Escenas: un archivo por pantalla (desde 0.5). |
+| [`px.window`](#pxwindow) | Pantalla completa, título y tamaño (desde 0.6). |
+| [`px.timer`](#pxtimer) | Tiempo de juego y FPS (desde 0.6). |
 | [`pypex`](#el-comando-pypex) | El comando para crear, ejecutar y revisar juegos (desde 0.4). |
 
 ## Funciones que escribes tú
@@ -58,6 +60,9 @@ Defínelas en tu archivo con estos nombres; todas son opcionales.
 | `keyreleased(key)` | Al soltarla. También se llama si la ventana pierde el foco. |
 | `mousepressed(x, y, button)` | Al pulsar un botón del ratón en `(x, y)`. `button`: 1 izquierdo, 2 derecho, 3 central. |
 | `mousereleased(x, y, button)` | Al soltarlo. |
+| `textinput(text)` | Desde 0.6. Al escribir: `text` es lo escrito, con mayúsculas, acentos y `ñ`. Para pedir un nombre. |
+| `wheelmoved(x, y)` | Desde 0.6. Al mover la rueda del ratón: `y` es 1 hacia arriba y -1 hacia abajo. |
+| `quit()` | Desde 0.6. Al cerrar el juego. Sirve para guardar. Si devuelve `True`, el juego **no** se cierra. |
 
 Orden de cada fotograma: teclas y ratón → `update(dt)` → limpiar pantalla → `draw()` →
 mostrar. El juego va a unos 60 fotogramas por segundo.
@@ -66,6 +71,22 @@ mostrar. El juego va a unos 60 fotogramas por segundo.
 def keypressed(key):
     if key == "escape":
         px.quit()
+```
+
+Para escribir un nombre, usa `textinput` para las letras y `keypressed` para
+borrar:
+
+```python
+nombre = ""
+
+def textinput(text):
+    global nombre
+    nombre += text
+
+def keypressed(key):
+    global nombre
+    if key == "backspace":
+        nombre = nombre[:-1]
 ```
 
 ## `px.run`
@@ -157,7 +178,7 @@ Solo funciona con el juego en marcha: carga recursos en `load()` y dibuja en
 | --- | --- |
 | `set_color(r, g, b, a=1)` | Color de lo que se dibuje después (formas y texto). Con `a` menor que 1 es semitransparente: sirve para oscurecer la pantalla bajo un mensaje. |
 | `set_background_color(r, g, b)` | Color con el que se limpia la pantalla en cada fotograma. Negro por defecto. |
-| `clear(r=0, g=0, b=0)` | Rellena la pantalla en ese momento. |
+| `clear()` | Rellena la pantalla en ese momento con el color de fondo; `clear(r, g, b)`, con ese color. |
 
 ```python
 px.graphics.set_color(1, 0.8, 0.3)
@@ -192,7 +213,7 @@ px.graphics.line(200, 150, 260, 120)
 
 | Función | Qué hace |
 | --- | --- |
-| `new_sprite(path)` | Carga una imagen (PNG, JPG…) y devuelve un sprite con `.width`, `.height` y `.path`. |
+| `new_sprite(path)` | Carga una imagen (PNG, JPG…) y devuelve un sprite con `.width`, `.height` y `.path` (solo se pueden leer). |
 | `draw(sprite, x, y)` | Dibuja el sprite con su esquina superior izquierda en `(x, y)`; sin `x` ni `y`, en `(0, 0)`. Respeta la transparencia. También dibuja partículas (ver [Partículas](#partículas)). Admite además `quad=` y `flip_x=` (ver [Animaciones](#animaciones)). |
 
 ```python
@@ -203,6 +224,29 @@ def load():
 def draw():
     px.graphics.draw(nave, 300, 420)
 ```
+
+**Girar y escalar** (desde 0.6). `draw` acepta, por nombre:
+
+| Opción | Qué hace |
+| --- | --- |
+| `angle` | Gira la imagen, en radianes, en el sentido de las agujas del reloj. `math.pi` es media vuelta. |
+| `scale_x`, `scale_y` | La amplía: `scale_x=2` la dibuja al doble. Si no das `scale_y`, vale lo mismo que `scale_x`. Un número negativo la refleja. |
+| `origin_x`, `origin_y` | El punto de la imagen que se coloca en `(x, y)` y alrededor del que gira. Por defecto, la esquina de arriba a la izquierda. |
+
+Para que una torre gire sobre su centro y apunte al ratón:
+
+```python
+import math
+
+def draw():
+    mx, my = px.mouse.get_position()
+    angulo = math.atan2(my - 200, mx - 300)
+    px.graphics.draw(torre, 300, 200, angle=angulo,
+                     origin_x=torre.width / 2, origin_y=torre.height / 2)
+```
+
+La imagen sin girar debe mirar a la derecha: el ángulo 0 apunta a la derecha
+y `math.pi / 2`, hacia abajo.
 
 Si el archivo no existe, el error muestra la ruta pedida y la carpeta del juego.
 
@@ -332,7 +376,7 @@ Cada fotograma empieza sin desplazamiento. `clear()` no se desplaza.
 
 | Función | Qué hace |
 | --- | --- |
-| `get_width()`, `get_height()` | Tamaño de la ventana en píxeles. |
+| `get_width()`, `get_height()` | Tamaño del juego en píxeles (el de `px.run`; no cambia en pantalla completa). |
 | `get_surface()` | Superficie de Pygame de la ventana, para casos avanzados. |
 
 **Uso avanzado:** con `get_surface()` y `import pygame` puedes dibujar lo que
@@ -344,6 +388,40 @@ import pygame
 
 def draw():
     pygame.draw.circle(px.graphics.get_surface(), (255, 0, 0), (100, 100), 8)
+```
+
+## `px.window`
+
+Desde 0.6. Cambia la ventana con el juego en marcha (en `load()` o después).
+
+| Función | Qué hace |
+| --- | --- |
+| `set_fullscreen(True)` | Pantalla completa; `False` la quita. El juego se amplía al monitor sin deformarse (con franjas negras si hace falta), y el ratón sigue dando las coordenadas del juego. |
+| `get_fullscreen()` | `True` si está en pantalla completa. |
+| `set_title(texto)`, `get_title()` | Cambia o lee el título de la ventana. |
+| `set_size(ancho, alto)` | Cambia el tamaño del juego. |
+
+```python
+def keypressed(key):
+    if key == "f11":
+        px.window.set_fullscreen(not px.window.get_fullscreen())
+```
+
+## `px.timer`
+
+Desde 0.6. El tiempo del juego, con el juego en marcha.
+
+| Función | Qué hace |
+| --- | --- |
+| `get_time()` | Segundos desde que empezó el juego. |
+| `get_delta()` | El `dt` del fotograma actual, el mismo que recibe `update`. |
+| `get_fps()` | Fotogramas por segundo. |
+
+```python
+def draw():
+    px.graphics.print(f"FPS: {px.timer.get_fps()}", 10, 10)
+    if int(px.timer.get_time() * 2) % 2 == 0:  # parpadea
+        px.graphics.print("Pulsa Espacio", 260, 300)
 ```
 
 ## `px.audio`
@@ -517,6 +595,9 @@ Además puede tener estas:
 | `leave()` | Cuando se quita. |
 | `pause()` | Cuando otra escena se pone encima. |
 | `resume()` | Cuando vuelve a quedar arriba. |
+
+`textinput`, `wheelmoved` y `quit` (desde 0.6) también llegan a la escena de
+arriba.
 
 | Función | Qué hace |
 | --- | --- |

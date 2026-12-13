@@ -1868,3 +1868,41 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   F2 (rotar y escalar), F3 (timer), F4 (`textinput`, rueda), F5 (`quit`).
 - **Pendiente:** aprobación del autor de C1–C3 y de qué carencias entran en
   1.0.
+
+## 2026-12-13 · P10-04 · Cambios de la revisión de la API aplicados (sustituye el pendiente de la entrada anterior)
+
+- **Objetivo:** aplicar lo que el autor aprobó de `docs/revision-api-1.0.md`:
+  C1–C3 y las carencias F1–F5.
+- **Decisiones:** D-049 (`clear()` con el color de fondo; atributos de
+  `Sprite`, `Font` y `Quad` de solo lectura; constructores fuera de la API),
+  D-050 (`px.window`), D-051 (girar y escalar en `draw`), D-052
+  (`px.timer`), D-053 (`textinput`, `wheelmoved`, `quit`).
+- **Cambio de API pública:** módulos nuevos `px.window` y `px.timer`;
+  parámetros nuevos solo por nombre en `graphics.draw`; tres funciones del
+  juego nuevas. Cambios de comportamiento: `clear()` sin argumentos y
+  asignar atributos de solo lectura (`AttributeError`). Marcados «desde 0.6».
+- **Archivos creados:** `src/pypex/window.py`, `src/pypex/timer.py`,
+  `tests/test_api_1_0.py` (17 pruebas).
+- **Archivos modificados:** `src/pypex/_pygame.py` (modo de ventana con
+  `SCALED | FULLSCREEN`, `set_size`, `set_title`), `core.py` (abre y cierra
+  `timer` y `window`, `timer._tick(dt)`, `quit` antes de cerrar;
+  `CALLBACKS` sale de `_hints.PARAMETERS`), `graphics.py`, `keyboard.py`
+  (`TEXTINPUT`), `mouse.py` (`MOUSEWHEEL`), `scene.py` (`quit` de la escena
+  de arriba), `_hints.py`, `__init__.py`; `docs/contrato-api.md` (también
+  arregla la tabla de `px.graphics`, que una frase partía en dos),
+  `docs/referencia-api.md`, `docs/arquitectura.md`,
+  `docs/decisiones/README.md`, `docs/revision-api-1.0.md`, `README.md`,
+  `CHANGELOG.md`.
+- **Comandos:** `.venv/bin/python -m pytest -q` → 303 pasan (286 + 17);
+  `uvx reuse lint` → conforme con REUSE 3.3; `pypex doctor games/invaders`
+  → sin errores (el aviso de PATH ya estaba).
+- **Incidentes:** tres pruebas nuevas fallaron por expectativas mías, no por
+  el motor: `dt` se limita a 0,1; `scale_y` copia a `scale_x` (como LÖVE),
+  así que `scale_x=-1` también refleja en vertical; la utilidad `frames`
+  ejecuta un fotograma más tras `px.quit()`. Se corrigieron las pruebas.
+- **Verificación visual:** captura con `--headless` de 8 naves giradas de
+  45° en 45° con escala 2 alrededor de su centro: giran en sentido horario y
+  el centro queda en el punto marcado. Pantalla completa en X11 real
+  (Linux): `get_fullscreen()` → `True` y la resolución sigue en 600×300.
+- **Pendientes:** pantalla completa, rueda y escritura con teclado real en
+  Windows (P10-08); jugar a mano la escritura con acentos en Linux.

@@ -1,7 +1,9 @@
 # Revisión final de la API antes de 1.0
 
-**Tarea:** P10-04. **Fecha:** 13 de diciembre de 2026. **Estado:** revisión
-hecha; los cambios de la sección 3 esperan la aprobación del autor.
+**Tarea:** P10-04. **Fecha:** 13 de diciembre de 2026. **Estado:** el autor
+aprobó los tres cambios de la sección 3 y las cinco carencias de la sección 4,
+y se aplicaron en 0.6 (D-049 a D-053). Las pruebas están en
+`tests/test_api_1_0.py`.
 
 Se revisó cada nombre público según la política de D-045 (los `__all__`, los
 métodos de los objetos, las funciones del juego y el comando `pypex`). Se

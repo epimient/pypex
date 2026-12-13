@@ -10,6 +10,7 @@ recursos en ``load()`` y dibuja en ``draw()``. Los colores usan el rango
 
 from __future__ import annotations
 
+import math
 import os
 from pathlib import Path
 
@@ -64,14 +65,31 @@ _offset: tuple[float, float] = (0.0, 0.0)
 _stack: list[tuple[float, float]] = []
 
 
+def _read_only(owner: str, name: str, advice: str) -> property:
+    """Atributo que se puede leer pero no asignar, con un error que orienta (D-049)."""
+
+    def getter(self):
+        return getattr(self, "_" + name)
+
+    def setter(self, value):
+        raise AttributeError(f"{owner}.{name} es de solo lectura. {advice}")
+
+    return property(getter, setter)
+
+
 class Sprite:
     """Imagen cargada con ``new_sprite``. Tiene ``width``, ``height`` y ``path``."""
 
+    _SCALE = "Para dibujarla de otro tamaño usa px.graphics.draw(..., scale_x=2)."
+    width = _read_only("Sprite", "width", _SCALE)
+    height = _read_only("Sprite", "height", _SCALE)
+    path = _read_only("Sprite", "path", "Para otra imagen usa px.graphics.new_sprite.")
+
     def __init__(self, surface: pygame.Surface, path: Path) -> None:
         self._surface = surface
-        self.path = path
-        self.width = surface.get_width()
-        self.height = surface.get_height()
+        self._path = path
+        self._width = surface.get_width()
+        self._height = surface.get_height()
         # Recortes y versiones volteadas ya preparados, para no repetirlos
         # en cada fotograma.
         self._cache: dict[tuple[int, int, int, int, bool], pygame.Surface] = {}
@@ -105,8 +123,14 @@ class Quad:
     Sirve para dibujar un solo fotograma de una hoja de animación.
     """
 
+    _NEW = "Para otro recorte usa px.graphics.new_quad."
+    x = _read_only("Quad", "x", _NEW)
+    y = _read_only("Quad", "y", _NEW)
+    width = _read_only("Quad", "width", _NEW)
+    height = _read_only("Quad", "height", _NEW)
+
     def __init__(self, x: int, y: int, width: int, height: int) -> None:
-        self.x, self.y, self.width, self.height = x, y, width, height
+        self._x, self._y, self._width, self._height = x, y, width, height
         self._area = (x, y, width, height)
 
     def __repr__(self) -> str:
@@ -116,10 +140,14 @@ class Quad:
 class Font:
     """Fuente cargada con ``new_font``."""
 
+    _NEW = "Para otro tamaño o archivo usa px.graphics.new_font."
+    size = _read_only("Font", "size", _NEW)
+    path = _read_only("Font", "path", _NEW)
+
     def __init__(self, font: pygame.font.Font, size: int, path: Path | None) -> None:
         self._font = font
-        self.size = size
-        self.path = path
+        self._size = size
+        self._path = path
 
     def measure(self, text: str) -> tuple[int, int]:
         """Ancho y alto que ocuparía ``text`` con esta fuente, en píxeles."""
@@ -243,8 +271,18 @@ def get_surface() -> pygame.Surface:
     return _canvas()
 
 
-def clear(r: float = 0.0, g: float = 0.0, b: float = 0.0) -> None:
-    """Rellena toda la pantalla con un color (el motor ya limpia cada fotograma)."""
+def clear(r: float | None = None, g: float | None = None, b: float | None = None) -> None:
+    """Rellena toda la pantalla (el motor ya la limpia en cada fotograma).
+
+    Sin argumentos usa el color de fondo de ``set_background_color``, como
+    ``love.graphics.clear()`` (desde 0.6, D-049); con ``r, g, b``, ese color.
+    """
+    given = [value is not None for value in (r, g, b)]
+    if not any(given):
+        _canvas().fill(_background)
+        return
+    if not all(given):
+        raise TypeError("clear espera los tres canales (r, g, b) o ninguno, para el color de fondo.")
     _canvas().fill(_rgba(r, g, b, 1.0))
 
 
@@ -325,16 +363,32 @@ def draw(
     *,
     quad: Quad | None = None,
     flip_x: bool = False,
+    angle: float = 0.0,
+    scale_x: float = 1.0,
+    scale_y: float | None = None,
+    origin_x: float = 0.0,
+    origin_y: float = 0.0,
 ) -> None:
     """Dibuja un sprite con su esquina superior izquierda en ``(x, y)``.
 
     ``quad`` dibuja solo ese recorte (un fotograma). ``flip_x=True`` lo dibuja
     volteado en horizontal, en el mismo sitio: sirve para mirar a la izquierda.
+
+    Desde 0.6 (D-051), como ``love.graphics.draw``: ``angle`` lo gira en
+    radianes, en el sentido de las agujas del reloj; ``scale_x`` y ``scale_y``
+    lo amplían (``scale_y`` vale ``scale_x`` si no se da; un valor negativo lo
+    refleja); ``origin_x`` y ``origin_y`` son el punto de la imagen, en sus
+    píxeles sin escalar, que queda en ``(x, y)`` y alrededor del que gira.
+
     También dibuja un sistema de partículas; ``(x, y)`` lo desplaza.
     """
+    transform = (angle, scale_x, scale_y, origin_x, origin_y) != (0.0, 1.0, None, 0.0, 0.0)
     if isinstance(drawable, ParticleSystem):
-        if quad is not None or flip_x:
-            raise TypeError("quad y flip_x solo sirven para sprites, no para partículas.")
+        if quad is not None or flip_x or transform:
+            raise TypeError(
+                "quad, flip_x, angle, scale_x, scale_y, origin_x y origin_y solo sirven "
+                "para sprites, no para partículas."
+            )
         canvas = _canvas()
         drawable._render(canvas, lambda px_, py_: _px(px_ + x, py_ + y))
         return
@@ -346,7 +400,53 @@ def draw(
         )
     if quad is not None and not isinstance(quad, Quad):
         raise TypeError(f"quad debe crearse con new_quad, no ser {type(quad).__name__}.")
-    _canvas().blit(sprite._image(quad, bool(flip_x)), _px(x, y))
+    image = sprite._image(quad, bool(flip_x))
+    if not transform:
+        _canvas().blit(image, _px(x, y))
+        return
+    _draw_transformed(image, x, y, angle, scale_x, scale_y, origin_x, origin_y)
+
+
+def _number(name: str, value: object) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise TypeError(f"{name} debe ser un número, no {type(value).__name__}.")
+    if not math.isfinite(value):
+        raise ValueError(f"{name} debe ser un número finito; se recibió {value}.")
+    return float(value)
+
+
+def _draw_transformed(
+    image: pygame.Surface, x: float, y: float, angle: object, scale_x: object,
+    scale_y: object, origin_x: object, origin_y: object,
+) -> None:
+    """Dibuja ``image`` girada y escalada de modo que su origen quede en ``(x, y)``."""
+    angle = _number("angle", angle)
+    sx = _number("scale_x", scale_x)
+    sy = sx if scale_y is None else _number("scale_y", scale_y)
+    ox, oy = _number("origin_x", origin_x), _number("origin_y", origin_y)
+    width, height = image.get_size()
+    size = (round(abs(sx) * width), round(abs(sy) * height))
+    if size[0] == 0 or size[1] == 0:
+        return  # escala cero: no hay nada que dibujar
+    # Reflejo y escala (vecino más próximo: el pixel art no se emborrona).
+    if sx < 0 or sy < 0:
+        image = pygame.transform.flip(image, sx < 0, sy < 0)
+    image = pygame.transform.scale(image, size)
+    # Dónde queda el origen dentro de la imagen ya reflejada y escalada.
+    origin = (
+        (width - ox if sx < 0 else ox) * abs(sx),
+        (height - oy if sy < 0 else oy) * abs(sy),
+    )
+    # Vector del origen al centro, girado como la imagen (y hacia abajo:
+    # un ángulo positivo gira en el sentido de las agujas del reloj).
+    cx, cy = size[0] / 2 - origin[0], size[1] / 2 - origin[1]
+    cos, sin = math.cos(angle), math.sin(angle)
+    center = (x + cx * cos - cy * sin, y + cx * sin + cy * cos)
+    if angle:
+        image = pygame.transform.rotate(image, -math.degrees(angle))
+    left = center[0] - image.get_width() / 2
+    top = center[1] - image.get_height() / 2
+    _canvas().blit(image, _px(left, top))
 
 
 def new_particle_system(**settings) -> ParticleSystem:
@@ -493,6 +593,12 @@ def _open(surface: pygame.Surface, root: Path) -> None:
     _color, _background, _font = (255, 255, 255, 255), (0, 0, 0, 255), None
     _offset = (0.0, 0.0)
     _stack.clear()
+
+
+def _replace_surface(surface: pygame.Surface) -> None:
+    """La ventana cambió de modo o de tamaño (px.window): se dibuja en la nueva."""
+    global _surface
+    _surface = surface
 
 
 def _reset_transform() -> None:

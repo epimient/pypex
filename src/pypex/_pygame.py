@@ -9,6 +9,7 @@ las reglas del juego.
 
 from __future__ import annotations
 
+import warnings
 from collections.abc import Sequence
 
 import pygame
@@ -39,10 +40,47 @@ class Media:
     def open(self) -> pygame.Surface:
         """Inicializa Pygame y abre la ventana."""
         pygame.init()
-        self._surface = pygame.display.set_mode((self._width, self._height))
+        self._fullscreen = False
+        self._surface = self._set_mode()
         pygame.display.set_caption(self._title)
         self._clock = pygame.time.Clock()
         return self._surface
+
+    def _set_mode(self) -> pygame.Surface:
+        """Crea la superficie de la ventana con el tamaño y el modo actuales.
+
+        La pantalla completa usa ``SCALED``: el juego conserva su resolución y
+        Pygame la amplía al monitor con franjas negras si la proporción no
+        coincide; el ratón sigue dando coordenadas del juego (D-050).
+        """
+        flags = pygame.SCALED | pygame.FULLSCREEN if self._fullscreen else 0
+        with warnings.catch_warnings():
+            # Sin tarjeta gráfica (pruebas, servidores) SDL avisa de que no hay
+            # renderizador rápido; funciona igual.
+            warnings.simplefilter("ignore")
+            return pygame.display.set_mode((self._width, self._height), flags)
+
+    @property
+    def fullscreen(self) -> bool:
+        return self._fullscreen
+
+    @property
+    def title(self) -> str:
+        return self._title
+
+    def set_fullscreen(self, enabled: bool) -> pygame.Surface:
+        self._fullscreen = enabled
+        self._surface = self._set_mode()
+        return self._surface
+
+    def set_size(self, width: int, height: int) -> pygame.Surface:
+        self._width, self._height = width, height
+        self._surface = self._set_mode()
+        return self._surface
+
+    def set_title(self, title: str) -> None:
+        self._title = title
+        pygame.display.set_caption(title)
 
     def poll_events(self) -> list[pygame.event.Event]:
         """Vacía la cola de eventos del frame actual."""

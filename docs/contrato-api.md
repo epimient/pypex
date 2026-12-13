@@ -52,15 +52,18 @@ Todas son opcionales. `px.run()` las busca por nombre.
 | `keyreleased(key)` | Al soltarla. |
 | `mousepressed(x, y, button)` | Desde 0.3 (D-032). Al pulsar un botón del ratón; `(x, y)` en píxeles de la ventana y `button` como en `px.mouse`. |
 | `mousereleased(x, y, button)` | Desde 0.3. Al soltarlo. Una suelta sin pulsación previa en la ventana no se avisa. |
+| `textinput(text)` | Desde 0.6 (D-053). Texto escrito, ya compuesto por el sistema (mayúsculas, acentos, `ñ`): sirve para escribir un nombre. Llega además de `keypressed`, que sigue avisando de cada tecla. |
+| `wheelmoved(x, y)` | Desde 0.6 (D-053). La rueda del ratón: `y` positivo hacia arriba, `x` positivo hacia la derecha. |
+| `quit()` | Desde 0.6 (D-053). Al pedir cerrar, con la ventana o con `px.quit()`. Si devuelve `True`, el juego no se cierra (sirve para preguntar «¿Seguro?»); cualquier otro valor deja cerrar. Sirve también para guardar la partida. No se llama si el juego termina por un error ni al agotarse `pypex run --frames`. |
 
-Orden de un fotograma: eventos → avisos de teclado y ratón en el orden en que llegaron → `update(dt)` → limpieza con el color de fondo → `draw()` → presentación. El juego nunca presenta el fotograma ni lee la cola de eventos.
+Orden de un fotograma: eventos → avisos de teclado, texto y ratón en el orden en que llegaron → `update(dt)` → limpieza con el color de fondo → `draw()` → presentación. El juego nunca presenta el fotograma ni lee la cola de eventos.
 
 ## `px.run` y `px.quit`
 
 | Miembro | Contrato |
 | --- | --- |
 | `px.run(title="PyPex", width=800, height=600, *, game=None, root=None)` | Abre la ventana, llama a `load()` y repite el fotograma hasta que se cierre. Bloquea hasta terminar y siempre cierra Pygame. Sin `game`, busca las funciones en el archivo que llama a `run`. `game` acepta un módulo, un diccionario o un objeto (también una instancia con métodos). Puede llamarse de nuevo al terminar, pero no dentro de otro `run` (`RuntimeError`). `width` y `height` deben ser enteros positivos; un nombre de función que no sea invocable produce `TypeError`. |
-| `px.quit()` | Cierra el juego al terminar el fotograma actual. Cerrar la ventana tiene el mismo efecto, pero sin ejecutar ese fotograma. |
+| `px.quit()` | Cierra el juego al terminar el fotograma actual. Cerrar la ventana tiene el mismo efecto, pero sin ejecutar ese fotograma. Desde 0.6, antes de cerrar se llama a `quit()` del juego y de la escena de arriba; si alguna devuelve `True`, el juego sigue. |
 
 **Carpeta del juego:** las rutas relativas de recursos se resuelven desde la carpeta del archivo que define las funciones (su `__file__`), con respaldo al directorio actual. `root=` la fija de forma explícita (D-016). Así `python games/invaders/main.py` funciona desde cualquier directorio.
 
@@ -80,7 +83,7 @@ Nombres válidos: letras, dígitos, `f1`–`f12`, flechas (`left`, `right`, `up`
 | `get_x()`, `get_y()` | Cada coordenada por separado. |
 | `is_down(*buttons)` | `True` si alguno está pulsado. Sin argumentos o con un valor que no es entero → `TypeError`; un entero fuera de 1–5 → `ValueError`. |
 
-Botones como en LÖVE: 1 izquierdo, 2 derecho, 3 central, 4 y 5 laterales. La rueda no es un botón y no genera avisos. Si la ventana pierde el foco, el motor suelta los botones pulsados y llama a `mousereleased` por cada uno, como con el teclado. Al terminar `run`, la posición vuelve a `(0, 0)` y no hay botones pulsados.
+Botones como en LÖVE: 1 izquierdo, 2 derecho, 3 central, 4 y 5 laterales. La rueda no es un botón: desde 0.6 se avisa con `wheelmoved(x, y)`. Si la ventana pierde el foco, el motor suelta los botones pulsados y llama a `mousereleased` por cada uno, como con el teclado. Al terminar `run`, la posición vuelve a `(0, 0)` y no hay botones pulsados.
 
 ## `px.graphics`
 
@@ -90,29 +93,52 @@ Solo funciona mientras `px.run()` está en marcha; fuera produce `RuntimeError` 
 | --- | --- |
 | `set_color(r, g, b, a=1.0)` | Color de las formas y el texto siguientes. Canal fuera de `0.0–1.0` → `ValueError`. |
 | `set_background_color(r, g, b)` | Color con el que el motor limpia la pantalla cada fotograma; negro por defecto. |
-| `clear(r=0, g=0, b=0)` | Rellena la pantalla en ese momento. |
+| `clear(r=None, g=None, b=None)` | Rellena la pantalla en ese momento. Desde 0.6 (D-049), sin argumentos usa el color de fondo, como `love.graphics.clear()` (antes, negro); con los tres canales, ese color; con solo uno o dos → `TypeError`. |
 | `rectangle(mode, x, y, width, height)` | `mode` es `"fill"` o `"line"`; otro valor → `ValueError`. |
 | `circle(mode, x, y, radius)` | Desde 0.3 (D-032). Centro en `(x, y)`; `mode` como en `rectangle`. `radius` no numérico → `TypeError`; no positivo → `ValueError`. |
 | `line(x1, y1, x2, y2)` | Desde 0.3. Línea de un píxel de grosor entre los dos puntos, ambos incluidos. |
-
-Las tres formas usan el color actual con su transparencia y se desplazan con `translate`.
-| `new_sprite(path)` | Carga una imagen relativa a la carpeta del juego y devuelve un `Sprite` con `width`, `height` y `path`. Equivale a `love.graphics.newImage`. Archivo ausente → `FileNotFoundError` con la ruta pedida y la carpeta del juego. |
-| `draw(sprite, x=0, y=0, *, quad=None, flip_x=False)` | Desde 0.3, `x` e `y` valen 0 por defecto y también acepta un sistema de partículas (D-034); con partículas, `quad` o `flip_x` → `TypeError`. Dibuja el sprite con su esquina superior izquierda en `(x, y)`, respetando la transparencia. Exige un `Sprite`. Desde 0.2 (D-027): con `quad` dibuja solo ese recorte; un recorte que se sale de la imagen → `ValueError`, otro tipo → `TypeError`. Con `flip_x=True` lo dibuja volteado en horizontal ocupando el mismo rectángulo. |
-| `new_quad(x, y, width, height)` | Desde 0.2 (D-027). Recorte de una imagen (`Quad` con `x`, `y`, `width`, `height`). Enteros (`TypeError` si no); `x`, `y` no negativos y tamaño positivo (`ValueError`). Se comprueba contra la imagen al dibujar. |
-| `new_font(path=None, size=16)` | Carga una fuente TrueType o, sin ruta, la incluida en PyPex: Noto Sans Bold (desde 0.5, D-042; antes, la de Pygame) al 0,6875 de `size`, como la antigua, para que el texto ocupe casi el mismo ancho. `size` entero positivo; `font.size` devuelve el valor pedido. |
+| `new_sprite(path)` | Carga una imagen relativa a la carpeta del juego y devuelve un `Sprite` con `width`, `height` y `path`, de solo lectura desde 0.6 (D-049: asignarlos → `AttributeError`). Equivale a `love.graphics.newImage`. Archivo ausente → `FileNotFoundError` con la ruta pedida y la carpeta del juego. |
+| `draw(sprite, x=0, y=0, *, quad=None, flip_x=False)` | Desde 0.3, `x` e `y` valen 0 por defecto y también acepta un sistema de partículas (D-034); con partículas, `quad` o `flip_x` → `TypeError`. Dibuja el sprite con su esquina superior izquierda en `(x, y)`, respetando la transparencia. Exige un `Sprite`. Desde 0.2 (D-027): con `quad` dibuja solo ese recorte; un recorte que se sale de la imagen → `ValueError`, otro tipo → `TypeError`. Con `flip_x=True` lo dibuja volteado en horizontal ocupando el mismo rectángulo. Desde 0.6 (D-051) acepta además, solo por nombre, `angle=0`, `scale_x=1`, `scale_y=None`, `origin_x=0` y `origin_y=0`, como `love.graphics.draw`: el punto `(origin_x, origin_y)` de la imagen, en sus píxeles sin escalar, queda en `(x, y)`; `angle` gira alrededor de ese punto, en radianes y en el sentido de las agujas del reloj; `scale_y` vale `scale_x` si no se da; una escala negativa refleja la imagen alrededor del origen y una escala cero no dibuja nada. Valor no numérico → `TypeError`; infinito o `nan` → `ValueError`. La escala usa el vecino más próximo, para que el pixel art no se emborrone. Con partículas, cualquiera de ellos → `TypeError`. |
+| `new_quad(x, y, width, height)` | Desde 0.2 (D-027). Recorte de una imagen (`Quad` con `x`, `y`, `width`, `height`, de solo lectura desde 0.6). Enteros (`TypeError` si no); `x`, `y` no negativos y tamaño positivo (`ValueError`). Se comprueba contra la imagen al dibujar. |
+| `new_font(path=None, size=16)` | Carga una fuente TrueType o, sin ruta, la incluida en PyPex: Noto Sans Bold (desde 0.5, D-042; antes, la de Pygame) al 0,6875 de `size`, como la antigua, para que el texto ocupe casi el mismo ancho. `size` entero positivo; `font.size` devuelve el valor pedido; `size` y `path` son de solo lectura desde 0.6. |
 | `set_font(font)` | Fuente que usará `print`. Exige un `Font`. |
 | `print(text, x, y)` | Escribe texto con la fuente y el color activos; sin `set_font` usa la fuente de 16 px. Acepta números u otros valores y los convierte a texto. |
 | `printf(text, x, y, width, align="left")` | Desde 0.3 (D-035). Como `print`, pero parte el texto en líneas por palabras (y en cada `\n`) para no pasar de `width` píxeles; una palabra más larga que `width` ocupa su propia línea. Cada línea se alinea dentro de `width` con `align` (`"left"`, `"center"`, `"right"`; otro → `ValueError`). Las líneas se separan con el interlineado de la fuente. `width` no positivo → `ValueError`. |
 | `font.measure(text)` | `(ancho, alto)` del texto en píxeles. |
-| `get_width()`, `get_height()` | Tamaño de la ventana. |
+| `get_width()`, `get_height()` | Resolución del juego: la de `px.run` o la última de `px.window.set_size`; no cambia en pantalla completa. |
 | `get_surface()` | Superficie de Pygame de la ventana, para casos avanzados (sustituye a `game.surface`, D-018). No aplica `translate`. |
 | `translate(dx, dy)` | Desde 0.2 (D-026). Suma un desplazamiento a todo lo que se dibuje después: `rectangle`, `draw`, `print` y `TileMap.draw`; `clear` no se desplaza. Valores no numéricos → `TypeError`. |
 | `push()`, `pop()` | Desde 0.2 (D-026). Guardan y recuperan el desplazamiento. `pop()` sin `push()` previo → `RuntimeError`. Solo se apila el desplazamiento, no el color ni la fuente. |
 | `origin()` | Desde 0.2 (D-026). Vuelve a desplazamiento cero. |
 
+Las tres formas usan el color actual con su transparencia y se desplazan con `translate`.
+
+**Clases:** `Sprite`, `Font`, `Quad`, `ParticleSystem`, `Source`, `TileMap` y `Hit` se pueden usar en `isinstance` y en anotaciones de tipo, pero sus constructores no son API (D-049): se crean con `new_sprite`, `new_font`, `new_quad`, `new_particle_system`, `new_source`, `load` y `from_text`. `px.Rect` sí se crea directamente.
+
 Cada fotograma empieza con desplazamiento cero y la pila vacía, aunque el fotograma anterior terminara con un `push()` sin `pop()`. El redondeo al píxel se aplica después de desplazar. No hay caché implícita: cada `new_sprite` o `new_font` carga de nuevo. Los recursos se cargan en `load()`, no en `draw()`.
 
 **Acceso avanzado:** con `get_surface()` y `import pygame` se puede dibujar lo que PyPex aún no cubre, desde `draw()`. Está prohibido presentar el fotograma, leer la cola de eventos, sustituir la ventana o cerrar Pygame mientras corre `px.run()`.
+
+## `px.window` (desde 0.6, D-050)
+
+Como `love.window`. Solo funciona con el juego en marcha (desde `load()`); fuera → `RuntimeError`.
+
+| Miembro | Contrato |
+| --- | --- |
+| `set_fullscreen(enabled)` | Pone o quita la pantalla completa. `enabled` debe ser `bool` (`TypeError`). El juego conserva su resolución: se amplía al monitor con franjas negras si la proporción no coincide, y el ratón sigue dando coordenadas del juego. |
+| `get_fullscreen()` | `True` en pantalla completa. Al empezar, `False`. |
+| `set_title(title)`, `get_title()` | Título de la ventana; texto vacío o que no es texto → `ValueError`. |
+| `set_size(width, height)` | Cambia la resolución del juego, como si se hubiera pasado a `px.run`. Enteros positivos (`ValueError`). Conserva la pantalla completa. |
+
+## `px.timer` (desde 0.6, D-052)
+
+Como `love.timer`. Solo funciona con el juego en marcha (desde `load()`); fuera → `RuntimeError`.
+
+| Miembro | Contrato |
+| --- | --- |
+| `get_time()` | Segundos de juego desde que empezó `run`: la suma de los `dt` ya limitados. Con `--headless` avanza exactamente 1/60 por fotograma. En `load()`, `0.0`. |
+| `get_delta()` | El `dt` del fotograma actual, el mismo que recibe `update`; `0.0` en `load()`. |
+| `get_fps()` | Entero: fotogramas por segundo según los `dt` del último segundo; `0` antes del primer fotograma. |
 
 ## `px.audio` (desde 0.2, D-023)
 
@@ -228,7 +254,7 @@ Opcionales. Un juego sin escenas no cambia: `px.scene.current()` devuelve `None`
 | `px.scene.current()` | La escena de arriba tal como se pasó, o `None`. |
 
 - **Qué es una escena:** un módulo, un diccionario o un objeto, como el `game` de `px.run`. Una clase → `TypeError` que pide una instancia; texto, número o `None` → `TypeError`.
-- **Sus funciones:** las del juego (`load`, `update(dt)`, `draw`, `keypressed(key)`, `keyreleased(key)`, `mousepressed(x, y, button)`, `mousereleased(x, y, button)`) y `enter` (cualquier parámetro), `leave()`, `pause()` y `resume()`. Todas opcionales. Se comprueban al pasar la escena a `switch` o `push`, con los mismos mensajes que `px.run` (D-037); los avisos de nombres parecidos usan, para `enter`, `leave`, `pause` y `resume`, solo coincidencia sin mayúsculas ni `_`.
+- **Sus funciones:** las del juego (`load`, `update(dt)`, `draw`, `keypressed(key)`, `keyreleased(key)`, `mousepressed(x, y, button)`, `mousereleased(x, y, button)`, y desde 0.6 `textinput(text)`, `wheelmoved(x, y)` y `quit()`) y `enter` (cualquier parámetro), `leave()`, `pause()` y `resume()`. `quit` solo se llama en la escena de arriba. Todas opcionales. Se comprueban al pasar la escena a `switch` o `push`, con los mismos mensajes que `px.run` (D-037); los avisos de nombres parecidos usan, para `enter`, `leave`, `pause` y `resume`, solo coincidencia sin mayúsculas ni `_`.
 - **Quién recibe qué en cada fotograma:** los avisos de teclado y ratón y `update(dt)` van a las funciones de `px.run` y después a la escena de arriba. `draw` del juego y después el de **todas** las escenas, de abajo arriba; antes de cada escena se anula el desplazamiento de `translate` y la pila de `push`/`pop` de `graphics` (el color y la fuente se conservan).
 - **Cambios inmediatos:** tras `switch`, `push` o `pop`, lo que quede del fotograma (más avisos, `draw`) va a la pila nueva.
 - Fuera de `px.run` → `RuntimeError`. Al terminar `run`, la pila se vacía sin llamar a `leave`; `load` volverá a llamarse en el siguiente `run`.
@@ -287,5 +313,6 @@ pygame-ce; lo que se haga con ella depende de pygame-ce, no de esta política.
 7. El ejemplo mínimo, las reglas de Invasores y los pasos del tutorial (`tests/test_example.py`, `tests/test_invaders.py`, `tests/test_tutorial.py`).
 8. Desde 0.4: mensajes de error (`tests/test_hints.py`), cada orden y opción del comando `pypex` (`tests/test_cli.py`) y el recorrido de referencia de los siete pasos (`tests/test_recorrido.py`).
 9. Desde 0.5: escenas, orden de llamadas, pila, dibujo y errores (`tests/test_scene.py`), Fortín en escenas (`tests/test_defense.py`) y la guía y su ejemplo (`tests/test_guia_escenas.py`).
+10. Desde 0.6 (revisión de la API, P10-04): `clear()` con el color de fondo, atributos de solo lectura, giro y escala en `draw`, `px.window`, `px.timer`, `textinput`, `wheelmoved` y `quit` (`tests/test_api_1_0.py`). La pantalla completa en un monitor real se comprobó a mano solo con el controlador `x11` de SDL en Linux.
 
 Las pruebas se ejecutan sin ventana real con `SDL_VIDEODRIVER=dummy`. La comprobación visual, la entrada física en Linux y toda la verificación de Windows siguen pendientes.

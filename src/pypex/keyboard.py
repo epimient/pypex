@@ -112,6 +112,10 @@ def _handle(event: pygame.event.Event) -> list[tuple[str, tuple[str]]]:
     if event.type == pygame.KEYUP:
         _down.discard(event.key)
         return [("keyreleased", (name(event.key),))]
+    if event.type == pygame.TEXTINPUT:
+        # Texto ya compuesto por el sistema (acentos, ñ, mayúsculas): para
+        # escribir nombres o mensajes (desde 0.6, D-053).
+        return [("textinput", (event.text,))]
     if event.type == pygame.WINDOWFOCUSLOST:
         # Sin foco no llegan los KEYUP: se sueltan todas para que no se
         # queden pegadas (la nave seguiría moviéndose sola).
