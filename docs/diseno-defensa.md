@@ -305,3 +305,18 @@ guardado, editor de mapas, mando y pantalla táctil.
    sonido salen de la API pública de PyPex.
 5. Las pruebas automáticas cubren reglas, caminos, torres, interfaz, mapas e
    integración.
+
+## 16. Ajustes al implementar (P03-08)
+
+Las cifras de las secciones 5 a 7 no cambiaron: el bot de las pruebas gana los
+dos mapas con ellas (pierde 0–2 vidas según el `dt`) y sin torres se pierde en
+la primera oleada del mapa 1. Lo que sí cambió respecto al diseño:
+
+| Punto | Diseño | Implementado | Motivo |
+| --- | --- | --- | --- |
+| Vista previa | Torre semitransparente | Torre opaca con un velo verde o rojo encima | `px.graphics.draw` no aplica la transparencia de `set_color` a los sprites, y el juego no lo necesitaba lo bastante como para cambiar el motor. |
+| Iconos de los botones | Imágenes aparte | Las propias imágenes de las torres | Bastan, y es un archivo menos por torre. |
+| Bloqueo del camino | Comprobar cada salida | También cada enemigo en el mapa | Una torre podía encerrar a un enemigo en un rincón aunque las salidas siguieran abiertas; ahora se rechaza («Bloquearía el camino.»). |
+| Coste de esa comprobación | — | Si la casilla no está en el camino de nadie, no se busca | La vista previa la hace en cada fotograma; así cuesta 0,26 ms de media y 2,7 ms en el peor caso medido. |
+| ×2 y `Espacio` | ×2 solo durante la oleada | ×2 en preparación y oleada | Más sencillo de explicar y de programar. |
+| Recursos | Sección 11 | `water1.png` y `water2.png` en vez de una hoja; enemigos con nombre en español | `map.draw` usa un sprite por carácter. |

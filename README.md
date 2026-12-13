@@ -52,7 +52,7 @@ está usando el Python del sistema y no el del entorno.
 10. [Diseño de Invasores de PyPex](docs/diseno-space-invaders.md): reglas y recursos del juego de referencia 0.1.
 11. [Diseño de Brinco](docs/diseno-plataformas.md): el juego de plataformas que guía la versión 0.2.
 12. [Diseño de Fortín](docs/diseno-defensa.md): el juego de defensa de torres de 0.3.
-13. [Fortín, en construcción](games/defense/README.md): estado del juego de defensa de torres de 0.3.
+13. [Jugar a Fortín](games/defense/README.md): controles, reglas y estructura del juego de defensa de torres de 0.3.
 14. [Ejecutar Invasores de PyPex](games/invaders/README.md): controles y estructura del ejemplo completo.
 15. [Jugar a Brinco](games/platformer/README.md): controles, reglas y estructura del juego de plataformas de 0.2.
 16. [Decisiones de arquitectura](docs/decisiones/README.md): acuerdos y asuntos pendientes.

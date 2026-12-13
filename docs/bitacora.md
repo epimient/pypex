@@ -1199,3 +1199,45 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   previa roja y pausa revisadas a ojo.
 - **Pendientes:** Windows; ratón físico; siguiente tarea P03-08 (juego
   completo).
+
+## 2026-12-12 · P03-08 · Fortín completo
+
+- **Objetivo:** el tercer juego de referencia jugable de principio a fin con
+  la API pública (criterios de la sección 15 del diseño).
+- **Archivos creados:** `games/defense/assets/{generate_assets.py,README.md}`
+  y 14 imágenes; `games/defense/sounds/{generate_sounds.py,README.md}` y 7
+  sonidos.
+- **Archivos modificados:** `games/defense/main.py` (reescrito: oleadas,
+  enemigos, torres, disparos, partículas, sonido, mapa superado, victoria y
+  derrota), `games/defense/README.md`, `tests/test_defense.py` (23 pruebas),
+  `docs/diseno-defensa.md` (nueva sección 16 con los ajustes),
+  `docs/plan-0.3.md`, `docs/compatibilidad.md`, `README.md`,
+  `PLAN_MAESTRO_PYPEX.md`.
+- **API pública:** sin cambios.
+- **Incidentes:**
+  - El primer `draw` de la vista previa intentaba una torre semitransparente
+    con `set_color`, que no afecta a los sprites: se dibuja opaca con un velo
+    encima (anotado en el diseño).
+  - «Bombarda 40» no cabía en su botón y se partía mal: el botón pone nombre y
+    coste en dos líneas.
+  - Comprobar una casilla costaba 1,4 ms con 7 enemigos; con el atajo «si no
+    está en el camino de nadie, no puede cerrar nada» y una búsqueda por
+    casilla de salida distinta, 0,26 ms de media.
+  - Una torre podía encerrar a un enemigo con las salidas abiertas: ahora
+    también se comprueba cada enemigo; prueba
+    `test_an_enemy_is_never_left_without_a_path`.
+  - Una prueba mía avanzaba después de la derrota y por eso el botón ya estaba
+    activo; se corrigió la prueba (`advance(..., until="result")`).
+- **Comandos y resultados:**
+  - `.venv/bin/python -m pytest` → 215 aprobadas.
+  - Bot (estrategia fija: dos ballestas por bombarda donde cubran más
+    camino): gana con `dt` 0,1 (8 vidas al final del mapa 2), 1/30 y 1/60
+    (10 vidas, 126 enemigos derrotados, 6949 fotogramas con dibujo, 29,6 s
+    sin pantalla). Sin torres: derrota en la primera oleada.
+  - Coste de los caminos en el mapa 2 con 16 enemigos: `why_not` 0,26 ms de
+    media en las 260 casillas y 2,7 ms en la peor casilla; `map_changed`
+    2,8 ms.
+  - Capturas revisadas a ojo: inicio, mapa 1 y mapa 2 en la oleada 5 (con
+    explosiones, barras de vida, virotes y balas), victoria y el panel.
+- **Pendientes:** Windows; jugar con ratón real y escuchar los sonidos;
+  siguiente tarea P03-09 (tutorial).
