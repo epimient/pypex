@@ -1776,3 +1776,50 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
      PyPex (solo el `LICENSE` de la plantilla, que sobra). Confirma P10-07.
 - **Verificación:** `reuse lint` conforme.
 - **Pendientes:** decisiones A-018, A-019 y A-020 del autor; subida de 0.5.0.
+
+## 2026-12-13 · D-048 · Historial reescrito con el correo anónimo antes de publicar
+
+- **Objetivo:** el autor eligió que su correo personal no aparezca en el
+  repositorio público. Los 53 commits tenían ese correo como autor y como
+  quien confirma.
+- **Comandos:** copia completa previa con `git bundle create … --all`
+  (fuera del repositorio); `git filter-branch --env-filter` cambiando solo
+  ese correo por `173072002+epimient@users.noreply.github.com`; borrado de
+  `refs/original`, `git reflog expire --expire=now --all`, `git gc
+  --prune=now`. `git config user.email` del repositorio cambiado a la
+  dirección anónima para los commits siguientes.
+- **Resultado:** `git log --all --format='%ae%n%ce'` → 106 apariciones, todas
+  de la dirección anónima. Ningún archivo versionado contenía el correo.
+  Contenidos, mensajes y fechas sin cambios.
+- **Equivalencias:** las entradas anteriores citan los identificadores
+  antiguos; esta tabla da el nuevo de cada uno, en orden.
+
+| Antiguo | Nuevo | Antiguo | Nuevo |
+| --- | --- | --- | --- |
+| `c4279ab` | `b1e98aa` | `36da0f2` | `d6a749b` |
+| `b27904e` | `68f930a` | `ffec984` | `ccda29b` |
+| `1ab9d5c` | `fbe7f1a` | `d94b45d` | `fd65509` |
+| `7a662ed` | `e3c17d2` | `aa3e131` | `b146634` |
+| `4747055` | `64c0ee2` | `92cae6f` | `32060c4` |
+| `1af0505` | `67d4721` | `1236077` | `3229375` |
+| `01d08cb` | `2400ebd` | `1e81651` | `e1f2269` |
+| `b7ede92` | `c49f2bb` | `23bca39` | `b28ba6e` |
+| `538f5d5` | `c25f2e1` | `a447607` | `3e09632` |
+| `d92024c` | `d49b2c3` | `b736315` | `895e420` |
+| `a83d220` | `312871b` | `04c3477` | `509974a` |
+| `8e95dd2` | `2f21f52` | `1e72201` | `6390887` |
+| `2738829` | `5adba09` | `4d9aa00` | `45ccbfb` |
+| `eaf81a5` | `d0a3c8b` | `b90a93c` | `194ef40` |
+| `071f7c9` | `3cd3d2a` | `fe1c90b` | `ae37b46` |
+| `6d87148` | `be0e209` | `ea6c267` | `0b54425` |
+| `12d3a91` | `60a9aef` | `788d145` | `41a3e81` |
+| `a58ff1a` | `d5af830` | `2a4763c` | `4967f9b` |
+| `deb82c4` | `9fdfe35` | `79b7eea` | `d5bd4e6` |
+| `7416a3d` | `f199218` | `fb7ddbf` | `e9615de` |
+| `8011164` | `dd40491` | `06e98bb` | `5aec789` |
+| `7c5184f` | `64dd1a7` | `8d1519f` | `d68bfa1` |
+| `ed02951` | `b61c1bd` | `8e2cbe0` | `192005e` |
+| `b2eeae7` | `2c284fe` | `10e2ef6` | `2106f5e` |
+| `e12b3b1` | `3168d7c` | `2217ddd` | `923adc3` |
+| `8c4c5b0` | `b4eecb3` | `d22f396` | `cc37ac5` |
+| `ff5d751` | `db8fddf` | | |
