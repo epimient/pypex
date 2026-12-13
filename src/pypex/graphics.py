@@ -122,6 +122,15 @@ def get_height() -> int:
     return _canvas().get_height()
 
 
+def _visible_area() -> tuple[float, float, float, float]:
+    """Zona visible ``(x, y, ancho, alto)`` en coordenadas de dibujo.
+
+    Sirve para no dibujar lo que queda fuera de la pantalla.
+    """
+    canvas = _canvas()
+    return (0.0, 0.0, float(canvas.get_width()), float(canvas.get_height()))
+
+
 def get_surface() -> pygame.Surface:
     """Superficie de Pygame de la ventana, para casos avanzados.
 

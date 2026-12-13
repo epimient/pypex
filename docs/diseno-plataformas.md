@@ -1,7 +1,7 @@
 # Brinco — diseño del segundo juego de referencia (0.2)
 
-**Estado:** diseño propuesto el 12 de diciembre de 2026 (P02-02). El tipo de
-juego —plataformas— lo aprobó el usuario (resuelve A-008, decisión D-024). Las
+**Estado:** aprobado por el usuario el 12 de diciembre de 2026 (P02-02,
+A-008 resuelta en D-024). Las
 cifras de este documento pueden ajustarse al implementar si una prueba de juego
 lo justifica; cada cambio se registra en `docs/bitacora.md`.
 

@@ -112,6 +112,25 @@ Solo carga sonidos mientras `px.run()` está en marcha; fuera produce `RuntimeEr
 
 Un mismo `Source` suena una sola vez a la vez; para superponer el mismo efecto, carga varias copias.
 
+## `px.tilemap` (desde 0.2, D-025)
+
+| Miembro | Contrato |
+| --- | --- |
+| `load(path, tile_size=32)` | Lee un archivo de texto UTF-8 relativo a la carpeta del juego. Solo durante `run` (`RuntimeError` fuera). Archivo ausente → `FileNotFoundError` con ruta y carpeta. |
+| `from_text(text, tile_size=32)` | Igual, desde un texto; funciona sin el juego en marcha. |
+| Formato | Un carácter por casilla, una línea por fila. Se ignoran las líneas vacías al principio y al final. Todas las filas deben medir lo mismo (`ValueError` indicando la fila); un mapa vacío o `tile_size` no positivo → `ValueError`; texto de otro tipo → `TypeError`. |
+| `map.width`, `map.height` | Columnas y filas. `pixel_width`, `pixel_height`: tamaño en píxeles. `tile_size`, `path`. |
+| `map.get(col, row, default=".")` | Carácter de la casilla; fuera del mapa devuelve `default`. |
+| `map.set(col, row, char)` | Cambia una casilla. `char` debe ser un solo carácter (`ValueError`); fuera del mapa → `IndexError`. |
+| `map.find(char)` | Lista de `(col, row)` con ese carácter, recorriendo fila a fila. |
+| `map.inside(col, row)` | `True` si la casilla existe. |
+| `map.cell_at(x, y)` | Casilla que contiene el píxel (redondeo hacia abajo; puede quedar fuera del mapa). |
+| `map.cell_rect(col, row)` | `Rect` en píxeles de la casilla. |
+| `map.cells_in(rect)` | Casillas que se solapan con un `Rect`, incluidas las de fuera del mapa. Igual que `Rect.overlaps`, tocar un borde no cuenta. |
+| `map.draw(images, x=0, y=0)` | Dibuja con `px.graphics.draw` la imagen de cada carácter que aparezca en `images`; los demás no se dibujan. `(x, y)` es la esquina del mapa. Solo recorre las casillas visibles. |
+
+Columnas de izquierda a derecha y filas de arriba abajo, desde 0. Qué es sólido, peligroso o recogible lo decide el juego.
+
 ## Colisión rectangular: `px.Rect`
 
 Sin cambios respecto a D-021: `Rect(x, y, width, height)` en píxeles, con `left`, `top`, `right`, `bottom`, `overlaps(other)`, `copy()` y `as_tuple()`. Solo colisionan rectángulos que comparten área positiva; tocarse por el borde no cuenta. Dimensiones negativas → `ValueError`; comparar con otro tipo → `TypeError`.
@@ -130,7 +149,7 @@ El motor no impone escenas ni entidades. Lo habitual es:
 3. `px.quit()` en `load` cierra sin fotogramas; cerrar la ventana no ejecuta `update`.
 4. Un error del juego se propaga, cierra Pygame y deja `px.graphics` inutilizable hasta el siguiente `run`.
 5. `is_down` refleja las teclas sostenidas; `keypressed` y `keyreleased` reciben nombres legibles (`tests/test_keyboard.py`).
-6. Dibujo, colores, sprites, transparencia, fuentes y errores de recursos (`tests/test_graphics.py`); sonido, volumen, bucle y modo silencioso (`tests/test_audio.py`).
+6. Dibujo, colores, sprites, transparencia, fuentes y errores de recursos (`tests/test_graphics.py`); sonido, volumen, bucle y modo silencioso (`tests/test_audio.py`); mapas de mosaicos y niveles de Brinco (`tests/test_tilemap.py`).
 7. El ejemplo mínimo, las reglas de Invasores y los pasos del tutorial (`tests/test_example.py`, `tests/test_invaders.py`, `tests/test_tutorial.py`).
 
 Las pruebas se ejecutan sin ventana real con `SDL_VIDEODRIVER=dummy`. La comprobación visual, la entrada física en Linux y toda la verificación de Windows siguen pendientes.

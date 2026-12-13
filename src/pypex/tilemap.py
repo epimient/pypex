@@ -1,0 +1,180 @@
+"""Mapas de mosaicos escritos como texto.
+
+Un nivel es un texto con un carácter por casilla::
+
+    ..........
+    ..P....o..
+    ##########
+
+``px.tilemap.load("levels/1.txt")`` lo lee desde la carpeta del juego y
+devuelve un ``TileMap``. Qué significa cada carácter lo decide el juego: el
+mapa solo guarda caracteres, responde preguntas sobre ellos y los dibuja con
+las imágenes que se le indiquen.
+"""
+
+from __future__ import annotations
+
+import math
+import os
+from collections.abc import Mapping
+from pathlib import Path
+
+from . import graphics
+from .rect import Rect
+
+__all__ = ["TileMap", "from_text", "load"]
+
+PathLike = str | os.PathLike[str]
+DEFAULT_TILE_SIZE = 32
+
+
+class TileMap:
+    """Rejilla de caracteres con un tamaño de casilla en píxeles.
+
+    Las casillas se indican con ``(col, row)``: columna de izquierda a derecha
+    y fila de arriba abajo, empezando en 0.
+    """
+
+    def __init__(self, rows: list[str], tile_size: int, path: Path | None = None) -> None:
+        self._cells = [list(row) for row in rows]
+        self.tile_size = tile_size
+        self.path = path
+
+    @property
+    def width(self) -> int:
+        """Número de columnas."""
+        return len(self._cells[0])
+
+    @property
+    def height(self) -> int:
+        """Número de filas."""
+        return len(self._cells)
+
+    @property
+    def pixel_width(self) -> int:
+        return self.width * self.tile_size
+
+    @property
+    def pixel_height(self) -> int:
+        return self.height * self.tile_size
+
+    def inside(self, col: int, row: int) -> bool:
+        """``True`` si la casilla existe en el mapa."""
+        return 0 <= col < self.width and 0 <= row < self.height
+
+    def get(self, col: int, row: int, default: str = ".") -> str:
+        """Carácter de una casilla; fuera del mapa devuelve ``default``."""
+        if not self.inside(col, row):
+            return default
+        return self._cells[row][col]
+
+    def set(self, col: int, row: int, char: str) -> None:
+        """Cambia una casilla, por ejemplo al recoger una moneda."""
+        if not isinstance(char, str) or len(char) != 1:
+            raise ValueError(f"Una casilla es un solo carácter; se recibió {char!r}.")
+        if not self.inside(col, row):
+            raise IndexError(
+                f"La casilla ({col}, {row}) está fuera del mapa de "
+                f"{self.width}×{self.height}."
+            )
+        self._cells[row][col] = char
+
+    def find(self, char: str) -> list[tuple[int, int]]:
+        """Todas las casillas ``(col, row)`` con ese carácter, fila a fila."""
+        return [
+            (col, row)
+            for row, cells in enumerate(self._cells)
+            for col, cell in enumerate(cells)
+            if cell == char
+        ]
+
+    def cell_at(self, x: float, y: float) -> tuple[int, int]:
+        """Casilla que contiene el píxel ``(x, y)`` (puede quedar fuera del mapa)."""
+        return math.floor(x / self.tile_size), math.floor(y / self.tile_size)
+
+    def cell_rect(self, col: int, row: int) -> Rect:
+        """Rectángulo en píxeles que ocupa una casilla."""
+        size = self.tile_size
+        return Rect(col * size, row * size, size, size)
+
+    def cells_in(self, rect: Rect) -> list[tuple[int, int]]:
+        """Casillas que se solapan con un rectángulo (incluidas las de fuera)."""
+        size = self.tile_size
+        first_col, first_row = math.floor(rect.left / size), math.floor(rect.top / size)
+        # El borde derecho e inferior no cuentan: un Rect que solo toca la
+        # casilla siguiente no la ocupa, igual que en Rect.overlaps.
+        last_col = math.ceil(rect.right / size) - 1
+        last_row = math.ceil(rect.bottom / size) - 1
+        return [
+            (col, row)
+            for row in range(first_row, last_row + 1)
+            for col in range(first_col, last_col + 1)
+        ]
+
+    def draw(self, images: Mapping[str, graphics.Sprite], x: float = 0, y: float = 0) -> None:
+        """Dibuja las casillas visibles con la imagen de su carácter.
+
+        ``images`` asocia caracteres a sprites; los caracteres sin imagen (como
+        ``"."``) no se dibujan. ``(x, y)`` es dónde queda la esquina superior
+        izquierda del mapa. Solo se dibujan las casillas que caben en pantalla.
+        """
+        size = self.tile_size
+        left, top, width, height = graphics._visible_area()
+        first_col = max(0, math.floor((left - x) / size))
+        first_row = max(0, math.floor((top - y) / size))
+        # Como en cells_in: la casilla que empieza justo en el borde no se ve.
+        last_col = min(self.width - 1, math.ceil((left + width - x) / size) - 1)
+        last_row = min(self.height - 1, math.ceil((top + height - y) / size) - 1)
+        for row in range(first_row, last_row + 1):
+            cells = self._cells[row]
+            for col in range(first_col, last_col + 1):
+                sprite = images.get(cells[col])
+                if sprite is not None:
+                    graphics.draw(sprite, x + col * size, y + row * size)
+
+    def __str__(self) -> str:
+        return "\n".join("".join(cells) for cells in self._cells)
+
+    def __repr__(self) -> str:
+        origin = f"{str(self.path)!r}, " if self.path is not None else ""
+        return f"TileMap({origin}{self.width}×{self.height}, casilla {self.tile_size})"
+
+
+def _rows(text: str, origin: str) -> list[str]:
+    if not isinstance(text, str):
+        raise TypeError(f"Un mapa es texto, no {type(text).__name__}.")
+    rows = text.splitlines()
+    # Se ignoran líneas vacías al principio y al final (saltos de línea finales).
+    while rows and not rows[0].strip():
+        rows.pop(0)
+    while rows and not rows[-1].strip():
+        rows.pop()
+    if not rows:
+        raise ValueError(f"El mapa {origin} está vacío.")
+    width = len(rows[0])
+    for number, row in enumerate(rows, start=1):
+        if len(row) != width:
+            raise ValueError(
+                f"Todas las filas del mapa {origin} deben medir lo mismo: la fila "
+                f"{number} mide {len(row)} y la primera {width}."
+            )
+    return rows
+
+
+def _tile_size(size: int) -> int:
+    if isinstance(size, bool) or not isinstance(size, int) or size <= 0:
+        raise ValueError(f"tile_size debe ser un entero positivo; se recibió {size!r}.")
+    return size
+
+
+def from_text(text: str, tile_size: int = DEFAULT_TILE_SIZE) -> TileMap:
+    """Crea un mapa desde un texto; funciona también sin el juego en marcha."""
+    return TileMap(_rows(text, "de texto"), _tile_size(tile_size))
+
+
+def load(path: PathLike, tile_size: int = DEFAULT_TILE_SIZE) -> TileMap:
+    """Lee un mapa desde un archivo de texto relativo a la carpeta del juego."""
+    graphics._canvas()  # mismo aviso que las imágenes: cargar en load()
+    resolved = graphics._require_file("el mapa", path)
+    rows = _rows(resolved.read_text(encoding="utf-8"), repr(str(path)))
+    return TileMap(rows, _tile_size(tile_size), resolved)

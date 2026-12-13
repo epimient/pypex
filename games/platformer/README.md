@@ -1,0 +1,26 @@
+# Brinco (en construcción)
+
+Juego de plataformas de referencia de PyPex 0.2. El diseño aprobado está en
+[`docs/diseno-plataformas.md`](../../docs/diseno-plataformas.md) y el avance, en
+[`docs/plan-0.2.md`](../../docs/plan-0.2.md).
+
+```bash
+source .venv/bin/activate
+python games/platformer/main.py
+```
+
+## Estado
+
+| Pieza | Estado |
+| --- | --- |
+| Nivel 1 (`levels/1.txt`) y mosaicos | Hecho (P02-03): se dibuja la primera pantalla. |
+| Cámara | Pendiente (P02-04). |
+| Personaje, enemigos, monedas y animaciones | Pendiente (P02-05); ahora se ven cuadrados de colores provisionales. |
+| Movimiento y choques con el escenario | Pendiente (P02-06). |
+| Reglas, niveles 2 y 3, pantallas y sonido | Pendiente (P02-07). |
+
+## Organización
+
+- `main.py`: todo el juego, como en Invasores.
+- `levels/`: niveles como texto (formato en la sección 7 del diseño).
+- `assets/`: imágenes originales y `generate_assets.py`, que las crea.

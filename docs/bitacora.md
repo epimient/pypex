@@ -843,3 +843,34 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Recuperación:** mientras git no limpie los objetos sueltos, se pueden
   recuperar con `git stash apply <hash>` usando los hashes anteriores.
 - **Sin cambios de código ni de API.**
+
+## 2026-12-12 · P02-02 aprobada y P02-03 · Mapas de mosaicos (D-025)
+
+- **P02-02:** el usuario aprobó el diseño de Brinco («aprobado»). Estado del
+  diseño y del plan actualizados.
+- **Objetivo de P02-03:** cargar y dibujar un nivel escrito como texto y
+  consultar qué hay en cada casilla.
+- **Archivos creados:** `src/pypex/tilemap.py`, `tests/test_tilemap.py`,
+  `games/platformer/{__init__.py,main.py,README.md}`,
+  `games/platformer/levels/1.txt`,
+  `games/platformer/assets/{generate_assets.py,README.md,grass.png,dirt.png,brick.png,spikes.png}`.
+- **Archivos modificados:** `src/pypex/__init__.py` (exporta `tilemap`),
+  `src/pypex/graphics.py` (`_visible_area()` interno, para dibujar solo lo
+  visible y preparar la cámara de P02-04), `docs/decisiones/README.md` (D-025),
+  `docs/contratos-api-0.1.md`, `docs/referencia-api.md`, `docs/arquitectura.md`,
+  `docs/plan-0.2.md`, `docs/diseno-plataformas.md`, `README.md`.
+- **API pública nueva:** `px.tilemap.load`, `px.tilemap.from_text` y `TileMap`
+  (`width`, `height`, `pixel_width`, `pixel_height`, `tile_size`, `path`,
+  `get`, `set`, `find`, `inside`, `cell_at`, `cell_rect`, `cells_in`, `draw`).
+- **Nivel 1:** 60×15, generado y comprobado con un script: huecos de 2, 3 y 2
+  mosaicos y plataforma de ladrillo a 2 de altura. Una prueba valida todos los
+  niveles de `games/platformer/levels/` contra la sección 7 del diseño.
+- **Incidentes:** (1) la primera captura de pantalla mostró hierba bajo el
+  escalón: `main.py` cambiaba casillas mientras las recorría y la fila 14 veía
+  una `d` encima en lugar de `#`. Se corrigió decidiendo primero y cambiando
+  después, con prueba de regresión y un aviso en la referencia. (2) Una prueba
+  detectó que `draw` recorría una columna y una fila de más, fuera de la
+  pantalla; corregido.
+- **Comandos y resultados:** `.venv/bin/python -m pytest` → 83 aprobadas;
+  `games/platformer/main.py` arranca sin pantalla; captura revisada a ojo.
+- **Pendientes:** Windows; siguiente tarea P02-04 (cámara).

@@ -17,6 +17,7 @@ import pypex as px
 | [`px.keyboard`](#pxkeyboard) | Teclado. |
 | [`px.graphics`](#pxgraphics) | Dibujo, imágenes, fuentes y texto. |
 | [`px.audio`](#pxaudio) | Efectos de sonido y música. |
+| [`px.tilemap`](#pxtilemap) | Niveles hechos de casillas, escritos como texto. |
 | [`px.Rect`](#pxrect) | Rectángulos para detectar choques. |
 
 ## Funciones que escribes tú
@@ -213,6 +214,49 @@ def keypressed(key):
 Si el ordenador no tiene salida de audio, todo sigue funcionando en silencio.
 Un mismo sonido no se superpone consigo mismo: para eso, carga varias copias.
 
+## `px.tilemap`
+
+Un nivel se escribe como texto, un carácter por casilla:
+
+```text
+..........
+..P....o..
+##########
+```
+
+| Función | Qué hace |
+| --- | --- |
+| `load(path, tile_size=32)` | Lee el nivel desde un archivo (en `load()`). |
+| `from_text(text, tile_size=32)` | Lo crea desde un texto del propio programa. |
+
+El mapa que devuelven tiene:
+
+| Miembro | Qué hace |
+| --- | --- |
+| `width`, `height` | Columnas y filas. |
+| `get(col, row)` | Qué carácter hay en una casilla (fuera del mapa, `"."`). |
+| `set(col, row, char)` | Cambia una casilla, por ejemplo al recoger una moneda. |
+| `find(char)` | Lista de casillas `(col, row)` con ese carácter. |
+| `cell_at(x, y)` | En qué casilla está un píxel. |
+| `cell_rect(col, row)` | El `Rect` de una casilla, para choques. |
+| `cells_in(rect)` | Casillas que toca un `Rect`. |
+| `draw(images)` | Dibuja el mapa; `images` dice qué imagen lleva cada carácter. |
+
+```python
+def load():
+    global level, tiles
+    level = px.tilemap.load("levels/1.txt")
+    tiles = {"#": px.graphics.new_sprite("assets/grass.png")}
+    col, row = level.find("P")[0]           # dónde empieza el jugador
+
+def draw():
+    level.draw(tiles)                       # "." no tiene imagen: no se dibuja
+```
+
+Qué significa cada carácter lo decides tú: el mapa solo guarda letras.
+Si cambias muchas casillas a la vez según sus vecinas, decide primero todas y
+cámbialas después; si no, una casilla ya cambiada confunde a la siguiente.
+
 ## `px.Rect`
 
 ```python
@@ -243,6 +287,7 @@ if bala.overlaps(enemigo):
 | --- | --- |
 | `ModuleNotFoundError: No module named 'pypex'` | El entorno `.venv` no está activado: `source .venv/bin/activate`. |
 | `px.graphics solo funciona con el juego en marcha` | Se cargó o dibujó fuera de `load()`/`draw()`, por ejemplo al importar el archivo. |
-| `No se encontró la imagen ...` / `el sonido ...` | La ruta no existe dentro de la carpeta del juego; el mensaje muestra dónde se buscó. |
+| `No se encontró la imagen ...` / `el sonido ...` / `el mapa ...` | La ruta no existe dentro de la carpeta del juego; el mensaje muestra dónde se buscó. |
+| `Todas las filas del mapa ... deben medir lo mismo` | Una línea del nivel es más corta o más larga; el mensaje dice cuál. |
 | `Tecla desconocida: ...` | El nombre no está en la lista de teclas de arriba. |
 | `El canal 'r' vale 255; los colores usan el rango 0.0–1.0` | Los colores van de 0 a 1: divide entre 255. |

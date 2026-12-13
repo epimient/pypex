@@ -50,11 +50,12 @@ está usando el Python del sistema y no el del entorno.
 8. [Diseño de Invasores de PyPex](docs/diseno-space-invaders.md): reglas y recursos del juego de referencia 0.1.
 9. [Diseño de Brinco](docs/diseno-plataformas.md): el juego de plataformas que guía la versión 0.2.
 10. [Ejecutar Invasores de PyPex](games/invaders/README.md): controles y estructura del ejemplo completo.
-11. [Decisiones de arquitectura](docs/decisiones/README.md): acuerdos y asuntos pendientes.
-12. [Compatibilidad verificada](docs/compatibilidad.md): sistemas, versiones y pruebas reales.
-13. [Bitácora de trabajo](docs/bitacora.md): qué hizo cada agente, con evidencia y pendientes.
-14. [Licencia](docs/licencia.md): alcance de GPL-3.0-only y del permiso para juegos, en revisión.
-15. [Guía de contribución](CONTRIBUTING.md) y [guía para agentes](AGENTS.md).
+11. [Brinco, en construcción](games/platformer/README.md): estado del juego de plataformas de 0.2.
+12. [Decisiones de arquitectura](docs/decisiones/README.md): acuerdos y asuntos pendientes.
+13. [Compatibilidad verificada](docs/compatibilidad.md): sistemas, versiones y pruebas reales.
+14. [Bitácora de trabajo](docs/bitacora.md): qué hizo cada agente, con evidencia y pendientes.
+15. [Licencia](docs/licencia.md): alcance de GPL-3.0-only y del permiso para juegos, en revisión.
+16. [Guía de contribución](CONTRIBUTING.md) y [guía para agentes](AGENTS.md).
 
 El [borrador inicial](pypex.md) conserva la idea original. Ante una diferencia, rige la decisión aceptada más reciente en `docs/decisiones/` y luego el documento maestro. El contrato de 0.1 está validado por el prototipo 0.0 en Linux; Windows sigue pendiente.
 
