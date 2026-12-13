@@ -4,7 +4,7 @@ version = 1
 
 # Motor, comando, pruebas y archivos del paquete.
 [[annotations]]
-path = ["src/**", "tests/**", "pyproject.toml", "README.md", "PYPI.md", "CHANGELOG.md", "LICENSE", "REUSE.toml", "THIRD_PARTY_NOTICES.md", ".gitignore"]
+path = ["src/**", "tests/**", "pyproject.toml", "README.md", "PYPI.md", "CHANGELOG.md", "LICENSE", "REUSE.toml", "THIRD_PARTY_NOTICES.md", ".gitignore", ".github/**"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Eduardo Pimienta León"
 SPDX-License-Identifier = "MPL-2.0"

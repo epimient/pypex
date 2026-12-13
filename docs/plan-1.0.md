@@ -44,9 +44,12 @@ sin preguntarnos nada.
 | P10-11 | Prueba con una persona ajena. | P10-09, P10-10 | Alguien que no ha visto el proyecto sigue la guía de inicio rápido, un tutorial y «Publica tu juego»; lo que le bloquee se corrige. |
 | P10-12 | Publicación de 1.0. | Todas | Guía de cambios de 0.5 a 1.0, `CHANGELOG.md`, paquete en PyPI. |
 
-## Decisiones que necesita el autor
+## Decisiones del autor
 
-| ID | Pregunta | Propuesta del agente |
+Resueltas el 13/12/2026 como se proponía: A-018 → D-046, A-019 → D-047,
+A-020 → D-048.
+
+| ID | Pregunta | Propuesta del agente (aceptada) |
 | --- | --- | --- |
 | A-018 | ¿Con qué herramienta se empaquetan los juegos? | PyInstaller en modo carpeta (`--onedir`): el más usado con pygame, su licencia permite distribuir el resultado con cualquier licencia, y la carpeta deja sustituir las bibliotecas LGPL. |
 | A-019 | ¿Entra macOS en 1.0? | No: 1.0 es Linux y Windows; macOS después, sin fecha. |
