@@ -16,7 +16,7 @@ Si un documento antiguo contradice uno vigente, no mezcles ambas reglas. Registr
 - Implementa solo la capacidad y las pruebas necesarias para el criterio de aceptación de esa tarea. No crees módulos futuros vacíos.
 - Conserva la separación entre motor, juego de ejemplo y futuro Studio. PyPex controla ventana, bucle, eventos y presentación del fotograma.
 - Las firmas de `docs/contratos-api-0.1.md` están validadas por el prototipo 0.0 en Linux; Windows sigue pendiente. No cambies una firma pública en silencio: registra motivo, ejemplo afectado y prueba.
-- Usa acciones configurables para la entrada normal del juego. El acceso directo a Pygame es excepcional, explícito y documentado.
+- Sigue la filosofía de LÖVE (D-022): los juegos son funciones `load`, `update(dt)` y `draw` ejecutadas por `px.run()`. No añadas clases, escenas ni registros obligatorios al camino principal. La entrada normal usa `px.keyboard.is_down(...)` y `keypressed(key)`. El acceso directo a Pygame (`px.graphics.get_surface()`) es excepcional, explícito y documentado.
 - No atribuyas a 0.1 capacidades previstas para 0.2 o posteriores.
 - No publiques el paquete ni declares que los juegos pueden usar cualquier licencia hasta que exista el permiso adicional revisado indicado en `docs/decisiones/README.md`.
 

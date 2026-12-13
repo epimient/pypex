@@ -1,0 +1,208 @@
+# Referencia de la API de PyPex
+
+Todo lo que ofrece PyPex 0.1, con un ejemplo por función. Para aprender desde
+cero, empieza por el [tutorial](tutorial/README.md). El comportamiento exacto
+(orden del fotograma, errores, casos límite) está en el
+[contrato de la API](contratos-api-0.1.md).
+
+```python
+import pypex as px
+```
+
+| Nombre | Qué es |
+| --- | --- |
+| [`px.run`](#pxrun) | Abre la ventana y ejecuta el juego. |
+| [`px.quit`](#pxquit) | Cierra el juego. |
+| [Funciones del juego](#funciones-que-escribes-tú) | `load`, `update`, `draw`, `keypressed`, `keyreleased`. |
+| [`px.keyboard`](#pxkeyboard) | Teclado. |
+| [`px.graphics`](#pxgraphics) | Dibujo, imágenes, fuentes y texto. |
+| [`px.Rect`](#pxrect) | Rectángulos para detectar choques. |
+
+## Funciones que escribes tú
+
+Defínelas en tu archivo con estos nombres; todas son opcionales.
+
+| Función | Cuándo la llama PyPex |
+| --- | --- |
+| `load()` | Una vez, con la ventana ya abierta. Carga aquí imágenes y fuentes. |
+| `update(dt)` | Cada fotograma. `dt` son los segundos desde el anterior (máximo 0,1). |
+| `draw()` | Cada fotograma, después de `update`, con la pantalla ya limpia. |
+| `keypressed(key)` | Al pulsar una tecla. `key` es su nombre: `"space"`, `"a"`, `"escape"`… |
+| `keyreleased(key)` | Al soltarla. También se llama si la ventana pierde el foco. |
+
+Orden de cada fotograma: teclas → `update(dt)` → limpiar pantalla → `draw()` →
+mostrar. El juego va a unos 60 fotogramas por segundo.
+
+```python
+def keypressed(key):
+    if key == "escape":
+        px.quit()
+```
+
+## `px.run`
+
+```python
+px.run(title="PyPex", width=800, height=600, *, game=None, root=None)
+```
+
+Abre una ventana de `width`×`height` píxeles, llama a `load()` y repite los
+fotogramas hasta que se cierre. Pon la llamada al final del archivo.
+
+- Busca tus funciones en el archivo que llama a `run`. Con `game=` puedes
+  indicar otro módulo, un diccionario o un objeto que las tenga.
+- Las rutas de imágenes y fuentes son relativas a la carpeta de ese archivo.
+  `root=` indica otra carpeta.
+
+```python
+px.run("Mi juego", 640, 480)
+```
+
+## `px.quit`
+
+```python
+px.quit()
+```
+
+Cierra el juego al terminar el fotograma actual. Cerrar la ventana hace lo
+mismo.
+
+## `px.keyboard`
+
+### `px.keyboard.is_down(*keys)`
+
+`True` si alguna de las teclas indicadas está pulsada en este momento. Úsalo
+para acciones continuas, como moverse. Para algo que debe ocurrir una vez por
+pulsación, usa `keypressed(key)`.
+
+```python
+if px.keyboard.is_down("left", "a"):
+    x -= 200 * dt
+```
+
+**Nombres de tecla:** letras (`"a"`–`"z"`), dígitos (`"0"`–`"9"`), `"f1"`–`"f12"`,
+`"left"`, `"right"`, `"up"`, `"down"`, `"space"`, `"return"` (o `"enter"`),
+`"escape"` (o `"esc"`), `"tab"`, `"backspace"`, `"delete"`, `"insert"`, `"home"`,
+`"end"`, `"pageup"`, `"pagedown"`, `"shift"`, `"ctrl"`, `"alt"` (y `"lshift"`,
+`"rshift"`, etc.), y signos: `"minus"`, `"plus"`, `"equals"`, `"comma"`,
+`"period"`, `"slash"`, `"backslash"`, `"semicolon"`, `"apostrophe"`,
+`"leftbracket"`, `"rightbracket"`, `"grave"`. Un nombre desconocido produce
+un error que lo indica.
+
+## `px.graphics`
+
+Solo funciona con el juego en marcha: carga recursos en `load()` y dibuja en
+`draw()`. Los colores van de `0` a `1`, como en LÖVE: `(1, 0, 0)` es rojo.
+
+### Colores
+
+| Función | Qué hace |
+| --- | --- |
+| `set_color(r, g, b, a=1)` | Color de lo que se dibuje después (formas y texto). |
+| `set_background_color(r, g, b)` | Color con el que se limpia la pantalla en cada fotograma. Negro por defecto. |
+| `clear(r=0, g=0, b=0)` | Rellena la pantalla en ese momento. |
+
+```python
+px.graphics.set_color(1, 0.8, 0.3)
+px.graphics.rectangle("fill", 10, 10, 50, 20)
+```
+
+### Formas
+
+`rectangle(mode, x, y, width, height)` dibuja un rectángulo relleno
+(`"fill"`) o solo su borde (`"line"`). `(x, y)` es la esquina superior
+izquierda.
+
+```python
+px.graphics.rectangle("line", 40, 40, 560, 400)
+```
+
+### Imágenes
+
+| Función | Qué hace |
+| --- | --- |
+| `new_sprite(path)` | Carga una imagen (PNG, JPG…) y devuelve un sprite con `.width`, `.height` y `.path`. |
+| `draw(sprite, x, y)` | Dibuja el sprite con su esquina superior izquierda en `(x, y)`. Respeta la transparencia. |
+
+```python
+def load():
+    global nave
+    nave = px.graphics.new_sprite("assets/player.png")
+
+def draw():
+    px.graphics.draw(nave, 300, 420)
+```
+
+Si el archivo no existe, el error muestra la ruta pedida y la carpeta del juego.
+
+### Texto
+
+| Función | Qué hace |
+| --- | --- |
+| `new_font(path=None, size=16)` | Carga una fuente `.ttf`; sin ruta usa la fuente incluida. |
+| `set_font(font)` | Fuente que usará `print`. |
+| `print(text, x, y)` | Escribe texto (o un número) con la fuente y el color actuales. |
+| `font.measure(text)` | Devuelve `(ancho, alto)` del texto en píxeles; útil para centrar. |
+
+```python
+def load():
+    global font
+    font = px.graphics.new_font(size=28)
+    px.graphics.set_font(font)
+
+def draw():
+    texto = "VICTORIA"
+    ancho, _ = font.measure(texto)
+    px.graphics.print(texto, (640 - ancho) / 2, 200)
+```
+
+### Ventana
+
+| Función | Qué hace |
+| --- | --- |
+| `get_width()`, `get_height()` | Tamaño de la ventana en píxeles. |
+| `get_surface()` | Superficie de Pygame de la ventana, para casos avanzados. |
+
+**Uso avanzado:** con `get_surface()` y `import pygame` puedes dibujar lo que
+PyPex aún no ofrece, desde `draw()`. No muestres el fotograma, no leas eventos
+ni cierres Pygame: eso lo hace PyPex.
+
+```python
+import pygame
+
+def draw():
+    pygame.draw.circle(px.graphics.get_surface(), (255, 0, 0), (100, 100), 8)
+```
+
+## `px.Rect`
+
+```python
+px.Rect(x, y, width, height)
+```
+
+Rectángulo para detectar choques. Tiene `x`, `y`, `width`, `height`, los bordes
+`left`, `top`, `right`, `bottom` y estos métodos:
+
+| Método | Qué hace |
+| --- | --- |
+| `overlaps(otro)` | `True` si los dos rectángulos se solapan. Tocarse solo por el borde no cuenta. |
+| `copy()` | Copia independiente. |
+| `as_tuple()` | `(x, y, width, height)`. |
+
+```python
+from pypex import Rect
+
+bala = Rect(bullet["x"], bullet["y"], 4, 12)
+enemigo = Rect(enemy["x"] + 2, enemy["y"] + 3, 20, 18)
+if bala.overlaps(enemigo):
+    print("¡Impacto!")
+```
+
+## Errores frecuentes
+
+| Mensaje | Causa |
+| --- | --- |
+| `ModuleNotFoundError: No module named 'pypex'` | El entorno `.venv` no está activado: `source .venv/bin/activate`. |
+| `px.graphics solo funciona con el juego en marcha` | Se cargó o dibujó fuera de `load()`/`draw()`, por ejemplo al importar el archivo. |
+| `No se encontró la imagen ...` | La ruta no existe dentro de la carpeta del juego; el mensaje muestra dónde se buscó. |
+| `Tecla desconocida: ...` | El nombre no está en la lista de teclas de arriba. |
+| `El canal 'r' vale 255; los colores usan el rango 0.0–1.0` | Los colores van de 0 a 1: divide entre 255. |

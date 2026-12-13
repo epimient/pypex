@@ -27,7 +27,7 @@ python -m pip install -e ".[dev]"
 python -m pytest
 ```
 
-- 79 pruebas superadas en `pytest 8.4.2`, sin pantalla real
+- *Registro anterior a D-022 (API de clases, ya retirada):* 79 pruebas superadas en `pytest 8.4.2`, sin pantalla real
   (`SDL_VIDEODRIVER=dummy`).
 - La suite cubre la cancelación de una transición pendiente al volver a pedir
   la escena activa, la desvinculación tras fallos en `start`, `update` y `stop`,
@@ -47,11 +47,11 @@ python -m pytest
 | --- | --- | --- |
 | Instalación del paquete en entorno limpio | Hecha | Pendiente |
 | Ejemplo `examples/minimal/main.py` abre y cierra sin error | Hecha (ejecución de 5 fotogramas) | Pendiente |
-| Juego `games.invaders.main` inicia y cierra con `--frames 3` | Hecha sin pantalla real | Pendiente |
-| Juego: inicio, victoria, resultado y reinicio | Verificado por prueba automatizada; revisión visual pendiente | Pendiente |
-| Confirmación visual de la ventana, la nave con sprite y la puntuación | Pendiente de revisión humana | Pendiente |
+| Juego `games/invaders/main.py` inicia y cierra (antes con `--frames 3`; desde D-022, con `tests/test_invaders.py`) | Hecha sin pantalla real | Pendiente |
+| Juego: inicio, victoria, resultado y reinicio | Verificado por prueba automatizada; el usuario confirmó que el juego funciona en su equipo (12/12/2026) | Pendiente |
+| Confirmación visual de la ventana, la nave con sprite y la puntuación | Hecha: confirmada por el usuario con `.venv` (12/12/2026) | Pendiente |
 | Sprite, texto y transparencia | Verificado por píxeles en pruebas automáticas; revisión humana pendiente | Pendiente |
-| Movimiento con flechas o `A`/`D` y cierre con `Escape` (entrada física) | Pendiente | Pendiente |
+| Movimiento con flechas o `A`/`D` y cierre con `Escape` (entrada física) | Hecha: el usuario jugó con teclado real (12/12/2026); además, teclas simuladas sobre la pantalla real | Pendiente |
 | Cierre con el botón de la ventana | Pendiente (la ruta `QUIT` tiene prueba automática) | Pendiente |
 | Audio | No aplica a 0.0 | No aplica a 0.0 |
 
@@ -60,15 +60,10 @@ python -m pytest
 python examples/minimal/main.py
 
 # Juego de referencia con ventana real
-python -m games.invaders.main
+python games/invaders/main.py
 
-# Sin pantalla, cierra solo tras N fotogramas
-SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy \
-  python examples/minimal/main.py --frames 3
-
-# Juego de referencia sin pantalla real
-SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy \
-  python -m games.invaders.main --frames 3
+# Sin pantalla: ejemplo y juego con eventos simulados (D-022 retiró --frames)
+python -m pytest tests/test_example.py tests/test_invaders.py
 ```
 
 ## Versiones de Python no probadas

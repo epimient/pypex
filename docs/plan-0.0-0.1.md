@@ -30,15 +30,17 @@ P00-07 puede avanzar en paralelo con el prototipo, pero bloquea la publicación 
 | --- | --- | --- |
 | P00-01 | Cerrada en Linux; Windows pendiente | D-010; `docs/compatibilidad.md` |
 | P00-02 | Cerrada en Linux | `pyproject.toml`, `.venv`, wheel instalado en entorno limpio y comandos verificados en `CONTRIBUTING.md` |
-| P00-03 | Cerrada para el prototipo en Linux; prueba física pendiente | `Game`, `Scene`, `Entity` y `Graphics` en `src/pypex/`; orden, transición, cancelación de cambio y cierre tras errores probados en `tests/test_lifecycle.py` y `tests/test_scenes.py` (D-019) |
-| P00-04 | Cerrada en Linux | Altas, bajas, orden y reutilización probados en `tests/test_entities.py` y `tests/test_scenes.py`; reglas añadidas al contrato y D-015 |
-| P00-05 | Cerrada en Linux | Entrada por acciones probada en `tests/test_input.py`; `game.surface` y `game.pygame` fijados por D-018 y probados en `tests/test_advanced_access.py` |
-| P00-06 | Cerrada en Linux | `Sprite`, `Font`, rutas, texto y dibujo probados en `tests/test_assets.py`; D-016 y D-017 añadidas al contrato |
+| P00-03 | Cerrada para el prototipo en Linux; prueba física pendiente | `Game`, `Scene`, `Entity` y `Graphics` en `src/pypex/`; orden, transición, cancelación de cambio y cierre tras errores probados en `tests/test_lifecycle.py` y `tests/test_scenes.py` (D-019) Código y pruebas sustituidos por D-022 (P01-06). |
+| P00-04 | Cerrada en Linux | Altas, bajas, orden y reutilización probados en `tests/test_entities.py` y `tests/test_scenes.py`; reglas añadidas al contrato y D-015 Código y pruebas sustituidos por D-022 (P01-06). |
+| P00-05 | Cerrada en Linux | Entrada por acciones probada en `tests/test_input.py`; `game.surface` y `game.pygame` fijados por D-018 y probados en `tests/test_advanced_access.py` Código y pruebas sustituidos por D-022 (P01-06). |
+| P00-06 | Cerrada en Linux | `Sprite`, `Font`, rutas, texto y dibujo probados en `tests/test_assets.py`; D-016 y D-017 añadidas al contrato Código y pruebas sustituidos por D-022 (P01-06). |
 | P00-07 | En revisión | `LICENSE`, `LICENSE.exception` y `docs/licencia.md` redactados; falta revisión legal humana y metadatos del paquete |
 | P00-08 | Cerrada en Linux; Windows y revisión visual pendientes | Ejemplo con sprite y texto en `examples/minimal`; recurso propio documentado en `examples/minimal/assets/README.md`; contrato validado por 63 pruebas |
 | P01-01 | Cerrada | Diseño sencillo de Invasores de PyPex en `docs/diseno-space-invaders.md`; alcance de D-020 confirmado. |
 | P01-02 | Cerrada en Linux | `Rect` con colisión AABB en `src/pypex/rect.py`, contrato actualizado y 12 pruebas aprobadas en `tests/test_rect.py`; D-021. |
 | P01-03 | Implementada y probada sin pantalla en Linux; revisión visual y Windows pendientes | `games/invaders/` contiene portada, partida, resultado y reinicio conforme a D-020. `tests/test_invaders.py` verifica reglas y transiciones; ejecución con `--frames 3` termina correctamente. |
+| P01-06 | Cerrada en Linux; revisión visual y Windows pendientes | API al estilo de LÖVE (D-022): `px.run`, `px.graphics`, `px.keyboard`; `Game`, `Scene`, `Entity`, `Input` y `Vec2` eliminados; ejemplo mínimo e Invasores reescritos con funciones; 48 pruebas aprobadas. Sustituye la parte de clases de P00-03, P00-04 y P00-06. |
+| P01-04 | Cerrada en Linux; Windows pendiente | Tutorial en 8 pasos (`docs/tutorial/README.md`) con programas ejecutables en `examples/tutorial/`, y referencia en `docs/referencia-api.md`. `tests/test_tutorial.py` ejecuta cada paso y comprueba que todo el código del tutorial existe en los programas reales. Seguido en un entorno limpio fuera del repositorio: los 7 pasos y el juego final arrancan sin errores. |
 
 Las pruebas se ejecutan sin ventana real. La comprobación manual en Linux y la
 pendiente de Windows se registran en `docs/compatibilidad.md`.
@@ -55,7 +57,7 @@ pendiente de Windows se registran en `docs/compatibilidad.md`.
 
 ## Alcance mínimo del juego
 
-El jugador mueve una nave horizontalmente y dispara. Enemigos avanzan en una formación simple. Los impactos retiran proyectiles y enemigos, modifican la puntuación y pueden terminar la partida. Hay una pantalla de inicio y una de resultado o reinicio. Esto ejercita escenas, entidades, entrada, sprites, texto, tiempo y colisión rectangular sin requerir física avanzada. Los recursos serán originales o tendrán permisos de distribución claros.
+El jugador mueve una nave horizontalmente y dispara. Enemigos avanzan en una formación simple. Los impactos retiran proyectiles y enemigos, modifican la puntuación y pueden terminar la partida. Hay una pantalla de inicio y una de resultado o reinicio. Esto ejercita el bucle, las pantallas con una variable de estado, el teclado, los sprites, el texto, el tiempo y la colisión rectangular sin requerir física avanzada. Los recursos serán originales o tendrán permisos de distribución claros.
 
 El diseño exacto de velocidades, puntuación, número de vidas y condición de victoria se fija en P01-01; esas reglas pertenecen al juego, no al motor.
 

@@ -16,30 +16,30 @@ La meta es reducir el trabajo repetitivo de configurar ventanas, entrada, tiempo
 | **Python como base** | El motor y los juegos se programan en Python. La API pública usa nombres, tipos, excepciones y convenciones comprensibles para quien conoce Python. |
 | **Desarrollo desde código** | Toda función necesaria para crear y ejecutar un juego tiene una vía desde código. Studio será opcional. |
 | **Preparado para agentes de IA** | La documentación explica contratos, ejemplos, estructura y límites de cada sistema; un agente puede localizar la API correcta y verificar su trabajo sin adivinar. |
-| **Adecuado para enseñar** | El primer tutorial enseña un juego pequeño y los conceptos de POO progresivamente, con errores claros y ejemplos ejecutables. |
+| **Adecuado para enseñar** | El primer tutorial enseña un juego pequeño con funciones `load`, `update` y `draw`, sin exigir POO, con errores claros y ejemplos ejecutables (D-022). |
 | **Código abierto** | El código del motor será público, modificable y extensible bajo una licencia GPL con el permiso necesario para que cada autor elija la licencia de su juego. El texto legal exacto está pendiente. |
 
 ## 3. Decisiones acordadas
 
 | Tema | Decisión | Consecuencia |
 | --- | --- | --- |
-| Modelo de programación | Clases Python con métodos de ciclo de vida como `start`, `update` y `draw`. | El ciclo de vida debe quedar definido y documentado. |
+| Modelo de programación | Funciones al estilo de LÖVE: `load`, `update(dt)`, `draw`, `keypressed` y `keyreleased`, ejecutadas por `px.run()` (D-022; sustituye a las clases de D-002). | El juego no hereda de clases del motor; el orden del fotograma está documentado en el contrato. |
 | Base multimedia | Pygame debajo de PyPex. | PyPex administra ventana, eventos, reloj y presentación de cada fotograma. |
 | Acceso avanzado | Acceso **explícito** a Pygame. | Habrá una vía documentada para casos avanzados; el código ordinario usa la API de PyPex. |
 | Plataformas iniciales | Linux y Windows. | Cada entrega debe verificarse en ambos sistemas antes de darse por terminada. |
 | Primera demostración | Un juego arcade pequeño y completo. | La API se valida con un juego real, además de pruebas aisladas. |
 | Editor | Posterior e independiente del motor. | El núcleo nunca depende de Studio. |
 | Juegos de terceros | Cada autor elige la licencia de su juego. | Hay que formalizar una excepción o esquema de licencia que lo permita antes de publicar el motor. |
-| Escenas en 0.1 | Una escena activa y cambio explícito, sin pila de escenas. | Sigue la sencillez de los estados gestionados por el juego en LÖVE, conservando una clase `Scene` útil en PyPex. |
-| Juego de referencia de 0.1 | Un Space Invaders sencillo. | Prueba entrada, entidades, proyectiles, colisiones básicas, puntuación y estados de partida. |
+| Escenas en 0.1 | Una escena activa y cambio explícito, sin pila de escenas. | Sustituida por D-022: como en LÖVE, el motor no tiene escenas; el juego usa una variable de estado. |
+| Juego de referencia de 0.1 | Un Space Invaders sencillo. | Prueba teclado, proyectiles, colisiones básicas, puntuación y pantallas con una variable de estado. |
 | Versión de GPL | GPL 3.0 solo (`GPL-3.0-only`). | El permiso adicional para juegos con licencia propia sigue pendiente de redacción y revisión. |
-| Entrada en 0.1 | Acciones configurables como `disparar` y `mover_izquierda`. | Las teclas se vinculan por separado de la lógica del juego; la ergonomía se valida en 0.0. |
+| Entrada en 0.1 | Teclas por nombre: `px.keyboard.is_down("left", "a")` y la función `keypressed(key)` (D-022; sustituye a las acciones de D-009). | Sin registro previo de acciones; varias teclas en una misma consulta dan controles alternativos. |
 
 ### 3.1 Límite entre PyPex y Pygame
 
-PyPex ofrece la vía normal para escenas, entrada, gráficos y recursos. El audio se incorporará cuando una fase aprobada lo requiera. El acceso a Pygame se ofrece de forma deliberada, en un punto identificable de la API y con ejemplos de cuándo usarlo. Un juego que emplee ese acceso sigue dejando a PyPex el control del bucle, la ventana, la cola de eventos y el orden de actualización. No se promete que los detalles internos de Pygame expuestos por esa vía permanezcan estables entre versiones de PyPex; el contrato de compatibilidad se definirá antes de 0.1.
+PyPex ofrece la vía normal para el bucle, el teclado, los gráficos y los recursos. El audio se incorporará cuando una fase aprobada lo requiera. El acceso a Pygame se ofrece de forma deliberada, en un punto identificable de la API y con ejemplos de cuándo usarlo. Un juego que emplee ese acceso sigue dejando a PyPex el control del bucle, la ventana, la cola de eventos y el orden de actualización. No se promete que los detalles internos de Pygame expuestos por esa vía permanezcan estables entre versiones de PyPex; el contrato de compatibilidad se definirá antes de 0.1.
 
-LÖVE ofrece funciones de carga, actualización y dibujo, pero deja la organización de estados o escenas al juego. PyPex adoptará esa sencillez en 0.1: `Game` mantiene una única escena activa y el desarrollador pide su sustitución explícitamente. No habrá superposición, pausa mediante pila ni jerarquía visual obligatoria. Una escena podrá representar menú, partida o pantalla final. El prototipo 0.0 aplica el cambio después de `update` y antes de `draw`; el [contrato](docs/contratos-api-0.1.md) explica el orden y la cancelación de una transición pendiente.
+LÖVE ofrece funciones de carga, actualización y dibujo, pero deja la organización de estados o escenas al juego. PyPex adopta esa sencillez (D-022): el motor no tiene escenas ni entidades. Un menú, una partida y una pantalla final se distinguen con una variable de estado del juego, como hace Invasores de PyPex. El [contrato](docs/contratos-api-0.1.md) explica el orden del fotograma y cómo organizar un juego más grande.
 
 **Base elegida para el prototipo:** `pygame-ce>=2.5.8,<2.6` con Python `>=3.10` (D-010). La [matriz de compatibilidad](docs/compatibilidad.md) solo confirma Python 3.12.3 en Linux; Windows y las otras versiones de Python siguen pendientes de prueba. La política de actualización se revisará con esos resultados. No se intentará mantener compatibilidad simultánea con dos distribuciones de Pygame en 0.1 sin una necesidad demostrada.
 
@@ -51,9 +51,9 @@ La intención acordada tiene dos partes: **PyPex se publica bajo GPL 3.0 solo (`
 
 ## 4. Experiencia objetivo
 
-Un desarrollador instala PyPex, crea una clase de escena, añade entidades y ejecuta el juego desde Python. El motor inicializa y cierra los subsistemas, procesa eventos, calcula `dt`, llama a las funciones de ciclo de vida en un orden documentado, dibuja y presenta el fotograma. Los recursos se cargan mediante rutas relativas al proyecto y los errores indican el archivo y la causa del problema.
+Un desarrollador instala PyPex, escribe las funciones `load`, `update(dt)` y `draw` en un archivo y llama a `px.run()`. El motor inicializa y cierra los subsistemas, procesa eventos, calcula `dt`, llama a las funciones de ciclo de vida en un orden documentado, dibuja y presenta el fotograma. Los recursos se cargan mediante rutas relativas al proyecto y los errores indican el archivo y la causa del problema.
 
-La API conceptual del borrador original usa `Game`, `Scene`, `Entity`, `Sprite` e `Input`. Es una **hipótesis de diseño** hasta que el juego arcade y las pruebas la validen. Los nombres públicos y sus firmas se congelarán solo al cerrar 0.1.
+La API conceptual del borrador original usaba `Game`, `Scene`, `Entity`, `Sprite` e `Input`. Al construir el juego arcade resultó demasiado compleja y D-022 la sustituyó por funciones al estilo de LÖVE: `px.run`, `px.graphics`, `px.keyboard` y `px.Rect`. Los nombres públicos y sus firmas se congelarán solo al cerrar 0.1.
 
 ## 5. Arquitectura inicial
 
@@ -61,11 +61,10 @@ La API conceptual del borrador original usa `Game`, `Scene`, `Entity`, `Sprite` 
 flowchart TB
     Juego[Juego Python] --> API[API pública de PyPex Engine]
     Studio[PyPex Studio · fase posterior] --> API
-    API --> Nucleo[Núcleo: ciclo de vida y tiempo]
-    API --> Escenas[Escenas y entidades]
-    API --> Recursos[Entrada, gráficos y recursos]
+    API --> Nucleo[px.run: bucle y tiempo]
+    API --> Recursos[px.keyboard, px.graphics y px.Rect]
     Nucleo --> Adaptador[Adaptador: ventana, eventos y tiempo]
-    Escenas --> Nucleo
+    Nucleo --> Recursos
     Recursos --> Pygame
     Adaptador --> Pygame[Pygame]
 ```
@@ -75,13 +74,13 @@ flowchart TB
 1. El motor funciona sin Studio, CLI, física avanzada ni editor de mapas.
 2. Los módulos dependen de contratos públicos pequeños. Se evita que cada módulo importe a todos los demás.
 3. La lógica del juego pertenece al juego; PyPex ofrece ciclo de vida y servicios reutilizables.
-4. Las escenas y entidades tendrán propiedad y orden de actualización definidos. Añadir, quitar o cambiar objetos durante un fotograma tendrá un comportamiento determinista.
+4. El orden del fotograma es fijo y documentado: teclado, `update(dt)`, limpieza, `draw()` y presentación. Los objetos del juego pertenecen al juego, no al motor.
 5. La API avanzada de Pygame tendrá un lugar explícito y no se mezclará accidentalmente con la API de alto nivel.
 6. Toda función pública llevará tipos, explicación, ejemplo mínimo y prueba de comportamiento relevante.
 
-El modelo inicial será orientado a objetos. Un sistema general de componentes, señales, serialización de escenas o programación de guiones adicional se incorporará solo cuando un caso de uso lo justifique. El código Python del juego ya es el primer sistema de guiones.
+El modelo es de funciones, como en LÖVE; el juego puede usar sus propias clases si lo desea, pero el motor no las exige. Escenas, componentes, señales, serialización o programación de guiones adicional se incorporarán solo cuando un caso de uso lo justifique. El código Python del juego ya es el primer sistema de guiones.
 
-En el prototipo 0.0, el adaptador posee la ventana, el reloj, la cola de eventos y la presentación del fotograma. `Input` usa constantes de Pygame y `Graphics` usa sus primitivas de dibujo directamente; estos usos quedan acotados por el [documento de arquitectura](docs/arquitectura.md). Si falla una función de ciclo de vida, el motor desvincula la escena y sus entidades antes de cerrar Pygame. Una segunda excepción durante `stop()` se conserva como causa de la excepción original.
+En el prototipo 0.0, el adaptador posee la ventana, el reloj, la cola de eventos y la presentación del fotograma. `px.keyboard` usa constantes de Pygame y `px.graphics` usa sus primitivas de dibujo directamente; estos usos quedan acotados por el [documento de arquitectura](docs/arquitectura.md). Si falla una función del juego, el motor cierra Pygame y el error se propaga sin cambios.
 
 ## 6. Hoja de ruta por resultados
 
@@ -90,7 +89,7 @@ Las versiones indican capacidades y criterios de salida, **no fechas prometidas*
 | Versión | Resultado | Alcance principal | Criterio de salida |
 | --- | --- | --- | --- |
 | **0.0 — Diseño ejecutable** | API mínima validada mediante un prototipo. | Estructura del paquete, dependencia Pygame, ciclo de vida, decisiones de licencia y primer ejemplo. | Un ejemplo abre, actualiza y cierra en Linux y Windows; quedan registrados los contratos públicos propuestos. |
-| **0.1 — Núcleo** | Un Space Invaders sencillo y completo hecho con PyPex y Python. | Ventana, bucle, `dt`, una escena activa, entidades, entrada, sprites, recursos, colisiones rectangulares básicas y texto de puntuación. | Juego ejecutable en Linux y Windows; tutorial reproducible; pruebas del ciclo de vida, entrada, colisiones y cambios de escena. |
+| **0.1 — Núcleo** | Un Space Invaders sencillo y completo hecho con PyPex y Python. | Ventana, bucle, `dt`, teclado, sprites, recursos, colisiones rectangulares básicas y texto de puntuación. | Juego ejecutable en Linux y Windows; tutorial reproducible; pruebas del bucle, teclado, colisiones y pantallas del juego. |
 | **0.2 — Mecánicas de juego** | Herramientas frecuentes para juegos 2D. | Colisiones más amplias, animaciones, cámara, audio y mapas de mosaicos. | Segundo ejemplo usa estas capacidades sin rehacer el bucle ni saltar a Pygame para tareas comunes. |
 | **0.3 — Sistemas avanzados** | Composición y herramientas de juego más complejas. | Componentes reutilizables si hacen falta, físicas opcionales, partículas, UI y navegación. | Cada sistema tiene un caso de uso real, límites claros y prueba de integración. |
 | **0.4 — Herramientas de desarrollo** | Flujo de proyecto repetible. | CLI, plantilla de proyecto, diagnóstico, perfilado y recarga de recursos donde sea viable. | Crear, ejecutar y diagnosticar un proyecto sigue una guía y comandos estables. |
@@ -148,13 +147,13 @@ Para estar **preparado para agentes de IA**, el repositorio tendrá un mapa brev
 | `pygame-ce` u otra distribución y versiones de Python | Cierre de 0.0 | Instalación, soporte y ejecución comprobados en Linux y Windows. |
 | Permiso adicional a GPL 3.0 solo para juegos con licencia propia | Antes de publicación pública | Texto de licencia revisado y ejemplos claros de distribución. |
 | Nombre y reglas de la API avanzada de Pygame | Cierre de 0.0 | Un caso avanzado funciona sin apropiarse del bucle del motor. |
-| Detalles del juego tipo Space Invaders | Inicio de 0.1 | Mecánicas mínimas que ejerciten escenas, entrada, sprites, colisiones y estados sin física avanzada. |
+| Detalles del juego tipo Space Invaders | Inicio de 0.1 | Mecánicas mínimas que ejerciten teclado, sprites, colisiones y pantallas sin física avanzada. Resuelto por D-020. |
 | Modelo de coordenadas y tiempo | Cierre de 0.0 | Unidades documentadas y comportamiento consistente en ejemplos y pruebas. |
 | Serialización y formatos de escena | Antes de Studio | Un proyecto de código puede aprovechar Studio sin alterar su ejecución. |
 
 ## 11. Próximo paso
 
-Validar los [contratos provisionales de `Game`, `Scene`, `Entity`, `Input` y `Sprite`](docs/contratos-api-0.1.md) con un prototipo mínimo en Linux y Windows. Después se implementará el juego arcade inspirado en Space Invaders y se ajustará la API a lo que realmente necesite. El [plan de tareas](docs/plan-0.0-0.1.md) ordena ese trabajo y el [registro de decisiones](docs/decisiones/README.md) conserva los acuerdos.
+El [contrato de la API al estilo de LÖVE](docs/contratos-api-0.1.md) (D-022) y el juego Invasores de PyPex ya funcionan y están probados sin pantalla en Linux. Faltan la revisión visual con teclado real, la verificación en Windows, el tutorial progresivo con funciones (P01-04) y la matriz de plataformas (P01-05). El [plan de tareas](docs/plan-0.0-0.1.md) ordena ese trabajo y el [registro de decisiones](docs/decisiones/README.md) conserva los acuerdos.
 
 ---
 

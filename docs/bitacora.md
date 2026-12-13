@@ -578,3 +578,191 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   commit; la revisión visual y de entrada física en Linux, Windows, P01-04 y
   P01-05 siguen pendientes. Los dos stashes de audio y diseño ampliado
   permanecen separados del alcance aprobado de 0.1.
+
+## 2026-12-12 · P01-06 · API al estilo de LÖVE (D-022)
+
+- **Objetivo:** simplificar el motor. Con clases, mover una nave exigía
+  entender `Game`, `Scene`, `Entity`, herencia, cambios de escena y
+  `self.game.graphics`, y el juego de referencia necesitaba `Session`,
+  `GameScene` y tres escenas solo para cumplir la estructura del motor. El
+  usuario pidió seguir la filosofía de LÖVE y eligió: módulos globales
+  (`px.graphics`, `px.keyboard`), eliminar las clases de escena y teclas
+  directas en lugar de acciones.
+- **Archivos eliminados:** `src/pypex/scene.py`, `src/pypex/entity.py`,
+  `src/pypex/vector.py`, `games/invaders/scenes.py`,
+  `games/invaders/entities.py`, `games/invaders/config.py`,
+  `tests/test_entities.py`, `tests/test_scenes.py`, `tests/test_vector.py`,
+  `tests/test_input.py`, `tests/test_lifecycle.py`, `tests/test_assets.py`,
+  `tests/test_advanced_access.py`.
+- **Archivos creados:** `src/pypex/keyboard.py` (sustituye a `input.py`),
+  `tests/test_run.py`, `tests/test_keyboard.py`, `tests/__init__.py`.
+- **Archivos modificados:** `src/pypex/__init__.py`, `core.py`
+  (`run`/`quit`), `graphics.py` (módulo con estado; añade
+  `set_background_color`, `get_width`, `get_height`, `get_surface`),
+  `rect.py` (sin dependencia de `vector`), `_pygame.py` (docstring);
+  `examples/minimal/main.py` y `games/invaders/main.py` reescritos con
+  funciones; `tests/conftest.py`, `test_graphics.py`, `test_example.py`,
+  `test_invaders.py`; `README.md`, `PLAN_MAESTRO_PYPEX.md`,
+  `CONTRIBUTING.md`, `docs/contratos-api-0.1.md`, `docs/arquitectura.md`,
+  `docs/decisiones/README.md`, `docs/plan-0.0-0.1.md`,
+  `docs/compatibilidad.md`, `docs/diseno-space-invaders.md`,
+  `games/invaders/README.md`.
+- **Cambio de API pública:** se eliminan `Game`, `Scene`, `Entity`, `Input`,
+  `Graphics` (clase) y `Vec2`. La API es `px.run(title, width, height, *,
+  game=None, root=None)`, `px.quit()`, el módulo `px.graphics`,
+  `px.keyboard.is_down(*keys)` y `px.Rect`. El juego define `load`,
+  `update(dt)`, `draw`, `keypressed(key)` y `keyreleased(key)`, todas
+  opcionales. Se retira la opción `--frames` de ejemplo y juego; las pruebas
+  simulan los fotogramas. Decisión D-022; D-002, D-006, D-009, D-011, D-012,
+  D-015, D-018 y D-019 quedan sustituidas, y D-005, D-014, D-016 y D-017
+  ajustadas.
+- **Comandos y resultados:** línea base `.venv/bin/python -m pytest` → 79
+  aprobadas antes del cambio; después → 48 aprobadas en Linux (pygame-ce
+  2.5.8, Python 3.12.3). `timeout 2 .venv/bin/python games/invaders/main.py` y
+  `timeout 2 .venv/bin/python examples/minimal/main.py` con
+  `SDL_VIDEODRIVER=dummy`, lanzados desde `/tmp` → siguen ejecutándose hasta
+  el corte (código 124), lo que confirma que los recursos se resuelven desde
+  la carpeta del archivo del juego.
+- **Incidentes:** `rect.py` importaba `Number` de `vector.py`; se sustituyó
+  por un alias local.
+- **Verificaciones y pendientes:** orden del fotograma, funciones opcionales,
+  búsqueda en el archivo que llama, cierre por ventana, `quit` en `load`,
+  propagación de errores, teclado, dibujo, recursos e Invasores (inicio,
+  victoria, reinicio, bala única, invulnerabilidad y derrota por línea de
+  defensa) se cubren sin pantalla. Pendientes: revisión visual y entrada
+  física en Linux, toda la verificación de Windows y el tutorial de P01-04,
+  que ahora debe enseñar el estilo de funciones.
+- **Commits asociados:** ninguno (el directorio no es un repositorio git en
+  esta sesión).
+
+## 2026-12-12 · P01-06 (revisión) · Errores de Invasores y del motor
+
+- **Objetivo:** revisar el proyecto completo tras D-022 y corregir errores del
+  juego de referencia y del motor.
+- **Errores encontrados y corregidos** (los dos primeros se reprodujeron con
+  un script antes de corregirlos):
+  1. *Cierre con `ValueError`*: si una bala enemiga golpeaba la nave en el
+     mismo fotograma en que otra salía por abajo, `enemy_bullets.clear()`
+     dejaba la segunda fuera de la lista y `remove` fallaba. Ahora la lista se
+     filtra creando una nueva y el impacto se aplica en `hit_player()`.
+  2. *Bala que atraviesa enemigos*: con `dt = 0.1` la bala propia avanza 33 px,
+     más que los 30 px de altura combinada. `bullet_box(..., travel)` cubre todo
+     el recorrido del fotograma.
+  3. *Resultado saltado*: quien seguía pulsando Espacio al acabar reiniciaba sin
+     ver el resultado. Ahora se ignora durante 1,0 s (`RESULT_DELAY`) y el aviso
+     de reinicio aparece después.
+  4. *Diferencias con el diseño*: columnas cada 52 px en lugar de 48 (ahora 48,
+     formación centrada en `x = 140`); estrellas de 1 px en lugar de 1–2 px;
+     derrota al tocar la línea de defensa en lugar de al cruzarla (`>`).
+  5. *Motor, teclas pegadas*: al perder el foco no llegan los `KEYUP`; ahora
+     `WINDOWFOCUSLOST` suelta todas las teclas y avisa con `keyreleased`.
+  6. *Motor, `px.run(game=instancia)`*: usaba `vars()` y no encontraba los
+     métodos de una instancia; ahora se leen con `getattr`.
+- **Archivos modificados:** `games/invaders/main.py`, `games/invaders/README.md`,
+  `src/pypex/core.py`, `src/pypex/keyboard.py`, `tests/test_invaders.py`,
+  `tests/test_keyboard.py`, `tests/test_run.py`, `CONTRIBUTING.md`,
+  `docs/contratos-api-0.1.md`, `docs/diseno-space-invaders.md` (reglas nuevas
+  de 1,0 s y recorrido de balas; estructura de un solo `main.py`),
+  `docs/decisiones/README.md` (evidencia de A-003 a A-006 apuntando a las
+  pruebas vigentes), `docs/compatibilidad.md`.
+- **Cambio de API pública:** ninguno en firmas; `keyreleased` se llama también
+  al perder el foco, y `game=` acepta instancias con métodos.
+- **Comandos y resultados:** `.venv/bin/python -m pytest` → 54 aprobadas en
+  Linux. Prueba aleatoria con un jugador automático (semilla 7, 200 000
+  fotogramas, `dt` entre 0,016 y 0,5 s) → 216 partidas sin excepciones, con
+  ≤ 4 balas enemigas, nave dentro de pantalla y puntos entre 0 y 800 en todo
+  momento.
+- **Pendientes:** revisión visual y entrada física con pantalla real en Linux,
+  Windows y tutorial P01-04.
+- **Commits asociados:** ninguno (no es un repositorio git).
+
+## 2026-12-12 · P01-06 (cierre documental) · Documentos y paquete al día con D-022
+
+- **Objetivo:** eliminar las descripciones restantes de la API de clases y
+  regenerar el paquete compilado.
+- **Archivos modificados:** `AGENTS.md` (la regla de acciones configurables
+  pasa a la filosofía de LÖVE de D-022), `PLAN_MAESTRO_PYPEX.md` (modelo de
+  programación, entrada, escenas, experiencia objetivo, diagrama, reglas de
+  diseño, alcance de 0.1 y próximo paso), `docs/plan-0.0-0.1.md` (P00-03 a
+  P00-06 marcadas como sustituidas por D-022; alcance mínimo del juego),
+  `pypex.md` (nota inicial: borrador histórico, sustituido por D-022),
+  `dist/pypex-0.0.0-py3-none-any.whl` (regenerado).
+- **Comandos y resultados:** `pip wheel . --no-deps` → wheel generado;
+  instalado en un entorno virtual limpio, `pypex.__all__` es
+  `['Rect', 'graphics', 'keyboard', 'quit', 'run']` y un juego de prueba con
+  `px.run` ejecutó 3 fotogramas sin pantalla. `.venv/bin/python -m pytest` →
+  54 aprobadas.
+- **Sin cambios de API.** El paquete no se publicó (P00-07 sigue abierta).
+- **Pendientes:** revisión visual y teclado real en Linux, Windows, P01-04 y
+  P01-05.
+- **Commits asociados:** ninguno (no es un repositorio git).
+
+## 2026-12-12 · Incidencia · `main.py` sale con error al ejecutarlo
+
+- **Informe del usuario:** «main.py sale con errores».
+- **Reproducción:** `python3 games/invaders/main.py` → `ModuleNotFoundError:
+  No module named 'pypex'`; el Python del sistema (3.12.3) tampoco tiene
+  `pygame`. Con `.venv/bin/python` el juego arranca desde la raíz, desde
+  `games/invaders/` y con `-m`. Con la pantalla real (`DISPLAY=:1`) y teclas
+  simuladas (Espacio, derecha, Escape), abre, juega y cierra con código 0.
+- **Causa:** `README.md` y `games/invaders/README.md` indicaban ejecutar
+  `python games/invaders/main.py` sin explicar que hay que activar `.venv`.
+- **Corrección:** sección «Probarlo» en `README.md` e instrucciones de
+  instalación y activación en `games/invaders/README.md`, con el síntoma
+  `ModuleNotFoundError` explicado. Sin cambios de código ni de API.
+- **Pendiente:** confirmar con el usuario que este era su error; si el
+  traceback es otro, registrarlo en una entrada nueva.
+
+## 2026-12-12 · Revisión manual en Linux · Invasores de PyPex
+
+- **Evidencia:** tras activar `.venv`, el usuario ejecutó
+  `python games/invaders/main.py` y confirmó que el juego funciona («si
+  sirve»). Cierra la incidencia anterior de `ModuleNotFoundError`.
+- **Archivo modificado:** `docs/compatibilidad.md` (confirmación visual y
+  entrada física en Linux marcadas como hechas).
+- **Pendientes:** cierre con el botón de la ventana confirmado a mano,
+  toda la columna de Windows, P01-04, P01-05 y P00-07.
+
+## 2026-12-12 · P01-04 · Tutorial progresivo y referencia de la API
+
+- **Objetivo:** que una persona pueda reconstruir Invasores de PyPex desde un
+  entorno limpio siguiendo solo la documentación.
+- **Archivos creados:** `docs/tutorial/README.md` (8 pasos), `docs/referencia-api.md`,
+  `examples/tutorial/paso1_hola.py` … `paso7_pantallas.py`,
+  `examples/tutorial/assets/` (copia de los seis PNG de
+  `games/invaders/assets/`, con `README.md` de origen) y `tests/test_tutorial.py`.
+- **Archivos modificados:** `README.md` (tutorial y referencia al principio de
+  «Empieza aquí»), `docs/plan-0.0-0.1.md` (estado de P01-04),
+  `docs/contratos-api-0.1.md` (punto 7 de pruebas).
+- **Diseño del tutorial:** cada paso es un programa completo que añade una
+  idea (ventana, movimiento con `dt`, disparo, imágenes, formación, choques con
+  `Rect`, pantallas con `state`, disparos enemigos y vidas). Usa los mismos
+  nombres que el juego final; el paso 8 muestra completas todas las partes que
+  faltan para llegar a `games/invaders/main.py`. Los bloques de código se
+  copiaron de los archivos reales con un script, no a mano.
+- **Comandos y resultados:** `.venv/bin/python -m pytest` → 63 aprobadas.
+  `tests/test_tutorial.py` ejecuta cada paso con eventos simulados y comprueba
+  que **cada línea de código del tutorial existe** en un paso o en el juego
+  final, para detectar desfases. Entorno limpio fuera del repositorio
+  (`python3 -m venv`, `pip install <repo>`, `assets/` copiada como indica el
+  tutorial): los 7 pasos y el juego final arrancan sin errores (corte por
+  `timeout`, código 124, sin salida de error). Los mensajes de error que cita
+  la referencia se comprobaron contra los reales.
+- **Sin cambios de API.**
+- **Pendientes:** lectura del tutorial por una persona que no conozca el
+  proyecto, verificación en Windows (P01-05) y revisión de licencia (P00-07).
+- **Commits asociados:** ninguno (no es un repositorio git).
+
+## 2026-12-12 · Corrección · Estado de git en las entradas de P01-06 y P01-04
+
+- **Error:** las entradas de P01-06, su revisión, su cierre documental y
+  P01-04 dicen «ninguno (no es un repositorio git)». Es falso: el proyecto es
+  un repositorio git en la rama `main` (último commit `deb82c4`). El agente se
+  fió del entorno sin comprobarlo.
+- **Estado real:** todos esos cambios siguen **sin commit** (46 rutas
+  modificadas, eliminadas o nuevas según `git status --short`). Existen dos
+  stashes: `stash@{1}` «Prototipo de audio para PyPex 0.2» y `stash@{0}`
+  «Borrador ampliado de Invasores para futuro», ambos escritos contra la API
+  de clases anterior a D-022.
+- **Pendiente:** hacer commit de D-022, P01-06 y P01-04 cuando el usuario lo
+  apruebe; adaptar los stashes a D-022 antes de usarlos en 0.2.

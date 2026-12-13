@@ -13,7 +13,9 @@ os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
 import pygame  # noqa: E402
 import pytest  # noqa: E402
 
-from pypex import Game  # noqa: E402
+import pypex as px  # noqa: E402
+from pypex import graphics  # noqa: E402
+from pypex._pygame import Media  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
@@ -21,9 +23,43 @@ def clean_pygame():
     """Garantiza que cada prueba empieza y termina con Pygame cerrado."""
     pygame.quit()
     yield
+    graphics._close()
     pygame.quit()
 
 
 @pytest.fixture
-def game():
-    return Game("prueba", 160, 120)
+def canvas(tmp_path):
+    """Lienzo de 120×80 con ``px.graphics`` abierto y raíz en ``tmp_path``."""
+    pygame.init()
+    surface = pygame.Surface((120, 80))
+    graphics._open(surface, tmp_path)
+    return surface
+
+
+def key(name, down=True):
+    """Evento de teclado de Pygame para una tecla por nombre."""
+    code = getattr(pygame, f"K_{name.upper()}" if len(name) > 1 else f"K_{name}")
+    return pygame.event.Event(pygame.KEYDOWN if down else pygame.KEYUP, key=code)
+
+
+@pytest.fixture
+def frames(monkeypatch):
+    """Simula fotogramas: recibe una lista de listas de eventos.
+
+    Al agotarse, pide ``px.quit()`` y el motor termina ese último fotograma.
+    """
+
+    def script(per_frame, dt=0.016):
+        events = iter(per_frame)
+
+        def poll(self):
+            batch = next(events, None)
+            if batch is None:
+                px.quit()
+                return []
+            return list(batch)
+
+        monkeypatch.setattr(Media, "poll_events", poll)
+        monkeypatch.setattr(Media, "tick", lambda self: dt)
+
+    return script

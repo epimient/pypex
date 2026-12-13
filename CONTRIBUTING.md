@@ -2,7 +2,7 @@
 
 ## Estado y flujo
 
-PyPex tiene un prototipo 0.0 instalable: ciclo `Game`, escenas, entidades, entrada por acciones, dibujo de formas, sprites, fuentes, texto, colisión rectangular y acceso avanzado explícito a Pygame. El juego de referencia 0.1 ya se ejecuta sin pantalla real; la revisión visual sigue pendiente. Todavía no hay editor, integración continua ni distribución pública. Los comandos siguientes están verificados en Linux; Windows sigue pendiente. No presentes una comprobación de una sola plataforma como validación de ambas.
+PyPex tiene un prototipo 0.0 instalable: API al estilo de LÖVE (`px.run` con `load`, `update` y `draw`; D-022), teclado, dibujo de formas, sprites, fuentes, texto, colisión rectangular y acceso avanzado explícito a Pygame. El juego de referencia 0.1 ya se ejecuta sin pantalla real; la revisión visual sigue pendiente. Todavía no hay editor, integración continua ni distribución pública. Los comandos siguientes están verificados en Linux; Windows sigue pendiente. No presentes una comprobación de una sola plataforma como validación de ambas.
 
 ## Entorno de desarrollo
 
@@ -19,15 +19,10 @@ python -m pytest
 python examples/minimal/main.py
 
 # Juego de referencia con ventana
-python -m games.invaders.main
+python games/invaders/main.py
 
-# Ejemplo sin pantalla, cierra tras 3 fotogramas
-SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy \
-  python examples/minimal/main.py --frames 3
-
-# Juego de referencia sin pantalla
-SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy \
-  python -m games.invaders.main --frames 3
+# Sin pantalla: las pruebas ejecutan el ejemplo y el juego con eventos simulados
+python -m pytest tests/test_example.py tests/test_invaders.py
 
 # Regenerar el sprite del ejemplo (solo si cambia el dibujo)
 python examples/minimal/assets/generate_player.py
@@ -56,7 +51,7 @@ Toda documentación nueva o actualizada se redacta en español. Mantén literale
 
 ## Estilo de implementación
 
-Prefiere clases pequeñas, tipos explícitos en la API pública, mensajes de error accionables y responsabilidades claras. El núcleo administra recursos de Pygame y los libera incluso cuando falla un método de ciclo de vida del juego. No ocultes excepciones del juego. Evita dependencias opcionales en el núcleo. Mantén los ejemplos de enseñanza cortos y ejecutables.
+Sigue la filosofía de LÖVE (D-022): el juego escribe funciones y el motor no impone clases. Prefiere funciones pequeñas, tipos explícitos en la API pública, mensajes de error accionables y responsabilidades claras. El núcleo administra recursos de Pygame y los libera incluso cuando falla un método de ciclo de vida del juego. No ocultes excepciones del juego. Evita dependencias opcionales en el núcleo. Mantén los ejemplos de enseñanza cortos y ejecutables.
 
 ## Licencia y recursos de ejemplo
 

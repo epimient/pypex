@@ -1,27 +1,20 @@
 """PyPex — Build worlds with Python.
 
-Prototipo 0.0: ciclo de ejecución, escenas, entidades, entrada por acciones y
-un servicio de dibujo mínimo. La API pública es provisional hasta cerrar 0.1.
+Motor 2D al estilo de LÖVE: escribe ``load()``, ``update(dt)`` y ``draw()``
+como funciones normales y llama a ``px.run()``::
+
+    import pypex as px
+
+    def draw():
+        px.graphics.print("¡Hola, mundo!", 10, 10)
+
+    px.run("Hola", 640, 480)
 """
 
-from .core import Game
-from .entity import Entity
-from .graphics import Font, Graphics, Sprite
-from .input import Input
+from . import graphics, keyboard
+from .core import quit, run
 from .rect import Rect
-from .scene import Scene
-from .vector import Vec2
 
-__all__ = [
-    "Entity",
-    "Font",
-    "Game",
-    "Graphics",
-    "Input",
-    "Rect",
-    "Scene",
-    "Sprite",
-    "Vec2",
-]
+__all__ = ["Rect", "graphics", "keyboard", "quit", "run"]
 
 __version__ = "0.0.0"

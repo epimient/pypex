@@ -1,63 +1,132 @@
-"""Servicio de dibujo mínimo sobre una superficie de Pygame."""
+"""px.graphics: formas, colores, sprites, fuentes y texto."""
+
+from pathlib import Path
 
 import pygame
 import pytest
 
-from pypex import Graphics
+from pypex import graphics
 
 
-@pytest.fixture
-def surface():
-    return pygame.Surface((32, 32))
+def save_png(path: Path, size=(4, 4), color=(255, 0, 0, 255)) -> None:
+    image = pygame.Surface(size, pygame.SRCALPHA)
+    image.fill(color)
+    pygame.image.save(image, str(path))
 
 
-def test_filled_rectangle_uses_the_current_color(surface):
-    graphics = Graphics(surface)
-    graphics.set_color(1.0, 0.0, 0.0)
+def pixel(surface, x, y):
+    return tuple(surface.get_at((x, y)))[:3]
+
+
+def ink_width(surface) -> int:
+    width, height = surface.get_size()
+    return 1 + max(
+        (x for x in range(width) for y in range(height) if pixel(surface, x, y) != (0, 0, 0)),
+        default=-1,
+    )
+
+
+def test_filled_rectangle_uses_the_current_color(canvas):
+    graphics.set_color(1, 0, 0)
     graphics.rectangle("fill", 2, 2, 4, 4)
+    assert pixel(canvas, 3, 3) == (255, 0, 0)
+    assert pixel(canvas, 0, 0) == (0, 0, 0)
 
-    assert tuple(surface.get_at((3, 3)))[:3] == (255, 0, 0)
-    assert tuple(surface.get_at((0, 0)))[:3] == (0, 0, 0)
 
-
-def test_line_rectangle_leaves_the_center_untouched(surface):
-    graphics = Graphics(surface)
-    graphics.set_color(0.0, 1.0, 0.0)
+def test_line_rectangle_leaves_the_center_untouched(canvas):
+    graphics.set_color(0, 1, 0)
     graphics.rectangle("line", 4, 4, 8, 8)
-
-    assert tuple(surface.get_at((4, 4)))[:3] == (0, 255, 0)
-    assert tuple(surface.get_at((8, 8)))[:3] == (0, 0, 0)
-
-
-def test_clear_fills_the_whole_canvas(surface):
-    graphics = Graphics(surface)
-    graphics.clear((1.0, 1.0, 1.0))
-
-    assert tuple(surface.get_at((0, 0)))[:3] == (255, 255, 255)
-    assert tuple(surface.get_at((31, 31)))[:3] == (255, 255, 255)
+    assert pixel(canvas, 4, 4) == (0, 255, 0)
+    assert pixel(canvas, 8, 8) == (0, 0, 0)
 
 
-def test_colors_outside_zero_to_one_are_rejected(surface):
-    graphics = Graphics(surface)
+def test_coordinates_are_rounded_to_pixels(canvas):
+    graphics.set_color(0, 0, 1)
+    graphics.rectangle("fill", 10.4, 10.6, 2.2, 2.2)
+    assert pixel(canvas, 10, 11) == (0, 0, 255)
+
+
+def test_clear_and_size(canvas):
+    graphics.clear(1, 1, 1)
+    assert pixel(canvas, 119, 79) == (255, 255, 255)
+    assert (graphics.get_width(), graphics.get_height()) == (120, 80)
+    assert graphics.get_surface() is canvas
+
+
+def test_bad_colors_and_modes_are_rejected(canvas):
     with pytest.raises(ValueError, match="0.0–1.0"):
         graphics.set_color(255, 0, 0)
-
-
-def test_unknown_rectangle_mode_is_rejected(surface):
-    graphics = Graphics(surface)
+    with pytest.raises(TypeError, match="número"):
+        graphics.set_color("rojo", 0, 0)
     with pytest.raises(ValueError, match="fill"):
         graphics.rectangle("solid", 0, 0, 4, 4)
 
 
-def test_clear_rejects_malformed_colors(surface):
-    graphics = Graphics(surface)
-    with pytest.raises(TypeError, match="color"):
-        graphics.clear((1.0, 0.0))
+def test_sprite_loads_and_draws_from_top_left(canvas, tmp_path):
+    save_png(tmp_path / "block.png", size=(3, 5), color=(0, 0, 255, 255))
+    sprite = graphics.new_sprite("block.png")
+    assert (sprite.width, sprite.height) == (3, 5)
+    assert sprite.path == (tmp_path / "block.png").resolve()
+    graphics.draw(sprite, 10.6, 5.4)
+    assert pixel(canvas, 11, 5) == (0, 0, 255)
+    assert pixel(canvas, 10, 5) == (0, 0, 0)
 
 
-def test_coordinates_are_logical_pixels(surface):
-    graphics = Graphics(surface)
-    graphics.set_color(0.0, 0.0, 1.0)
-    graphics.rectangle("fill", 10.4, 10.6, 2.2, 2.2)
+def test_sprite_transparency_is_respected(canvas, tmp_path):
+    image = pygame.Surface((2, 1), pygame.SRCALPHA)
+    image.set_at((0, 0), (255, 0, 0, 255))
+    image.set_at((1, 0), (0, 0, 0, 0))
+    pygame.image.save(image, str(tmp_path / "half.png"))
+    graphics.clear(0, 1, 0)
+    graphics.draw(graphics.new_sprite("half.png"), 0, 0)
+    assert pixel(canvas, 0, 0) == (255, 0, 0)
+    assert pixel(canvas, 1, 0) == (0, 255, 0)
 
-    assert tuple(surface.get_at((10, 11)))[:3] == (0, 0, 255)
+
+def test_absolute_sprite_path_ignores_root(canvas, tmp_path):
+    other = tmp_path / "otra"
+    other.mkdir()
+    save_png(other / "x.png")
+    assert graphics.new_sprite(other / "x.png").path == other / "x.png"
+
+
+def test_missing_sprite_names_path_and_game_folder(canvas, tmp_path):
+    with pytest.raises(FileNotFoundError) as error:
+        graphics.new_sprite("assets/nada.png")
+    assert "assets/nada.png" in str(error.value)
+    assert str(tmp_path) in str(error.value)
+
+
+def test_draw_rejects_plain_surfaces(canvas):
+    with pytest.raises(TypeError, match="new_sprite"):
+        graphics.draw(pygame.Surface((2, 2)), 0, 0)
+
+
+def test_print_uses_default_font_and_set_font_changes_size(canvas):
+    graphics.print("Hola", 0, 0)
+    small = ink_width(canvas)
+    assert small > 0
+    graphics.clear()
+    graphics.set_font(graphics.new_font(size=40))
+    graphics.print("Hola", 0, 0)
+    assert ink_width(canvas) > small
+
+
+def test_font_measure_and_errors(canvas):
+    font = graphics.new_font(size=20)
+    width, height = font.measure("Hola")
+    assert width > 0 and height > 0
+    assert font.path is None and font.size == 20
+    with pytest.raises(ValueError, match="positivo"):
+        graphics.new_font(size=0)
+    with pytest.raises(FileNotFoundError, match="nada.ttf"):
+        graphics.new_font("nada.ttf")
+    with pytest.raises(TypeError, match="new_font"):
+        graphics.set_font("Arial")
+
+
+def test_graphics_only_works_while_the_game_runs():
+    with pytest.raises(RuntimeError, match="load"):
+        graphics.rectangle("fill", 0, 0, 1, 1)
+    with pytest.raises(RuntimeError, match="load"):
+        graphics.new_sprite("x.png")

@@ -1,0 +1,127 @@
+"""Teclado al estilo de ``love.keyboard``.
+
+``px.keyboard.is_down("left", "a")`` consulta teclas por nombre. Para
+reaccionar a una pulsación concreta, define ``keypressed(key)`` en tu juego:
+el motor la llama con el nombre de la tecla (``"space"``, ``"a"``, ``"f1"``).
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+
+import pygame
+
+__all__ = ["is_down"]
+
+# Nombres de tecla. El primero de cada código es el que recibe keypressed().
+_NAMED_KEYS: dict[str, int] = {
+    "left": pygame.K_LEFT,
+    "right": pygame.K_RIGHT,
+    "up": pygame.K_UP,
+    "down": pygame.K_DOWN,
+    "space": pygame.K_SPACE,
+    "escape": pygame.K_ESCAPE,
+    "esc": pygame.K_ESCAPE,
+    "return": pygame.K_RETURN,
+    "enter": pygame.K_RETURN,
+    "tab": pygame.K_TAB,
+    "backspace": pygame.K_BACKSPACE,
+    "delete": pygame.K_DELETE,
+    "insert": pygame.K_INSERT,
+    "home": pygame.K_HOME,
+    "end": pygame.K_END,
+    "pageup": pygame.K_PAGEUP,
+    "pagedown": pygame.K_PAGEDOWN,
+    "shift": pygame.K_LSHIFT,
+    "lshift": pygame.K_LSHIFT,
+    "rshift": pygame.K_RSHIFT,
+    "ctrl": pygame.K_LCTRL,
+    "lctrl": pygame.K_LCTRL,
+    "rctrl": pygame.K_RCTRL,
+    "alt": pygame.K_LALT,
+    "lalt": pygame.K_LALT,
+    "ralt": pygame.K_RALT,
+    "minus": pygame.K_MINUS,
+    "-": pygame.K_MINUS,
+    "plus": pygame.K_PLUS,
+    "equals": pygame.K_EQUALS,
+    "=": pygame.K_EQUALS,
+    "comma": pygame.K_COMMA,
+    ",": pygame.K_COMMA,
+    "period": pygame.K_PERIOD,
+    ".": pygame.K_PERIOD,
+    "slash": pygame.K_SLASH,
+    "/": pygame.K_SLASH,
+    "backslash": pygame.K_BACKSLASH,
+    "\\": pygame.K_BACKSLASH,
+    "semicolon": pygame.K_SEMICOLON,
+    ";": pygame.K_SEMICOLON,
+    "apostrophe": pygame.K_QUOTE,
+    "'": pygame.K_QUOTE,
+    "leftbracket": pygame.K_LEFTBRACKET,
+    "[": pygame.K_LEFTBRACKET,
+    "rightbracket": pygame.K_RIGHTBRACKET,
+    "]": pygame.K_RIGHTBRACKET,
+    "grave": pygame.K_BACKQUOTE,
+    "`": pygame.K_BACKQUOTE,
+}
+for _letter in "abcdefghijklmnopqrstuvwxyz":
+    _NAMED_KEYS[_letter] = getattr(pygame, f"K_{_letter}")
+for _digit in "0123456789":
+    _NAMED_KEYS[_digit] = getattr(pygame, f"K_{_digit}")
+for _number in range(1, 13):
+    _NAMED_KEYS[f"f{_number}"] = getattr(pygame, f"K_F{_number}")
+
+
+_NAMES: dict[int, str] = {}
+for _name, _code in _NAMED_KEYS.items():
+    _NAMES.setdefault(_code, _name)
+
+# Teclas sostenidas, actualizadas por el motor al inicio de cada fotograma.
+_down: set[int] = set()
+
+
+def _code(key: str) -> int:
+    if not isinstance(key, str):
+        raise TypeError(f"Una tecla se nombra con texto, no {type(key).__name__}.")
+    code = _NAMED_KEYS.get(key.lower())
+    if code is None:
+        raise ValueError(
+            f"Tecla desconocida: {key!r}. Usa nombres como 'left', 'a', 'space' o 'f1'."
+        )
+    return code
+
+
+def name(code: int) -> str:
+    """Nombre de PyPex para un código de tecla de Pygame."""
+    return _NAMES.get(code) or pygame.key.name(code) or str(code)
+
+
+def is_down(*keys: str) -> bool:
+    """``True`` si alguna de las teclas indicadas está pulsada."""
+    if not keys:
+        raise TypeError("is_down necesita al menos una tecla, por ejemplo is_down('left').")
+    return any(_code(key) in _down for key in keys)
+
+
+def _process(events: Sequence[pygame.event.Event]) -> list[tuple[str, str]]:
+    """Actualiza las teclas sostenidas y devuelve los avisos para el juego."""
+    notices: list[tuple[str, str]] = []
+    for event in events:
+        if event.type == pygame.KEYDOWN:
+            _down.add(event.key)
+            notices.append(("keypressed", name(event.key)))
+        elif event.type == pygame.KEYUP:
+            _down.discard(event.key)
+            notices.append(("keyreleased", name(event.key)))
+        elif event.type == pygame.WINDOWFOCUSLOST:
+            # Sin foco no llegan los KEYUP: se sueltan todas para que no se
+            # queden pegadas (la nave seguiría moviéndose sola).
+            for code in sorted(_down):
+                notices.append(("keyreleased", name(code)))
+            _down.clear()
+    return notices
+
+
+def _reset() -> None:
+    _down.clear()

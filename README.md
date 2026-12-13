@@ -4,21 +4,55 @@
 
 ## Estado
 
-El repositorio contiene el **prototipo 0.0** del motor: paquete instalable con ciclo de ejecución, escenas, entidades, entrada por acciones, dibujo de formas, sprites, fuentes, texto, colisión rectangular y acceso avanzado explícito a Pygame. El [juego de referencia 0.1](games/invaders/README.md) ya implementa el [diseño sencillo aprobado](docs/diseno-space-invaders.md) en Linux; audio y editor siguen fuera de esta versión. La evidencia de plataformas está en [compatibilidad](docs/compatibilidad.md); la prueba visual y Windows siguen pendientes.
+El repositorio contiene el **prototipo 0.0** del motor, con una API al estilo de LÖVE (D-022): el juego escribe `load()`, `update(dt)` y `draw()` y llama a `px.run()`. Incluye teclado, dibujo de formas, sprites, fuentes, texto, colisión rectangular y acceso avanzado explícito a Pygame.
+
+```python
+import pypex as px
+
+x = 100
+
+def update(dt):
+    global x
+    if px.keyboard.is_down("right"):
+        x += 200 * dt
+
+def draw():
+    px.graphics.rectangle("fill", x, 100, 40, 40)
+
+px.run("Hola, PyPex", 640, 480)
+``` El [juego de referencia 0.1](games/invaders/README.md) ya implementa el [diseño sencillo aprobado](docs/diseno-space-invaders.md) en Linux; audio y editor siguen fuera de esta versión. La evidencia de plataformas está en [compatibilidad](docs/compatibilidad.md); la prueba visual y Windows siguen pendientes.
+
+## Probarlo
+
+Desde la raíz del repositorio:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+python -m pip install -e ".[dev]"
+python games/invaders/main.py      # juego de referencia
+python examples/minimal/main.py    # ejemplo mínimo
+```
+
+En cada terminal nueva vuelve a ejecutar `source .venv/bin/activate`. Un
+`ModuleNotFoundError: No module named 'pypex'` (o `'pygame'`) significa que se
+está usando el Python del sistema y no el del entorno.
 
 ## Empieza aquí
 
-1. [Documento maestro](PLAN_MAESTRO_PYPEX.md): visión, decisiones y hoja de ruta.
-2. [Arquitectura](docs/arquitectura.md): límites y dependencias de los sistemas.
-3. [Contrato de la API 0.1](docs/contratos-api-0.1.md): comportamiento que ofrece el núcleo.
-4. [Plan de trabajo 0.0 y 0.1](docs/plan-0.0-0.1.md): tareas, dependencias y criterios de aceptación.
-5. [Diseño de Invasores de PyPex](docs/diseno-space-invaders.md): reglas y recursos del juego de referencia 0.1.
-6. [Ejecutar Invasores de PyPex](games/invaders/README.md): controles y estructura del ejemplo completo.
-7. [Decisiones de arquitectura](docs/decisiones/README.md): acuerdos y asuntos pendientes.
-8. [Compatibilidad verificada](docs/compatibilidad.md): sistemas, versiones y pruebas reales.
-9. [Bitácora de trabajo](docs/bitacora.md): qué hizo cada agente, con evidencia y pendientes.
-10. [Licencia](docs/licencia.md): alcance de GPL-3.0-only y del permiso para juegos, en revisión.
-11. [Guía de contribución](CONTRIBUTING.md) y [guía para agentes](AGENTS.md).
+1. [Tutorial paso a paso](docs/tutorial/README.md): construye Invasores de PyPex desde cero, en 8 pasos ejecutables.
+2. [Referencia de la API](docs/referencia-api.md): cada función de `px.run`, `px.graphics`, `px.keyboard` y `px.Rect`, con ejemplos.
+3. [Documento maestro](PLAN_MAESTRO_PYPEX.md): visión, decisiones y hoja de ruta.
+4. [Arquitectura](docs/arquitectura.md): límites y dependencias de los sistemas.
+5. [Contrato de la API 0.1](docs/contratos-api-0.1.md): comportamiento que ofrece el núcleo.
+6. [Plan de trabajo 0.0 y 0.1](docs/plan-0.0-0.1.md): tareas, dependencias y criterios de aceptación.
+7. [Diseño de Invasores de PyPex](docs/diseno-space-invaders.md): reglas y recursos del juego de referencia 0.1.
+8. [Ejecutar Invasores de PyPex](games/invaders/README.md): controles y estructura del ejemplo completo.
+9. [Decisiones de arquitectura](docs/decisiones/README.md): acuerdos y asuntos pendientes.
+10. [Compatibilidad verificada](docs/compatibilidad.md): sistemas, versiones y pruebas reales.
+11. [Bitácora de trabajo](docs/bitacora.md): qué hizo cada agente, con evidencia y pendientes.
+12. [Licencia](docs/licencia.md): alcance de GPL-3.0-only y del permiso para juegos, en revisión.
+13. [Guía de contribución](CONTRIBUTING.md) y [guía para agentes](AGENTS.md).
 
 El [borrador inicial](pypex.md) conserva la idea original. Ante una diferencia, rige la decisión aceptada más reciente en `docs/decisiones/` y luego el documento maestro. El contrato de 0.1 está validado por el prototipo 0.0 en Linux; Windows sigue pendiente.
 

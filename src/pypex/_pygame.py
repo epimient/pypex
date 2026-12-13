@@ -1,8 +1,8 @@
 """Adaptador de Pygame.
 
 Es la única capa que inicializa el subsistema multimedia, lee la cola de
-eventos, mide el tiempo entre frames y presenta el frame. No conoce escenas,
-entidades ni reglas del juego.
+eventos, mide el tiempo entre frames y presenta el frame. No conoce
+las reglas del juego.
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ __all__ = ["Media"]
 
 
 class Media:
-    """Ventana, reloj y presentación de frames bajo control de ``Game``."""
+    """Ventana, reloj y presentación de frames bajo control de ``px.run``."""
 
     def __init__(self, title: str, width: int, height: int, fps: int) -> None:
         self._title = title

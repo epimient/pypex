@@ -7,7 +7,7 @@ hacia abajo. No se expone ``pygame.Rect`` en la API pública.
 
 from __future__ import annotations
 
-from .vector import Number
+Number = int | float
 
 __all__ = ["Rect"]
 

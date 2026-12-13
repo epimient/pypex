@@ -1,28 +1,21 @@
-"""El ejemplo integrado debe ejecutarse de principio a fin."""
+"""El ejemplo mínimo debe ejecutarse de principio a fin con su recurso."""
 
-from __future__ import annotations
-
-import os
-import subprocess
-import sys
+import importlib.util
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-EXAMPLE = ROOT / "examples" / "minimal" / "main.py"
+import pypex as px
+
+from .conftest import key
+
+EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "minimal" / "main.py"
 
 
-def test_minimal_example_runs_headless_with_its_asset():
-    environment = dict(os.environ)
-    environment["SDL_VIDEODRIVER"] = "dummy"
-    environment["SDL_AUDIODRIVER"] = "dummy"
+def test_minimal_example_moves_and_quits_with_escape(frames):
+    spec = importlib.util.spec_from_file_location("minimal_example", EXAMPLE)
+    example = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(example)  # el guardia __main__ evita que se ejecute
 
-    result = subprocess.run(
-        [sys.executable, str(EXAMPLE), "--frames", "2"],
-        cwd=ROOT,
-        env=environment,
-        capture_output=True,
-        text=True,
-        timeout=60,
-    )
+    frames([[key("right")], [], [key("escape")], [], []], dt=0.1)
+    px.run(game=example)
 
-    assert result.returncode == 0, result.stderr
+    assert example.x > 120
