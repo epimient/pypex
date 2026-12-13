@@ -13,6 +13,7 @@ from pathlib import Path
 
 import pygame
 
+from . import _hints
 from .particles import ParticleSystem
 
 __all__ = [
@@ -428,6 +429,7 @@ def _require_file(kind: str, path: PathLike) -> Path:
         raise FileNotFoundError(
             f"No se encontró {kind} {str(path)!r} en la carpeta del juego "
             f"{str(_root)!r} (ruta resuelta: {str(resolved)!r})."
+            + _hints.did_you_mean(_root, path)
         )
     return resolved
 

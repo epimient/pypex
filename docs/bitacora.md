@@ -1341,3 +1341,163 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   de juego (sin `px.timer`) y mejorar solo los mensajes de `px.run()`.
 - **Pendientes:** aprobación del usuario del plan, del diseño y de A-011 a
   A-014; Windows (P01-05) antes de programar el comando.
+
+## 2026-12-13 · P04-01 y P04-02 · Aprobación del plan y del diseño de 0.4
+
+- **Objetivo:** registrar la aprobación. El usuario respondió «impleméntala»
+  a la pregunta de si aprobaba el plan, el diseño y las propuestas de A-011 a
+  A-014. Se toma como aprobación de las cuatro propuestas tal como estaban.
+- **Decisiones:** D-036 (comando `pypex`; resuelve A-011 a A-014) y D-037
+  (mensajes de error y opciones de ejecución).
+- **Archivos modificados:** `docs/decisiones/README.md` (A-011 a A-014 pasan
+  a resueltas), `docs/plan-0.4.md`, `docs/diseno-herramientas.md`
+  (estado y nueva sección 12, «Cambios al implementarlo»).
+- **Aviso:** el plan recomendaba cerrar Windows (P01-05) antes de programar
+  el comando. No se ha podido; todo lo de 0.4 está probado solo en Linux.
+
+## 2026-12-13 · P04-03 · Comando `pypex` con `run` y `version`, y `python -m pypex`
+
+- **Archivos creados:** `src/pypex/cli.py`, `src/pypex/__main__.py`.
+- **Archivos modificados:** `pyproject.toml` (`[project.scripts] pypex =
+  "pypex.cli:main"`), `src/pypex/__init__.py` (oculta el saludo de pygame-ce
+  con `PYGAME_HIDE_SUPPORT_PROMPT`), `src/pypex/core.py` (`_runs`, para saber
+  si el juego llamó a `px.run()`).
+- **Cómo ejecuta:** `runpy.run_path` con `run_name="__main__"`, la carpeta
+  del juego al principio de `sys.path` y `sys.argv` con el archivo, como
+  `python main.py`. Si termina sin llamar a `px.run()`, lo dice con el código
+  que falta y sale con 1. Si el juego falla, imprime la traza sin las líneas
+  del lanzador (`cli.py` y `runpy`) y sale con 1. Ayuda y errores de uso de
+  `argparse` traducidos al español mientras se usa (sin tocar el `argparse`
+  de los juegos).
+- **Comandos y resultados:** `.venv/bin/pip install -e . --no-deps` → crea
+  `.venv/bin/pypex`; `pypex version` → `PyPex 0.0.0 · pygame-ce 2.5.8 · SDL
+  2.32.10 · Python 3.12.3 · linux`; `python -m pypex --help` en español.
+- **Incidente:** al añadir el `noqa` del `import` de `__init__.py`, el
+  comentario se tragó `keyboard, mouse, tilemap`. Se vio al instante porque
+  `pypex run games/defense` falló con `module 'pypex' has no attribute
+  'tilemap'`. Corregido antes de seguir.
+
+## 2026-12-13 · P04-04 · Mensajes de error accionables
+
+- **Archivos creados:** `src/pypex/_hints.py`, `tests/test_hints.py`
+  (20 pruebas).
+- **Archivos modificados:** `src/pypex/core.py` (comprobación de parámetros
+  y aviso de nombres parecidos antes de abrir la ventana; nota con la línea
+  del juego al propagar un error), `src/pypex/graphics.py` y
+  `src/pypex/audio.py` («¿Quisiste decir…?»; `px.tilemap.load` lo hereda de
+  `graphics._require_file`), `docs/contrato-api.md` (sección «Mensajes de
+  error (desde 0.4, D-037)»).
+- **Los cuatro casos del diseño,** comprobados con `pypex run` sobre copias
+  de la plantilla: `updte` → aviso con archivo y línea, y el juego sigue;
+  `update()` → `TypeError` en español con archivo y línea antes de abrir la
+  ventana; `assets/playr.png` → «¿Quisiste decir 'assets/player.png'?» más
+  «En tu juego: …, línea 17, en load()»; sin `px.run()` → qué añadir.
+- **Sin falsos avisos:** los tres juegos no dan ninguno (`update_towers`,
+  `loader` o `drawing` no se confunden: umbral 0.85 y solo si falta la
+  función de PyPex).
+- **API pública:** las firmas no cambian. Cambia el texto de los errores, y
+  una función del juego con parámetros incompatibles falla ahora antes de
+  abrir la ventana, en vez de en el primer fotograma.
+
+## 2026-12-13 · P04-05 · Ejecución sin pantalla
+
+- **Archivos modificados:** `src/pypex/core.py` (`_Options` con `frames`,
+  `fixed_step`, `screenshot` y `stats`, privada), `src/pypex/_pygame.py`
+  (`fixed_dt`), `src/pypex/cli.py`, `tests/test_tutorial.py`
+  (`test_step1_opens_and_closes` usa ahora `pypex run --headless --frames 2`
+  en lugar de sustituir funciones internas).
+- **Cambio respecto al diseño:** `--headless` también fija `dt` en 1/60 s sin
+  esperar; sin eso la semilla no daba capturas iguales.
+- **Pruebas:** los tres juegos arrancan 120 fotogramas sin pantalla y guardan
+  una captura de 640×480. Con un juego que dibuja rectángulos al azar, la
+  semilla 7 dos veces da los mismos bytes y la 8, otros. `--frames 25` da 25
+  `update` con `dt` 1/60.
+- **Captura revisada:** `pypex run games/defense --headless --frames 400
+  --stats --screenshot fortin.png` muestra el título de Fortín con la caja de
+  rendimiento.
+
+## 2026-12-13 · P04-06 · `pypex new` y la plantilla
+
+- **Archivos creados:** `src/pypex/plantilla/main.py` (50 líneas: personaje
+  con flechas o WASD, Escape sale) y `src/pypex/plantilla/README.md`. No hay
+  `__init__.py`: no es código importable. `assets/player.png` (32×32) lo
+  dibuja `cli._draw_player` con formas de Pygame al crear el proyecto: es
+  original y no hay binarios en el paquete.
+- **Pruebas:** el proyecto creado funciona con `pypex run` y con
+  `runpy`/`python main.py` (se mueve a la derecha y Escape cierra). Una
+  carpeta con archivos queda intacta y sale con 1; una carpeta vacía sirve.
+  Una ruta con espacios se muestra entre comillas en el mensaje.
+
+## 2026-12-13 · P04-07 · `pypex doctor`
+
+- **Archivo creado:** `src/pypex/_doctor.py`.
+- **Entorno:** Python, PyPex y su carpeta, pygame-ce (versión y que no sea
+  pygame), entorno virtual, comando `pypex` en el `PATH`, vídeo y sonido.
+- **Proyecto, sin ejecutar:** sintaxis, llamada a `px.run()` (también
+  `import pypex as otro` y `from pypex import run`), parámetros y nombres de
+  las funciones (mismos textos que `px.run()`), recursos de `new_sprite`,
+  `new_font`, `new_source` y `tilemap.load` con texto fijo o f-string, y filas
+  de los mapas. **Ejecutando:** si no hubo errores, `pypex run --headless
+  --frames 60` en otro proceso; sus avisos se añaden sin repetir los ya dados.
+- **Resultados:** invasores, plataformas, defensa, el ejemplo mínimo, la
+  plantilla y los 20 `paso*.py` de los tres tutoriales: sin avisos ni errores
+  de proyecto. Los cuatro errores del diseño y un mapa irregular se detectan
+  con archivo, línea y arreglo. Sale con 1 si hay errores y con 0 si solo hay
+  avisos (cambio respecto al diseño, sección 12).
+
+## 2026-12-13 · P04-08 · `--stats` y `--profile`
+
+- **Archivo creado:** `src/pypex/_stats.py`.
+- **`--stats`:** el bucle mide `update` y `draw` con `time.perf_counter`
+  (también sin la opción: son dos lecturas de reloj) y dibuja la caja
+  directamente en la superficie tras `draw()`, sin pasar por el estado de
+  `graphics`. Una prueba por píxeles, con `translate(-300, -300)` en el
+  juego, comprueba que la caja está en (4, 4) y que el resto de la imagen es
+  idéntico.
+- **`--profile`:** `cProfile` alrededor de todo el juego; se listan las 15
+  funciones de archivos de la carpeta del juego con más tiempo total, sin
+  `<module>` ni el motor.
+- **Medido en Fortín** con ventana real x11: `pypex run games/defense
+  --frames 150 --stats --screenshot ventana.png` → `62 FPS · update 0.0 ms ·
+  draw 4.5 ms · peor 5.0 ms`; captura revisada. Con `--profile` sin pantalla,
+  `draw_map` es lo que más pesa del título (400 fotogramas).
+
+## 2026-12-13 · P04-09 · `--watch`
+
+- **Implementación:** el proceso que vigila lanza `python -m pypex run …` sin
+  `--watch`, revisa cada 0,5 s la fecha de modificación de `.py`, imágenes,
+  sonidos, `.txt`, fuentes y `.json` de la carpeta (sin carpetas ocultas ni
+  `__pycache__`), espera 0,2 s más para agrupar un guardado de varios
+  archivos y reinicia el juego una vez. Si el juego termina o falla, lo dice y
+  sigue esperando. Ignora la captura de `--screenshot`.
+- **Prueba** (`tests/test_cli.py::test_watch_restarts_once_per_save_and_survives_errors`):
+  arranca, se toca `main.py` → un solo reinicio; se escribe un error de
+  sintaxis → se muestra y sigue; se arregla → vuelve a arrancar. También
+  probado a mano en la carpeta temporal de la sesión.
+- **No hecho:** P04-09b (A-012). La ventana no conserva su posición (diseño,
+  sección 12).
+- **Pendiente:** con ventana real y un editor de verdad, en Linux y Windows.
+
+## 2026-12-13 · P04-10 · Guía de inicio rápido, referencia y recorrido
+
+- **Archivos creados:** `docs/inicio-rapido.md`, `tests/test_cli.py`
+  (23 pruebas), `tests/test_recorrido.py` (los siete pasos del diseño en una
+  carpeta temporal).
+- **Archivos modificados:** `docs/referencia-api.md` (sección «El comando
+  `pypex`», novedades de 0.4 y errores frecuentes), `docs/contrato-api.md`
+  (sección del comando), `docs/arquitectura.md`, `docs/compatibilidad.md`,
+  `docs/tutorial/README.md`, `README.md`, `CONTRIBUTING.md`,
+  `PLAN_MAESTRO_PYPEX.md`.
+- **Comandos y resultados:** `.venv/bin/python -m pytest` → 271 aprobadas
+  (antes, 227) en unos 50 s.
+- **Pendientes:** que una persona haga el recorrido de la guía con ventana
+  real; `--watch` con editor real; todo 0.4 en Windows (el comando en el
+  `PATH` es lo más delicado); la licencia (P00-07) sigue bloqueando publicar.
+
+## 2026-12-13 · P04-03 · Instalación limpia (evidencia añadida)
+
+- **Comandos y resultados:** `pip wheel . --no-deps` → el wheel contiene
+  `pypex/__main__.py`, `pypex/plantilla/main.py`, `pypex/plantilla/README.md`
+  y `entry_points.txt`. En un entorno virtual nuevo, `pip install` del wheel
+  crea `bin/pypex`; `pypex new` y `pypex run … --headless --frames 20` → código
+  0; `python -m pypex version` → versiones. Solo Linux.

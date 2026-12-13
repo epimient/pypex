@@ -11,9 +11,15 @@ como funciones normales y llama a ``px.run()``::
     px.run("Hola", 640, 480)
 """
 
-from . import audio, graphics, keyboard, mouse, tilemap
-from .core import quit, run
-from .rect import Rect
+import os
+
+# El saludo de pygame-ce ensucia la salida de «pypex run» y de los juegos; las
+# versiones se consultan con «pypex version» (desde 0.4).
+os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
+
+from . import audio, graphics, keyboard, mouse, tilemap  # noqa: E402
+from .core import quit, run  # noqa: E402
+from .rect import Rect  # noqa: E402
 
 __all__ = ["Rect", "audio", "graphics", "keyboard", "mouse", "quit", "run", "tilemap"]
 

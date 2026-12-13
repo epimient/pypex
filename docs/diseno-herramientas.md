@@ -1,7 +1,9 @@
 # Herramientas de PyPex 0.4 — diseño del flujo de trabajo
 
-**Estado:** propuesto el 12 de diciembre de 2026; pendiente de aprobación del
-usuario (P04-02). Las cuestiones abiertas están en la sección 9.
+**Estado:** aprobado por el usuario el 13 de diciembre de 2026, con las cuatro
+propuestas de la sección 9 (D-036 y D-037). Implementado en 0.4; lo que cambió
+al implementarlo está en la sección 12. El comportamiento exacto está en el
+[contrato](contrato-api.md#comando-pypex-desde-04-d-036).
 
 ## 1. Objetivo
 
@@ -208,3 +210,24 @@ recorrido la necesite, y `px.timer`.
 - **`--watch`:** al tocar un archivo el juego se reinicia una sola vez.
 - **Manual:** el recorrido con ventana real en Linux y en Windows (el comando
   `pypex` en el `PATH` de Windows es justo lo que más falla entre sistemas).
+
+## 12. Cambios al implementarlo (13 de diciembre de 2026)
+
+- **`--headless` fija además `dt` en 1/60 s y no espera** entre fotogramas: sin
+  eso, dos ejecuciones con la misma `--seed` no daban la misma captura y 120
+  fotogramas tardaban 2 s en lugar de unas décimas.
+- **`pypex doctor` sale con 0 si solo hay avisos** (con 1 si hay errores): un
+  equipo sin pantalla o sin el comando en el `PATH` no es un fallo del
+  proyecto. Comprueba también recursos pedidos con f-strings
+  (`f"maps/{n}.txt"`): al menos un archivo debe encajar.
+- **`--watch` no conserva la posición de la ventana**: SDL la vuelve a colocar
+  donde suele (normalmente centrada). Los archivos que escribe el propio juego
+  también lo reinician, salvo la captura de `--screenshot`.
+- **La caja de `--stats` sale en la captura** de `--screenshot`: es lo que se ve.
+- **`import pypex` oculta el saludo de pygame-ce** en la terminal; las
+  versiones las da `pypex version`.
+- **La plantilla tiene unas 50 líneas** en lugar de 30: los comentarios de cada
+  función y el movimiento en cuatro direcciones.
+- **Nota con la línea del juego:** usa `add_note` de Python 3.11; con 3.10,
+  `pypex run` la imprime aparte y `python main.py` no la muestra.
+- **Recarga de imágenes sin reiniciar (P04-09b):** no se hace (A-012).

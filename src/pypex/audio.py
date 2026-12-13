@@ -23,6 +23,8 @@ from pathlib import Path
 
 import pygame
 
+from . import _hints
+
 __all__ = [
     "Source",
     "get_volume",
@@ -148,6 +150,7 @@ def new_source(path: PathLike) -> Source:
         raise FileNotFoundError(
             f"No se encontró el sonido {str(path)!r} en la carpeta del juego "
             f"{str(_root)!r} (ruta resuelta: {str(resolved)!r})."
+            + _hints.did_you_mean(_root, path)
         )
     sound = None
     if is_available():

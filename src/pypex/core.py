@@ -18,13 +18,18 @@ presentación. El motor es dueño de la ventana y del bucle.
 from __future__ import annotations
 
 import sys
+import time
 from collections.abc import Callable, Mapping
+from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
 from typing import Any
 
-from . import audio, graphics, keyboard, mouse
+import pygame
+
+from . import _hints, audio, graphics, keyboard, mouse
 from ._pygame import Media
+from ._stats import Stats
 
 __all__ = ["FPS", "MAX_DT", "CALLBACKS", "clamp_dt", "quit", "run"]
 
@@ -34,6 +39,20 @@ CALLBACKS = ("load", "update", "draw", "keypressed", "keyreleased", "mousepresse
 
 _running = False
 _quit_requested = False
+_runs = 0  # veces que se llamó a run(); el comando pypex lo usa para avisar
+
+
+@dataclass
+class _Options:
+    """Opciones de ``pypex run`` (desde 0.4, D-037); no son API del juego."""
+
+    frames: int | None = None  # cerrar tras este número de fotogramas
+    fixed_step: bool = False  # dt fijo de 1/FPS sin esperar: sin pantalla y repetible
+    screenshot: Path | None = None  # guardar el último fotograma dibujado
+    stats: bool = False  # caja de FPS y milisegundos encima del juego
+
+
+_options = _Options()
 
 
 def clamp_dt(raw: float) -> float:
@@ -63,7 +82,19 @@ def _callbacks(get: Callable[[str], Any]) -> dict[str, Callable[..., Any]]:
         if not callable(function):
             raise TypeError(f"{name} debe ser una función, no {type(function).__name__}.")
         found[name] = function
+    _hints.check_parameters(found)
     return found
+
+
+def _names(game: object) -> dict[str, Any]:
+    if isinstance(game, Mapping):
+        return {name: value for name, value in game.items() if isinstance(name, str)}
+    return {name: getattr(game, name, None) for name in dir(game)}
+
+
+def _warn_similar_names(game: object, callbacks: dict[str, Callable[..., Any]]) -> None:
+    for notice in _hints.similar_names(_names(game), set(callbacks)):
+        print(notice, file=sys.stderr)
 
 
 def _root_of(get: Callable[[str], Any]) -> Path:
@@ -88,7 +119,7 @@ def run(
     indicar otro módulo, diccionario u objeto con esas funciones. Las rutas de
     recursos se resuelven desde la carpeta de ese archivo, o desde ``root``.
     """
-    global _running, _quit_requested
+    global _running, _quit_requested, _runs
     if _running:
         raise RuntimeError("px.run() ya está en marcha.")
     if not isinstance(title, str) or not title:
@@ -97,11 +128,14 @@ def run(
         if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
             raise ValueError(f"{name} debe ser un entero positivo; se recibió {value!r}.")
 
-    get = _lookup(sys._getframe(1).f_globals if game is None else game)
+    _runs += 1
+    source = sys._getframe(1).f_globals if game is None else game
+    get = _lookup(source)
     callbacks = _callbacks(get)
+    _warn_similar_names(source, callbacks)
     folder = Path(root).expanduser().resolve() if root is not None else _root_of(get)
 
-    media = Media(title, width, height, FPS)
+    media = Media(title, width, height, FPS, fixed_dt=1 / FPS if _options.fixed_step else None)
     _running, _quit_requested = True, False
     try:
         graphics._open(media.open(), folder)
@@ -111,6 +145,12 @@ def run(
         if "load" in callbacks:
             callbacks["load"]()
         _loop(media, callbacks)
+        if _options.screenshot is not None:
+            _options.screenshot.parent.mkdir(parents=True, exist_ok=True)
+            pygame.image.save(media.surface, str(_options.screenshot))
+    except Exception as error:
+        _hints.annotate(error, folder)
+        raise
     finally:
         _running = False
         audio._close()
@@ -123,6 +163,8 @@ def run(
 def _loop(media: Media, callbacks: dict[str, Callable[..., Any]]) -> None:
     update = callbacks.get("update")
     draw = callbacks.get("draw")
+    stats = Stats() if _options.stats else None
+    frames = 0
     while not _quit_requested:
         events = media.poll_events()
         if media.window_closed(events):
@@ -133,9 +175,18 @@ def _loop(media: Media, callbacks: dict[str, Callable[..., Any]]) -> None:
                 if name in callbacks:
                     callbacks[name](*args)
         dt = clamp_dt(media.tick())
+        start = time.perf_counter()
         if update is not None:
             update(dt)
+        middle = time.perf_counter()
         graphics._begin_frame()
         if draw is not None:
             draw()
+        if stats is not None:
+            end = time.perf_counter()
+            stats.add(middle - start, end - middle, end)
+            stats.draw(media.surface)
         media.present()
+        frames += 1
+        if _options.frames is not None and frames >= _options.frames:
+            break

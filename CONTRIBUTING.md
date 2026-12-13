@@ -24,6 +24,11 @@ python games/invaders/main.py
 # Sin pantalla: las pruebas ejecutan el ejemplo y el juego con eventos simulados
 python -m pytest tests/test_example.py tests/test_invaders.py
 
+# Desde 0.4: revisar y ejecutar con el comando pypex (también python -m pypex)
+pypex doctor games/defense
+pypex run games/defense --headless --frames 120 --screenshot /tmp/fortin.png
+pypex run games/defense --stats            # con ventana: FPS y milisegundos
+
 # Regenerar el sprite del ejemplo (solo si cambia el dibujo)
 python examples/minimal/assets/generate_player.py
 

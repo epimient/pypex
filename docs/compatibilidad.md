@@ -27,8 +27,11 @@ python -m pip install -e ".[dev]"
 python -m pytest
 ```
 
-- **Actual (12/12/2026, tras P02-08):** 153 pruebas superadas en Linux, sin
-  pantalla real (`SDL_VIDEODRIVER=dummy`, `SDL_AUDIODRIVER=dummy`).
+- **Actual (13/12/2026, tras 0.4):** 271 pruebas superadas en Linux, sin
+  pantalla real (`SDL_VIDEODRIVER=dummy`, `SDL_AUDIODRIVER=dummy`), en unos 50 s.
+  Incluyen el comando `pypex` en otro proceso (`python -m pypex`) y `--watch`.
+- *12/12/2026, tras P02-08:* 153 pruebas superadas en Linux, sin
+  pantalla real.
 - *Registro anterior a D-022 (API de clases, ya retirada):* 79 pruebas superadas en `pytest 8.4.2`, sin pantalla real
   (`SDL_VIDEODRIVER=dummy`).
 - *Anterior a D-022:* la suite cubría la cancelación de una transición pendiente al volver a pedir
@@ -59,7 +62,11 @@ python -m pytest
 | Ratón (0.3): clics, botones y posición | Verificado por pruebas y con eventos publicados en la cola real de la ventana (`DISPLAY=:1`); ratón físico pendiente | Pendiente |
 | Brinco (0.2): tres niveles, pantallas y reglas | Verificado por pruebas, bot con `dt` 1/60–0,1 y capturas revisadas por el agente; juego con teclado real pendiente | Pendiente |
 | Fortín (0.3): dos mapas, pantallas, ratón y reglas | Verificado por pruebas, bot con `dt` 1/60–0,1 y capturas revisadas por el agente; **jugado por el usuario en Linux** el 12 de diciembre de 2026, con ratón real y sonido comprobado, sin fallos | Pendiente |
-| Tutoriales (Invasores, Brinco y Fortín): cada paso arranca | Verificado por pruebas y en carpeta limpia | Pendiente |
+| Tutoriales (Invasores, Brinco y Fortín): cada paso arranca | Verificado por pruebas y en carpeta limpia; desde 0.4, `pypex doctor` pasa cada paso sin avisos | Pendiente |
+| Comando `pypex` en el `PATH` tras `pip install -e .` (0.4) | Hecho: `.venv/bin/pypex` creado por la reinstalación (13/12/2026) | Pendiente: es lo que más cambia entre sistemas |
+| `pypex run` con ventana real (0.4) | Hecho por el agente: Fortín con `--frames 150 --stats --screenshot`, ventana x11, 62 FPS, captura revisada (13/12/2026) | Pendiente |
+| `pypex run --watch` con ventana real y un editor (0.4) | Probado sin pantalla (reinicio, error de sintaxis y recuperación); con ventana y editor reales, pendiente del usuario | Pendiente |
+| Recorrido de la [guía de inicio rápido](inicio-rapido.md) por una persona (0.4) | Pendiente del usuario; los siete pasos están en `tests/test_recorrido.py` | Pendiente |
 
 ```bash
 # Ejemplo mínimo con ventana real

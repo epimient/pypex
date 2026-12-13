@@ -18,7 +18,11 @@ El motor es pequeño y el juego manda. PyPex abre la ventana, mueve el bucle y o
 | `pypex.mouse` | Posición del puntero, botones sostenidos y avisos `mousepressed` / `mousereleased` (D-032, desde 0.3). | Leer la cola de eventos por su cuenta. |
 | `pypex.keyboard` | Teclas sostenidas (`is_down`) y nombres de tecla para `keypressed` / `keyreleased`. | Leer la cola de eventos por su cuenta. |
 | `pypex.rect` | `Rect` para colisión rectangular. | Depender de Pygame. |
-| `pypex._pygame` | Adaptador interno: inicializa Pygame, lee eventos, mide el tiempo, presenta y cierra. | Conocer el juego. |
+| `pypex._pygame` | Adaptador interno: inicializa Pygame, lee eventos, mide el tiempo (o da un `dt` fijo con `--headless`), presenta y cierra. | Conocer el juego. |
+| `pypex._hints` | Interno, desde 0.4 (D-037): nombres parecidos, parámetros de las funciones del juego, «¿Quisiste decir…?» y la nota con la línea del juego. | Silenciar o sustituir una excepción. |
+| `pypex._stats` | Interno, desde 0.4: la caja de `--stats`, dibujada encima del juego sin tocar el estado de `graphics`. | Cambiar lo que dibuja el juego. |
+| `pypex.cli`, `pypex._doctor`, `pypex.__main__` | Desde 0.4 (D-036): el comando `pypex` (`new`, `run`, `doctor`, `version`) y `python -m pypex`. Ejecuta el `main.py` del juego como `python main.py`, con opciones que pasa a `core` por `core._options`. Solo biblioteca estándar. | Ser necesario: `python main.py` sigue funcionando. Formar parte de la API del juego. |
+| `pypex/plantilla/` | Desde 0.4: `main.py` y `README.md` que copia `pypex new`; la imagen se dibuja al crear el proyecto. | Contener código importable. |
 | Juego | Funciones `load`, `update`, `draw`, `keypressed`, `keyreleased` y su propio estado. | Controlar el bucle ni presentar. |
 | Studio futuro | Edición visual. | Ser necesario para ejecutar un juego. |
 
@@ -49,9 +53,10 @@ flowchart LR
 3. Se calcula `dt`, limitado a 0,1 s.
 4. `update(dt)`.
 5. Se anula el desplazamiento de la cámara (`translate`), se limpia la pantalla con el color de fondo y se llama a `draw()`.
-6. Se presenta el fotograma.
+6. Con `--stats`, se dibuja la caja de rendimiento encima de todo.
+7. Se presenta el fotograma. Con `--frames N`, el bucle termina tras `N` fotogramas.
 
-`px.quit()` termina el bucle al acabar el fotograma en curso. Al salir o ante un error, `run` cierra Pygame y deja `graphics` sin ventana; el error del juego se propaga sin cambios.
+`px.quit()` termina el bucle al acabar el fotograma en curso. Al salir o ante un error, `run` cierra Pygame y deja `graphics` sin ventana; el error del juego se propaga sin cambios (desde 0.4, con una nota que señala la línea del juego si el error salió del motor, D-037). Antes de abrir la ventana, `run` comprueba los parámetros de las funciones del juego y avisa de nombres mal escritos.
 
 ## Estado global
 
@@ -59,7 +64,7 @@ flowchart LR
 
 ## Fuera del núcleo 0.1
 
-Escenas, entidades, física, ratón, mando, serialización, CLI, editor y exportación. Un juego que necesite escenas puede hacerlas con una variable de estado o con sus propias clases; el motor no las impone. Toda dependencia nueva debe justificar qué aporta y en qué versión.
+Escenas, entidades, física, ratón, mando, serialización, CLI, editor y exportación (el ratón llegó en 0.3 y el comando `pypex` en 0.4). Un juego que necesite escenas puede hacerlas con una variable de estado o con sus propias clases; el motor no las impone. Toda dependencia nueva debe justificar qué aporta y en qué versión.
 
 ## Pendiente
 

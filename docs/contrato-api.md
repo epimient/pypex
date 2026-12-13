@@ -1,6 +1,6 @@
 # Contrato de la API de PyPex
 
-**Estado:** contrato vigente de 0.1 y 0.2 en un solo documento (D-029). Sustituye al contrato de clases (`Game`, `Scene`, `Entity`, `Input`) por decisión D-022 del 12 de diciembre de 2026. Validado por pruebas sin pantalla en Linux; Windows pendiente. Un cambio de firma debe registrarse en `decisiones/README.md` y reflejarse en ejemplos y pruebas.
+**Estado:** contrato vigente de 0.1 a 0.4 en un solo documento (D-029). Sustituye al contrato de clases (`Game`, `Scene`, `Entity`, `Input`) por decisión D-022 del 12 de diciembre de 2026. Validado por pruebas sin pantalla en Linux; Windows pendiente. Un cambio de firma debe registrarse en `decisiones/README.md` y reflejarse en ejemplos y pruebas.
 
 **Versiones:** lo que no lleva marca existe desde 0.1. Lo añadido después se marca con «desde 0.2» y la decisión que lo aprobó, como hace la wiki de LÖVE con cada función. Hasta 0.1 este documento se llamó `contratos-api-0.1.md`.
 
@@ -37,7 +37,7 @@ px.run("Mi juego", 640, 480)
 - `dt` son los segundos desde el fotograma anterior. El bucle apunta a 60 FPS y limita `dt` a `0.1` s (`clamp_dt`, D-013).
 - Hay una sola ventana por proceso, como en LÖVE. `px.graphics` y `px.keyboard` son módulos con estado propio.
 - Los colores van de `0.0` a `1.0`, como en LÖVE.
-- Una excepción del juego se propaga con su traceback; el motor cierra Pygame antes.
+- Una excepción del juego se propaga con su traceback; el motor cierra Pygame antes. Desde 0.4 (D-037) los mensajes señalan el archivo y la línea del juego (ver «Mensajes de error»).
 
 ## Funciones que escribe el juego
 
@@ -181,6 +181,37 @@ Los rangos aceptan un número o un par `(mínimo, máximo)`; cada partícula tom
 
 Se dibujan con `px.graphics.draw(system, x=0, y=0)`: `(x, y)` desplaza todo el sistema y la cámara se aplica como al resto. La opacidad baja de forma lineal con la edad, en 16 niveles. Un sistema puede crearse fuera de `run`; dibujarlo exige el juego en marcha.
 
+## Mensajes de error (desde 0.4, D-037)
+
+Se aplican en `px.run()`, así que valen igual con `python main.py` que con `pypex run`. Ninguno silencia una excepción.
+
+| Caso | Contrato |
+| --- | --- |
+| Nombre parecido | Si el juego no define una función de PyPex (`update`…) pero sí otra de nombre parecido (`updte`, `Draw`, `key_pressed`, `mouse_pressed`: igual sin `_` ni mayúsculas, o con una similitud de al menos 0.85), se escribe en la salida de errores `PyPex: aviso: archivo, línea N: la función updte se parece a update, pero PyPex solo llama a update. ¿Querías escribir def update(dt):?`. El juego sigue. Si la función de PyPex existe, no hay aviso. |
+| Parámetros | Antes de abrir la ventana se comprueba que cada función acepta lo que recibirá: `load()`, `update(dt)`, `draw()`, `keypressed(key)`, `keyreleased(key)`, `mousepressed(x, y, button)` y `mousereleased(x, y, button)`. Valen valores por defecto y `*args`. Si no, `TypeError: update debe recibir dt (escribe def update(dt):); tu juego la define como update() en main.py, línea 22.` Las funciones sin firma legible (de C) no se comprueban. |
+| Recurso que falta | Los `FileNotFoundError` de `new_sprite`, `new_font`, `new_source` y `px.tilemap.load` terminan con ` ¿Quisiste decir 'assets/grass.png'?` si en la carpeta del juego hay un archivo cuya ruta relativa se parece (similitud de al menos 0.6; se ignoran carpetas ocultas y `__pycache__`). |
+| Dónde está el error | Si la excepción sale del motor u otra biblioteca, se le añade una nota (Python 3.11 o posterior, `add_note`) con la última línea de un archivo de la carpeta del juego: `En tu juego: main.py, línea 17, en load():` y el código de esa línea. Si la traza ya termina en el juego, no se añade nada. |
+
+Las rutas de los mensajes son relativas a la carpeta actual cuando están dentro de ella, con `/` en todos los sistemas.
+
+## Comando `pypex` (desde 0.4, D-036)
+
+Al instalar el paquete aparece el comando `pypex`; `python -m pypex` es equivalente. Las órdenes y opciones van en inglés y los mensajes en español. Código de salida: 0 si todo fue bien, 1 si el juego falló o hubo errores, 2 si la orden está mal escrita, 130 si se interrumpe con Ctrl+C (con `--watch`, Ctrl+C es la forma normal de salir y da 0).
+
+| Orden | Contrato |
+| --- | --- |
+| `pypex new carpeta` | Crea `main.py` (unas 50 líneas comentadas: personaje que se mueve con flechas o WASD, Escape para salir), `README.md` y `assets/player.png` (32×32, dibujado por PyPex). Si la carpeta existe y no está vacía, no toca nada y sale con 1. |
+| `pypex run [carpeta o archivo]` | Ejecuta `main.py` de la carpeta (por defecto, la actual) o el archivo indicado como lo haría `python archivo.py`: `__name__ == "__main__"`, la carpeta del juego al principio de `sys.path` y `sys.argv[0]` el archivo. Si el archivo termina sin llamar a `px.run()`, lo dice y sale con 1. Si el juego lanza una excepción, muestra la traza completa sin las líneas del lanzador y sale con 1. |
+| `--frames N` | Cierra después de `N` fotogramas completos (entero positivo). |
+| `--headless` | Sin ventana ni sonido (`SDL_VIDEODRIVER` y `SDL_AUDIODRIVER` a `dummy`) y con `dt` fijo de 1/60 s sin esperar: tan rápido como se pueda y repetible. Sin `--frames`, el juego sigue hasta `px.quit()`. |
+| `--screenshot archivo.png` | Al terminar con normalidad, guarda el último fotograma dibujado (crea las carpetas que falten). Ruta relativa a la carpeta actual. |
+| `--seed N` | `random.seed(N)` antes de ejecutar el juego. Con `--headless`, dos ejecuciones con la misma semilla dan la misma captura. |
+| `--stats` | Dibuja arriba a la izquierda, encima de todo y sin cámara, `60 FPS · update 1.2 ms · draw 3.4 ms · peor 6.1 ms`: medias del último segundo de tiempo real y el peor `update` + `draw`. No cambia el color, la fuente ni el desplazamiento del juego. Sale en `--screenshot`. |
+| `--profile` | Al cerrar, lista con `cProfile` las 15 funciones de archivos de la carpeta del juego con más tiempo total: llamadas, tiempo propio y tiempo total en ms. |
+| `--watch` | Ejecuta el juego en un proceso nuevo y lo reinicia cuando cambia (fecha de modificación, revisada cada 0,5 s) un `.py`, imagen, sonido, `.txt`, fuente o `.json` de la carpeta; varios cambios seguidos reinician una vez. Si el juego termina o falla, sigue esperando al siguiente cambio. Ctrl+C sale. Los archivos que escriba el propio juego (salvo `--screenshot`) también lo reinician. |
+| `pypex doctor [carpeta o archivo]` | Revisa el entorno (Python, PyPex, pygame-ce, entorno virtual, comando en el `PATH`, vídeo y sonido) y, si se indica, el proyecto: que `main.py` existe y se puede leer, que llama a `px.run()`, nombres y parámetros de las funciones, que existen las imágenes, fuentes, sonidos y mapas pedidos con texto fijo o con f-strings (al menos un archivo debe encajar), que esos mapas tienen filas del mismo ancho y, si no hubo errores, que el juego arranca y dibuja 60 fotogramas con `--headless`. Cada línea es `[ok]`, `[aviso]`, `[error]` u `[omitido]`. Sale con 1 si hay algún error y con 0 si solo hay avisos. |
+| `pypex version` | Una línea con las versiones de PyPex, pygame-ce, SDL y Python y el sistema. |
+
 ## Colisión rectangular: `px.Rect`
 
 `Rect(x, y, width, height)` en píxeles (D-021), con `left`, `top`, `right`, `bottom`, `overlaps(other)`, `copy()` y `as_tuple()`. Desde 0.3, `contains(x, y)` (D-035): `True` si `left <= x < right` y `top <= y < bottom`; coordenadas no numéricas → `TypeError`. Solo colisionan rectángulos que comparten área positiva; tocarse por el borde no cuenta. Dimensiones negativas → `ValueError`; comparar con otro tipo → `TypeError`.
@@ -201,5 +232,6 @@ El motor no impone escenas ni entidades. Lo habitual es:
 5. `is_down` refleja las teclas sostenidas; `keypressed` y `keyreleased` reciben nombres legibles (`tests/test_keyboard.py`). Ratón, orden de los avisos, foco y formas `circle` y `line` (`tests/test_mouse.py`).
 6. Dibujo, colores, sprites, transparencia, fuentes y errores de recursos (`tests/test_graphics.py`); sonido, volumen, bucle y modo silencioso (`tests/test_audio.py`); mapas de mosaicos y niveles de Brinco (`tests/test_tilemap.py`); choques con el escenario y física de Brinco con distintos `dt` (`tests/test_tile_collision.py`); búsqueda de caminos, desempate fijo y rendimiento (`tests/test_pathfinding.py`); partículas, ajustes, límites, cámara y rendimiento (`tests/test_particles.py`); `printf` y `Rect.contains` (`tests/test_interface.py`) y los botones del borrador de Fortín (`tests/test_defense.py`).
 7. El ejemplo mínimo, las reglas de Invasores y los pasos del tutorial (`tests/test_example.py`, `tests/test_invaders.py`, `tests/test_tutorial.py`).
+8. Desde 0.4: mensajes de error (`tests/test_hints.py`), cada orden y opción del comando `pypex` (`tests/test_cli.py`) y el recorrido de referencia de los siete pasos (`tests/test_recorrido.py`).
 
 Las pruebas se ejecutan sin ventana real con `SDL_VIDEODRIVER=dummy`. La comprobación visual, la entrada física en Linux y toda la verificación de Windows siguen pendientes.

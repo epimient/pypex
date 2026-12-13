@@ -30,6 +30,11 @@ paso 4, copia dentro la carpeta de imágenes `examples/tutorial/assets/`. Para
 ejecutar un paso: `python mi_juego/main.py`, o directamente los del
 repositorio: `python examples/tutorial/paso1_hola.py`.
 
+Desde 0.4 también puedes usar el comando `pypex` (ver la
+[guía de inicio rápido](../inicio-rapido.md)): `pypex run mi_juego --watch`
+reinicia el juego cada vez que guardas, y `pypex doctor mi_juego` revisa el
+proyecto y dice cómo arreglar lo que falle.
+
 ## La idea de PyPex en una frase
 
 Escribes funciones con nombres fijos y PyPex las llama por ti:

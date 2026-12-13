@@ -5,6 +5,8 @@ from pathlib import Path
 
 import pytest
 
+from pypex import cli
+
 from .conftest import key
 
 STEPS = Path(__file__).resolve().parents[1] / "examples" / "tutorial"
@@ -28,8 +30,9 @@ def test_every_step_file_is_covered():
     ]
 
 
-def test_step1_opens_and_closes(frames):
-    run_step(frames, "paso1_hola.py", [[], []])
+def test_step1_opens_and_closes():
+    """Desde 0.4 basta el comando: sin pantalla, dos fotogramas y cerrar (P04-05)."""
+    assert cli.main(["run", str(STEPS / "paso1_hola.py"), "--headless", "--frames", "2"]) == 0
 
 
 def test_step2_moves_and_stays_on_screen(frames):

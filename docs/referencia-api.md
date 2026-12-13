@@ -1,11 +1,16 @@
 # Referencia de la API de PyPex
 
-Todo lo que ofrece PyPex 0.1, 0.2 y 0.3, con un ejemplo por función. Para
-aprender desde cero, empieza por el [tutorial de Invasores](tutorial/README.md)
+Todo lo que ofrece PyPex de 0.1 a 0.4, con un ejemplo por función. Para
+empezar, la [guía de inicio rápido](inicio-rapido.md); para aprender desde cero,
+el [tutorial de Invasores](tutorial/README.md)
 y sigue con los de [Brinco](tutorial/brinco.md) y
 [Fortín](tutorial/fortin.md). El comportamiento
 exacto (orden del fotograma, errores, casos límite) está en el
 [contrato de la API](contrato-api.md).
+
+**Novedades de 0.4**: el [comando `pypex`](#el-comando-pypex) (`new`, `run`,
+`doctor`, `version`) y mensajes de error que señalan el archivo y la línea de
+tu juego. La API del juego no cambia.
 
 **Novedades de 0.3**: ratón (`px.mouse`, `mousepressed`,
 `mousereleased`), las formas `circle` y `line`, la búsqueda de caminos
@@ -33,6 +38,7 @@ import pypex as px
 | [`px.audio`](#pxaudio) | Efectos de sonido y música. |
 | [`px.tilemap`](#pxtilemap) | Niveles hechos de casillas, escritos como texto. |
 | [`px.Rect`](#pxrect) | Rectángulos para detectar choques. |
+| [`pypex`](#el-comando-pypex) | El comando para crear, ejecutar y revisar juegos (desde 0.4). |
 
 ## Funciones que escribes tú
 
@@ -526,13 +532,108 @@ def draw():
 Con varios botones, guárdalos en una lista de diccionarios con su `Rect`, su
 texto y la función que llaman, como hace `games/defense/main.py`.
 
+## El comando `pypex`
+
+Desde 0.4. Con el entorno virtual activado, el comando `pypex` está disponible
+en la terminal. Si no se encuentra (pasa a veces en Windows), escribe
+`python -m pypex` en su lugar: hace lo mismo.
+
+### `pypex new carpeta`
+
+Crea un juego mínimo que ya funciona: `main.py`, `README.md` y
+`assets/player.png`. No toca una carpeta que ya tenga archivos.
+
+```bash
+pypex new mi_juego
+pypex run mi_juego
+```
+
+### `pypex run`
+
+Ejecuta el `main.py` de una carpeta (por defecto, la actual) o el archivo que
+indiques, igual que `python main.py`.
+
+```bash
+pypex run                 # main.py de la carpeta actual
+pypex run mi_juego        # main.py de mi_juego
+pypex run paso3.py        # un archivo concreto
+```
+
+| Opción | Para qué |
+| --- | --- |
+| `--watch` | Reinicia el juego cada vez que guardas un archivo de la carpeta (código, imágenes, sonidos, mapas). Si el juego falla, espera a que lo arregles. Ctrl+C para salir. |
+| `--stats` | Muestra arriba a la izquierda los FPS, los milisegundos de `update` y `draw` y el peor fotograma del último segundo. |
+| `--profile` | Al cerrar, lista las funciones de tu juego que más tiempo usaron. |
+| `--frames N` | Cierra el juego tras `N` fotogramas. |
+| `--headless` | Sin ventana ni sonido y con `dt` fijo de 1/60 s; para pruebas y agentes. |
+| `--screenshot archivo.png` | Guarda el último fotograma al terminar. |
+| `--seed N` | Fija el azar: con `--headless`, la misma semilla da siempre la misma partida. |
+
+```bash
+# Una captura de Fortín sin abrir ventana:
+pypex run games/defense --headless --frames 120 --screenshot fortin.png
+# ¿Qué parte de mi juego es lenta?
+pypex run mi_juego --profile
+```
+
+`--stats` muestra una línea como esta:
+
+```text
+60 FPS · update 1.2 ms · draw 3.4 ms · peor 6.1 ms
+```
+
+Un fotograma dura 16,7 ms a 60 FPS: si `update` más `draw` se acercan a esa
+cifra, el juego empezará a ir a saltos. `--profile` dice qué función tuya tiene
+la culpa:
+
+```text
+Funciones de tu juego que más tiempo usaron (total incluye lo que llaman):
+   llamadas   propio ms    total ms  función
+        400         3.4      2386.8  main.py:538 draw
+        400         1.4      2062.6  main.py:558 draw_map
+```
+
+### `pypex doctor`
+
+Revisa la instalación y, si le das una carpeta, tu proyecto: que `main.py`
+llama a `px.run()`, que las funciones tienen el nombre y los parámetros que
+PyPex espera, que existen las imágenes, sonidos y mapas que pides y que el
+juego arranca. Cada problema dice dónde está y cómo arreglarlo.
+
+```bash
+pypex doctor              # solo la instalación
+pypex doctor mi_juego     # la instalación y el proyecto
+```
+
+```text
+Proyecto mi_juego
+  [ok] mi_juego/main.py llama a px.run() en la línea 50.
+  [error] mi_juego/main.py, línea 17: no existe la imagen 'assets/playr.png' en mi_juego. ¿Quisiste decir 'assets/player.png'?
+  [omitido] Prueba de arranque: corrige antes los errores de arriba.
+```
+
+Termina con código 1 si hay errores y 0 si no, para usarlo en integración
+continua.
+
+### `pypex version`
+
+Una línea con las versiones de PyPex, pygame-ce, SDL y Python. Cópiala al pedir
+ayuda.
+
 ## Errores frecuentes
+
+Desde 0.4 los errores señalan, al final de la traza, la línea de tu juego que
+los provocó (`En tu juego: main.py, línea 17, en load()`), y `pypex doctor
+mi_juego` encuentra muchos de ellos antes de ejecutar.
 
 | Mensaje | Causa |
 | --- | --- |
 | `ModuleNotFoundError: No module named 'pypex'` | El entorno `.venv` no está activado: `source .venv/bin/activate`. |
 | `px.graphics solo funciona con el juego en marcha` | Se cargó o dibujó fuera de `load()`/`draw()`, por ejemplo al importar el archivo. |
-| `No se encontró la imagen ...` / `el sonido ...` / `el mapa ...` | La ruta no existe dentro de la carpeta del juego; el mensaje muestra dónde se buscó. |
+| `No se encontró la imagen ...` / `el sonido ...` / `el mapa ...` | La ruta no existe dentro de la carpeta del juego; el mensaje muestra dónde se buscó y, desde 0.4, `¿Quisiste decir ...?` si hay un archivo parecido. |
+| `PyPex: aviso: ... la función updte se parece a update` | Una función tiene el nombre mal escrito y PyPex no la llamará. Corrige el nombre. |
+| `update debe recibir dt (escribe def update(dt):)` | A una función le faltan o le sobran parámetros. El mensaje dice cómo escribirla y dónde está. |
+| `... terminó sin llamar a px.run()` | Falta `px.run("Mi juego", 640, 480)` al final de `main.py`. |
 | `El recorte ... se sale de la imagen` | Un `new_quad` pide una zona más grande que la hoja: revisa ancho, alto y número de fotogramas. |
 | `pop() sin un push() antes` | Hay más `pop()` que `push()` en el fotograma. |
 | `Todas las filas del mapa ... deben medir lo mismo` | Una línea del nivel es más corta o más larga; el mensaje dice cuál. |

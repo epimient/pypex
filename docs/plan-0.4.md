@@ -1,8 +1,9 @@
 # Plan de trabajo para PyPex 0.4 — Herramientas de desarrollo
 
-**Estado:** propuesto el 12 de diciembre de 2026; pendiente de aprobación del
-usuario, junto con el [diseño de las herramientas](diseno-herramientas.md) y
-sus cuestiones abiertas A-011 a A-014.
+**Estado:** aprobado por el usuario el 13 de diciembre de 2026 («impleméntala»)
+junto con el [diseño de las herramientas](diseno-herramientas.md) y las
+propuestas de A-011 a A-014 (D-036, D-037). Todas las tareas están cerradas en
+Linux; Windows sigue pendiente (P01-05).
 
 **Antes de empezar a programar** conviene cerrar la verificación en Windows
 de 0.1 a 0.3 (P01-05). En 0.4 es todavía más importante: un comando de
@@ -64,10 +65,17 @@ depurador paso a paso, editor de mapas, publicar en PyPI (P00-07), recarga de
 código en caliente, entrada simulada por línea de órdenes y `px.timer`, salvo
 que el recorrido de referencia demuestre que hacen falta.
 
-## Estado a 12 de diciembre de 2026
+## Estado a 13 de diciembre de 2026
 
 | ID | Estado | Evidencia |
 | --- | --- | --- |
-| P04-01 | Propuesta; pendiente de aprobación | Este documento. |
-| P04-02 | Propuesta; pendiente de aprobación y de A-011 a A-014 | [`diseno-herramientas.md`](diseno-herramientas.md); los cuatro errores de su sección 2 se reprodujeron en Linux con PyPex 0.3. |
-| P04-03 a P04-10 | Pendientes | Siguiente, tras la aprobación: P04-03. |
+| P04-01 | Cerrada | Este documento, aprobado el 13/12/2026. |
+| P04-02 | Cerrada | [`diseno-herramientas.md`](diseno-herramientas.md) aprobado; A-011 a A-014 resueltas en D-036 y D-037. |
+| P04-03 | Cerrada en Linux | `src/pypex/cli.py`, `__main__.py` y `[project.scripts]`; `.venv/bin/pypex` tras reinstalar; los tres juegos con `pypex run` (`tests/test_cli.py`); aviso si falta `px.run()`. |
+| P04-04 | Cerrada | `src/pypex/_hints.py` y cambios en `core`, `graphics` y `audio`; los cuatro casos en `tests/test_hints.py` y `tests/test_recorrido.py`; contrato, sección «Mensajes de error». |
+| P04-05 | Cerrada | `--headless`, `--frames`, `--screenshot`, `--seed`; captura de los tres juegos y semilla repetible en `tests/test_cli.py`; `tests/test_tutorial.py::test_step1_opens_and_closes` reescrita con el comando. |
+| P04-06 | Cerrada | `pypex new` y `src/pypex/plantilla/`; la imagen se dibuja al crear; funciona con `pypex run` y con `python main.py`; no sobrescribe. |
+| P04-07 | Cerrada | `src/pypex/_doctor.py`; los tres juegos, el ejemplo mínimo, la plantilla y los 20 pasos de tutorial pasan sin avisos de proyecto; errores con lugar y arreglo. |
+| P04-08 | Cerrada | `--stats` (`src/pypex/_stats.py`) y `--profile`; caja fija ante la cámara y sin cambiar el juego (prueba por píxeles); medido en Fortín con ventana real: 62 FPS, `draw` 4,5 ms. |
+| P04-09 | Cerrada en Linux | `--watch`: reinicia una vez por guardado, muestra el error y sigue esperando (`tests/test_cli.py`). P04-09b no se hace (A-012). Con editor y ventana reales, pendiente del usuario. |
+| P04-10 | Cerrada en Linux | [`inicio-rapido.md`](inicio-rapido.md), sección de comandos de la [referencia](referencia-api.md#el-comando-pypex) y `tests/test_recorrido.py`. Recorrido manual por una persona y Windows, pendientes. |

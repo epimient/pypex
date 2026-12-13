@@ -14,6 +14,9 @@ dependencies = [
 # Licencia en revisión (P00-07): textos redactados en LICENSE y
 # LICENSE.exception; no declarar metadatos hasta la revisión legal.
 
+[project.scripts]
+pypex = "pypex.cli:main"
+
 [project.optional-dependencies]
 dev = [
     "pytest>=8,<9",
