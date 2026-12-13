@@ -957,3 +957,5 @@ musica.play()
   programa está abierto.
 - Consulta la [referencia de la API](../referencia-api.md) para ver todo lo que
   ofrece `px.graphics`.
+- Sigue con el [tutorial de Brinco](brinco.md): niveles más anchos que la
+  pantalla, gravedad, cámara y animaciones (PyPex 0.2).

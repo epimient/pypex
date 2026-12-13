@@ -153,7 +153,7 @@ Para estar **preparado para agentes de IA**, el repositorio tendrá un mapa brev
 
 ## 11. Próximo paso
 
-El [contrato de la API al estilo de LÖVE](docs/contratos-api-0.1.md) (D-022) y el juego Invasores de PyPex ya funcionan y están probados sin pantalla en Linux. La revisión visual en Linux y el tutorial (P01-04) están hechos; para cerrar 0.1 faltan Windows y la matriz de plataformas (P01-05) y la licencia (P00-07). En paralelo empezó 0.2 con el audio (`px.audio`, D-023); el [plan de 0.2](docs/plan-0.2.md) ordena el resto y propone un juego de plataformas como segundo juego de referencia. El [plan de tareas](docs/plan-0.0-0.1.md) ordena ese trabajo y el [registro de decisiones](docs/decisiones/README.md) conserva los acuerdos.
+El [contrato de la API al estilo de LÖVE](docs/contratos-api-0.1.md) (D-022) y el juego Invasores de PyPex ya funcionan y están probados sin pantalla en Linux. La revisión visual en Linux y el tutorial (P01-04) están hechos; para cerrar 0.1 faltan Windows y la matriz de plataformas (P01-05) y la licencia (P00-07). En paralelo se desarrolló 0.2: audio, mapas de mosaicos, cámara, animaciones y choques con el escenario (D-023 a D-028), el juego de plataformas Brinco y su [tutorial](docs/tutorial/brinco.md); todas sus tareas están cerradas en Linux y, como 0.1, falta Windows (ver el [plan de 0.2](docs/plan-0.2.md)). El [plan de tareas](docs/plan-0.0-0.1.md) ordena ese trabajo y el [registro de decisiones](docs/decisiones/README.md) conserva los acuerdos.
 
 ---
 

@@ -997,3 +997,29 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   inicio, juego, nivel superado y victoria revisadas a ojo.
 - **Pendientes:** Windows; prueba manual con teclado real y escucha de los
   sonidos; siguiente tarea P02-08 (tutorial y referencia de 0.2).
+
+## 2026-12-12 · P02-08 · Tutorial y referencia de 0.2
+
+- **Objetivo:** que una persona pueda reconstruir Brinco siguiendo solo la
+  documentación.
+- **Archivos creados:** `docs/tutorial/brinco.md` (8 pasos),
+  `examples/tutorial_brinco/{README.md,paso1_nivel.py,paso2_saltar.py,paso3_camara.py,paso4_animar.py,paso5_monedas.py,paso6_enemigos.py}`,
+  copias de recursos en `examples/tutorial_brinco/{assets,sounds,levels}/`,
+  `tests/test_tutorial_brinco.py` (10 pruebas).
+- **Archivos modificados:** `docs/referencia-api.md` (novedades de 0.2, fila
+  de `draw`), `docs/tutorial/README.md` (enlace al segundo tutorial),
+  `README.md`, `PLAN_MAESTRO_PYPEX.md`, `docs/plan-0.2.md`.
+- **Método:** los pasos 1–6 son programas completos; el texto del tutorial se
+  generó con un script en el área temporal que copia funciones y fragmentos de
+  los pasos y de `games/platformer/main.py`, y una prueba comprueba que cada
+  línea de código del tutorial existe en esos programas (como en el primer
+  tutorial) y que sus enlaces apuntan a archivos reales.
+- **Incidentes:** las pruebas de los pasos 6 y de pantallas no pueden llamar a
+  `load()` después de `run` (los recursos exigen el juego en marcha); se
+  reutilizó el enemigo ya creado. Sin cambios en el motor.
+- **Comandos y resultados:** `.venv/bin/python -m pytest` → 153 aprobadas.
+  Paso 6 copiado con `assets/`, `sounds/` y `levels/` a una carpeta limpia y
+  ejecutado desde otro directorio: arranca con 3 vidas, 1 enemigo y 11
+  monedas.
+- **Pendientes:** que una persona siga el tutorial de principio a fin;
+  Windows. Con esta tarea, todas las de 0.2 están cerradas en Linux.

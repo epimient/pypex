@@ -1,9 +1,16 @@
 # Referencia de la API de PyPex
 
-Todo lo que ofrece PyPex 0.1, con un ejemplo por función. Para aprender desde
-cero, empieza por el [tutorial](tutorial/README.md). El comportamiento exacto
-(orden del fotograma, errores, casos límite) está en el
+Todo lo que ofrece PyPex 0.1 y 0.2, con un ejemplo por función. Para
+aprender desde cero, empieza por el [tutorial de Invasores](tutorial/README.md)
+y sigue con el [tutorial de Brinco](tutorial/brinco.md). El comportamiento
+exacto (orden del fotograma, errores, casos límite) está en el
 [contrato de la API](contratos-api-0.1.md).
+
+**Novedades de 0.2** (en desarrollo, probadas en Linux): sonido (`px.audio`),
+mapas de mosaicos (`px.tilemap`, con `move` para chocar con el escenario),
+cámara (`px.graphics.translate`, `push`, `pop`, `origin`) y animaciones
+(`px.graphics.new_quad` y los argumentos `quad` y `flip_x` de `draw`). El resto
+es de 0.1.
 
 ```python
 import pypex as px
@@ -123,7 +130,7 @@ px.graphics.rectangle("line", 40, 40, 560, 400)
 | Función | Qué hace |
 | --- | --- |
 | `new_sprite(path)` | Carga una imagen (PNG, JPG…) y devuelve un sprite con `.width`, `.height` y `.path`. |
-| `draw(sprite, x, y)` | Dibuja el sprite con su esquina superior izquierda en `(x, y)`. Respeta la transparencia. |
+| `draw(sprite, x, y)` | Dibuja el sprite con su esquina superior izquierda en `(x, y)`. Respeta la transparencia. Admite además `quad=` y `flip_x=` (ver [Animaciones](#animaciones)). |
 
 ```python
 def load():
