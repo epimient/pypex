@@ -830,3 +830,16 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Sin cambios de código ni de API.**
 - **Pendientes:** revisión de detalles del diseño por el usuario; P02-03
   (mosaicos) es la siguiente tarea.
+
+## 2026-12-12 · Limpieza de stashes
+
+- **Acción:** a petición del usuario se borraron los dos stashes con
+  `git stash clear`:
+  - `faa05525aee472a74468af8aba97c7c6aa42f562` «Borrador ampliado de Invasores
+    para futuro» (diseño ampliado con barreras y más contenido, escrito para
+    la API de clases).
+  - `a5b86d5d62b4cdcd75bef850d133755310de260a` «Prototipo de audio para PyPex
+    0.2» (sustituido por `px.audio`, D-023).
+- **Recuperación:** mientras git no limpie los objetos sueltos, se pueden
+  recuperar con `git stash apply <hash>` usando los hashes anteriores.
+- **Sin cambios de código ni de API.**
