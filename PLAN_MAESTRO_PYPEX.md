@@ -95,7 +95,7 @@ Las versiones indican capacidades y criterios de salida, **no fechas prometidas*
 | **0.4 — Herramientas de desarrollo** | Flujo de proyecto repetible. | CLI, plantilla de proyecto, diagnóstico, perfilado y recarga de recursos donde sea viable. | Crear, ejecutar y diagnosticar un proyecto sigue una guía y comandos estables. |
 | **0.5 — Estructura** (D-038) | Juegos de varias pantallas y varios archivos, desde el código. | Escenas opcionales sin clases (`px.scene`, D-039), datos compartidos en módulos del juego, guía y Fortín reorganizado. | Un juego con varias pantallas se reparte en archivos con las funciones de siempre, sin que ninguna pregunte en qué pantalla está, y un juego de un solo archivo sigue igual. |
 | **Studio** (sin fecha, D-038) | Herramientas visuales alrededor del código, si un juego las pide. | Por decidir (editor de mapas, visor de recursos…). | Un proyecto creado en código no necesita Studio para ejecutarse. |
-| **1.0 — Versión estable** | Motor documentado y distribuible. | Estabilidad de API, empaquetado de juegos, demostraciones, guías de migración y compatibilidad comprobada. | La documentación y la matriz de pruebas permiten a un tercero crear y publicar un juego sin apoyo directo del equipo. |
+| **1.0 — Versión estable** ([plan](docs/plan-1.0.md), D-044) | Motor documentado y distribuible. | Estabilidad de API (política en D-045), empaquetado de juegos (`pypex export`), demostraciones, guías de migración y compatibilidad comprobada en Linux y Windows. | La documentación y la matriz de pruebas permiten a un tercero crear y publicar un juego sin apoyo directo del equipo. |
 
 Las capacidades que antes se asignaban a 0.1 pueden moverse de fase si el arcade demuestra que no son necesarias. No se crean módulos vacíos para anticipar versiones futuras.
 
@@ -138,7 +138,7 @@ Para estar **preparado para agentes de IA**, el repositorio tendrá un mapa brev
 - Las pruebas de integración cubrirán el juego de referencia, recursos y transiciones importantes.
 - Las comprobaciones manuales documentarán ventana, entrada, sonido y empaquetado en Linux y Windows.
 - Los fallos deben mostrar mensajes accionables; las excepciones del juego no se silencian.
-- La API pública tendrá una política de cambios y obsolescencia antes de 1.0.
+- La API pública tiene política de cambios y obsolescencia desde 0.5.0 (D-045, en el contrato).
 - La compatibilidad con macOS, web, mandos, física avanzada y exportación se evaluará por separado; no son requisitos de 0.1.
 
 ## 10. Decisiones abiertas

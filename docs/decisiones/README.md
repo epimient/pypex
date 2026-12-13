@@ -49,12 +49,16 @@ Este registro identifica acuerdos vigentes y decisiones que deben resolverse con
 | D-041 | **Nombre del paquete:** `pypex-engine` en PyPI (`pip install pypex-engine`); el módulo sigue siendo `import pypex`, el comando `pypex` y la marca «PyPex». | `pypex` está ocupado en PyPI por una biblioteca activa de polígonos 2D (mikecokina, 0.2.2 de febrero de 2025; repositorio actualizado en octubre de 2026); `pypex-engine` estaba libre el 13/12/2026. Elegido por el autor frente a renombrar el proyecto. Riesgo aceptado: si alguien instala las dos, ambas se importan como `pypex` y chocan. Sin registros de marca «PyPex» encontrados en una búsqueda web; la consulta en el SIPI de la SIC queda al autor. | Aceptada; wheel `pypex_engine-0.0.0` |
 | D-042 | **Fuente por defecto:** Noto Sans Bold (OFL-1.1), incluida en `src/pypex/fonts/`, en lugar de GNU FreeFont de pygame-ce. `new_font()` sin ruta y el texto de `--stats` la usan al 0,6875 de `size`, el mismo factor que aplicaba Pygame, para que el texto ocupe casi el mismo ancho; la altura de línea crece de 15 a 20 px a `size=20`. | Elegida por el autor entre Noto Sans Bold y Atkinson Hyperlegible Bold. Evita depender de una fuente GPL y cubre latino, griego y cirílico; 630 KB. Capturas antes/después de los tres juegos y de la partida, la pausa y el resultado de Fortín: sin desbordes. | Aceptada; 285 pruebas |
 | D-043 | **Contribuciones con DCO 1.1:** cada commit de una contribución lleva `Signed-off-by` (`git commit -s`), además de entregarse con la licencia de su carpeta. | Recomendado por la revisión de licencia; elegido por el autor el 13/12/2026. No transfiere derechos ni permite relicenciar: si algún día se quisiera, haría falta un CLA. | Aceptada; `CONTRIBUTING.md` |
+| D-044 | **Plan de 1.0** (`docs/plan-1.0.md`): tareas P10-01 a P10-12 para que una persona ajena instale PyPex, haga un juego, lo empaquete y lo publique sin ayuda. Fuera de 1.0: Studio, web, móviles, mandos, física y ejecutable de un solo archivo. | Pedido por el autor el 13/12/2026 («trabajemos para la 1») tras revisar lo que faltaba. | Aceptada |
+| D-045 | **Política de versiones:** versionado semántico desde 0.5.0; API pública = `__all__` de cada módulo, métodos sin `_` de sus objetos, funciones del juego, comando `pypex` y comportamiento del contrato; los mensajes de error no son API. Desde 1.0, quitar algo exige marcarlo obsoleto (`DeprecationWarning`) al menos una versión menor antes. `CHANGELOG.md` desde 0.5.0. | Lo prometía el plan maestro (§9) antes de 1.0. Propuesta del agente dentro del plan de 1.0; el autor puede cambiarla. | Aceptada; sección en `docs/contrato-api.md` |
 
 ## Decisiones bloqueantes o abiertas
 
 | ID | Pregunta | Responsable de resolver | Límite |
 | --- | --- | --- | --- |
-| — | Ninguna abierta a 13 de diciembre de 2026. | — | — |
+| A-018 | Herramienta de empaquetado de juegos (propuesta: PyInstaller `--onedir`). | Autor | Antes de P10-06. |
+| A-019 | ¿macOS en 1.0? (propuesta: no). | Autor | Antes de cerrar el alcance de 1.0. |
+| A-020 | ¿Repositorio público en GitHub con integración continua? (propuesta: sí; da documentación pública y Windows automático). | Autor | Antes de P10-08 y P10-09. |
 
 ## Decisiones resueltas
 

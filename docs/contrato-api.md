@@ -240,6 +240,42 @@ El motor no impone entidades ni clases. Lo habitual es:
 - **Pantallas:** con pocas, una variable `state = "start"` y un `if` en `update`, `draw` y `keypressed`. Con más, escenas (desde 0.5): un archivo por pantalla, con lo compartido en un módulo propio (`estado.py`) que se usa con `import estado`. Ver `docs/tutorial/escenas.md`.
 - **Objetos del juego:** diccionarios o listas (`enemies = [{"x": 10, "y": 20}]`), o clases propias si el autor las prefiere. El motor no las necesita.
 
+## Política de versiones (desde 0.5.0, D-045)
+
+PyPex sigue el [versionado semántico](https://semver.org/lang/es/):
+`MAYOR.MENOR.PARCHE`.
+
+**Qué es la API pública:** los nombres de `__all__` de `pypex` y de cada
+módulo (`px.graphics`, `px.keyboard`, `px.mouse`, `px.audio`, `px.tilemap`,
+`px.scene`), los métodos y atributos sin `_` de los objetos que devuelven
+(`Sprite`, `Font`, `Quad`, `Source`, `TileMap`, `Hit`, `Rect`, el sistema de
+partículas), las funciones que escribe el juego, el comando `pypex` y sus
+opciones, y el comportamiento descrito en este contrato. Todo lo que empieza
+por `_` y los nombres que no están en `__all__` (por ejemplo
+`graphics.DEFAULT_FONT_SIZE` o `keyboard.name`) son internos y pueden cambiar
+sin aviso. El texto exacto de los mensajes de error no es API: puede
+mejorarse en cualquier versión; su tipo de excepción, sí.
+
+**Qué garantiza cada versión desde 1.0:**
+
+| Versión | Puede… | No puede… |
+| --- | --- | --- |
+| Parche (1.0.x) | Corregir errores, mejorar mensajes y documentación. | Añadir ni cambiar API. |
+| Menor (1.x) | Añadir API; marcar algo como obsoleto. | Quitar ni cambiar el comportamiento documentado de lo que existe. |
+| Mayor (2.0) | Quitar lo que estuvo obsoleto al menos una versión menor. | Quitar algo sin haberlo marcado antes. |
+
+**Obsolescencia:** lo que vaya a desaparecer sigue funcionando, emite un
+`DeprecationWarning` que dice qué usar en su lugar y desde qué versión, y se
+anota en `CHANGELOG.md` y en este contrato.
+
+**Antes de 1.0 (0.x):** una versión menor puede cambiar la API si hace falta,
+siempre con decisión registrada, entrada en `CHANGELOG.md` y explicación de
+cómo adaptarse. La revisión final de la API (P10-04) es la última ocasión de
+hacerlo sin pasar por la obsolescencia.
+
+**Excepción:** `px.graphics.get_surface()` devuelve una superficie de
+pygame-ce; lo que se haga con ella depende de pygame-ce, no de esta política.
+
 ## Comportamientos que se prueban
 
 1. `load` ocurre una vez antes del primer fotograma; el orden del fotograma coincide con este contrato (`tests/test_run.py`).

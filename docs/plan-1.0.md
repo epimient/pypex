@@ -1,0 +1,58 @@
+# Plan de trabajo para PyPex 1.0 — Versión estable
+
+**Estado:** iniciado el 13 de diciembre de 2026, a petición del autor
+(«trabajemos para la 1»), tras la revisión de lo que faltaba. Sustituye al
+renglón de 1.0 del plan maestro como lista de tareas (D-044).
+
+## Criterio de salida
+
+Del plan maestro: **la documentación y la matriz de pruebas permiten a un
+tercero crear y publicar un juego sin apoyo directo del equipo.** En concreto,
+una persona ajena al proyecto, en Linux o en Windows:
+
+1. instala PyPex desde PyPI,
+2. hace un juego siguiendo la documentación pública,
+3. lo empaqueta con un comando y
+4. lo sube a una tienda (por ejemplo, itch.io) cumpliendo las licencias,
+
+sin preguntarnos nada.
+
+## Punto de partida (13/12/2026)
+
+| Ámbito | Estado |
+| --- | --- |
+| API | 6 módulos con `__all__`, todo lo público documentado en el contrato; sin política de cambios. |
+| Compatibilidad | Linux con Python 3.10–3.14 (286 pruebas). Windows nunca probado (P01-05); macOS sin evaluar. Sin integración continua. |
+| Empaquetado de juegos | No existe. |
+| Documentación | Completa, pero solo dentro del repositorio, que no es público. |
+| Publicación | `pypex-engine` 0.5.0 preparado; falta la subida (token del autor). |
+
+## Tareas
+
+| ID | Tarea | Depende de | Criterio de aceptación |
+| --- | --- | --- | --- |
+| P10-01 | Plan de 1.0. | — | Este documento; D-044. |
+| P10-02 | Política de versiones y de cambios de la API. | P10-01 | Sección en el contrato y D-045: qué es público, qué garantiza cada tipo de versión, cómo se avisa antes de quitar algo. |
+| P10-03 | Registro de cambios. | P10-02 | `CHANGELOG.md` con 0.5.0 como primera versión publicada; se actualiza en cada tarea con cambios visibles. |
+| P10-04 | Revisión final de la API. | P10-02 | Cada nombre público revisado (nombres, parámetros, errores, coherencia con LÖVE); los cambios que salgan, aplicados antes de 1.0 con su decisión. Lista congelada en el contrato. |
+| P10-05 | Diseño del empaquetado de juegos. | P10-01 | `docs/diseno-empaquetado.md`: herramienta, formato de salida, avisos de licencia, qué se prueba. Aprobado por el autor (A-018). |
+| P10-06 | `pypex export` en Linux. | P10-05 | Los tres juegos y el ejemplo de escenas se exportan, el resultado arranca en un Linux limpio sin Python instalado y lleva los avisos de licencia de todo lo que incluye. |
+| P10-07 | Avisos de licencia automáticos. | P10-06 | El exportado incluye `licenses/` y `THIRD_PARTY_NOTICES.txt` con PyPex, Python, pygame-ce y sus bibliotecas, y cómo obtener el código de PyPex; una prueba falla si falta alguno. |
+| P10-08 | Windows. | P10-06 | Pruebas automáticas en Windows (integración continua, A-020) y prueba manual de un juego exportado en un PC con Windows. Cierra P01-05. |
+| P10-09 | Documentación pública. | A-020 | La documentación se puede leer sin clonar nada; los enlaces de `PYPI.md` apuntan allí. |
+| P10-10 | Guía «Publica tu juego». | P10-07 | Del juego terminado a una página de itch.io, con lo que exigen las licencias. |
+| P10-11 | Prueba con una persona ajena. | P10-09, P10-10 | Alguien que no ha visto el proyecto sigue la guía de inicio rápido, un tutorial y «Publica tu juego»; lo que le bloquee se corrige. |
+| P10-12 | Publicación de 1.0. | Todas | Guía de cambios de 0.5 a 1.0, `CHANGELOG.md`, paquete en PyPI. |
+
+## Decisiones que necesita el autor
+
+| ID | Pregunta | Propuesta del agente |
+| --- | --- | --- |
+| A-018 | ¿Con qué herramienta se empaquetan los juegos? | PyInstaller en modo carpeta (`--onedir`): el más usado con pygame, su licencia permite distribuir el resultado con cualquier licencia, y la carpeta deja sustituir las bibliotecas LGPL. |
+| A-019 | ¿Entra macOS en 1.0? | No: 1.0 es Linux y Windows; macOS después, sin fecha. |
+| A-020 | ¿Repositorio público (GitHub) con integración continua? | Sí: da la documentación pública (P10-09) y pruebas automáticas en Windows (P10-08) sin tener un PC con Windows. |
+
+## Fuera de alcance de 1.0
+
+Studio, web (pygbag), móviles, mandos, física y un ejecutable de un solo
+archivo (dificulta cumplir la LGPL).

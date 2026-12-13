@@ -1749,3 +1749,30 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Archivos:** `pyproject.toml` (clasificadores 3.10–3.14), `PYPI.md`,
   `docs/compatibilidad.md`; `dist/` reconstruido (sobrescrito), `twine check`
   PASSED.
+
+## 2026-12-13 · P10-01, P10-02, P10-03 · Plan de 1.0, política de versiones y CHANGELOG
+
+- **Objetivo:** empezar 1.0 a petición del autor («trabajemos para la 1»).
+- **Archivos creados:** `docs/plan-1.0.md` (P10-01 a P10-12, criterio de
+  salida, A-018 a A-020), `CHANGELOG.md` (0.5.0 como primera versión
+  publicada; sección «Sin publicar»).
+- **Archivos modificados:** `docs/contrato-api.md` (sección «Política de
+  versiones», D-045), `docs/decisiones/README.md` (D-044, D-045; abiertas
+  A-018 a A-020), `PLAN_MAESTRO_PYPEX.md`, `README.md`, `REUSE.toml`.
+- **Superficie pública medida:** `__all__` en los 6 módulos; los nombres sin
+  `_` fuera de `__all__` (`graphics.DEFAULT_FONT_SIZE`,
+  `tilemap.DEFAULT_TILE_SIZE`, `mouse.BUTTONS`, `keyboard.name`) quedan
+  declarados internos.
+- **Prueba de viabilidad para A-018 (sin código en el repositorio):**
+  PyInstaller 6 `--onedir` con el wheel 0.5.0 en Python 3.12 sobre
+  `games/invaders`:
+  1. sin opciones extra, el juego exportado falla: `FileNotFoundError` de
+     `pypex/fonts/NotoSans-Bold.ttf` (PyInstaller no recoge los datos del
+     paquete);
+  2. con `--collect-data pypex` y `--add-data` de `assets` y `sounds`:
+     carpeta de 38 MB, arranca con `env -i` (sin el Python del proyecto) y
+     sigue en marcha a los 4 s (`timeout` → 124);
+  3. la carpeta no lleva ningún texto de licencia de Python, pygame-ce, SDL ni
+     PyPex (solo el `LICENSE` de la plantilla, que sobra). Confirma P10-07.
+- **Verificación:** `reuse lint` conforme.
+- **Pendientes:** decisiones A-018, A-019 y A-020 del autor; subida de 0.5.0.
