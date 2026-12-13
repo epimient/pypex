@@ -1912,3 +1912,11 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - Commit `f578ca2`: ejecución 49087313910 de `pruebas.yml` en verde, los 11
   trabajos (ubuntu y windows × Python 3.10–3.14, y «Paquete y licencias»).
   Las 17 pruebas nuevas pasan también en Windows (sin pantalla real).
+
+## 2026-12-13 · Publicación · Etiqueta v0.5.0 en GitHub
+
+- A petición del autor, `git push origin v0.5.0`: la etiqueta apunta a
+  `f7d493f` (el commit de la 0.5.0 construida en `dist/`), comprobado con
+  `git ls-remote --tags origin`.
+- Pendiente: subir la 0.5.0 a PyPI (lo hace el autor con twine) y
+  comprobar `pip install pypex-engine`.
