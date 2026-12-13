@@ -1823,3 +1823,22 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 | `e12b3b1` | `3168d7c` | `2217ddd` | `923adc3` |
 | `8c4c5b0` | `b4eecb3` | `d22f396` | `cc37ac5` |
 | `ff5d751` | `db8fddf` | | |
+
+## 2026-12-13 · P10-08 · Primera ejecución en Windows: rutas con barras duplicadas
+
+- **Contexto:** primera ejecución de `.github/workflows/pruebas.yml` en
+  `https://github.com/epimient/pypex` (ejecución 49085234196, commit
+  `03875fa`). Linux 3.10–3.14 y «Paquete y licencias»: todo verde.
+  Windows 3.10–3.14: **3 fallos idénticos** en las cinco versiones
+  (`test_audio.py::test_bad_volume_and_missing_file`,
+  `test_graphics.py::test_missing_sprite_names_path_and_game_folder`,
+  `test_tilemap.py::test_load_errors`); el resto aprobadas (3.10 con sus 2
+  omitidas).
+- **Causa (error real del motor, no de las pruebas):** los mensajes de
+  recurso no encontrado formateaban las rutas con `!r`; en Windows `repr`
+  duplica cada `\`, así que el jugador leía `'C:\\Users\\…'`.
+- **Corrección:** `src/pypex/graphics.py`, `src/pypex/audio.py` (rutas entre
+  comillas sin `repr`) y `src/pypex/_hints.py` (la sugerencia usa
+  `as_posix()`). `CHANGELOG.md` actualizado.
+- **Verificación local:** `pytest` → 286 aprobadas en Linux. Windows: se
+  comprueba en la siguiente ejecución.

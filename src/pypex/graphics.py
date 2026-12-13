@@ -434,8 +434,8 @@ def _require_file(kind: str, path: PathLike) -> Path:
     resolved = _resolve(path)
     if not resolved.is_file():
         raise FileNotFoundError(
-            f"No se encontró {kind} {str(path)!r} en la carpeta del juego "
-            f"{str(_root)!r} (ruta resuelta: {str(resolved)!r})."
+            f"No se encontró {kind} '{path}' en la carpeta del juego "
+            f"'{_root}' (ruta resuelta: '{resolved}')."
             + _hints.did_you_mean(_root, path)
         )
     return resolved
@@ -447,7 +447,7 @@ def new_sprite(path: PathLike) -> Sprite:
     try:
         image = pygame.image.load(str(resolved))
     except pygame.error as error:
-        raise ValueError(f"No se pudo cargar la imagen {str(path)!r}: {error}") from error
+        raise ValueError(f"No se pudo cargar la imagen '{path}': {error}") from error
     return Sprite(image, resolved)
 
 
@@ -464,7 +464,7 @@ def new_font(path: PathLike | None = None, size: int = DEFAULT_FONT_SIZE) -> Fon
     try:
         font = pygame.font.Font(str(resolved), size)
     except (pygame.error, OSError) as error:
-        raise ValueError(f"No se pudo cargar la fuente {str(path)!r}: {error}") from error
+        raise ValueError(f"No se pudo cargar la fuente '{path}': {error}") from error
     return Font(font, size, resolved)
 
 

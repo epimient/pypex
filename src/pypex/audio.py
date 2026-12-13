@@ -150,8 +150,8 @@ def new_source(path: PathLike) -> Source:
     resolved = candidate if candidate.is_absolute() else (_root / candidate).resolve()
     if not resolved.is_file():
         raise FileNotFoundError(
-            f"No se encontró el sonido {str(path)!r} en la carpeta del juego "
-            f"{str(_root)!r} (ruta resuelta: {str(resolved)!r})."
+            f"No se encontró el sonido '{path}' en la carpeta del juego "
+            f"'{_root}' (ruta resuelta: '{resolved}')."
             + _hints.did_you_mean(_root, path)
         )
     sound = None
@@ -159,7 +159,7 @@ def new_source(path: PathLike) -> Source:
         try:
             sound = pygame.mixer.Sound(str(resolved))
         except (pygame.error, OSError) as error:
-            raise ValueError(f"No se pudo cargar el sonido {str(path)!r}: {error}") from error
+            raise ValueError(f"No se pudo cargar el sonido '{path}': {error}") from error
     source = Source(sound, resolved)
     source._apply_volume()
     _sources.add(source)

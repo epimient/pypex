@@ -57,7 +57,7 @@ def did_you_mean(root: Path, requested: str | Path) -> str:
             return ""
         names = [entry.name for entry in folder.iterdir() if entry.is_file()]
         match = difflib.get_close_matches(requested.name, names, n=1, cutoff=0.6)
-        return f" ¿Quisiste decir {str(folder / match[0])!r}?" if match else ""
+        return f" ¿Quisiste decir '{(folder / match[0]).as_posix()}'?" if match else ""
     candidates = [entry.relative_to(root).as_posix() for entry in _files(root)]
     match = difflib.get_close_matches(requested.as_posix(), candidates, n=1, cutoff=0.6)
     return f" ¿Quisiste decir {match[0]!r}?" if match else ""
