@@ -41,6 +41,8 @@ Este registro identifica acuerdos vigentes y decisiones que deben resolverse con
 | ID | Pregunta | Responsable de resolver | Límite |
 | --- | --- | --- | --- |
 | A-002 | ¿Cuál es el texto y alcance del permiso adicional a GPL-3.0-only? (borrador en `LICENSE.exception` y `docs/licencia.md`) | P00-07 | Antes de publicar código o paquete. |
+| A-009 | ¿Es Fortín, un juego de defensa de torres, el tercer juego de referencia de 0.3? Diseño en `docs/diseno-defensa.md`. | Usuario (P03-02) | Antes de empezar P03-03. |
+| A-010 | ¿Entra la física en 0.3? Propuesta: no, porque Fortín no la necesita; alternativa: una torre «Rebotador» como caso de uso (sección 10 del diseño). | Usuario (P03-07) | Antes de empezar P03-08. |
 
 ## Decisiones resueltas
 

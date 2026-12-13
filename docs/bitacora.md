@@ -1059,3 +1059,27 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   menciones al nombre antiguo, a propósito.
 - **Pendientes:** sin cambios: Windows (P01-05), licencia (P00-07), cierre con
   el botón de la ventana y Brinco con teclado real.
+
+## 2026-12-12 · P03-01 y P03-02 · Plan de 0.3 y diseño de Fortín
+
+- **Objetivo:** proponer cómo abordar 0.3 (sistemas avanzados) con el método
+  de 0.1 y 0.2: un tercer juego decide qué API hace falta.
+- **Archivos creados:** `docs/plan-0.3.md` (P03-01 a P03-09),
+  `docs/diseno-defensa.md` (Fortín, defensa de torres: pantallas, controles,
+  mapas, enemigos, torres, oleadas, interfaz, partículas, necesidades del
+  motor, recursos, pruebas y criterios de aceptación).
+- **Archivos modificados:** `docs/decisiones/README.md` (preguntas abiertas
+  A-009, aprobación del juego, y A-010, física en 0.3), `README.md`,
+  `PLAN_MAESTRO_PYPEX.md`.
+- **Contenido clave:** el juego pide ratón (`px.mouse`, `mousepressed`),
+  formas (`circle`, `line`), `TileMap.find_path`, partículas y, como mucho,
+  texto alineado (`printf`); los botones se programan en el juego. No pide
+  física, cámara, rotación ni componentes. Se propone no incluir física en
+  0.3, con un caso de uso alternativo (torre «Rebotador») si el usuario la
+  quiere.
+- **Comprobación:** el mapa de ejemplo del diseño se validó con un script:
+  20×13, filas iguales, camino de `S` a `C` de 27 casillas (864 px; un caracol
+  tarda ≈ 22 s en cruzarlo).
+- **Comandos:** sin cambios de código; no se ejecutaron pruebas nuevas.
+- **Pendientes:** aprobación del usuario (A-009, A-010); se recomienda
+  cerrar Windows (P01-05) antes de P03-03.
