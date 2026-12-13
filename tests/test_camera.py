@@ -89,8 +89,12 @@ def test_tilemap_draws_only_what_the_camera_sees(canvas, monkeypatch, tmp_path):
 def test_brinco_camera_follows_and_stays_inside_the_level(frames):
     from games.platformer import main as brinco
 
-    frames([[], [key("right")], *[[]] * 130], dt=0.1)  # 160 px/s: unos 12 s para cruzar
+    frames([])
     px.run(game=brinco)
-    assert brinco.camera_x() == brinco.level.pixel_width - brinco.WIDTH  # llegó al final
-    brinco.player["x"] = 0
-    assert brinco.camera_x() == 0  # no se sale por la izquierda
+    box = brinco.player["box"]
+    box.x = 900
+    assert brinco.camera_x() == 900 + box.width / 2 - brinco.WIDTH / 2  # centrada
+    box.x = brinco.level.pixel_width - box.width
+    assert brinco.camera_x() == brinco.level.pixel_width - brinco.WIDTH  # no pasa del final
+    box.x = 0
+    assert brinco.camera_x() == 0  # ni del principio

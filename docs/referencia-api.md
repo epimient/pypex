@@ -298,6 +298,7 @@ El mapa que devuelven tiene:
 | `cell_at(x, y)` | En qué casilla está un píxel. |
 | `cell_rect(col, row)` | El `Rect` de una casilla, para choques. |
 | `cells_in(rect)` | Casillas que toca un `Rect`. |
+| `move(rect, dx, dy, solid="#")` | Mueve un `Rect` sin atravesar los caracteres de `solid`; devuelve por qué lados chocó. |
 | `draw(images)` | Dibuja el mapa; `images` dice qué imagen lleva cada carácter. |
 
 ```python
@@ -310,6 +311,30 @@ def load():
 def draw():
     level.draw(tiles)                       # "." no tiene imagen: no se dibuja
 ```
+
+### Moverse sin atravesar el escenario
+
+`move` cambia el `Rect` y devuelve un resultado con `left`, `right`, `top` y
+`bottom` (suelo). Con él se hace la gravedad y el salto:
+
+```python
+def update(dt):
+    global vy, on_ground
+    vy = min(vy + 1500 * dt, 600)                 # gravedad, con caída máxima
+    hit = level.move(box, vx * dt, vy * dt, solid="#B")
+    if hit.bottom or hit.top:
+        vy = 0                                    # suelo o techo: se para
+    on_ground = hit.bottom                        # solo se salta si es True
+
+def keypressed(key):
+    global vy
+    if key == "space" and on_ground:
+        vy = -520
+```
+
+Avanza en pasos de medio mosaico, así que no atraviesa nada aunque el juego
+vaya lento. Fuera del mapa no hay nada sólido: si el jugador cae por un
+hueco, lo detecta el juego con `box.top > level.pixel_height`.
 
 Qué significa cada carácter lo decides tú: el mapa solo guarda letras.
 Si cambias muchas casillas a la vez según sus vecinas, decide primero todas y

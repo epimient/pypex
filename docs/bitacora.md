@@ -924,3 +924,32 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   personaje mira a la izquierda volteado, las monedas giran desfasadas y la
   cámara lo centra.
 - **Pendientes:** Windows; siguiente tarea P02-06 (física y choques).
+
+## 2026-12-12 · P02-06 · Choques con el escenario y física de Brinco (D-028)
+
+- **Objetivo:** que el personaje se apoye en el suelo y choque con paredes y
+  techos sin atravesarlos con cualquier `dt` permitido.
+- **Archivos creados:** `tests/test_tile_collision.py` (17 pruebas).
+- **Archivos modificados:** `src/pypex/tilemap.py` (`TileMap.move`, `Hit`),
+  `games/platformer/main.py` (caja de choque de 16×30, gravedad, caída
+  máxima, salto de altura variable, margen al borde, salto anticipado,
+  reaparición al caer), `games/platformer/README.md`, `tests/test_camera.py`,
+  `docs/decisiones/README.md` (D-028), `docs/contratos-api-0.1.md`,
+  `docs/referencia-api.md`, `docs/plan-0.2.md`, `docs/diseno-plataformas.md`.
+- **API pública nueva:** `TileMap.move(rect, dx, dy, solid="#")` y
+  `px.tilemap.Hit`.
+- **Incidentes:** (1) la prueba de cámara de Brinco hacía andar al personaje
+  hasta el final del nivel; con física cae en el primer hueco. Ahora coloca la
+  caja y comprueba la cámara. (2) Con `dt = 0,1` el salto subía 66 px en lugar
+  de 90 (apenas un escalón de 2 mosaicos), porque se aplicaba toda la gravedad
+  del fotograma antes de mover. Se cambió a la velocidad media del fotograma,
+  exacta con aceleración constante: 86–91 px con 1/60 y con 0,1. Anotado en
+  la sección 4 del diseño.
+- **Comandos y resultados:** `.venv/bin/python -m pytest` → 124 aprobadas.
+  Bot en el área temporal (corre a la derecha y salta ante huecos y
+  escalones) con `dt` 1/60, 0,05 y 0,1: llega a la bandera del nivel 1 sin
+  reaparecer, 10,9 s en los tres casos. Captura en pleno salto sobre el hueco
+  de 3 mosaicos revisada a ojo.
+- **Pendientes:** Windows; prueba manual con teclado real; siguiente tarea
+  P02-07 (reglas, enemigos, monedas, vidas, niveles 2 y 3, pantallas y
+  sonido).

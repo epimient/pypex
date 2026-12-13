@@ -63,7 +63,7 @@ Dos ayudas para que el control sea justo, habituales en el género:
 | Valor | Cantidad | Consecuencia |
 | --- | --- | --- |
 | Velocidad horizontal | 160 px/s, sin inercia | Control directo y fácil de probar. |
-| Gravedad | 1500 px/s² | — |
+| Gravedad | 1500 px/s² | Cada fotograma avanza con la velocidad media (antes y después de la gravedad), para que el salto sea igual a 60 y a 10 FPS. |
 | Velocidad de salto | 520 px/s hacia arriba | Altura máxima ≈ 90 px (2,8 mosaicos). |
 | Caída máxima | 600 px/s | Con `dt = 0,1` cae 60 px en un fotograma: **más que un mosaico**, así que el motor debe resolver choques en pasos (P02-06). |
 | Rebote al pisar un enemigo | 300 px/s hacia arriba | Permite encadenar. |

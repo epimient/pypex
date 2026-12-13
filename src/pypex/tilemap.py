@@ -22,10 +22,30 @@ from pathlib import Path
 from . import graphics
 from .rect import Rect
 
-__all__ = ["TileMap", "from_text", "load"]
+__all__ = ["Hit", "TileMap", "from_text", "load"]
 
 PathLike = str | os.PathLike[str]
 DEFAULT_TILE_SIZE = 32
+
+
+class Hit:
+    """Por qué lados chocó un ``TileMap.move``.
+
+    ``bottom`` es el suelo (apoyado), ``top`` el techo, ``left`` y ``right``
+    las paredes. Vale ``True`` en un ``if`` si chocó por algún lado.
+    """
+
+    __slots__ = ("left", "right", "top", "bottom")
+
+    def __init__(self) -> None:
+        self.left = self.right = self.top = self.bottom = False
+
+    def __bool__(self) -> bool:
+        return self.left or self.right or self.top or self.bottom
+
+    def __repr__(self) -> str:
+        sides = [name for name in self.__slots__ if getattr(self, name)]
+        return f"Hit({', '.join(sides)})"
 
 
 class TileMap:
@@ -110,6 +130,55 @@ class TileMap:
             for row in range(first_row, last_row + 1)
             for col in range(first_col, last_col + 1)
         ]
+
+    def move(self, rect: Rect, dx: float, dy: float, solid: str = "#") -> Hit:
+        """Mueve ``rect`` sin meterlo en casillas sólidas y dice dónde chocó.
+
+        ``solid`` son los caracteres que no se pueden atravesar. Primero se
+        mueve en horizontal y después en vertical; al chocar, ``rect`` queda
+        pegado a la casilla. Avanza en pasos de medio mosaico como mucho, así
+        que no atraviesa nada aunque ``dx`` o ``dy`` sean grandes. Cambia
+        ``rect`` y devuelve un ``Hit``. Fuera del mapa no hay nada sólido.
+        """
+        if not isinstance(rect, Rect):
+            raise TypeError(f"move espera un px.Rect, no {type(rect).__name__}.")
+        for name, value in (("dx", dx), ("dy", dy)):
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                raise TypeError(f"{name} debe ser un número, no {type(value).__name__}.")
+        if not isinstance(solid, str):
+            raise TypeError(f"solid debe ser un texto con caracteres, como \"#B\"; se recibió {solid!r}.")
+        hit = Hit()
+        self._slide(rect, dx, "x", solid, hit)
+        self._slide(rect, dy, "y", solid, hit)
+        return hit
+
+    def _slide(self, rect: Rect, distance: float, axis: str, solid: str, hit: Hit) -> None:
+        """Mueve en un solo eje, en pasos, y se detiene en la primera casilla sólida."""
+        if distance == 0:
+            return
+        size = self.tile_size
+        steps = math.ceil(abs(distance) / (size / 2))
+        step = distance / steps
+        for _ in range(steps):
+            setattr(rect, axis, getattr(rect, axis) + step)
+            blocked = [cell for cell in self.cells_in(rect) if self.get(*cell) in solid]
+            if not blocked:
+                continue
+            if axis == "x":
+                if step > 0:
+                    rect.x = min(col for col, _ in blocked) * size - rect.width
+                    hit.right = True
+                else:
+                    rect.x = (max(col for col, _ in blocked) + 1) * size
+                    hit.left = True
+            else:
+                if step > 0:
+                    rect.y = min(row for _, row in blocked) * size - rect.height
+                    hit.bottom = True
+                else:
+                    rect.y = (max(row for _, row in blocked) + 1) * size
+                    hit.top = True
+            return
 
     def draw(self, images: Mapping[str, graphics.Sprite], x: float = 0, y: float = 0) -> None:
         """Dibuja las casillas visibles con la imagen de su carácter.

@@ -1,6 +1,6 @@
 # Plan de trabajo para PyPex 0.2 — Mecánicas de juego
 
-**Estado:** iniciado el 12 de diciembre de 2026. P02-01, P02-03, P02-04 y P02-05 cerradas en Linux;
+**Estado:** iniciado el 12 de diciembre de 2026. P02-01 y P02-03 a P02-06 cerradas en Linux;
 P02-02 aprobada; el resto pendiente. La 0.1 sigue abierta solo por Windows (P01-05) y la licencia
 (P00-07), que no bloquean el diseño de 0.2 pero sí cualquier publicación.
 
@@ -50,4 +50,5 @@ lo que el motor debe ofrecer en P02-03 a P02-06.
 | P02-03 | Cerrada en Linux; Windows pendiente | `src/pypex/tilemap.py`, D-025, `tests/test_tilemap.py` (13 pruebas, con validación de los niveles de Brinco según el diseño); nivel 1 en `games/platformer/levels/1.txt`; cuatro mosaicos originales; `games/platformer/main.py` dibuja la primera pantalla. |
 | P02-04 | Cerrada en Linux; Windows pendiente | `translate`, `push`, `pop` y `origin` en `px.graphics` (D-026); `tests/test_camera.py` (9 pruebas); Brinco recorre el nivel 1 con la cámara y el marcador fijo. La cámara sigue un punto provisional movido con las flechas hasta que exista el personaje (P02-06). |
 | P02-05 | Cerrada en Linux; Windows pendiente | `new_quad` y `draw(..., quad=, flip_x=)` (D-027); `tests/test_animation.py` (15 pruebas); hojas originales del personaje (6 fotogramas), enemigo (2), moneda (4) y banderín (2); en Brinco giran las monedas, ondea la meta, camina el enemigo y el personaje corre, se gira y se queda quieto. |
-| P02-06 a P02-08 | Pendientes | Siguiente: P02-06, física y choques con el escenario. |
+| P02-06 | Cerrada en Linux; Windows pendiente | `TileMap.move` y `Hit` (D-028); `tests/test_tile_collision.py` (17 pruebas, varias con `dt` de 1/60 y 0,1). Brinco corre, salta con altura variable, margen al borde y salto anticipado; el salto sube 90 px con cualquier `dt`. Un bot cruzó el nivel 1 hasta la bandera sin caer, en 10,9 s, con `dt` de 1/60, 0,05 y 0,1. |
+| P02-07 a P02-08 | Pendientes | Siguiente: P02-07, reglas, niveles 2 y 3, pantallas y sonido. |
