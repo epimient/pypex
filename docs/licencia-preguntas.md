@@ -1,7 +1,9 @@
 # Licencia de PyPex: preguntas para la revisión legal
 
 **Para quién:** la persona que revise la licencia antes de publicar PyPex
-(tarea P00-07). **Estado:** preparado el 13 de diciembre de 2026. Este
+(tarea P00-07). **Estado:** preparado el 13 de diciembre de 2026;
+respondido en [`licencia-revision.md`](licencia-revision.md) y resuelto en
+D-040 (MPL-2.0). Las preguntas sobre la excepción ya no aplican. Este
 documento ordena las dudas; no es asesoramiento jurídico ni da respuestas.
 
 ## 1. Qué se pide revisar

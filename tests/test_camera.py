@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Eduardo Pimienta León
+# SPDX-License-Identifier: MPL-2.0
 """Cámara: translate, push, pop y origin en px.graphics."""
 
 import pygame

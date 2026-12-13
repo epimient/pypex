@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Eduardo Pimienta León
+# SPDX-License-Identifier: MPL-2.0
 """px.audio: carga, reproducción, bucle, volumen y modo silencioso."""
 
 import struct

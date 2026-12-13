@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Eduardo Pimienta León
+# SPDX-License-Identifier: MPL-2.0
 """Adaptador de Pygame.
 
 Es la única capa que inicializa el subsistema multimedia, lee la cola de

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Eduardo Pimienta León
+# SPDX-License-Identifier: MPL-2.0
 """px.graphics: formas, colores, sprites, fuentes y texto."""
 
 from pathlib import Path

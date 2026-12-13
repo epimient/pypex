@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Eduardo Pimienta León
+# SPDX-License-Identifier: MPL-2.0
 """Partículas al estilo de ``love.graphics.newParticleSystem``, más sencillas.
 
 Un sistema guarda la configuración de un efecto (colores, velocidad, vida,

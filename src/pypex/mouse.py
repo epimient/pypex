@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Eduardo Pimienta León
+# SPDX-License-Identifier: MPL-2.0
 """Ratón al estilo de ``love.mouse``.
 
 ``px.mouse.get_position()`` dice dónde está el puntero, en píxeles de la

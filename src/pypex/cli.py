@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Eduardo Pimienta León
+# SPDX-License-Identifier: MPL-2.0
 """Comando ``pypex`` (desde 0.4, D-036): crear, ejecutar y revisar juegos.
 
 ::

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Eduardo Pimienta León
+# SPDX-License-Identifier: MPL-2.0
 """Reglas de Brinco (sección 12 del diseño): puntos, vidas, niveles y pantallas."""
 
 import pytest

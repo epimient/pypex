@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Eduardo Pimienta León
+# SPDX-License-Identifier: MPL-2.0
 """``pypex doctor`` (desde 0.4, D-036): revisa el entorno y un proyecto.
 
 Cada problema dice qué pasa, dónde y cómo arreglarlo. Devuelve 0 si no hay

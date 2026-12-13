@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Eduardo Pimienta León
+# SPDX-License-Identifier: MPL-2.0
 """Guía de escenas (P05-05): el ejemplo funciona y el texto coincide con el código."""
 
 import re

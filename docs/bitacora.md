@@ -1642,3 +1642,37 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   sobre una posible cesión al empleador (art. 28, Ley 1450 de 2011).
 - **Archivo modificado:** `docs/licencia-revision.md` (decisión 3 cerrada).
 - **Pendiente:** la elección de la licencia del motor.
+
+## 2026-12-13 · P00-07 · Licencias adoptadas: MPL-2.0 y reparto por carpeta (D-040)
+
+- **Objetivo:** aplicar la elección del autor (MPL-2.0 para el motor y el
+  reparto propuesto para el resto), tras confirmar la titularidad.
+- **Archivos creados:** `LICENSES/` (`MPL-2.0.txt` y `CC0-1.0.txt` de
+  `/usr/share/common-licenses`; `CC-BY-4.0.txt` y `0BSD.txt` de
+  `spdx/license-list-data`), `REUSE.toml`, `THIRD_PARTY_NOTICES.md`,
+  `LICENSE` en `src/pypex/plantilla/` (0BSD), `examples/`, `games/` y `docs/`.
+- **Archivos modificados:** `LICENSE` (ahora MPL-2.0), `pyproject.toml`
+  (`license = "MPL-2.0 AND 0BSD"`, `license-files`, `authors`, hatchling
+  ≥1.27 por PEP 639, sdist limitado a motor y avisos), cabecera SPDX en los 43
+  `.py` de `src/pypex` y `tests`, `docs/licencia.md` (reescrito),
+  `docs/decisiones/README.md` (D-040; D-008 sustituida; A-002 resuelta;
+  abiertas A-015 nombre, A-016 fuente, A-017 DCO), `AGENTS.md`,
+  `CONTRIBUTING.md`, `README.md`, `PLAN_MAESTRO_PYPEX.md`,
+  `docs/plan-0.0-0.1.md` (P00-07 cerrada), `docs/compatibilidad.md`,
+  `docs/licencia-revision.md`, `docs/licencia-preguntas.md`,
+  `examples/minimal/assets/README.md`.
+- **Archivo eliminado:** `LICENSE.exception`.
+- **Comandos y resultados:**
+  - `reuse lint` (reuse en un entorno aparte) → conforme con REUSE 3.3,
+    227/227 archivos con licencia y copyright.
+  - `python -m build` (entorno aparte) → wheel con `License-Expression:
+    MPL-2.0 AND 0BSD`, `LICENSE`, `LICENSES/MPL-2.0.txt`, `LICENSES/0BSD.txt`
+    y `THIRD_PARTY_NOTICES.md` en `dist-info/licenses/`; sdist solo con
+    `src/pypex`, licencias, avisos, `README.md` y `pyproject.toml` (la
+    primera versión arrastraba los `README.md` y `LICENSE` de subcarpetas;
+    corregido con rutas ancladas `/…`).
+  - `pytest` → todas aprobadas.
+- **`pypex new`:** solo copia `main.py` y `README.md`; el `LICENSE` de la
+  plantilla no llega a los juegos nuevos.
+- **Pendientes:** A-015 (nombre, bloquea publicar en PyPI), A-016 (fuente
+  OFL), A-017 (DCO); Windows (P01-05).

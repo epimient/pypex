@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Eduardo Pimienta León
+# SPDX-License-Identifier: MPL-2.0
 """Recorrido de referencia de 0.4 (P04-10): la primera media hora con PyPex.
 
 Los siete pasos de la sección 3 de docs/diseno-herramientas.md, en una carpeta

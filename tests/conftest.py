@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Eduardo Pimienta León
+# SPDX-License-Identifier: MPL-2.0
 """Configuración común de las pruebas.
 
 Pygame se ejecuta sin pantalla real ni audio para poder verificar el motor en

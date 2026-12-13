@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Eduardo Pimienta León
+# SPDX-License-Identifier: MPL-2.0
 """El ejemplo mínimo debe ejecutarse de principio a fin con su recurso."""
 
 import importlib.util

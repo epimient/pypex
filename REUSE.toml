@@ -1,0 +1,38 @@
+# Licencias por carpeta de PyPex (D-040). Formato REUSE 3.x:
+# https://reuse.software/spec-3.3/
+version = 1
+
+# Motor, comando, pruebas y archivos del paquete.
+[[annotations]]
+path = ["src/**", "tests/**", "pyproject.toml", "README.md", "LICENSE", "REUSE.toml", "THIRD_PARTY_NOTICES.md", ".gitignore"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Eduardo Pimienta León"
+SPDX-License-Identifier = "MPL-2.0"
+
+# Plantilla de `pypex new`: se copia en cada juego nuevo.
+[[annotations]]
+path = "src/pypex/plantilla/**"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Eduardo Pimienta León"
+SPDX-License-Identifier = "0BSD"
+
+# Código de los juegos de ejemplo y de los tutoriales, mapas y generadores.
+[[annotations]]
+path = ["examples/**", "games/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Eduardo Pimienta León"
+SPDX-License-Identifier = "0BSD"
+
+# Imágenes y sonidos de ejemplo (generados por scripts del repositorio).
+[[annotations]]
+path = ["examples/**/*.png", "examples/**/*.wav", "examples/**/*.ogg", "games/**/*.png", "games/**/*.wav", "games/**/*.ogg"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Eduardo Pimienta León"
+SPDX-License-Identifier = "CC0-1.0"
+
+# Documentación. Los fragmentos de código que contiene son 0BSD (docs/licencia.md).
+[[annotations]]
+path = ["docs/**", "AGENTS.md", "CONTRIBUTING.md", "PLAN_MAESTRO_PYPEX.md", "pypex.md"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Eduardo Pimienta León"
+SPDX-License-Identifier = "CC-BY-4.0"

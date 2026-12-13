@@ -1,94 +1,77 @@
 # Licencia de PyPex
 
-**Estado:** borrador para revisión. Los textos están redactados, pero **no se
-declaran vigentes** hasta que una persona responsable los revise y los adopte
-formalmente. Este documento no es asesoramiento jurídico.
+**Estado:** vigente desde el 13 de diciembre de 2026 (decisión D-040).
+Titular: Eduardo Pimienta León (Colombia). Este documento explica las
+licencias; no es asesoramiento jurídico. Lo que vale es el texto de cada
+licencia en [`LICENSES/`](../LICENSES).
 
-## Textos
+## En una frase
 
-| Archivo | Contenido |
-| --- | --- |
-| `LICENSE` | Texto oficial de la GNU General Public License, versión 3, sin cambios. |
-| `LICENSE.exception` | Permiso adicional de PyPex para juegos, complementos y herramientas, redactado como permiso de la sección 7 de GPLv3. |
+**Tu juego es tuyo:** puedes ponerle la licencia que quieras, también
+privativa, venderlo y no publicar su código. Lo único que pide PyPex es que,
+si distribuyes archivos del motor (modificados o no), ofrezcas su código.
 
-La licencia del motor es **GPL-3.0-only**: se aplica la versión 3 exacta, no
-“o cualquier versión posterior”. El permiso adicional no sustituye a GPLv3 ni
-relicencia el motor; añade una excepción para el software que se combina con
-él.
+## Qué licencia tiene cada parte
 
-## Alcance
-
-| Componente | Licencia | Notas |
+| Parte | Licencia | Qué significa para ti |
 | --- | --- | --- |
-| `src/pypex` y empaquetado | GPL-3.0-only + `LICENSE.exception` | Código del motor. Las modificaciones al motor se distribuyen con la misma licencia. |
-| `tests/` | GPL-3.0-only + `LICENSE.exception` | Pruebas del motor. |
-| `examples/` y sus recursos | GPL-3.0-only + `LICENSE.exception` | Los ejemplos se distribuyen con el motor. El permiso adicional permite incorporar su código y recursos a un juego propio. |
-| Juegos, complementos y herramientas de terceros | La licencia que elija su autor | Deben cumplir GPLv3 para PyPex y las licencias de terceros. |
-| `pygame-ce` y SDL | LGPL-2.1 y licencias de SDL | No se relicencian; se distribuyen con sus propios textos. |
-| Python | PSF License | Requisito del entorno de ejecución, no del repositorio. |
+| Motor (`src/pypex`), comando `pypex` y pruebas | [MPL-2.0](../LICENSES/MPL-2.0.txt) | Si distribuyes archivos de PyPex, modificados o no, ofrece su código con la misma licencia. Tus archivos no se ven afectados. |
+| Plantilla de `pypex new` | [0BSD](../LICENSES/0BSD.txt) | El `main.py` que te crea es tuyo: sin obligaciones, ni siquiera citar. |
+| Ejemplos (`examples/`), juegos de referencia (`games/`) y código de los tutoriales | 0BSD | Copia y adapta lo que quieras en tu juego. |
+| Imágenes y sonidos de los ejemplos y juegos | [CC0 1.0](../LICENSES/CC0-1.0.txt) | Úsalos libremente. |
+| Documentación (`docs/`, guías, este archivo) | [CC BY 4.0](../LICENSES/CC-BY-4.0.txt) | Puedes copiarla, traducirla o usarla en cursos, también de pago, citando a PyPex. Los fragmentos de código que contiene son 0BSD. |
+| pygame-ce, SDL y demás dependencias | Las suyas | Ver [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md). |
 
-## Qué permite el permiso adicional
+El reparto exacto por carpeta está en [`REUSE.toml`](../REUSE.toml) y se
+comprueba con `reuse lint` (especificación REUSE 3.3).
 
-- Combinar PyPex con un juego, complemento o herramienta y distribuir el conjunto
-  bajo los términos que elija el autor, incluidos términos propietarios.
-- Copiar o adaptar el código y los recursos de los ejemplos dentro de ese
-  trabajo.
-- Mantener el código propio del juego sin publicarlo.
+## Qué puedes hacer con tu juego
 
-## Qué exige
+- Elegir su licencia: privativa, libre o la que quieras.
+- Venderlo, en cualquier tienda, sin pagar nada al proyecto.
+- No publicar su código.
+- Modificar PyPex para ti sin compartir nada mientras no lo distribuyas.
 
-- Cumplir GPLv3 para PyPex y para cualquier modificación del motor.
-- Poner a disposición el código fuente de PyPex —incluidas las modificaciones
-  al motor— bajo GPLv3 con el permiso adicional cuando se distribuya el
-  conjunto.
-- Conservar avisos de copyright, licencia y el propio permiso.
-- No relicenciar PyPex ni presentar una versión modificada como si fuera el
-  PyPex oficial.
-- No sugerir respaldo de los autores con sus nombres, marcas o logotipos.
-- Respetar las licencias de terceros.
+## Qué te pide la MPL-2.0 si distribuyes PyPex
 
-## Qué no permite
+Solo aplica a los **archivos del motor**, no a los tuyos:
 
-- Distribuir PyPex, solo o como parte de otro paquete, sin GPLv3 y sin el
-  permiso adicional.
-- Cambiar la licencia de PyPex o de sus ejemplos como se distribuyen en este
-  repositorio.
-- Usar el nombre o los logotipos de PyPex para promocionar un trabajo derivado
-  como si fuera oficial.
-- Omitir el código fuente de PyPex cuando se distribuye un juego que lo
-  incorpora.
+- Si tu juego se reparte como carpeta con código y quien juega instala PyPex
+  con `pip`, no repartes PyPex: no hay nada que hacer.
+- Si incluyes PyPex dentro de tu juego (por ejemplo, un ejecutable o una
+  carpeta autocontenida): conserva los avisos de licencia, di dónde obtener
+  el código de esos archivos (por ejemplo, el enlace a la versión exacta) y,
+  si modificaste alguno, ofrece también tus cambios en esos archivos.
+- Lo que escribas en archivos nuevos, aunque amplíe el motor, puede tener
+  tu licencia.
 
-## Publicación: lista de comprobación
+Al empaquetar también debes cumplir las licencias de pygame-ce y sus
+bibliotecas (LGPL y otras): ver [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md).
 
-Antes de publicar el paquete o declarar que los juegos pueden usar cualquier
-licencia:
+## Qué no se permite
 
-1. Revisión humana del texto de `LICENSE.exception`, incluida su validez como
-   permiso de la sección 7 de GPLv3.
-2. Confirmar que los ejemplos y recursos tienen derechos suficientes para
-   distribuirse con el repositorio.
-3. Incluir `LICENSE` y `LICENSE.exception` en el sdist y en el wheel, o
-   enlazarlos desde los metadatos del paquete. El wheel ya los incluye
-   automáticamente en `pypex-0.0.0.dist-info/licenses/`; falta comprobar el
-   sdist.
-4. Declarar la licencia en `pyproject.toml` y en la ficha del paquete.
-5. Añadir el aviso de la sección 6 de `LICENSE.exception` a los archivos de
-   código del motor.
-6. Registrar la decisión final en `docs/decisiones/README.md` y cerrar P00-07.
+- Distribuir archivos de PyPex, o versiones modificadas de ellos, cerrando su
+  código.
+- Usar el nombre de PyPex para sugerir que un proyecto ajeno es oficial o está
+  respaldado por el proyecto.
 
-## Situación actual
+## Contribuir
 
-Las dudas para la revisión legal están ordenadas en
-[`licencia-preguntas.md`](licencia-preguntas.md) (13 de diciembre de 2026).
-La primera revisión recomienda cambiar a MPL-2.0 y está resumida en
-[`licencia-revision.md`](licencia-revision.md); pendiente de decisión.
+Cada contribución se entrega con la licencia de la carpeta que modifica, y
+quien contribuye afirma que tiene derecho a hacerlo (`CONTRIBUTING.md`). Si se
+exigirá un DCO queda abierto (A-017).
 
+## Pendiente antes de publicar en PyPI
 
-D-008 fija la intención: GPL-3.0-only para el motor y libertad de licencia
-para los juegos. A-002 sigue abierta hasta que la revisión anterior termine.
-Mientras tanto, el repositorio no se publica y `pyproject.toml` no declara
-metadatos de licencia.
+- **A-015:** comprobar que el nombre «PyPex» está libre como paquete y marca.
+- **A-016:** la fuente por defecto viene de pygame-ce (GNU FreeFont, GPL con
+  excepción para documentos). Se prevé incluir una fuente OFL 1.1 propia
+  antes del empaquetado de juegos.
 
-El wheel `pypex-0.0.0-py3-none-any.whl` incluye `LICENSE` y
-`LICENSE.exception` en `pypex-0.0.0.dist-info/licenses/`. Esa inclusión no
-implica que el permiso esté adoptado.
+## Historia
+
+Hasta el 13 de diciembre de 2026 la intención era GPL-3.0-only con un permiso
+adicional propio para los juegos (D-008, borrador nunca adoptado). Las dudas
+se ordenaron en [`licencia-preguntas.md`](licencia-preguntas.md); la revisión
+recibida ([`licencia-revision.md`](licencia-revision.md)) propuso MPL-2.0, que
+consigue lo mismo con una licencia estándar, y el autor la adoptó (D-040).

@@ -67,7 +67,7 @@ está usando el Python del sistema y no el del entorno.
 22. [Decisiones de arquitectura](docs/decisiones/README.md): acuerdos y asuntos pendientes.
 23. [Compatibilidad verificada](docs/compatibilidad.md): sistemas, versiones y pruebas reales.
 24. [Bitácora de trabajo](docs/bitacora.md): qué hizo cada agente, con evidencia y pendientes.
-25. [Licencia](docs/licencia.md): alcance de GPL-3.0-only y del permiso para juegos, en revisión.
+25. [Licencia](docs/licencia.md): qué licencia tiene cada parte y qué puedes hacer con tu juego.
 26. [Guía de contribución](CONTRIBUTING.md) y [guía para agentes](AGENTS.md).
 
 El [borrador inicial](pypex.md) conserva la idea original. Ante una diferencia, rige la decisión aceptada más reciente en `docs/decisiones/` y luego el documento maestro. El contrato de 0.1 está validado por el prototipo 0.0 en Linux; Windows sigue pendiente.
@@ -76,4 +76,4 @@ El [borrador inicial](pypex.md) conserva la idea original. Ante una diferencia, 
 
 Python como base · Desarrollo desde código · Preparado para agentes de IA · Adecuado para enseñar · Código abierto.
 
-La licencia objetivo del motor es **GPL-3.0-only** con un permiso adicional para que los autores elijan la licencia de sus juegos. Los textos están en [`LICENSE`](LICENSE) y [`LICENSE.exception`](LICENSE.exception), con el alcance detallado en [`docs/licencia.md`](docs/licencia.md). **Todavía no están revisados ni declarados vigentes**: no se publica el paquete ni se afirma que los juegos pueden usar cualquier licencia hasta cerrar P00-07.
+El motor es **MPL-2.0** ([`LICENSE`](LICENSE)): quien distribuya archivos de PyPex, modificados o no, debe ofrecer su código. **Tu juego puede tener la licencia que quieras**, también privativa, y venderse. La plantilla de `pypex new`, los ejemplos y los tutoriales son **0BSD**: cópialos sin obligaciones. La documentación es CC BY 4.0. Detalles en [`docs/licencia.md`](docs/licencia.md) y avisos de terceros en [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). El paquete aún no se publica en PyPI (falta comprobar el nombre, A-015).

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Eduardo Pimienta León
+# SPDX-License-Identifier: MPL-2.0
 """px.tilemap: leer, consultar, modificar y dibujar mapas de mosaicos."""
 
 from pathlib import Path

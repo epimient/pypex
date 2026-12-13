@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Eduardo Pimienta León
+# SPDX-License-Identifier: MPL-2.0
 """Comando pypex: new, run, doctor y version (P04-03 a P04-09, D-036)."""
 
 import os

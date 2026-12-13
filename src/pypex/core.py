@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Eduardo Pimienta León
+# SPDX-License-Identifier: MPL-2.0
 """Bucle principal de PyPex, al estilo de LÖVE.
 
 El juego define funciones sueltas y llama a ``px.run()``::

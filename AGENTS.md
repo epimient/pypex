@@ -18,7 +18,7 @@ Si un documento antiguo contradice uno vigente, no mezcles ambas reglas. Registr
 - Las firmas de `docs/contrato-api.md` están validadas por pruebas en Linux; Windows sigue pendiente. Las funciones nuevas se marcan con la versión en que aparecen («desde 0.2»). No cambies una firma pública en silencio: registra motivo, ejemplo afectado y prueba.
 - Sigue la filosofía de LÖVE (D-022): los juegos son funciones `load`, `update(dt)` y `draw` ejecutadas por `px.run()`. No añadas clases, escenas ni registros obligatorios al camino principal. La entrada normal usa `px.keyboard.is_down(...)` y `keypressed(key)`. El acceso directo a Pygame (`px.graphics.get_surface()`) es excepcional, explícito y documentado.
 - No atribuyas a 0.1 capacidades previstas para 0.2 o posteriores.
-- No publiques el paquete ni declares que los juegos pueden usar cualquier licencia hasta que exista el permiso adicional revisado indicado en `docs/decisiones/README.md`.
+- Licencias (D-040): el motor es MPL-2.0; la plantilla, los ejemplos, los juegos y los tutoriales, 0BSD; la documentación, CC BY 4.0; las imágenes y sonidos de ejemplo, CC0. Un archivo nuevo hereda la licencia de su carpeta según `REUSE.toml`; los `.py` nuevos de `src/pypex` y `tests` llevan la cabecera SPDX de los demás. No añadas código ni recursos de terceros sin registrar su licencia. No publiques el paquete en PyPI hasta resolver A-015 (nombre).
 
 ## Idioma de la documentación
 

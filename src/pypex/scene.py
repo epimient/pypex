@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Eduardo Pimienta León
+# SPDX-License-Identifier: MPL-2.0
 """Escenas: dividir un juego en pantallas sin cambiar cómo se escribe (desde 0.5, D-039).
 
 Una escena es lo mismo que un juego: un módulo (o un diccionario, o un objeto)

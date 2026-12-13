@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Eduardo Pimienta León
+# SPDX-License-Identifier: MPL-2.0
 """Dibujo y carga de recursos, al estilo de ``love.graphics``.
 
 Se usa como módulo: ``px.graphics.rectangle("fill", 10, 10, 50, 20)``.

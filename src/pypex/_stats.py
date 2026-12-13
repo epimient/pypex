@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Eduardo Pimienta León
+# SPDX-License-Identifier: MPL-2.0
 """Caja de rendimiento de ``pypex run --stats`` (desde 0.4, D-037).
 
 Se dibuja encima del juego, sin cámara y sin tocar el color, la fuente ni las

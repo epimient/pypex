@@ -15,8 +15,8 @@ queda como pendiente explícito.
 | Fecha de la evidencia | 12 de diciembre de 2026 |
 
 Dependencia declarada: `pygame-ce>=2.5.8,<2.6` y `requires-python>=3.10`
-(decisión D-010). `pygame-ce` es LGPL-2.1, compatible con la licencia objetivo
-GPL-3.0-only del motor.
+(decisión D-010). `pygame-ce` es LGPL-2.1-or-later y se usa como dependencia,
+sin incluirla en el paquete del motor (MPL-2.0, D-040).
 
 ## Comprobaciones automáticas
 

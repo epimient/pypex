@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Eduardo Pimienta León
+# SPDX-License-Identifier: MPL-2.0
 """px.mouse, mousepressed/mousereleased y las formas circle y line."""
 
 import pygame

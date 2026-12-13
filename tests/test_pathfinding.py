@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Eduardo Pimienta León
+# SPDX-License-Identifier: MPL-2.0
 """TileMap.find_path: camino más corto entre casillas, en 4 direcciones."""
 
 import time

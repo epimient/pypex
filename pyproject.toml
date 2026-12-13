@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling>=1.24"]
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
@@ -11,8 +11,10 @@ requires-python = ">=3.10"
 dependencies = [
     "pygame-ce>=2.5.8,<2.6",
 ]
-# Licencia en revisión (P00-07): textos redactados en LICENSE y
-# LICENSE.exception; no declarar metadatos hasta la revisión legal.
+# D-040: el motor es MPL-2.0 y la plantilla de `pypex new`, 0BSD.
+license = "MPL-2.0 AND 0BSD"
+license-files = ["LICENSE", "LICENSES/MPL-2.0.txt", "LICENSES/0BSD.txt", "THIRD_PARTY_NOTICES.md"]
+authors = [{ name = "Eduardo Pimienta León" }]
 
 [project.scripts]
 pypex = "pypex.cli:main"
@@ -24,6 +26,12 @@ dev = [
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/pypex"]
+
+# El paquete de código fuente lleva solo el motor y sus avisos (MPL-2.0 y la
+# plantilla 0BSD). Las pruebas necesitan los juegos y la documentación, que
+# están en el repositorio con sus propias licencias (REUSE.toml).
+[tool.hatch.build.targets.sdist]
+include = ["/src/pypex", "/LICENSE", "/LICENSES/MPL-2.0.txt", "/LICENSES/0BSD.txt", "/THIRD_PARTY_NOTICES.md", "/README.md", "/pyproject.toml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

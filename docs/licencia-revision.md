@@ -1,10 +1,10 @@
 # Licencia de PyPex: primera revisión recibida
 
 **Estado:** recibida el 13 de diciembre de 2026 en respuesta a
-[`licencia-preguntas.md`](licencia-preguntas.md). Es una **propuesta
-pendiente de aprobación del autor**: ninguna licencia está adoptada, y
-`LICENSE`, `LICENSE.exception` y `pyproject.toml` no cambian hasta que el
-autor decida (A-002, P00-07). La propia revisión advierte que parte de la
+[`licencia-preguntas.md`](licencia-preguntas.md). **El autor la adoptó el
+mismo día** (MPL-2.0 y el reparto propuesto): D-040, aplicada según
+[`licencia.md`](licencia.md). Lo que sigue es el resumen de la revisión tal
+como llegó. La propia revisión advierte que parte de la
 legislación colombiana, que no sustituye un concepto jurídico profesional y
 que no vio el texto íntegro de `LICENSE.exception`.
 

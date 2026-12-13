@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Eduardo Pimienta León
+# SPDX-License-Identifier: MPL-2.0
 """Mensajes de error accionables de px.run() y de los recursos (P04-04, D-037)."""
 
 import sys

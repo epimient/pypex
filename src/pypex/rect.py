@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Eduardo Pimienta León
+# SPDX-License-Identifier: MPL-2.0
 """Rectángulo alineado a los ejes para posiciones y colisiones.
 
 Las coordenadas y los tamaños se expresan en píxeles lógicos y se guardan como

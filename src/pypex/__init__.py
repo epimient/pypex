@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Eduardo Pimienta León
+# SPDX-License-Identifier: MPL-2.0
 """PyPex — Build worlds with Python.
 
 Motor 2D al estilo de LÖVE: escribe ``load()``, ``update(dt)`` y ``draw()``

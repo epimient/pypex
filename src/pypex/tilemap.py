@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Eduardo Pimienta León
+# SPDX-License-Identifier: MPL-2.0
 """Mapas de mosaicos escritos como texto.
 
 Un nivel es un texto con un carácter por casilla::

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Eduardo Pimienta León
+# SPDX-License-Identifier: MPL-2.0
 """Animaciones: recortes (new_quad) y dibujo volteado (flip_x)."""
 
 from pathlib import Path

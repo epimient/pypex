@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Eduardo Pimienta León
+# SPDX-License-Identifier: MPL-2.0
 """Pistas para los mensajes de error: nombres parecidos y dónde está el fallo.
 
 Módulo interno (desde 0.4, D-037). No forma parte de la API del juego.

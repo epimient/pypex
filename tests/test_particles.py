@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Eduardo Pimienta León
+# SPDX-License-Identifier: MPL-2.0
 """Partículas: emitir, mover, desvanecer, dibujar y límites."""
 
 import math

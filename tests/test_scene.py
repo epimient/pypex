@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Eduardo Pimienta León
+# SPDX-License-Identifier: MPL-2.0
 """Escenas: px.scene.switch, push, pop y current (P05-03, D-039)."""
 
 import types

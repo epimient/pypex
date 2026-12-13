@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Eduardo Pimienta León
+# SPDX-License-Identifier: MPL-2.0
 """Fortín: reglas, caminos, torres, interfaz, mapas, escenas e integración.
 
 Desde 0.5 el juego está organizado en escenas (P05-04): ``titulo``,
