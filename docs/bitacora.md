@@ -1292,3 +1292,30 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Archivos modificados:** `docs/compatibilidad.md` (fila de Fortín).
 - **Pendientes:** Windows (P01-05); que una persona siga el tutorial de
   Fortín; licencia (P00-07).
+
+## 2026-12-12 · P03-09 · Seguir el tutorial de Fortín solo con el texto
+
+- **Objetivo:** el usuario pidió hacer el tutorial. Se siguió como lo haría
+  un lector, escribiendo cada paso solo con lo que muestra el texto. Lo hizo
+  el agente; sigue pendiente que lo haga una persona.
+- **Hallazgo:** el texto solo mostraba entero el paso 1. Del 2 en adelante
+  faltaban piezas que cambian entre pasos: paso 2, 6 (`PANEL_Y`,
+  `START_GOLD`, `TOWERS`, `load`, `say`, `draw`); paso 3, 9 (entre ellas
+  `import math`, sin la que el programa falla); paso 4, 2; paso 5, 6;
+  paso 6, 8; paso 7, 19. Un lector solo con el texto obtenía `NameError`.
+- **Corrección:** cada paso termina con «Para completar el paso»: una frase
+  que explica qué más cambia y el código de cada pieza que faltaba. El
+  paso 7 ya no remite a `main.py` para «el resto». El tutorial pasa de 876 a
+  1551 líneas.
+- **Pruebas nuevas** en `tests/test_tutorial_fortin.py`:
+  - `test_the_text_alone_rebuilds_every_step`: reconstruye cada paso con los
+    bloques de código del texto (el paso 1 entero y, en cada paso, sustituye
+    o añade las funciones, constantes e `import` que muestra) y comprueba que
+    contiene cada pieza del paso real y, en el 7, de `games/defense/main.py`.
+  - `test_the_rebuilt_steps_run`: escribe los pasos 1 a 6 reconstruidos en
+    una carpeta limpia con `assets/`, `sounds/` y `maps/` y los ejecuta con
+    clics simulados.
+- **Archivos modificados:** `docs/tutorial/fortin.md`,
+  `tests/test_tutorial_fortin.py`.
+- **Comandos y resultados:** `.venv/bin/python -m pytest` → 227 aprobadas.
+- **Pendientes:** que una persona siga el tutorial; Windows.

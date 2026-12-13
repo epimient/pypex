@@ -231,6 +231,56 @@ def draw_preview():
 Prueba a encerrar el castillo: la vista previa se pone roja en la última
 casilla libre y dice «Bloquearía el camino.».
 
+**Para completar el paso.** Para que el programa funcione hacen falta, además,
+las constantes nuevas, `say` (guarda el mensaje que se muestra), `load` con
+las imágenes de las torres y `draw`, que dibuja las torres, la vista previa y
+el mensaje:
+
+```python
+PANEL_Y = 13 * TILE           # el mapa ocupa 20×13 casillas; debajo, el panel
+START_GOLD = 60
+TOWERS = {
+    "ballesta": {"name": "Ballesta", "cost": 20, "range": 96, "reload": 0.6, "damage": 2, "speed": 400},
+    "bombarda": {"name": "Bombarda", "cost": 40, "range": 128, "reload": 1.6, "damage": 3, "speed": 200,
+                 "blast": 40},
+}
+```
+
+```python
+def load():
+    global images, tiles, level, castle, towers, routes, gold, chosen, message
+    images = {name: px.graphics.new_sprite(f"assets/{name}.png") for name in (
+        "grass", "rock", "water1", "exit", "castle", "ballesta", "bombarda")}
+    tiles = {".": images["grass"], "#": images["rock"], "~": images["water1"],
+             "S": images["exit"], "C": images["castle"], "T": images["grass"]}
+    level = px.tilemap.load("maps/1.txt", tile_size=TILE)
+    castle = level.find("C")[0]
+    towers = {}     # (col, row) -> {"kind", "reload", "flip"}
+    routes = find_routes()
+    gold, chosen, message = START_GOLD, "ballesta", "Haz clic en la hierba."
+```
+
+```python
+def say(text):
+    global message
+    message = text
+```
+
+```python
+def draw():
+    level.draw(tiles)
+    for (col, row), tower in towers.items():
+        cell = level.cell_rect(col, row)
+        px.graphics.draw(images[tower["kind"]], cell.x, cell.y, flip_x=tower["flip"])
+    px.graphics.set_color(1, 0.9, 0.4, 0.5)
+    for route in routes:
+        for a, b in zip(route, route[1:]):
+            px.graphics.line(*cell_center(*a), *cell_center(*b))
+    draw_preview()
+    px.graphics.set_color(1, 1, 1)
+    px.graphics.print(f"Oro: {gold}    {message}", 8, PANEL_Y + 20)
+```
+
 Programa completo: [`paso2_torres.py`](../../examples/tutorial_fortin/paso2_torres.py).
 
 ## Paso 3 · Enemigos que siguen el camino
@@ -385,6 +435,95 @@ def update(dt):
     update_enemies(dt)
 ```
 
+**Para completar el paso.** Además: `import math` (para `math.hypot`, la
+distancia entre dos puntos), las constantes nuevas, un grupo fijo de enemigos
+de prueba (`GROUP`; las oleadas llegan en el paso 6), `load` con los
+fotogramas de los enemigos y las listas nuevas, `place_tower` y `sell_tower`,
+que ahora llaman a `map_changed`, y el dibujo, que pasa a `draw_map` y anima
+el agua con `clock`:
+
+```python
+import math
+```
+
+```python
+CASTLE_LIVES = 10
+SPAWN_EVERY = 1.2             # s entre enemigo y enemigo
+# Un grupo de enemigos de prueba; las oleadas de verdad llegan en el paso 6.
+GROUP = ["caracol"] * 6 + ["liebre"] * 4 + ["jabali"] * 2
+```
+
+```python
+def load():
+    global images, tiles, frames, level, castle, towers, enemies, shots, routes
+    global gold, lives, chosen, message, to_spawn, spawn_timer, clock
+    images = {name: px.graphics.new_sprite(f"assets/{name}.png") for name in (
+        "grass", "rock", "water1", "water2", "exit", "castle", "ballesta", "bombarda",
+        "caracol", "liebre", "jabali", "bolt", "ball")}
+    # Qué imagen lleva cada carácter del mapa; las torres van encima de la hierba.
+    tiles = {".": images["grass"], "#": images["rock"], "S": images["exit"],
+             "C": images["castle"], "T": images["grass"]}
+    frames = [px.graphics.new_quad(0, 0, 24, 24), px.graphics.new_quad(24, 0, 24, 24)]
+    level = px.tilemap.load("maps/1.txt", tile_size=TILE)
+    castle = level.find("C")[0]
+    towers = {}     # (col, row) -> {"kind", "reload", "flip"}
+    enemies = []    # diccionarios; ver spawn_enemy
+    shots = []      # virotes y balas en vuelo
+    routes = find_routes()
+    gold, lives = START_GOLD, CASTLE_LIVES
+    chosen, message = "ballesta", "Haz clic en la hierba."
+    to_spawn, spawn_timer, clock = list(GROUP), 0.0, 0.0
+```
+
+```python
+def place_tower(col, row):
+    global gold
+    reason = why_not(col, row)
+    if reason:
+        say(reason)
+        return
+    level.set(col, row, "T")
+    towers[(col, row)] = {"kind": chosen, "reload": 0.0, "flip": False}
+    gold -= TOWERS[chosen]["cost"]
+    map_changed()
+    say(f"{TOWERS[chosen]['name']} colocada.")
+```
+
+```python
+def sell_tower(col, row):
+    global gold
+    tower = towers.pop((col, row), None)
+    if tower is None:
+        return
+    level.set(col, row, ".")
+    refund = TOWERS[tower["kind"]]["cost"] // 2
+    gold += refund
+    map_changed()
+    say(f"{TOWERS[tower['kind']]['name']} vendida por {refund}.")
+```
+
+```python
+def draw():
+    draw_map()
+    draw_preview()
+    draw_enemies()
+    px.graphics.set_color(1, 1, 1)
+    px.graphics.print(f"Oro: {gold}    Castillo: {lives}    {message}", 8, PANEL_Y + 20)
+```
+
+```python
+def draw_map():
+    tiles["~"] = images["water1" if int(clock * 2) % 2 == 0 else "water2"]
+    level.draw(tiles)
+    for (col, row), tower in towers.items():
+        cell = level.cell_rect(col, row)
+        px.graphics.draw(images[tower["kind"]], cell.x, cell.y, flip_x=tower["flip"])
+    px.graphics.set_color(1, 0.9, 0.4, 0.5)
+    for route in routes:
+        for a, b in zip(route, route[1:]):
+            px.graphics.line(*cell_center(*a), *cell_center(*b))
+```
+
 Programa completo: [`paso3_enemigos.py`](../../examples/tutorial_fortin/paso3_enemigos.py).
 
 ## Paso 4 · Las torres disparan
@@ -482,6 +621,34 @@ def keypressed(key):
 def choose(kind):
     global chosen
     chosen = kind
+```
+
+**Para completar el paso.** Además, `update` mueve también las torres y los
+disparos, y `draw` dibuja los disparos:
+
+```python
+def update(dt):
+    global clock, spawn_timer
+    clock += dt
+    spawn_timer -= dt
+    if to_spawn and spawn_timer <= 0:
+        spawn_enemy(to_spawn.pop(0))
+        spawn_timer += SPAWN_EVERY
+    update_enemies(dt)
+    update_towers(dt)
+    update_shots(dt)
+```
+
+```python
+def draw():
+    draw_map()
+    draw_preview()
+    draw_enemies()
+    for shot in shots:
+        image = images["bolt" if shot["kind"] == "bolt" else "ball"]
+        px.graphics.draw(image, shot["x"] - 4, shot["y"] - 4)
+    px.graphics.set_color(1, 1, 1)
+    px.graphics.print(f"Oro: {gold}    Castillo: {lives}    {message}", 8, PANEL_Y + 20)
 ```
 
 Programa completo: [`paso4_disparos.py`](../../examples/tutorial_fortin/paso4_disparos.py).
@@ -584,6 +751,144 @@ def place_tower(col, row):
     effects["build"].emit(10, x, y + 8)
     sounds["place"].play()
     say(f"{TOWERS[chosen]['name']} colocada.")
+```
+
+**Para completar el paso.** Además, `load` carga los sonidos y crea los
+efectos y la lista `floating`; y suenan o saltan partículas al vender, al
+disparar y cuando un enemigo llega al castillo:
+
+```python
+def load():
+    global images, tiles, frames, level, castle, towers, enemies, shots, routes, sounds, effects, floating
+    global gold, lives, chosen, message, to_spawn, spawn_timer, clock
+    images = {name: px.graphics.new_sprite(f"assets/{name}.png") for name in (
+        "grass", "rock", "water1", "water2", "exit", "castle", "ballesta", "bombarda",
+        "caracol", "liebre", "jabali", "bolt", "ball")}
+    # Qué imagen lleva cada carácter del mapa; las torres van encima de la hierba.
+    tiles = {".": images["grass"], "#": images["rock"], "S": images["exit"],
+             "C": images["castle"], "T": images["grass"]}
+    frames = [px.graphics.new_quad(0, 0, 24, 24), px.graphics.new_quad(24, 0, 24, 24)]
+    sounds = {name: px.audio.new_source(f"sounds/{name}.wav")
+              for name in ("place", "sell", "deny", "shoot", "boom", "castle", "wave")}
+    effects = {
+        "boom": px.graphics.new_particle_system(
+            colors=[(1, 0.55, 0.1), (1, 0.85, 0.25), (0.95, 0.3, 0.05)],
+            speed=(60, 200), life=(0.4, 0.7), size=(2, 5)),
+        "sparks": px.graphics.new_particle_system(
+            colors=[(1, 1, 1), (1, 0.3, 0.3)], speed=(80, 160), life=0.3, size=2),
+        "build": px.graphics.new_particle_system(
+            colors=[(0.55, 0.4, 0.25), (0.45, 0.3, 0.18)], speed=(30, 80),
+            direction=(200, 340), gravity=400, life=0.3, size=(2, 3)),
+    }
+    for kind, enemy in ENEMIES.items():  # polvo del color de cada enemigo
+        effects[kind] = px.graphics.new_particle_system(
+            colors=[enemy["color"]], speed=(15, 45), life=(0.3, 0.5), size=(2, 4))
+    level = px.tilemap.load("maps/1.txt", tile_size=TILE)
+    castle = level.find("C")[0]
+    towers = {}     # (col, row) -> {"kind", "reload", "flip"}
+    enemies = []    # diccionarios; ver spawn_enemy
+    shots = []      # virotes y balas en vuelo
+    floating = []   # textos «+5» que suben y se desvanecen
+    routes = find_routes()
+    gold, lives = START_GOLD, CASTLE_LIVES
+    chosen, message = "ballesta", "Haz clic en la hierba."
+    to_spawn, spawn_timer, clock = list(GROUP), 0.0, 0.0
+```
+
+```python
+def sell_tower(col, row):
+    global gold
+    tower = towers.pop((col, row), None)
+    if tower is None:
+        return
+    level.set(col, row, ".")
+    refund = TOWERS[tower["kind"]]["cost"] // 2
+    gold += refund
+    map_changed()
+    sounds["sell"].play()
+    say(f"{TOWERS[tower['kind']]['name']} vendida por {refund}.")
+```
+
+```python
+def update_towers(dt):
+    for (col, row), tower in towers.items():
+        tower["reload"] -= dt
+        if tower["reload"] > 0:
+            continue
+        kind = TOWERS[tower["kind"]]
+        x, y = cell_center(col, row)
+        target = pick_target(x, y, kind["range"])
+        if target is None:
+            tower["reload"] = 0.0     # lista para disparar en cuanto llegue alguien
+            continue
+        tower["reload"] = kind["reload"]
+        tower["flip"] = target["x"] < x
+        if tower["kind"] == "ballesta":
+            # El virote persigue a su enemigo.
+            shots.append({"kind": "bolt", "x": x, "y": y, "target": target})
+            sounds["shoot"].play()
+        else:
+            # La bala va al punto donde estaba el enemigo al disparar.
+            shots.append({"kind": "ball", "x": x, "y": y, "tx": target["x"], "ty": target["y"]})
+```
+
+```python
+def update_enemies(dt):
+    global lives
+    for enemy in enemies[:]:
+        step = ENEMIES[enemy["kind"]]["speed"] * dt
+        while step > 0:
+            tx, ty = cell_center(*enemy["path"][0])
+            if tx != enemy["x"]:
+                enemy["flip"] = tx < enemy["x"]   # mira hacia donde va
+            before = math.hypot(tx - enemy["x"], ty - enemy["y"])
+            if not move_towards(enemy, tx, ty, step):
+                break
+            step -= before                # lo que sobra se usa en la casilla siguiente
+            if enemy["path"][0] == castle:
+                enemies.remove(enemy)
+                lives = max(0, lives - ENEMIES[enemy["kind"]]["harm"])
+                effects["sparks"].emit(16, tx, ty)
+                sounds["castle"].play()
+                break
+            enemy["path"].pop(0)
+```
+
+```python
+def update(dt):
+    global clock, spawn_timer
+    clock += dt
+    spawn_timer -= dt
+    if to_spawn and spawn_timer <= 0:
+        spawn_enemy(to_spawn.pop(0))
+        spawn_timer += SPAWN_EVERY
+    update_enemies(dt)
+    update_towers(dt)
+    update_shots(dt)
+    for effect in effects.values():
+        effect.update(dt)
+    for text in floating[:]:
+        text["t"] += dt
+        text["y"] -= 30 * dt
+        if text["t"] >= 0.8:
+            floating.remove(text)
+```
+
+```python
+def draw():
+    draw_map()
+    draw_preview()
+    draw_enemies()
+    for shot in shots:
+        image = images["bolt" if shot["kind"] == "bolt" else "ball"]
+        px.graphics.draw(image, shot["x"] - 4, shot["y"] - 4)
+    for effect in effects.values():
+        px.graphics.draw(effect)
+    for text in floating:
+        px.graphics.set_color(1, 0.85, 0.35, 1 - text["t"] / 0.8)
+        px.graphics.printf(text["text"], text["x"] - 20, text["y"], 40, "center")
+    px.graphics.set_color(1, 1, 1)
+    px.graphics.print(f"Oro: {gold}    Castillo: {lives}    {message}", 8, PANEL_Y + 20)
 ```
 
 Programa completo: [`paso5_efectos.py`](../../examples/tutorial_fortin/paso5_efectos.py).
@@ -750,6 +1055,123 @@ def update(dt):
             floating.remove(text)
 ```
 
+**Para completar el paso.** Además: las constantes de las oleadas y `state`;
+`load` crea la fuente y los botones y llama a `start_map`, que prepara el
+mapa; `Espacio` también empieza la oleada; `draw_map` solo enseña el camino
+durante la preparación, y `draw` dibuja el panel y los botones:
+
+```python
+WAVES_PER_MAP = 5
+WAVE_BONUS = 10
+# Las cinco oleadas del mapa 1: (cuántos, de qué tipo), en orden de salida.
+WAVES = [[(6, "caracol")],
+         [(8, "caracol"), (2, "liebre")],
+         [(10, "liebre")],
+         [(8, "caracol"), (2, "jabali")],
+         [(6, "caracol"), (6, "liebre"), (4, "jabali")]]
+state = "build"  # "build", "wave", "won" o "lost"
+```
+
+```python
+def load():
+    global font, images, tiles, frames, sounds, effects, panel_buttons, pressed
+    font = px.graphics.new_font(size=16)
+    px.graphics.set_font(font)
+    images = {name: px.graphics.new_sprite(f"assets/{name}.png") for name in (
+        "grass", "rock", "water1", "water2", "exit", "castle", "ballesta", "bombarda",
+        "caracol", "liebre", "jabali", "bolt", "ball")}
+    # Qué imagen lleva cada carácter del mapa; las torres van encima de la hierba.
+    tiles = {".": images["grass"], "#": images["rock"], "S": images["exit"],
+             "C": images["castle"], "T": images["grass"]}
+    frames = [px.graphics.new_quad(0, 0, 24, 24), px.graphics.new_quad(24, 0, 24, 24)]
+    sounds = {name: px.audio.new_source(f"sounds/{name}.wav")
+              for name in ("place", "sell", "deny", "shoot", "boom", "castle", "wave")}
+    effects = {
+        "boom": px.graphics.new_particle_system(
+            colors=[(1, 0.55, 0.1), (1, 0.85, 0.25), (0.95, 0.3, 0.05)],
+            speed=(60, 200), life=(0.4, 0.7), size=(2, 5)),
+        "sparks": px.graphics.new_particle_system(
+            colors=[(1, 1, 1), (1, 0.3, 0.3)], speed=(80, 160), life=0.3, size=2),
+        "build": px.graphics.new_particle_system(
+            colors=[(0.55, 0.4, 0.25), (0.45, 0.3, 0.18)], speed=(30, 80),
+            direction=(200, 340), gravity=400, life=0.3, size=(2, 3)),
+    }
+    for kind, enemy in ENEMIES.items():  # polvo del color de cada enemigo
+        effects[kind] = px.graphics.new_particle_system(
+            colors=[enemy["color"]], speed=(15, 45), life=(0.3, 0.5), size=(2, 4))
+    pressed = None
+    panel_buttons = [
+        tower_button("ballesta", 6),
+        tower_button("bombarda", 118),
+        new_button("Empezar oleada", 470, PANEL_Y + 10, 124, 44, start_wave,
+                   enabled=lambda: state == "build"),
+    ]
+    start_map()
+```
+
+```python
+def start_map():
+    """Empieza el mapa: oro, vidas y oleadas de nuevo."""
+    global level, castle, towers, enemies, shots, floating, routes
+    global gold, lives, wave, to_spawn, spawn_timer, chosen, message, clock, state
+    level = px.tilemap.load("maps/1.txt", tile_size=TILE)
+    castle = level.find("C")[0]
+    towers = {}     # (col, row) -> {"kind", "reload", "flip"}
+    enemies = []    # diccionarios; ver spawn_enemy
+    shots = []      # virotes y balas en vuelo
+    floating = []   # textos «+5» que suben y se desvanecen
+    gold, lives, wave = START_GOLD, CASTLE_LIVES, 1
+    to_spawn, spawn_timer, clock = [], 0.0, 0.0
+    chosen, message = "ballesta", "Elige una torre y haz clic en la hierba."
+    routes = find_routes()
+    state = "build"
+```
+
+```python
+def keypressed(key):
+    if key in ("1", "2"):
+        choose(("ballesta", "bombarda")[int(key) - 1])
+    elif key == "space":
+        start_wave()
+```
+
+```python
+def draw():
+    draw_map()
+    if state in ("build", "wave"):
+        draw_preview()
+    draw_enemies()
+    for shot in shots:
+        image = images["bolt" if shot["kind"] == "bolt" else "ball"]
+        px.graphics.draw(image, shot["x"] - 4, shot["y"] - 4)
+    for effect in effects.values():
+        px.graphics.draw(effect)
+    for text in floating:
+        px.graphics.set_color(1, 0.85, 0.35, 1 - text["t"] / 0.8)
+        px.graphics.printf(text["text"], text["x"] - 20, text["y"], 40, "center")
+    draw_panel()
+    for button in panel_buttons:
+        draw_button(button)
+    if state in ("won", "lost"):
+        px.graphics.set_color(1, 0.85, 0.35)
+        px.graphics.printf("¡Has ganado!" if state == "won" else "El castillo ha caído", 0, 180, WIDTH, "center")
+```
+
+```python
+def draw_map():
+    tiles["~"] = images["water1" if int(clock * 2) % 2 == 0 else "water2"]
+    level.draw(tiles)
+    for (col, row), tower in towers.items():
+        cell = level.cell_rect(col, row)
+        px.graphics.draw(images[tower["kind"]], cell.x, cell.y, flip_x=tower["flip"])
+    if state == "build":
+        # En preparación se ve el camino que seguirán los enemigos.
+        px.graphics.set_color(1, 0.9, 0.4, 0.5)
+        for route in routes or []:
+            for a, b in zip(route, route[1:]):
+                px.graphics.line(*cell_center(*a), *cell_center(*b))
+```
+
 Programa completo: [`paso6_panel.py`](../../examples/tutorial_fortin/paso6_panel.py).
 
 ## Paso 7 · El juego completo
@@ -861,9 +1283,262 @@ def update(dt):
                 step(dt)
 ```
 
-El resto del juego (`step`, `draw_screen`, la pantalla de resultado) sigue
-las mismas ideas. Compara tu programa con
-[`main.py`](../../games/defense/main.py) si algo no funciona igual.
+**Para completar el paso.** Para terminar, el resto de cambios del juego
+final: las constantes de los dos mapas y las oleadas de cada uno, `load` con
+los botones de todas las pantallas, `start_map` con el número de mapa, el
+reinicio desde la pausa, los puntos al derrotar enemigos, el resultado
+(`finish` y `draw_screen`) y `step`, que es el `update` del paso 6 dentro del
+×2:
+
+```python
+MAPS = 2
+MAP_DONE_TIME = 2.0           # s que se ve «¡Mapa superado!»
+RESULT_DELAY = 1.0            # s antes de poder salir de victoria o derrota
+POINTS_PER_LIFE = 50
+# Oleadas de cada mapa: (cuántos, de qué tipo), en orden de salida.
+WAVES = {
+    1: [[(6, "caracol")],
+        [(8, "caracol"), (2, "liebre")],
+        [(10, "liebre")],
+        [(8, "caracol"), (2, "jabali")],
+        [(6, "caracol"), (6, "liebre"), (4, "jabali")]],
+    2: [[(8, "caracol")],
+        [(6, "caracol"), (6, "liebre")],
+        [(12, "liebre"), (2, "jabali")],
+        [(10, "caracol"), (4, "jabali")],
+        [(10, "caracol"), (10, "liebre"), (6, "jabali")]],
+}
+HP_FACTOR = {1: 1.0, 2: 1.5}  # el mapa 2 tiene enemigos más duros
+```
+
+```python
+def load():
+    global font, big_font, images, tiles, frames, sounds, effects
+    global title_buttons, panel_buttons, pause_buttons, result_buttons, pressed, fast
+    font = px.graphics.new_font(size=16)
+    big_font = px.graphics.new_font(size=56)
+    px.graphics.set_background_color(0.1, 0.1, 0.14)
+    images = {name: px.graphics.new_sprite(f"assets/{name}.png") for name in (
+        "grass", "rock", "water1", "water2", "exit", "castle", "ballesta", "bombarda",
+        "caracol", "liebre", "jabali", "bolt", "ball")}
+    # Qué imagen lleva cada carácter del mapa; las torres van encima de la hierba.
+    tiles = {".": images["grass"], "#": images["rock"], "S": images["exit"],
+             "C": images["castle"], "T": images["grass"]}
+    frames = [px.graphics.new_quad(0, 0, 24, 24), px.graphics.new_quad(24, 0, 24, 24)]
+    sounds = {name: px.audio.new_source(f"sounds/{name}.wav")
+              for name in ("place", "sell", "deny", "shoot", "boom", "castle", "wave")}
+    effects = {
+        "boom": px.graphics.new_particle_system(
+            colors=[(1, 0.55, 0.1), (1, 0.85, 0.25), (0.95, 0.3, 0.05)],
+            speed=(60, 200), life=(0.4, 0.7), size=(2, 5)),
+        "sparks": px.graphics.new_particle_system(
+            colors=[(1, 1, 1), (1, 0.3, 0.3)], speed=(80, 160), life=0.3, size=2),
+        "build": px.graphics.new_particle_system(
+            colors=[(0.55, 0.4, 0.25), (0.45, 0.3, 0.18)], speed=(30, 80),
+            direction=(200, 340), gravity=400, life=0.3, size=(2, 3)),
+    }
+    for kind, enemy in ENEMIES.items():  # polvo del color de cada enemigo
+        effects[kind] = px.graphics.new_particle_system(
+            colors=[enemy["color"]], speed=(15, 45), life=(0.3, 0.5), size=(2, 4))
+    pressed, fast = None, False
+    title_buttons = [
+        new_button("Jugar", 240, 260, 160, 44, new_game),
+        new_button("Salir", 240, 316, 160, 44, px.quit),
+    ]
+    panel_buttons = [
+        tower_button("ballesta", 6),
+        tower_button("bombarda", 118),
+        new_button("Empezar oleada", 470, PANEL_Y + 10, 124, 44, start_wave,
+                   enabled=lambda: state == "build"),
+        new_button("×2", 600, PANEL_Y + 10, 34, 44, toggle_fast),
+    ]
+    panel_buttons[3]["selected"] = lambda: fast
+    pause_buttons = [
+        new_button("Continuar", 240, 200, 160, 44, resume),
+        new_button("Reiniciar mapa", 240, 256, 160, 44, restart_map),
+        new_button("Volver al inicio", 240, 312, 160, 44, lambda: set_state("title")),
+    ]
+    result_buttons = [
+        new_button("Volver al inicio", 240, 300, 160, 44, lambda: set_state("title"),
+                   enabled=lambda: result_time >= RESULT_DELAY),
+    ]
+    new_game()
+    set_state("title")
+```
+
+```python
+def new_game():
+    global score, defeated
+    score, defeated = 0, 0
+    start_map(1)
+```
+
+```python
+def restart_map():
+    """Desde la pausa: el mapa vuelve a empezar y se pierden sus puntos."""
+    global score, defeated
+    score, defeated = score_at_start, defeated_at_start
+    start_map(map_number)
+```
+
+```python
+def start_map(number):
+    """Empieza un mapa: oro, vidas y oleadas de nuevo."""
+    global map_number, level, castle, towers, enemies, shots, floating, routes
+    global gold, lives, wave, to_spawn, spawn_timer, spawned, chosen, message, clock
+    global score_at_start, defeated_at_start
+    map_number = number
+    level = px.tilemap.load(f"maps/{number}.txt", tile_size=TILE)
+    castle = level.find("C")[0]
+    towers = {}     # (col, row) -> {"kind", "reload", "flip"}
+    enemies = []    # diccionarios; ver spawn_enemy
+    shots = []      # virotes y balas en vuelo
+    floating = []   # textos «+5» que suben y se desvanecen
+    for effect in effects.values():
+        effect.clear()
+    gold, lives, wave = START_GOLD, CASTLE_LIVES, 1
+    to_spawn, spawn_timer, spawned, clock = [], 0.0, 0, 0.0
+    chosen, message = "ballesta", "Elige una torre y haz clic en la hierba."
+    score_at_start, defeated_at_start = score, defeated
+    routes = find_routes()
+    set_state("build")
+```
+
+```python
+def set_state(new_state):
+    global state
+    state = new_state
+```
+
+```python
+def mousepressed(x, y, button):
+    global pressed
+    playing = state in ("build", "wave")
+    if button == 2 and playing and y < PANEL_Y:
+        sell_tower(*level.cell_at(x, y))
+    if button != 1:
+        return
+    pressed = next((b for b in visible_buttons() if b["rect"].contains(x, y) and b["enabled"]()), None)
+    if pressed is None and playing and y < PANEL_Y:
+        place_tower(*level.cell_at(x, y))
+```
+
+```python
+def toggle_fast():
+    global fast
+    fast = not fast
+```
+
+```python
+def start_wave():
+    global to_spawn, spawn_timer, spawned
+    if state != "build":
+        return
+    to_spawn = [kind for count, kind in WAVES[map_number][wave - 1] for _ in range(count)]
+    spawn_timer, spawned = 0.0, 0
+    set_state("wave")
+    sounds["wave"].play()
+    say(f"¡Oleada {wave}!")
+```
+
+```python
+def hurt(enemy, damage):
+    global gold, score, defeated
+    if enemy not in enemies:
+        return
+    enemy["hp"] -= damage
+    if enemy["hp"] > 0:
+        return
+    enemies.remove(enemy)
+    info = ENEMIES[enemy["kind"]]
+    gold += info["gold"]
+    score += info["points"]
+    defeated += 1
+    effects[enemy["kind"]].emit(12, enemy["x"], enemy["y"])
+    floating.append({"text": f"+{info['gold']}", "x": enemy["x"], "y": enemy["y"] - 10, "t": 0.0})
+```
+
+```python
+def finish(victory):
+    global won, result_time
+    won, result_time = victory, 0.0
+    set_state("result")
+```
+
+```python
+def step(dt):
+    global clock, spawn_timer
+    clock += dt
+    if state == "wave":
+        spawn_timer -= dt
+        if to_spawn and spawn_timer <= 0:
+            spawn_enemy(to_spawn.pop(0))
+            spawn_timer += SPAWN_EVERY
+        update_enemies(dt)
+        update_towers(dt)
+        update_shots(dt)
+        if lives <= 0:
+            finish(False)
+            return
+        if not to_spawn and not enemies:
+            wave_over()
+    for effect in effects.values():
+        effect.update(dt)
+    for text in floating[:]:
+        text["t"] += dt
+        text["y"] -= 30 * dt
+        if text["t"] >= 0.8:
+            floating.remove(text)
+```
+
+```python
+def draw():
+    px.graphics.set_font(font)
+    draw_map()
+    if state in ("build", "wave"):
+        draw_preview()
+    draw_enemies()
+    for shot in shots:
+        image = images["bolt" if shot["kind"] == "bolt" else "ball"]
+        px.graphics.draw(image, shot["x"] - 4, shot["y"] - 4)
+    for effect in effects.values():
+        px.graphics.draw(effect)
+    for text in floating:
+        px.graphics.set_color(1, 0.85, 0.35, 1 - text["t"] / 0.8)
+        px.graphics.printf(text["text"], text["x"] - 20, text["y"], 40, "center")
+    draw_panel()
+    draw_screen()
+    for button in visible_buttons():
+        draw_button(button)
+```
+
+```python
+def draw_screen():
+    """Título, pausa, mapa superado y resultado, sobre un velo."""
+    if state in ("build", "wave"):
+        return
+    px.graphics.set_color(0.05, 0.05, 0.1, 0.7)
+    px.graphics.rectangle("fill", 0, 0, WIDTH, HEIGHT)
+    if state == "title":
+        title, lines = "FORTÍN", ["Coloca torres para que los enemigos no lleguen al castillo.",
+                                  "Clic izquierdo: construir · clic derecho: vender · Esc: pausa"]
+    elif state == "pause":
+        title, lines = "PAUSA", []
+    elif state == "map_done":
+        title, lines = f"¡Mapa {map_number} superado!", [f"Puntos: {score}"]
+    else:
+        title = "¡VICTORIA!" if won else "DERROTA"
+        lines = [f"Enemigos derrotados: {defeated}", f"Puntos: {score}"]
+    px.graphics.set_font(big_font)
+    px.graphics.set_color(1, 0.85, 0.35)
+    px.graphics.printf(title, 0, 100, WIDTH, "center")
+    px.graphics.set_font(font)
+    px.graphics.set_color(1, 1, 1)
+    for i, line in enumerate(lines):
+        px.graphics.printf(line, 0, 190 + i * 24, WIDTH, "center")
+```
+
+Programa completo: [`main.py`](../../games/defense/main.py).
 
 ## ¿Y ahora qué?
 

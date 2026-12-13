@@ -1,7 +1,9 @@
 """Cada paso del tutorial de Fortín se ejecuta y hace lo que el texto promete."""
 
+import ast
 import re
 import runpy
+import shutil
 from pathlib import Path
 
 import pygame
@@ -117,3 +119,71 @@ def test_tutorial_links_point_to_existing_files():
     base = ROOT / "docs" / "tutorial"
     for target in re.findall(r"\]\(([^)#]+)\)", tutorial):
         assert (base / target).resolve().exists(), target
+
+
+# --- Seguir el tutorial solo con el texto -------------------------------------
+
+
+def program_parts(text):
+    """Imports, constantes y funciones de un programa, por nombre."""
+    lines = text.splitlines()
+    parts = {}
+    for node in ast.parse(text).body:
+        if isinstance(node, ast.FunctionDef):
+            name = node.name
+        elif isinstance(node, ast.Assign):
+            name = ast.unparse(node.targets[0])
+        elif isinstance(node, (ast.Import, ast.ImportFrom)):
+            name = ast.unparse(node)
+        else:
+            continue
+        parts[name] = "\n".join(lines[node.lineno - 1:node.end_lineno])
+    return parts
+
+
+def rebuild_from_the_text():
+    """Escribe cada paso como lo haría un lector: el paso 1 entero y, en cada
+    paso siguiente, sustituye o añade lo que muestran sus bloques de código."""
+    tutorial = (ROOT / "docs" / "tutorial" / "fortin.md").read_text()
+    sections = re.split(r"\n## Paso (\d) ", tutorial)[1:]
+    programs, parts = {}, {}
+    for number, section in zip(sections[::2], sections[1::2]):
+        for block in re.findall(r"```python\n(.*?)```", section, re.S):
+            try:
+                found = program_parts(block)
+            except SyntaxError:
+                continue  # trozo de una función ya mostrada entera en otro bloque
+            parts.update(found)
+        programs[int(number)] = parts.copy()
+    return programs
+
+
+def as_program(parts, title):
+    imports = [code for name, code in parts.items() if name.startswith(("import ", "from "))]
+    others = [code for name, code in parts.items() if not name.startswith(("import ", "from "))]
+    return "\n".join(imports) + "\n\n" + "\n\n\n".join(others) + f'\n\n\npx.run("{title}", WIDTH, HEIGHT)\n'
+
+
+def test_the_text_alone_rebuilds_every_step():
+    """Lo que dice el texto basta para escribir cada programa del tutorial."""
+    rebuilt = rebuild_from_the_text()
+    finals = {n: STEPS / name for n, name in enumerate(
+        ["paso1_mapa.py", "paso2_torres.py", "paso3_enemigos.py", "paso4_disparos.py",
+         "paso5_efectos.py", "paso6_panel.py"], start=1)}
+    finals[7] = ROOT / "games" / "defense" / "main.py"
+    for number, path in finals.items():
+        real = program_parts(path.read_text())
+        mine = rebuilt[number]
+        assert {k: mine.get(k) for k in real} == real, f"paso {number}"
+
+
+def test_the_rebuilt_steps_run(frames, tmp_path):
+    """Los programas escritos solo con el texto arrancan en una carpeta limpia."""
+    for folder in ("assets", "sounds", "maps"):
+        shutil.copytree(STEPS / folder, tmp_path / folder)
+    rebuilt = rebuild_from_the_text()
+    for number in range(1, 7):
+        path = tmp_path / f"paso{number}.py"
+        path.write_text(as_program(rebuilt[number], f"Paso {number}"))
+        frames([click(3, 3), click(530 // 32, 440 // 32)] + [[]] * 60, dt=1 / 30)
+        runpy.run_path(str(path), run_name="__main__")
