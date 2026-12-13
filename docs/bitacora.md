@@ -893,3 +893,34 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   la vista se desplazó 344 px y el marcador no se movió.
 - **Pendientes:** Windows; que la cámara siga al personaje cuando exista
   (P02-06); siguiente tarea P02-05 (animaciones).
+
+## 2026-12-12 · P02-05 · Animaciones con recortes y volteo (D-027)
+
+- **Objetivo:** personajes animados a partir de hojas de imágenes.
+- **Archivos creados:** `tests/test_animation.py` (15 pruebas),
+  `games/platformer/assets/{hero,enemy,coin,flag,stone}.png`.
+- **Archivos eliminados:** `games/platformer/assets/brick.png` (sustituido por
+  `stone.png`).
+- **Archivos modificados:** `src/pypex/graphics.py` (`Quad`, `new_quad`,
+  `draw(..., quad=, flip_x=)` y caché de recortes por imagen),
+  `games/platformer/assets/generate_assets.py` y su `README.md`,
+  `games/platformer/main.py` (personaje con animación de correr y giro,
+  monedas, enemigo y meta animados; la cámara sigue al personaje),
+  `games/platformer/README.md`, `tests/test_camera.py`,
+  `docs/decisiones/README.md` (D-027), `docs/contratos-api-0.1.md`,
+  `docs/referencia-api.md`, `docs/diseno-plataformas.md`, `docs/plan-0.2.md`.
+- **API pública nueva:** `px.graphics.new_quad`, `Quad`, y los argumentos
+  `quad` y `flip_x` de `px.graphics.draw`.
+- **Incidentes:** (1) al revisar la primera versión del arte, el personaje
+  (gorra roja con visera, camisa roja, pantalón azul), los ladrillos rojos y
+  la bandera con bola dorada recordaban demasiado a un juego de plataformas
+  conocido. Se rediseñaron: gorro turquesa con pompón, camiseta naranja,
+  pantalón verde, bloques de piedra y banderín en poste de madera. El aspecto
+  queda fijado en la sección 8 del diseño. (2) La prueba de cámara de Brinco
+  falló porque el personaje anda a 160 px/s (diseño) y no a 300 como el punto
+  provisional; se le dieron más fotogramas.
+- **Comandos y resultados:** `.venv/bin/python -m pytest` → 107 aprobadas.
+  Hoja de contacto ampliada ×4 y captura del juego revisadas a ojo: el
+  personaje mira a la izquierda volteado, las monedas giran desfasadas y la
+  cámara lo centra.
+- **Pendientes:** Windows; siguiente tarea P02-06 (física y choques).

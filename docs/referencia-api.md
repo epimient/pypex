@@ -136,6 +136,34 @@ def draw():
 
 Si el archivo no existe, el error muestra la ruta pedida y la carpeta del juego.
 
+### Animaciones
+
+Una animación es una **hoja**: una imagen con varios fotogramas. Se recorta
+cada fotograma con `new_quad` y se dibuja el que toque:
+
+| Función | Qué hace |
+| --- | --- |
+| `new_quad(x, y, width, height)` | Recorte de una imagen: un fotograma. |
+| `draw(sprite, x, y, quad=..., flip_x=...)` | Dibuja solo ese recorte; con `flip_x=True`, volteado (mirando al otro lado) en el mismo sitio. |
+
+```python
+def load():
+    global hoja, fotogramas, tiempo
+    hoja = px.graphics.new_sprite("assets/hero.png")      # 6 fotogramas de 24×32
+    fotogramas = [px.graphics.new_quad(i * 24, 0, 24, 32) for i in range(6)]
+    tiempo = 0
+
+def update(dt):
+    global tiempo
+    tiempo += dt
+
+def draw():
+    i = 1 + int(tiempo * 10) % 4          # fotogramas 1 a 4, 10 por segundo
+    px.graphics.draw(hoja, x, y, quad=fotogramas[i], flip_x=mirando_izquierda)
+```
+
+`int(tiempo * fps) % n` es toda la cuenta de una animación que se repite.
+
 ### Texto
 
 | Función | Qué hace |
@@ -318,6 +346,7 @@ if bala.overlaps(enemigo):
 | `ModuleNotFoundError: No module named 'pypex'` | El entorno `.venv` no está activado: `source .venv/bin/activate`. |
 | `px.graphics solo funciona con el juego en marcha` | Se cargó o dibujó fuera de `load()`/`draw()`, por ejemplo al importar el archivo. |
 | `No se encontró la imagen ...` / `el sonido ...` / `el mapa ...` | La ruta no existe dentro de la carpeta del juego; el mensaje muestra dónde se buscó. |
+| `El recorte ... se sale de la imagen` | Un `new_quad` pide una zona más grande que la hoja: revisa ancho, alto y número de fotogramas. |
 | `pop() sin un push() antes` | Hay más `pop()` que `push()` en el fotograma. |
 | `Todas las filas del mapa ... deben medir lo mismo` | Una línea del nivel es más corta o más larga; el mensaje dice cuál. |
 | `Tecla desconocida: ...` | El nombre no está en la lista de teclas de arriba. |

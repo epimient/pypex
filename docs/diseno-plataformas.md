@@ -109,7 +109,7 @@ La puntuación es solo de la partida; no se guarda en disco.
 | --- | --- |
 | `.` | Vacío |
 | `#` | Suelo sólido (hierba si no tiene otro sólido encima, tierra si lo tiene) |
-| `B` | Bloque sólido de ladrillo |
+| `B` | Bloque sólido de piedra |
 | `^` | Pinchos: no son sólidos, quitan una vida |
 | `o` | Moneda |
 | `e` | Enemigo (posición inicial) |
@@ -129,7 +129,7 @@ Ejemplo del principio del nivel 1 (las filas superiores vacías se omiten):
 ```
 
 En el ejemplo: huecos de 2 y 3 mosaicos; un escalón de 1 (`###`); la
-plataforma de ladrillo está a 2 mosaicos del suelo (se alcanza de un salto) y
+plataforma de piedra está a 2 mosaicos del suelo (se alcanza de un salto) y
 deja debajo un pasillo de 1 mosaico con dos monedas.
 
 | Nivel | Ancho | Qué enseña |
@@ -150,10 +150,16 @@ nivel y, si es posible, con una prueba.
 | Enemigo | Hoja de 2 fotogramas de 32×32 | caminar (2, a 4 fps); mira hacia donde va | 26×24, apoyada abajo |
 | Moneda | Hoja de 4 fotogramas de 16×16 | girar (4, a 8 fps) | 12×12 centrada |
 | Bandera | 32×64 | ondear (2, a 3 fps) | 16×64 en el mástil |
-| Mosaicos | 32×32: hierba, tierra, ladrillo, pinchos | — | sólidos: el mosaico entero; pinchos: 32×12 abajo |
+| Mosaicos | 32×32: hierba, tierra, piedra, pinchos | — | sólidos: el mosaico entero; pinchos: 32×12 abajo |
 
 Mirar a la izquierda **no** necesita imágenes extra: se dibuja la misma imagen
 volteada.
+
+**Aspecto (fijado en P02-05):** el personaje lleva gorro turquesa con pompón,
+camiseta naranja y pantalón verde; el enemigo es un escarabajo morado; los
+bloques `B` son de piedra gris; la meta es un banderín rosa en un poste de
+madera. Se evitó a propósito el aspecto de juegos de plataformas conocidos
+(gorra roja con visera, ladrillos rojos, mástil con bola dorada).
 
 ## 9. Lo que el motor debe ofrecer
 

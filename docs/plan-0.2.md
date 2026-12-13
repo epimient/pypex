@@ -1,6 +1,6 @@
 # Plan de trabajo para PyPex 0.2 — Mecánicas de juego
 
-**Estado:** iniciado el 12 de diciembre de 2026. P02-01, P02-03 y P02-04 cerradas en Linux;
+**Estado:** iniciado el 12 de diciembre de 2026. P02-01, P02-03, P02-04 y P02-05 cerradas en Linux;
 P02-02 aprobada; el resto pendiente. La 0.1 sigue abierta solo por Windows (P01-05) y la licencia
 (P00-07), que no bloquean el diseño de 0.2 pero sí cualquier publicación.
 
@@ -49,4 +49,5 @@ lo que el motor debe ofrecer en P02-03 a P02-06.
 | P02-02 | Cerrada: diseño aprobado por el usuario el 12/12/2026 | `docs/diseno-plataformas.md`: pantallas, controles, física comprobada (salto de 2,8 mosaicos, alcance de 3,5), reglas, puntuación, formato de niveles, animaciones, necesidades del motor, recursos y pruebas. D-024. |
 | P02-03 | Cerrada en Linux; Windows pendiente | `src/pypex/tilemap.py`, D-025, `tests/test_tilemap.py` (13 pruebas, con validación de los niveles de Brinco según el diseño); nivel 1 en `games/platformer/levels/1.txt`; cuatro mosaicos originales; `games/platformer/main.py` dibuja la primera pantalla. |
 | P02-04 | Cerrada en Linux; Windows pendiente | `translate`, `push`, `pop` y `origin` en `px.graphics` (D-026); `tests/test_camera.py` (9 pruebas); Brinco recorre el nivel 1 con la cámara y el marcador fijo. La cámara sigue un punto provisional movido con las flechas hasta que exista el personaje (P02-06). |
-| P02-05 a P02-08 | Pendientes | Siguiente: P02-05, animaciones. |
+| P02-05 | Cerrada en Linux; Windows pendiente | `new_quad` y `draw(..., quad=, flip_x=)` (D-027); `tests/test_animation.py` (15 pruebas); hojas originales del personaje (6 fotogramas), enemigo (2), moneda (4) y banderín (2); en Brinco giran las monedas, ondea la meta, camina el enemigo y el personaje corre, se gira y se queda quieto. |
+| P02-06 a P02-08 | Pendientes | Siguiente: P02-06, física y choques con el escenario. |

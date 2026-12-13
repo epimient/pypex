@@ -79,7 +79,8 @@ Solo funciona mientras `px.run()` está en marcha; fuera produce `RuntimeError` 
 | `clear(r=0, g=0, b=0)` | Rellena la pantalla en ese momento. |
 | `rectangle(mode, x, y, width, height)` | `mode` es `"fill"` o `"line"`; otro valor → `ValueError`. |
 | `new_sprite(path)` | Carga una imagen relativa a la carpeta del juego y devuelve un `Sprite` con `width`, `height` y `path`. Equivale a `love.graphics.newImage`. Archivo ausente → `FileNotFoundError` con la ruta pedida y la carpeta del juego. |
-| `draw(sprite, x, y)` | Dibuja el sprite con su esquina superior izquierda en `(x, y)`, respetando la transparencia. Exige un `Sprite`. |
+| `draw(sprite, x, y, *, quad=None, flip_x=False)` | Dibuja el sprite con su esquina superior izquierda en `(x, y)`, respetando la transparencia. Exige un `Sprite`. Desde 0.2 (D-027): con `quad` dibuja solo ese recorte; un recorte que se sale de la imagen → `ValueError`, otro tipo → `TypeError`. Con `flip_x=True` lo dibuja volteado en horizontal ocupando el mismo rectángulo. |
+| `new_quad(x, y, width, height)` | Desde 0.2. Recorte de una imagen (`Quad` con `x`, `y`, `width`, `height`). Enteros (`TypeError` si no); `x`, `y` no negativos y tamaño positivo (`ValueError`). Se comprueba contra la imagen al dibujar. |
 | `new_font(path=None, size=16)` | Carga una fuente TrueType o, sin ruta, la incluida en Pygame. `size` entero positivo. |
 | `set_font(font)` | Fuente que usará `print`. Exige un `Font`. |
 | `print(text, x, y)` | Escribe texto con la fuente y el color activos; sin `set_font` usa la fuente de 16 px. Acepta números u otros valores y los convierte a texto. |

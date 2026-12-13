@@ -15,6 +15,7 @@ import pygame
 
 __all__ = [
     "Font",
+    "Quad",
     "Sprite",
     "clear",
     "draw",
@@ -22,6 +23,7 @@ __all__ = [
     "get_surface",
     "get_width",
     "new_font",
+    "new_quad",
     "new_sprite",
     "origin",
     "pop",
@@ -56,9 +58,45 @@ class Sprite:
         self.path = path
         self.width = surface.get_width()
         self.height = surface.get_height()
+        # Recortes y versiones volteadas ya preparados, para no repetirlos
+        # en cada fotograma.
+        self._cache: dict[tuple[int, int, int, int, bool], pygame.Surface] = {}
+
+    def _image(self, quad: Quad | None, flip_x: bool) -> pygame.Surface:
+        if quad is None and not flip_x:
+            return self._surface
+        area = (0, 0, self.width, self.height) if quad is None else quad._area
+        key = (*area, flip_x)
+        image = self._cache.get(key)
+        if image is None:
+            x, y, width, height = area
+            if x + width > self.width or y + height > self.height:
+                raise ValueError(
+                    f"El recorte {quad!r} se sale de la imagen "
+                    f"{self.path.name} de {self.width}x{self.height}."
+                )
+            image = self._surface.subsurface(area)
+            if flip_x:
+                image = pygame.transform.flip(image, True, False)
+            self._cache[key] = image
+        return image
 
     def __repr__(self) -> str:
         return f"Sprite({str(self.path)!r}, {self.width}x{self.height})"
+
+
+class Quad:
+    """Recorte rectangular de una imagen, creado con ``new_quad``.
+
+    Sirve para dibujar un solo fotograma de una hoja de animación.
+    """
+
+    def __init__(self, x: int, y: int, width: int, height: int) -> None:
+        self.x, self.y, self.width, self.height = x, y, width, height
+        self._area = (x, y, width, height)
+
+    def __repr__(self) -> str:
+        return f"Quad({self.x}, {self.y}, {self.width}, {self.height})"
 
 
 class Font:
@@ -204,14 +242,45 @@ def rectangle(mode: str, x: float, y: float, width: float, height: float) -> Non
     pygame.draw.rect(_canvas(), _color, rect, 0 if mode == "fill" else 1)
 
 
-def draw(sprite: Sprite, x: float, y: float) -> None:
-    """Dibuja un sprite con su esquina superior izquierda en ``(x, y)``."""
+def new_quad(x: int, y: int, width: int, height: int) -> Quad:
+    """Recorte de una imagen (``love.graphics.newQuad``): un fotograma de una hoja.
+
+    ``(x, y)`` es la esquina superior izquierda del recorte dentro de la imagen.
+    Para una hoja de fotogramas iguales puestos en fila::
+
+        frames = [px.graphics.new_quad(i * 24, 0, 24, 32) for i in range(6)]
+    """
+    for name, value in (("x", x), ("y", y), ("width", width), ("height", height)):
+        if isinstance(value, bool) or not isinstance(value, int):
+            raise TypeError(f"{name} debe ser un entero, no {type(value).__name__}.")
+    if x < 0 or y < 0:
+        raise ValueError(f"Un recorte empieza dentro de la imagen; se recibió x={x}, y={y}.")
+    if width <= 0 or height <= 0:
+        raise ValueError(f"Un recorte necesita ancho y alto positivos; se recibió {width}x{height}.")
+    return Quad(x, y, width, height)
+
+
+def draw(
+    sprite: Sprite,
+    x: float,
+    y: float,
+    *,
+    quad: Quad | None = None,
+    flip_x: bool = False,
+) -> None:
+    """Dibuja un sprite con su esquina superior izquierda en ``(x, y)``.
+
+    ``quad`` dibuja solo ese recorte (un fotograma). ``flip_x=True`` lo dibuja
+    volteado en horizontal, en el mismo sitio: sirve para mirar a la izquierda.
+    """
     if not isinstance(sprite, Sprite):
         raise TypeError(
             f"draw espera un Sprite creado con new_sprite, recibió "
             f"{type(sprite).__name__}."
         )
-    _canvas().blit(sprite._surface, _px(x, y))
+    if quad is not None and not isinstance(quad, Quad):
+        raise TypeError(f"quad debe crearse con new_quad, no ser {type(quad).__name__}.")
+    _canvas().blit(sprite._image(quad, bool(flip_x)), _px(x, y))
 
 
 def print(text: object, x: float, y: float) -> None:  # noqa: A001 - como love.graphics.print
