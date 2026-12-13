@@ -80,6 +80,7 @@ revisión propone estudiar LGPL-3.0 antes de decidir.
 1. Licencia del motor: MPL-2.0 (recomendada por la revisión), LGPL-3.0,
    mantener GPL-3.0-only con excepción, o una permisiva (zlib, MIT).
 2. Licencias de plantilla, ejemplos, documentación y recursos (tabla).
-3. Confirmar la titularidad: que PyPex no se hizo bajo un contrato que ceda
-   los derechos.
+3. ~~Confirmar la titularidad.~~ **Confirmada por el autor el 13 de
+   diciembre de 2026:** «los derechos son míos». PyPex no está sujeto a una
+   cesión a la universidad ni a otro contratante.
 4. Cambiar la fuente por defecto.

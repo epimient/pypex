@@ -1634,3 +1634,11 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Pendientes:** que el autor elija la licencia del motor y confirme la
   titularidad; después, nueva decisión que sustituya a D-008 y aplicación
   técnica.
+
+## 2026-12-13 · P00-07 · Titularidad confirmada
+
+- **Hecho:** el autor confirma en la conversación que los derechos de PyPex son
+  suyos («los derechos son mios»), respondiendo a la advertencia de la revisión
+  sobre una posible cesión al empleador (art. 28, Ley 1450 de 2011).
+- **Archivo modificado:** `docs/licencia-revision.md` (decisión 3 cerrada).
+- **Pendiente:** la elección de la licencia del motor.
