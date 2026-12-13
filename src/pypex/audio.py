@@ -191,5 +191,9 @@ def _open(root: Path) -> None:
 def _close() -> None:
     global _running
     stop()
+    # El mezclador se cierra con la ventana: los sonidos que el juego aún
+    # guarde pasan a ser silenciosos en lugar de fallar si se vuelven a usar.
+    for source in list(_sources):
+        source._sound = source._channel = None
     _sources.clear()
     _running = False

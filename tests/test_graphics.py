@@ -130,3 +130,16 @@ def test_graphics_only_works_while_the_game_runs():
         graphics.rectangle("fill", 0, 0, 1, 1)
     with pytest.raises(RuntimeError, match="load"):
         graphics.new_sprite("x.png")
+
+
+def test_rectangle_respects_alpha(canvas):
+    """Contrato de set_color: el canal a también se aplica a las formas."""
+    graphics.clear(1, 1, 1)
+    graphics.set_color(0, 0, 0, 0.5)
+    graphics.rectangle("fill", 0, 0, 4, 4)
+    r, g, b = tuple(canvas.get_at((1, 1)))[:3]
+    assert 120 <= r <= 135 and r == g == b
+    graphics.set_color(0, 0, 0, 0.5)
+    graphics.rectangle("line", 10, 10, 6, 6)
+    assert 120 <= canvas.get_at((10, 10))[0] <= 135
+    assert canvas.get_at((12, 12))[0] == 255   # el contorno no rellena

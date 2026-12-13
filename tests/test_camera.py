@@ -6,7 +6,7 @@ import pytest
 import pypex as px
 from pypex import graphics, tilemap
 
-from .conftest import key
+from .conftest import key, playing
 
 
 def pixel(surface, x, y):
@@ -90,7 +90,7 @@ def test_brinco_camera_follows_and_stays_inside_the_level(frames):
     from games.platformer import main as brinco
 
     frames([])
-    px.run(game=brinco)
+    px.run(game=playing(brinco))
     box = brinco.player["box"]
     box.x = 900
     assert brinco.camera_x() == 900 + box.width / 2 - brinco.WIDTH / 2  # centrada

@@ -5,7 +5,7 @@ import pytest
 import pypex as px
 from pypex import Rect, tilemap
 
-from .conftest import key
+from .conftest import key, playing
 
 # Casillas de 10 px. Suelo en la fila 4, pared en la columna 6, techo en la 0.
 ROOM = """
@@ -94,7 +94,7 @@ def play(frames, events, dt):
         trace.append((brinco.player["box"].copy(), brinco.player["on_ground"]))
 
     frames(events, dt=dt)
-    px.run(game={**vars(brinco), "update": update})
+    px.run(game=playing(brinco, update=update))
     return brinco, trace
 
 
@@ -130,7 +130,7 @@ def test_brinco_jump_buffer_and_coyote_time(frames):
     dt = 1 / 60
     # Salto anticipado: se pulsa en el aire, justo antes de aterrizar.
     frames([[]] * 10, dt=dt)
-    px.run(game=brinco)
+    px.run(game=playing(brinco))
     p = brinco.player
     p["box"].y -= 5; p["vy"] = 300.0; p["on_ground"] = False; p["since_ground"] = 1.0
     brinco.keypressed("space")
@@ -140,7 +140,7 @@ def test_brinco_jump_buffer_and_coyote_time(frames):
 
     # Margen al borde: se pulsa poco después de dejar de pisar suelo.
     frames([[]] * 10, dt=dt)
-    px.run(game=brinco)
+    px.run(game=playing(brinco))
     p = brinco.player
     p["since_ground"] = 0.05; p["box"].y -= 20
     brinco.keypressed("space")
@@ -159,7 +159,7 @@ def test_brinco_walls_stop_the_player(frames, dt):
     from games.platformer import main as brinco
 
     frames([[]] * 5, dt=dt)
-    px.run(game=brinco)
+    px.run(game=playing(brinco))
     brinco.player["box"].x = 16 * 32
     for _ in range(int(2 / dt)):
         brinco.player["moving"] = True
@@ -172,7 +172,7 @@ def test_brinco_falling_into_a_gap_respawns(frames):
     from games.platformer import main as brinco
 
     frames([[]] * 5, dt=0.1)
-    px.run(game=brinco)
+    px.run(game=playing(brinco))
     brinco.player["box"].x = 12 * 32 + 8  # sobre el primer hueco
     for _ in range(20):
         brinco.update(0.1)

@@ -50,7 +50,7 @@ está usando el Python del sistema y no el del entorno.
 8. [Diseño de Invasores de PyPex](docs/diseno-space-invaders.md): reglas y recursos del juego de referencia 0.1.
 9. [Diseño de Brinco](docs/diseno-plataformas.md): el juego de plataformas que guía la versión 0.2.
 10. [Ejecutar Invasores de PyPex](games/invaders/README.md): controles y estructura del ejemplo completo.
-11. [Brinco, en construcción](games/platformer/README.md): estado del juego de plataformas de 0.2.
+11. [Jugar a Brinco](games/platformer/README.md): controles, reglas y estructura del juego de plataformas de 0.2.
 12. [Decisiones de arquitectura](docs/decisiones/README.md): acuerdos y asuntos pendientes.
 13. [Compatibilidad verificada](docs/compatibilidad.md): sistemas, versiones y pruebas reales.
 14. [Bitácora de trabajo](docs/bitacora.md): qué hizo cada agente, con evidencia y pendientes.

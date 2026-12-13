@@ -8,7 +8,7 @@ import pytest
 import pypex as px
 from pypex import graphics
 
-from .conftest import key
+from .conftest import key, playing
 
 ASSETS = Path(__file__).resolve().parents[1] / "games" / "platformer" / "assets"
 
@@ -100,7 +100,7 @@ def test_brinco_hero_runs_turns_and_stands(frames):
 
     events = [[key("left")], [], [], [key("left", down=False)], []]
     frames(events, dt=0.05)
-    px.run(game={**vars(brinco), "update": update})
+    px.run(game=playing(brinco, update=update))
     running = [frame for frame, _ in seen[:3]]
     assert all(1 <= frame <= 4 for frame in running) and len(set(running)) > 1
     assert seen[0][1] == -1                   # mira a la izquierda

@@ -1,9 +1,7 @@
 """Brinco, el juego de plataformas de referencia de PyPex 0.2.
 
-EN CONSTRUCCIÓN. Ya tiene el nivel 1 (P02-03), la cámara (P02-04), las
-animaciones (P02-05) y el movimiento con saltos y choques (P02-06). Faltan
-monedas, enemigos, vidas y pantallas (P02-07). El diseño completo está en
-docs/diseno-plataformas.md.
+Corre, salta, recoge monedas, pisa escarabajos y llega a la bandera en tres
+niveles. El diseño completo está en docs/diseno-plataformas.md.
 
 Uso::
 
@@ -14,7 +12,8 @@ import pypex as px
 
 WIDTH, HEIGHT = 640, 480
 TILE = 32
-SOLID = "#B"  # caracteres que no se pueden atravesar
+SOLID = "#dB"  # no se atraviesan: suelo (hierba "#" o tierra "d") y piedra
+LEVELS = 3
 
 # Movimiento (sección 4 del diseño).
 PLAYER_SPEED = 160   # px/s, sin inercia
@@ -24,11 +23,30 @@ MAX_FALL = 600       # px/s
 JUMP_CUT = 0.5       # al soltar el salto mientras sube, la velocidad se reduce
 COYOTE_TIME = 0.1    # s para saltar después de dejar el suelo
 JUMP_BUFFER = 0.1    # s que se recuerda una pulsación antes de aterrizar
+STOMP_BOUNCE = 300   # px/s hacia arriba al pisar un enemigo
+ENEMY_SPEED = 60     # px/s
 JUMP_KEYS = ("space", "up", "w")
+START_KEYS = ("space", "return")
 
-# La caja de choque es algo más estrecha que el dibujo de 24×32.
-BOX_WIDTH, BOX_HEIGHT = 16, 30
-SPRITE_DX, SPRITE_DY = -4, -2  # dónde se dibuja la imagen respecto a la caja
+# Reglas y puntos (secciones 5 y 6).
+LIVES = 3
+COIN_POINTS = 10
+STOMP_POINTS = 50
+LEVEL_POINTS = 100
+LIFE_BONUS = 20          # por cada vida que queda al superar un nivel
+INVULNERABLE_TIME = 1.0  # s tras perder una vida
+LEVEL_DONE_TIME = 1.5    # s del aviso «¡Nivel N superado!»
+RESULT_DELAY = 1.0       # s antes de poder salir de victoria o derrota
+
+# Zonas de impacto (sección 8): (ancho, alto) y desplazamiento del dibujo.
+PLAYER_BOX, PLAYER_SPRITE = (18, 30), (-3, -2)
+ENEMY_BOX, ENEMY_SPRITE = (26, 24), (-3, -8)
+COIN_BOX = 12
+
+state = "title"  # "title", "play", "level_done" o "result"
+
+
+# --- Carga ----------------------------------------------------------------------
 
 
 def strip(sprite, width, height):
@@ -37,42 +55,79 @@ def strip(sprite, width, height):
 
 
 def load():
-    global level, tiles, sheets, frames, font, player, time
-    level = px.tilemap.load("levels/1.txt", tile_size=TILE)
-    # Un "#" con otro sólido encima se dibuja como tierra ("d"); si no, hierba.
-    # Primero se decide y después se cambia: si se cambiara mientras se recorre,
-    # la fila de abajo vería una "d" encima en lugar de un "#".
-    covered = [(col, row) for col, row in level.find("#") if level.get(col, row - 1) in SOLID]
-    for col, row in covered:
-        level.set(col, row, "d")
+    global tiles, sheets, frames, sounds, font, big_font, time, state
     tiles = {
         "#": px.graphics.new_sprite("assets/grass.png"),
         "d": px.graphics.new_sprite("assets/dirt.png"),
         "B": px.graphics.new_sprite("assets/stone.png"),
         "^": px.graphics.new_sprite("assets/spikes.png"),
     }
-    # Hojas de animación y sus fotogramas (sección 8 del diseño).
     sheets = {name: px.graphics.new_sprite(f"assets/{name}.png") for name in ("hero", "enemy", "coin", "flag")}
     frames = {
-        "hero": strip(sheets["hero"], 24, 32),   # 0 quieto, 1-4 correr, 5 saltar
+        "hero": strip(sheets["hero"], 24, 32),   # 0 quieto, 1-4 correr, 5 en el aire
         "enemy": strip(sheets["enemy"], 32, 32),
         "coin": strip(sheets["coin"], 16, 16),
         "flag": strip(sheets["flag"], 32, 64),
     }
+    sounds = {name: px.audio.new_source(f"sounds/{name}.wav") for name in ("jump", "coin", "stomp", "hit", "flag")}
     font = px.graphics.new_font(size=22)
-    px.graphics.set_font(font)
+    big_font = px.graphics.new_font(size=64)
     px.graphics.set_background_color(0.45, 0.7, 0.95)
-
     time = 0.0  # segundos desde el inicio, para las animaciones
+    state = "title"
+    new_game()
+    state = "title"  # el nivel 1 se ve de fondo en la pantalla de inicio
+
+
+def new_game():
+    global state, score, coins_taken, lives
+    score, coins_taken, lives = 0, 0, LIVES
+    start_level(1)
+    state = "play"
+
+
+def start_level(number):
+    """Carga un nivel y saca de él al personaje, las monedas, enemigos y la meta."""
+    global level, level_number, player, coins, enemies, spikes, flag, invulnerable
+    level_number = number
+    level = px.tilemap.load(f"levels/{number}.txt", tile_size=TILE)
+    # Un "#" con otro sólido encima se dibuja como tierra ("d"); si no, hierba.
+    # Primero se decide y después se cambia: si se cambiara mientras se recorre,
+    # la fila de abajo vería una "d" encima en lugar de un "#".
+    covered = [(col, row) for col, row in level.find("#") if level.get(col, row - 1) in SOLID]
+    for col, row in covered:
+        level.set(col, row, "d")
+
+    coins = []
+    for col, row in level.find("o"):
+        cell = level.cell_rect(col, row)
+        coins.append(px.Rect(cell.x + (TILE - COIN_BOX) / 2, cell.y + (TILE - COIN_BOX) / 2, COIN_BOX, COIN_BOX))
+    enemies = []
+    for col, row in level.find("e"):
+        cell = level.cell_rect(col, row)
+        width, height = ENEMY_BOX
+        enemies.append({"box": px.Rect(cell.x + (TILE - width) / 2, cell.bottom - height, width, height),
+                        "dir": -1})  # empiezan caminando hacia el jugador
+    # Pinchos: solo hacen daño en su parte baja, donde están las puntas.
+    spikes = [px.Rect(cell.x, cell.bottom - 12, TILE, 12)
+              for cell in (level.cell_rect(c, r) for c, r in level.find("^"))]
+    flag_cell = level.cell_rect(*level.find("F")[0])
+    flag = px.Rect(flag_cell.x, flag_cell.bottom - 64, 16, 64)  # el poste
+    # Lo que se mueve o desaparece ya está en las listas: se quita del mapa.
+    for char in "oeF":
+        for col, row in level.find(char):
+            level.set(col, row, ".")
+
     player = new_player()
+    invulnerable = 0.0
 
 
 def new_player():
     """El personaje en la casilla P, apoyado en su fondo y centrado."""
     cell = level.cell_rect(*level.find("P")[0])
-    box = px.Rect(cell.x + (TILE - BOX_WIDTH) / 2, cell.bottom - BOX_HEIGHT, BOX_WIDTH, BOX_HEIGHT)
+    width, height = PLAYER_BOX
     return {
-        "box": box,
+        "box": px.Rect(cell.x + (TILE - width) / 2, cell.bottom - height, width, height),
         "vy": 0.0,
         "facing": 1,
         "moving": False,
@@ -82,22 +137,53 @@ def new_player():
     }
 
 
+# --- Teclado ----------------------------------------------------------------------
+
+
 def keypressed(key):
+    global state
     if key == "escape":
         px.quit()
-    elif key in JUMP_KEYS:
+    elif state == "title" and key in START_KEYS:
+        new_game()
+    elif state == "result" and key in START_KEYS and result_time >= RESULT_DELAY:
+        new_game()
+        state = "title"
+    elif state == "play" and key in JUMP_KEYS:
         player["since_jump_press"] = 0.0
 
 
 def keyreleased(key):
     # Salto de altura variable: soltar pronto corta la subida.
-    if key in JUMP_KEYS and player["vy"] < 0 and not px.keyboard.is_down(*JUMP_KEYS):
+    if state == "play" and key in JUMP_KEYS and player["vy"] < 0 and not px.keyboard.is_down(*JUMP_KEYS):
         player["vy"] *= JUMP_CUT
 
 
+# --- Lógica -----------------------------------------------------------------------
+
+
 def update(dt):
-    global time, player
+    global time, state, level_done_time, result_time
     time += dt
+    if state == "play":
+        move_player(dt)
+        move_enemies(dt)
+        check_touches()
+    elif state == "level_done":
+        level_done_time += dt
+        if level_done_time >= LEVEL_DONE_TIME:
+            if level_number == LEVELS:
+                finish(victory=True)
+            else:
+                start_level(level_number + 1)
+                state = "play"
+    elif state == "result":
+        result_time += dt
+
+
+def move_player(dt):
+    global invulnerable
+    invulnerable = max(0.0, invulnerable - dt)
     axis = px.keyboard.is_down("right", "d") - px.keyboard.is_down("left", "a")
     player["moving"] = axis != 0
     if axis:
@@ -109,6 +195,7 @@ def update(dt):
     if player["since_jump_press"] <= JUMP_BUFFER and player["since_ground"] <= COYOTE_TIME:
         player["vy"] = -JUMP_SPEED
         player["since_jump_press"] = player["since_ground"] = 99.0
+        sounds["jump"].play()
 
     # Se avanza con la velocidad media del fotograma (la de antes y la de
     # después de la gravedad): así el salto sube lo mismo a 60 que a 10 FPS.
@@ -116,6 +203,7 @@ def update(dt):
     player["vy"] = min(old_vy + GRAVITY * dt, MAX_FALL)
     dy = (old_vy + player["vy"]) / 2 * dt
     box = player["box"]
+    player["previous_bottom"] = box.bottom  # para saber si pisa a un enemigo
     hit = level.move(box, axis * PLAYER_SPEED * dt, dy, solid=SOLID)
     if hit.bottom or hit.top:
         player["vy"] = 0.0
@@ -124,10 +212,82 @@ def update(dt):
         player["since_ground"] = 0.0
     # Bordes del nivel: no se sale por los lados.
     box.x = min(max(box.x, 0), level.pixel_width - box.width)
-    # Caer por debajo del nivel: por ahora reaparece al principio (las vidas
-    # llegan en P02-07).
+
+
+def move_enemies(dt):
+    """Caminan y se dan la vuelta ante una pared o el borde de una plataforma."""
+    for enemy in enemies:
+        box, step = enemy["box"], enemy["dir"] * ENEMY_SPEED * dt
+        front = box.right + step if enemy["dir"] > 0 else box.left + step
+        below = level.get(*level.cell_at(front, box.bottom + 1))
+        if below not in SOLID:
+            enemy["dir"] = -enemy["dir"]  # no caen: borde de plataforma o hueco
+            continue
+        if level.move(box, step, 0, solid=SOLID):
+            enemy["dir"] = -enemy["dir"]
+
+
+def check_touches():
+    """Monedas, enemigos, pinchos, caídas y bandera."""
+    global coins, enemies, score, coins_taken, state, level_done_time
+    box = player["box"]
     if box.top > level.pixel_height:
-        player = new_player()
+        lose_life()
+        return
+
+    taken = [coin for coin in coins if coin.overlaps(box)]
+    if taken:
+        coins = [coin for coin in coins if coin not in taken]
+        coins_taken += len(taken)
+        score += COIN_POINTS * len(taken)
+        sounds["coin"].play()
+
+    survivors = []
+    hurt = False
+    falling = player["vy"] > 0  # antes de rebotar: puede pisar a dos a la vez
+    for enemy in enemies:
+        if not enemy["box"].overlaps(box):
+            survivors.append(enemy)
+        elif falling and player["previous_bottom"] <= enemy["box"].y + enemy["box"].height / 2:
+            # Venía cayendo desde arriba: lo pisa y rebota.
+            score += STOMP_POINTS
+            player["vy"] = -STOMP_BOUNCE
+            sounds["stomp"].play()
+        else:
+            survivors.append(enemy)
+            hurt = True
+    enemies = survivors  # se reconstruye la lista en lugar de borrar mientras se recorre
+
+    if any(spike.overlaps(box) for spike in spikes):
+        hurt = True
+    if hurt and invulnerable == 0:
+        lose_life()
+        return
+
+    if flag.overlaps(box):
+        score += LEVEL_POINTS + LIFE_BONUS * lives
+        sounds["flag"].play()
+        state, level_done_time = "level_done", 0.0
+
+
+def lose_life():
+    global lives, player, invulnerable
+    lives -= 1
+    sounds["hit"].play()
+    if lives == 0:
+        finish(victory=False)
+        return
+    # Reaparece al principio del nivel; monedas y enemigos eliminados no vuelven.
+    player = new_player()
+    invulnerable = INVULNERABLE_TIME
+
+
+def finish(victory):
+    global state, won, result_time
+    state, won, result_time = "result", victory, 0.0
+
+
+# --- Dibujo -----------------------------------------------------------------------
 
 
 def animation_frame(count, fps, offset=0.0):
@@ -145,35 +305,83 @@ def hero_quad():
 
 def camera_x():
     """Izquierda de la vista: centrada en el personaje, sin salir del nivel."""
-    center = player["box"].x + BOX_WIDTH / 2
+    center = player["box"].x + player["box"].width / 2
     return min(max(center - WIDTH / 2, 0), level.pixel_width - WIDTH)
 
 
+def centered(text, y, color, with_font=None):
+    used = px.graphics.set_font(with_font or font)
+    px.graphics.set_color(*color)
+    width, _ = used.measure(text)
+    px.graphics.print(text, (WIDTH - width) / 2, y)
+    px.graphics.set_font(font)
+
+
 def draw():
+    draw_world()
+    white, yellow, dark = (1, 1, 1), (1, 0.85, 0.3), (0.1, 0.1, 0.2)
+    if state == "title":
+        veil()
+        # Por encima de la fila 10, donde empiezan las monedas del nivel de fondo.
+        centered("BRINCO", 50, yellow, big_font)
+        centered("Correr: flechas o A / D", 150, white)
+        centered("Saltar: Espacio, flecha arriba o W", 185, white)
+        centered("Pisa a los escarabajos; evita los pinchos", 220, white)
+        centered("Pulsa Espacio para empezar", 280, yellow)
+    elif state == "level_done":
+        veil()
+        draw_hud(white)
+        centered(f"¡Nivel {level_number} superado!", 150, yellow, big_font)
+    elif state == "result":
+        veil()
+        if won:
+            centered("¡VICTORIA!", 70, (0.4, 1, 0.6), big_font)
+        else:
+            centered("DERROTA", 70, (1, 0.45, 0.45), big_font)
+        centered(f"Puntos: {score}", 170, white)
+        centered(f"Monedas: {coins_taken}", 205, white)
+        if result_time >= RESULT_DELAY:
+            centered("Pulsa Espacio para volver al inicio", 280, yellow)
+    else:
+        draw_hud(dark)
+
+
+def veil():
+    """Oscurece el nivel para que se lea el texto de encima."""
+    px.graphics.set_color(0.05, 0.05, 0.15, 0.6)
+    px.graphics.rectangle("fill", 0, 0, WIDTH, HEIGHT)
+
+
+def draw_world():
     # Todo lo del nivel se dibuja desplazado por la cámara...
     px.graphics.push()
     px.graphics.translate(-round(camera_x()), 0)
     level.draw(tiles)
-    for col, row in level.find("o"):
-        cell = level.cell_rect(col, row)
+    px.graphics.draw(sheets["flag"], flag.x, flag.y, quad=frames["flag"][animation_frame(2, 3)])
+    for i, coin in enumerate(coins):
         # Cada moneda empieza su giro en un momento distinto.
-        quad = frames["coin"][animation_frame(4, 8, offset=col * 0.13)]
-        px.graphics.draw(sheets["coin"], cell.x + 8, cell.y + 8, quad=quad)
-    for col, row in level.find("e"):
-        cell = level.cell_rect(col, row)
-        px.graphics.draw(sheets["enemy"], cell.x, cell.y,
-                         quad=frames["enemy"][animation_frame(2, 4)], flip_x=True)
-    for col, row in level.find("F"):
-        cell = level.cell_rect(col, row)
-        px.graphics.draw(sheets["flag"], cell.x, cell.y - TILE, quad=frames["flag"][animation_frame(2, 3)])
-    # Volteado cuando mira a la izquierda: no hacen falta imágenes extra.
-    box = player["box"]
-    px.graphics.draw(sheets["hero"], box.x + SPRITE_DX, box.y + SPRITE_DY, quad=hero_quad(),
-                     flip_x=player["facing"] < 0)
+        quad = frames["coin"][animation_frame(4, 8, offset=i * 0.13)]
+        px.graphics.draw(sheets["coin"], coin.x - 2, coin.y - 2, quad=quad)
+    dx, dy = ENEMY_SPRITE
+    for enemy in enemies:
+        px.graphics.draw(sheets["enemy"], enemy["box"].x + dx, enemy["box"].y + dy,
+                         quad=frames["enemy"][animation_frame(2, 4)], flip_x=enemy["dir"] < 0)
+    # Parpadea mientras es invulnerable; mira a la izquierda volteado.
+    if state != "result" and int(invulnerable * 10) % 2 == 0:
+        dx, dy = PLAYER_SPRITE
+        box = player["box"]
+        px.graphics.draw(sheets["hero"], box.x + dx, box.y + dy, quad=hero_quad(),
+                         flip_x=player["facing"] < 0)
     px.graphics.pop()
     # ...y el marcador, después del pop, queda fijo en la pantalla.
-    px.graphics.set_color(0.1, 0.1, 0.2)
-    px.graphics.print("BRINCO - nivel 1 (en construccion) - flechas y espacio", 12, 10)
+
+
+def draw_hud(color):
+    px.graphics.set_color(*color)
+    px.graphics.print(f"Puntos: {score}", 14, 10)
+    px.graphics.print(f"Monedas: {coins_taken}", 190, 10)
+    px.graphics.print(f"Vidas: {lives}", 380, 10)
+    px.graphics.print(f"Nivel {level_number}/{LEVELS}", 530, 10)
 
 
 if __name__ == "__main__":

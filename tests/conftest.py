@@ -64,3 +64,13 @@ def frames(monkeypatch):
         monkeypatch.setattr(Media, "tick", lambda self: dt)
 
     return script
+
+
+def playing(brinco, **overrides):
+    """Brinco listo para jugar, saltándose la pantalla de inicio."""
+
+    def load():
+        brinco.load()
+        brinco.new_game()
+
+    return {**vars(brinco), "load": load, **overrides}

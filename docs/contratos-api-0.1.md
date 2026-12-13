@@ -112,7 +112,7 @@ Solo carga sonidos mientras `px.run()` está en marcha; fuera produce `RuntimeEr
 | `stop()` | Detiene todos los sonidos. |
 | `is_available()` | `True` si hay salida de audio. |
 
-**Modo silencioso:** si Pygame no puede abrir el mezclador, `new_source` sigue comprobando el archivo pero devuelve un `Source` que no suena: `play()` no hace nada, `is_playing()` es `False` y `get_duration()` es `0.0`. El juego no necesita comprobar nada. Al terminar `run`, todos los sonidos se detienen.
+**Modo silencioso:** si Pygame no puede abrir el mezclador, `new_source` sigue comprobando el archivo pero devuelve un `Source` que no suena: `play()` no hace nada, `is_playing()` es `False` y `get_duration()` es `0.0`. El juego no necesita comprobar nada. Al terminar `run`, todos los sonidos se detienen y pasan a modo silencioso: usarlos después no falla ni suena (corregido en P02-07).
 
 Un mismo `Source` suena una sola vez a la vez; para superponer el mismo efecto, carga varias copias.
 

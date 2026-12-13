@@ -99,7 +99,7 @@ Solo funciona con el juego en marcha: carga recursos en `load()` y dibuja en
 
 | Función | Qué hace |
 | --- | --- |
-| `set_color(r, g, b, a=1)` | Color de lo que se dibuje después (formas y texto). |
+| `set_color(r, g, b, a=1)` | Color de lo que se dibuje después (formas y texto). Con `a` menor que 1 es semitransparente: sirve para oscurecer la pantalla bajo un mensaje. |
 | `set_background_color(r, g, b)` | Color con el que se limpia la pantalla en cada fotograma. Negro por defecto. |
 | `clear(r=0, g=0, b=0)` | Rellena la pantalla en ese momento. |
 
@@ -339,6 +339,9 @@ hueco, lo detecta el juego con `box.top > level.pixel_height`.
 Qué significa cada carácter lo decides tú: el mapa solo guarda letras.
 Si cambias muchas casillas a la vez según sus vecinas, decide primero todas y
 cámbialas después; si no, una casilla ya cambiada confunde a la siguiente.
+Y si cambias una casilla sólida por otro carácter (por ejemplo `#` por `d`
+para dibujar tierra), añade el nuevo a `solid` en `move`: si no, se podrá
+atravesar.
 
 ## `px.Rect`
 

@@ -120,28 +120,43 @@ def test_load_errors(frames, tmp_path):
 LEVELS = Path(__file__).resolve().parents[1] / "games" / "platformer" / "levels"
 
 
+def test_brinco_has_three_levels():
+    assert sorted(p.name for p in LEVELS.glob("*.txt")) == ["1.txt", "2.txt", "3.txt"]
+
+
 @pytest.mark.parametrize("path", sorted(LEVELS.glob("*.txt")), ids=lambda p: p.name)
 def test_brinco_levels_follow_the_design(path):
-    """Sección 7 del diseño: 15 filas, un P y un F, huecos ≤ 3 y escalones ≤ 2."""
+    """Sección 7 del diseño: 15 filas, 60-100 columnas, un P y un F, huecos de
+    3 como máximo y escalones de 2 como máximo. Tras un hueco de 3 se sube 1
+    como mucho: el salto alcanza ≈ 100 px subiendo 1 y ≈ 85 subiendo 2, y
+    cruzar 3 mosaicos pide ≈ 80."""
     level = tilemap.from_text(path.read_text())
     assert level.height == 15
-    assert 40 <= level.width <= 100
+    assert 60 <= level.width <= 100
     assert len(level.find("P")) == 1 and len(level.find("F")) == 1
     assert set(str(level)) <= set(".#B^oePF\n")
 
-    def surface(col):
-        """Fila más alta con suelo sólido en una columna, o None si es un hueco."""
-        return next((row for row in range(level.height) if level.get(col, row) in "#B"), None)
+    def ground(col):
+        """Fila superior del suelo que llega hasta abajo, o None si es un hueco."""
+        if level.get(col, 14) != "#":
+            return None
+        row = 14
+        while level.get(col, row - 1) == "#":
+            row -= 1
+        return row
 
-    gap = 0
+    gap, previous = 0, ground(0)
     for col in range(level.width):
-        if surface(col) is None:
+        top = ground(col)
+        if top is None:
             gap += 1
             assert gap <= 3, f"hueco de más de 3 mosaicos en la columna {col}"
-        else:
-            gap = 0
-    ground = [surface(c) for c in range(level.width) if level.get(c, 13) == "#"]
-    assert ground, "el nivel necesita suelo en la fila 13"
+            continue
+        rise = previous - top
+        assert rise <= 2, f"escalón de {rise} mosaicos en la columna {col}"
+        if gap == 3:
+            assert rise <= 1, f"subida de {rise} tras un hueco de 3 en la columna {col}"
+        gap, previous = 0, top
 
 
 def test_brinco_uses_dirt_under_any_solid(frames):

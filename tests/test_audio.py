@@ -135,3 +135,14 @@ def test_sounds_stop_when_the_game_ends(frames, tmp_path):
     kept = []
     during_run(frames, tmp_path, lambda: (kept.append(audio.new_source("beep.wav")), kept[0].play()))
     assert kept[0].is_playing() is False
+
+
+def test_sources_kept_after_the_game_ends_are_silent(frames, tmp_path):
+    """Un juego puede seguir llamando a play() en sus funciones tras run."""
+    save_wav(tmp_path / "beep.wav")
+    kept = []
+    during_run(frames, tmp_path, lambda: kept.append(audio.new_source("beep.wav")))
+    kept[0].play()
+    kept[0].stop()
+    kept[0].set_volume(0.5)
+    assert kept[0].is_playing() is False and kept[0].get_duration() == 0.0

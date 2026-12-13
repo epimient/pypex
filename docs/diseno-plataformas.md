@@ -139,8 +139,14 @@ deja debajo un pasillo de 1 mosaico con dos monedas.
 | 3 | 100 | Pinchos, saltos precisos y grupos de enemigos. |
 
 Un nivel es válido si tiene un `P` y un `F`, todas sus filas miden lo mismo y
-mide 15 filas. Las reglas de huecos y escalones se comprueban a mano en cada
-nivel y, si es posible, con una prueba.
+mide 15 filas. Las reglas de huecos y escalones las comprueba
+`tests/test_tilemap.py`; tras un hueco de 3 mosaicos el suelo sube 1 como
+mucho (P02-07: el salto alcanza ≈ 100 px subiendo 1 y ≈ 85 subiendo 2, y
+cruzar 3 mosaicos pide ≈ 80). Un bot recorre los tres niveles en
+`tests/test_brinco.py`.
+
+**Al implementar (P02-07):** el juego cambia `#` por `d` (tierra) para
+dibujarla distinta, así que los caracteres sólidos son `#`, `d` y `B`.
 
 ## 8. Personajes, animaciones y zonas de impacto
 

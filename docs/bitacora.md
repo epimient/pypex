@@ -953,3 +953,47 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Pendientes:** Windows; prueba manual con teclado real; siguiente tarea
   P02-07 (reglas, enemigos, monedas, vidas, niveles 2 y 3, pantallas y
   sonido).
+
+## 2026-12-12 · P02-07 · Brinco completo
+
+- **Objetivo:** que Brinco se pueda empezar, jugar, ganar, perder y reiniciar
+  usando solo la API pública (criterios de la sección 14 del diseño).
+- **Archivos creados:** `games/platformer/levels/{2,3}.txt`,
+  `games/platformer/sounds/{generate_sounds.py,README.md,jump.wav,coin.wav,stomp.wav,hit.wav,flag.wav}`,
+  `tests/test_brinco.py` (16 pruebas).
+- **Archivos modificados:** `games/platformer/main.py` (juego completo:
+  estados `title`, `play`, `level_done` y `result`; monedas, escarabajos que
+  patrullan y se pisan, pinchos, caídas, 3 vidas con 1 s de invulnerabilidad
+  y parpadeo, bandera con bonificación, marcador fijo, cinco sonidos),
+  `games/platformer/README.md`, `src/pypex/graphics.py`, `src/pypex/audio.py`,
+  `tests/{conftest.py,test_tilemap.py,test_animation.py,test_tile_collision.py,test_camera.py,test_graphics.py,test_audio.py}`,
+  `docs/contratos-api-0.1.md`, `docs/referencia-api.md`,
+  `docs/diseno-plataformas.md`, `docs/plan-0.2.md`, `README.md`.
+- **Niveles:** 2 (80 columnas) y 3 (100), generados por tramos de suelo con
+  un script en el área temporal y validados por la prueba de niveles.
+- **API pública:** sin funciones nuevas. Dos correcciones del motor:
+  (1) `rectangle` ignoraba el canal `a` de `set_color`, aunque el contrato
+  dice que se aplica a formas; ahora mezcla con lo de debajo (prueba en
+  `test_graphics.py`). (2) Un `Source` usado después de terminar `run`
+  lanzaba `pygame.error: mixer not initialized`; ahora pasa a modo silencioso
+  (contrato actualizado, prueba en `test_audio.py`).
+- **Incidentes:** (1) **fallo de P02-06** encontrado por el bot: el juego
+  cambia `#` por `d` para dibujar tierra, pero `SOLID` era `"#B"` y las
+  paredes de tierra se atravesaban; en el nivel 2 el personaje entraba en el
+  bloque de las columnas 51–56 y caía. `SOLID = "#dB"`, prueba de regresión
+  y aviso en la referencia. (2) La regla «no subir tras un hueco de 3» que
+  añadí al validador era más estricta que el diseño; con la física se calculó
+  que subir 1 tras un hueco de 3 tiene margen (≈ 100 px de alcance para ≈ 80
+  necesarios) y subir 2 no (≈ 85). La regla quedó en «subir 1 como mucho» y
+  se anotó en el diseño. (3) La zona de impacto del personaje pasa a 18×30,
+  como dice la sección 8 (era 16×30). (4) Capturas: el texto del título caía
+  sobre una moneda y el marcador de «nivel superado» quedaba bajo el velo; se
+  movieron.
+- **Comandos y resultados:** `.venv/bin/python -m pytest` → 143 aprobadas.
+  Bot sin enemigos (pinchos y caídas activos) con `dt` 1/60, 0,05 y 0,1:
+  completa los tres niveles sin perder vidas en ≈ 49 s y llega a la
+  victoria. Prueba aleatoria de 60 000 fotogramas con `dt` entre 1/60 y 0,2:
+  sin excepciones y el personaje nunca dentro de un sólido. Capturas de
+  inicio, juego, nivel superado y victoria revisadas a ojo.
+- **Pendientes:** Windows; prueba manual con teclado real y escucha de los
+  sonidos; siguiente tarea P02-08 (tutorial y referencia de 0.2).

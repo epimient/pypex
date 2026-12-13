@@ -239,7 +239,14 @@ def rectangle(mode: str, x: float, y: float, width: float, height: float) -> Non
     if mode not in ("fill", "line"):
         raise ValueError(f"Modo desconocido: {mode!r}; usa 'fill' o 'line'.")
     rect = pygame.Rect(_px(x, y), (round(width), round(height)))
-    pygame.draw.rect(_canvas(), _color, rect, 0 if mode == "fill" else 1)
+    border = 0 if mode == "fill" else 1
+    if _color[3] == 255:
+        pygame.draw.rect(_canvas(), _color, rect, border)
+        return
+    # Color semitransparente: se dibuja aparte y se mezcla con lo de debajo.
+    layer = pygame.Surface(rect.size, pygame.SRCALPHA)
+    pygame.draw.rect(layer, _color, layer.get_rect(), border)
+    _canvas().blit(layer, rect.topleft)
 
 
 def new_quad(x: int, y: int, width: int, height: int) -> Quad:
