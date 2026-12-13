@@ -14,7 +14,7 @@ python games/platformer/main.py
 | Pieza | Estado |
 | --- | --- |
 | Nivel 1 (`levels/1.txt`) y mosaicos | Hecho (P02-03): se dibuja la primera pantalla. |
-| Cámara | Pendiente (P02-04). |
+| Cámara | Hecho (P02-04): las flechas mueven el punto que sigue la cámara; el marcador queda fijo. |
 | Personaje, enemigos, monedas y animaciones | Pendiente (P02-05); ahora se ven cuadrados de colores provisionales. |
 | Movimiento y choques con el escenario | Pendiente (P02-06). |
 | Reglas, niveles 2 y 3, pantallas y sonido | Pendiente (P02-07). |

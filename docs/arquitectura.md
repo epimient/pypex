@@ -45,7 +45,7 @@ flowchart LR
 2. `keyboard` actualiza las teclas sostenidas y el motor llama a `keypressed(key)` / `keyreleased(key)`.
 3. Se calcula `dt`, limitado a 0,1 s.
 4. `update(dt)`.
-5. Se limpia la pantalla con el color de fondo y se llama a `draw()`.
+5. Se anula el desplazamiento de la cámara (`translate`), se limpia la pantalla con el color de fondo y se llama a `draw()`.
 6. Se presenta el fotograma.
 
 `px.quit()` termina el bucle al acabar el fotograma en curso. Al salir o ante un error, `run` cierra Pygame y deja `graphics` sin ventana; el error del juego se propaga sin cambios.

@@ -85,9 +85,12 @@ Solo funciona mientras `px.run()` está en marcha; fuera produce `RuntimeError` 
 | `print(text, x, y)` | Escribe texto con la fuente y el color activos; sin `set_font` usa la fuente de 16 px. Acepta números u otros valores y los convierte a texto. |
 | `font.measure(text)` | `(ancho, alto)` del texto en píxeles. |
 | `get_width()`, `get_height()` | Tamaño de la ventana. |
-| `get_surface()` | Superficie de Pygame de la ventana, para casos avanzados (sustituye a `game.surface`, D-018). |
+| `get_surface()` | Superficie de Pygame de la ventana, para casos avanzados (sustituye a `game.surface`, D-018). No aplica `translate`. |
+| `translate(dx, dy)` | Desde 0.2 (D-026). Suma un desplazamiento a todo lo que se dibuje después: `rectangle`, `draw`, `print` y `TileMap.draw`; `clear` no se desplaza. Valores no numéricos → `TypeError`. |
+| `push()`, `pop()` | Guardan y recuperan el desplazamiento. `pop()` sin `push()` previo → `RuntimeError`. Solo se apila el desplazamiento, no el color ni la fuente. |
+| `origin()` | Vuelve a desplazamiento cero. |
 
-No hay caché implícita: cada `new_sprite` o `new_font` carga de nuevo. Los recursos se cargan en `load()`, no en `draw()`.
+Cada fotograma empieza con desplazamiento cero y la pila vacía, aunque el fotograma anterior terminara con un `push()` sin `pop()`. El redondeo al píxel se aplica después de desplazar. No hay caché implícita: cada `new_sprite` o `new_font` carga de nuevo. Los recursos se cargan en `load()`, no en `draw()`.
 
 **Acceso avanzado:** con `get_surface()` y `import pygame` se puede dibujar lo que PyPex aún no cubre, desde `draw()`. Está prohibido presentar el fotograma, leer la cola de eventos, sustituir la ventana o cerrar Pygame mientras corre `px.run()`.
 

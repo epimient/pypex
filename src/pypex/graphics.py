@@ -23,11 +23,15 @@ __all__ = [
     "get_width",
     "new_font",
     "new_sprite",
+    "origin",
+    "pop",
     "print",
+    "push",
     "rectangle",
     "set_background_color",
     "set_color",
     "set_font",
+    "translate",
 ]
 
 PathLike = str | os.PathLike[str]
@@ -39,6 +43,9 @@ _root: Path = Path.cwd()
 _color: tuple[int, int, int, int] = (255, 255, 255, 255)
 _background: tuple[int, int, int, int] = (0, 0, 0, 255)
 _font: Font | None = None
+# Desplazamiento de lo que se dibuja (la "cámara") y pila de push/pop.
+_offset: tuple[float, float] = (0.0, 0.0)
+_stack: list[tuple[float, float]] = []
 
 
 class Sprite:
@@ -122,13 +129,57 @@ def get_height() -> int:
     return _canvas().get_height()
 
 
+# --- Cámara: translate, push, pop y origin, como en LÖVE ----------------------
+
+
+def translate(dx: float, dy: float) -> None:
+    """Desplaza todo lo que se dibuje después.
+
+    Para una cámara que sigue al jugador: ``translate(-camera_x, 0)``. El
+    desplazamiento se acumula y vuelve a cero al empezar cada fotograma.
+    """
+    global _offset
+    for name, value in (("dx", dx), ("dy", dy)):
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise TypeError(f"{name} debe ser un número, no {type(value).__name__}.")
+    _canvas()
+    _offset = (_offset[0] + dx, _offset[1] + dy)
+
+
+def push() -> None:
+    """Guarda el desplazamiento actual; ``pop()`` lo recupera."""
+    _canvas()
+    _stack.append(_offset)
+
+
+def pop() -> None:
+    """Recupera el desplazamiento guardado por el último ``push()``."""
+    global _offset
+    _canvas()
+    if not _stack:
+        raise RuntimeError("pop() sin un push() antes: cada pop necesita su push.")
+    _offset = _stack.pop()
+
+
+def origin() -> None:
+    """Quita todo desplazamiento: se vuelve a dibujar en coordenadas de pantalla."""
+    global _offset
+    _canvas()
+    _offset = (0.0, 0.0)
+
+
+def _px(x: float, y: float) -> tuple[int, int]:
+    """Posición en pantalla, ya desplazada y redondeada al píxel."""
+    return round(x + _offset[0]), round(y + _offset[1])
+
+
 def _visible_area() -> tuple[float, float, float, float]:
     """Zona visible ``(x, y, ancho, alto)`` en coordenadas de dibujo.
 
-    Sirve para no dibujar lo que queda fuera de la pantalla.
+    Tiene en cuenta ``translate``; sirve para no dibujar lo que queda fuera.
     """
     canvas = _canvas()
-    return (0.0, 0.0, float(canvas.get_width()), float(canvas.get_height()))
+    return (-_offset[0], -_offset[1], float(canvas.get_width()), float(canvas.get_height()))
 
 
 def get_surface() -> pygame.Surface:
@@ -149,7 +200,7 @@ def rectangle(mode: str, x: float, y: float, width: float, height: float) -> Non
     """Rectángulo relleno (``"fill"``) o solo su contorno (``"line"``)."""
     if mode not in ("fill", "line"):
         raise ValueError(f"Modo desconocido: {mode!r}; usa 'fill' o 'line'.")
-    rect = pygame.Rect(round(x), round(y), round(width), round(height))
+    rect = pygame.Rect(_px(x, y), (round(width), round(height)))
     pygame.draw.rect(_canvas(), _color, rect, 0 if mode == "fill" else 1)
 
 
@@ -160,7 +211,7 @@ def draw(sprite: Sprite, x: float, y: float) -> None:
             f"draw espera un Sprite creado con new_sprite, recibió "
             f"{type(sprite).__name__}."
         )
-    _canvas().blit(sprite._surface, (round(x), round(y)))
+    _canvas().blit(sprite._surface, _px(x, y))
 
 
 def print(text: object, x: float, y: float) -> None:  # noqa: A001 - como love.graphics.print
@@ -170,7 +221,7 @@ def print(text: object, x: float, y: float) -> None:  # noqa: A001 - como love.g
     image = font._font.render(str(text), True, _color[:3])
     if _color[3] < 255:
         image.set_alpha(_color[3])
-    canvas.blit(image, (round(x), round(y)))
+    canvas.blit(image, _px(x, y))
 
 
 # --- Recursos ----------------------------------------------------------------
@@ -238,15 +289,21 @@ def set_font(font: Font) -> Font:
 
 
 def _open(surface: pygame.Surface, root: Path) -> None:
-    global _surface, _root, _color, _background, _font
+    global _surface, _root, _color, _background, _font, _offset
     _surface, _root = surface, root
     _color, _background, _font = (255, 255, 255, 255), (0, 0, 0, 255), None
+    _offset = (0.0, 0.0)
+    _stack.clear()
 
 
 def _begin_frame() -> None:
+    global _offset
+    _offset = (0.0, 0.0)  # como en LÖVE, cada fotograma empieza sin desplazamiento
+    _stack.clear()
     _canvas().fill(_background)
 
 
 def _close() -> None:
-    global _surface, _font
-    _surface, _font = None, None
+    global _surface, _font, _offset
+    _surface, _font, _offset = None, None, (0.0, 0.0)
+    _stack.clear()

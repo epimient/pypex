@@ -874,3 +874,22 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Comandos y resultados:** `.venv/bin/python -m pytest` → 83 aprobadas;
   `games/platformer/main.py` arranca sin pantalla; captura revisada a ojo.
 - **Pendientes:** Windows; siguiente tarea P02-04 (cámara).
+
+## 2026-12-12 · P02-04 · Cámara con translate, push y pop (D-026)
+
+- **Objetivo:** recorrer un nivel más ancho que la ventana con el marcador fijo.
+- **Archivos creados:** `tests/test_camera.py` (9 pruebas).
+- **Archivos modificados:** `src/pypex/graphics.py` (`translate`, `push`,
+  `pop`, `origin`; el desplazamiento se aplica en `rectangle`, `draw` y
+  `print`, se anula en cada fotograma y al cerrar, y `_visible_area()` lo usa
+  para que `TileMap.draw` dibuje solo lo visible), `games/platformer/main.py`
+  (cámara que sigue un punto provisional movido con las flechas, sin salirse
+  del nivel), `games/platformer/README.md`, `docs/decisiones/README.md`
+  (D-026), `docs/contratos-api-0.1.md`, `docs/referencia-api.md`,
+  `docs/arquitectura.md`, `docs/plan-0.2.md`.
+- **API pública nueva:** `px.graphics.translate`, `push`, `pop`, `origin`.
+- **Comandos y resultados:** `.venv/bin/python -m pytest` → 92 aprobadas.
+  Captura tras 2 s simulados a la derecha: el punto seguido queda centrado,
+  la vista se desplazó 344 px y el marcador no se movió.
+- **Pendientes:** Windows; que la cámara siga al personaje cuando exista
+  (P02-06); siguiente tarea P02-05 (animaciones).

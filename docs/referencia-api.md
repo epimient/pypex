@@ -157,6 +157,36 @@ def draw():
     px.graphics.print(texto, (640 - ancho) / 2, 200)
 ```
 
+### Cámara
+
+Para niveles más grandes que la ventana, se desplaza todo el dibujo, como en
+LÖVE:
+
+| Función | Qué hace |
+| --- | --- |
+| `translate(dx, dy)` | Desplaza todo lo que se dibuje después. |
+| `push()` | Guarda el desplazamiento actual. |
+| `pop()` | Recupera el último guardado. |
+| `origin()` | Quita todo desplazamiento. |
+
+```python
+def draw():
+    px.graphics.push()
+    px.graphics.translate(-camera_x, 0)   # el mundo, desplazado
+    level.draw(tiles)
+    px.graphics.draw(nave, x, y)
+    px.graphics.pop()
+    px.graphics.print(f"Puntos: {score}", 10, 10)   # el marcador, fijo
+```
+
+Para seguir al jugador sin salirse del nivel:
+
+```python
+camera_x = min(max(player_x - 640 / 2, 0), level.pixel_width - 640)
+```
+
+Cada fotograma empieza sin desplazamiento. `clear()` no se desplaza.
+
 ### Ventana
 
 | Función | Qué hace |
@@ -288,6 +318,7 @@ if bala.overlaps(enemigo):
 | `ModuleNotFoundError: No module named 'pypex'` | El entorno `.venv` no está activado: `source .venv/bin/activate`. |
 | `px.graphics solo funciona con el juego en marcha` | Se cargó o dibujó fuera de `load()`/`draw()`, por ejemplo al importar el archivo. |
 | `No se encontró la imagen ...` / `el sonido ...` / `el mapa ...` | La ruta no existe dentro de la carpeta del juego; el mensaje muestra dónde se buscó. |
+| `pop() sin un push() antes` | Hay más `pop()` que `push()` en el fotograma. |
 | `Todas las filas del mapa ... deben medir lo mismo` | Una línea del nivel es más corta o más larga; el mensaje dice cuál. |
 | `Tecla desconocida: ...` | El nombre no está en la lista de teclas de arriba. |
 | `El canal 'r' vale 255; los colores usan el rango 0.0–1.0` | Los colores van de 0 a 1: divide entre 255. |
