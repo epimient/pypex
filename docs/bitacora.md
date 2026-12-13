@@ -1592,3 +1592,14 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   y errores), `docs/arquitectura.md`, `docs/compatibilidad.md`, `README.md`.
 - **Pendientes:** P05-07, que el usuario juegue a Fortín reorganizado y al
   ejemplo con ventana real; Windows (P01-05); licencia (P00-07).
+
+## 2026-12-13 · P05-07 · Prueba manual de 0.5 en Linux
+
+- **Objetivo:** registrar la prueba del usuario con ventana real de
+  `pypex run games/defense` (Fortín en escenas: pausa, reiniciar mapa, paso
+  al mapa 2) y `pypex run examples/escenas`.
+- **Resultado:** el usuario informa: «todo va bien según mis pruebas». Sin
+  fallos.
+- **Archivos modificados:** `docs/compatibilidad.md`, `docs/plan-0.5.md`,
+  `PLAN_MAESTRO_PYPEX.md`.
+- **Pendientes:** Windows (P01-05) y licencia (P00-07).

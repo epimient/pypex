@@ -2,8 +2,8 @@
 
 **Estado:** acordado con el usuario el 13 de diciembre de 2026 en conversación
 («va las 3. si hagamosla compartir, ok me aprece, procedamos»). Todas las
-tareas están cerradas en Linux; Windows sigue pendiente (P01-05) y falta que
-el usuario juegue a Fortín reorganizado. Diseño en
+tareas están cerradas en Linux, incluida la prueba manual del usuario;
+Windows sigue pendiente (P01-05). Diseño en
 [`diseno-escenas.md`](diseno-escenas.md).
 
 ## Qué cambia respecto al plan maestro
@@ -57,4 +57,4 @@ plantilla de `pypex new` (A-013 sigue: una sola).
 | P05-04 | Cerrada en Linux | `games/defense/` en 10 archivos; `tests/test_defense.py` (23 pruebas, el bot gana con `dt` 0,1 y 1/30); capturas del título, la pausa y «mapa superado» revisadas. |
 | P05-05 | Cerrada | `docs/tutorial/escenas.md`, `examples/escenas/`, `tests/test_guia_escenas.py` (6 pruebas). |
 | P05-06 | Cerrada | `src/pypex/_doctor.py`; Fortín y el ejemplo pasan sin avisos de proyecto. |
-| P05-07 | Pendiente | Del usuario (Linux) y P01-05 (Windows). |
+| P05-07 | Cerrada en Linux | El usuario probó Fortín reorganizado y el ejemplo con ventana real: «todo va bien según mis pruebas» (13/12/2026). Windows con P01-05. |

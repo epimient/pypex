@@ -68,7 +68,7 @@ python -m pytest
 | `pypex run` con ventana real (0.4) | Hecho por el agente: Fortín con `--frames 150 --stats --screenshot`, ventana x11, 62 FPS, captura revisada (13/12/2026) | Pendiente |
 | `pypex run --watch` con ventana real y un editor (0.4) | Probado sin pantalla (reinicio, error de sintaxis y recuperación); con ventana y editor reales, pendiente del usuario | Pendiente |
 | Recorrido de la [guía de inicio rápido](inicio-rapido.md) por una persona (0.4) | Pendiente del usuario; los siete pasos están en `tests/test_recorrido.py` | Pendiente |
-| Fortín organizado en escenas y ejemplo `examples/escenas` (0.5) | Verificado por pruebas (el bot gana los dos mapas) y capturas del título, la pausa y «mapa superado» revisadas por el agente; jugarlo con ratón real, pendiente del usuario | Pendiente |
+| Fortín organizado en escenas y ejemplo `examples/escenas` (0.5) | Verificado por pruebas (el bot gana los dos mapas) y capturas del título, la pausa y «mapa superado» revisadas por el agente; **probados por el usuario en Linux** con ventana real el 13 de diciembre de 2026, sin fallos | Pendiente |
 
 ```bash
 # Ejemplo mínimo con ventana real
