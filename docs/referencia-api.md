@@ -521,6 +521,9 @@ Botones: `"a"`, `"b"`, `"x"`, `"y"`, `"start"`, `"back"`, `"leftshoulder"`,
 Los mandos se numeran desde 1 en el orden en que se conectan. Para avisos al
 pulsar, escribe [`gamepadpressed`](#funciones-que-escribes-tú).
 
+Para comprobar un mando, `pypex run examples/mandos` muestra lo que PyPex
+recibe de cada botón, palanca y gatillo.
+
 ```python
 def update(dt):
     global x

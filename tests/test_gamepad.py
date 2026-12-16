@@ -108,3 +108,18 @@ def test_callback_parameters_are_checked(frames):
 def test_public_names():
     assert "gamepad" in px.__all__
     assert px.gamepad.__all__ == ["get_axis", "get_count", "is_down"]
+
+
+def test_gamepad_tester_example_runs():
+    """examples/mandos arranca y dibuja sin ningún mando conectado."""
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    example = Path(__file__).resolve().parents[1] / "examples" / "mandos"
+    result = subprocess.run(
+        [sys.executable, "-m", "pypex", "run", "--headless", "--frames", "10", str(example)],
+        capture_output=True, text=True, timeout=60,
+        env={**__import__("os").environ, "SDL_VIDEODRIVER": "dummy", "SDL_AUDIODRIVER": "dummy"},
+    )
+    assert result.returncode == 0, result.stderr

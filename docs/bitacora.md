@@ -2210,3 +2210,20 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   los eventos de SDL), ver `"add"` y `"multiply"` en una pantalla real,
   ponerle `set_icon` a un juego de ejemplo, Windows en integración continua
   con este commit, y publicar 0.7.0 cuando el autor lo pida.
+
+## 2026-12-16 · Bloque B (0.7) · Probador de mandos
+
+- **Objetivo:** que el autor pueda probar `px.gamepad` y los modos de mezcla
+  con un mando real (pendiente de la entrada anterior).
+- **Creado:** `examples/mandos/main.py` (0BSD): muestra los mandos
+  conectados, los botones pulsados, las palancas y gatillos, y los últimos
+  avisos; la palanca, la cruceta o las flechas mueven una luz que se mezcla
+  con franjas de colores; A o Espacio cambia entre `"alpha"`, `"add"` y
+  `"multiply"`.
+- **Modificado:** `tests/test_gamepad.py` (el ejemplo arranca con
+  `--headless`), `docs/referencia-api.md` (cómo comprobar un mando).
+- **Verificado:** captura con un mando simulado (A y X pulsados, palanca
+  izquierda a 20000 → `LX +0.54`, gatillo derecho a fondo → `RT +1.00`,
+  mezcla `"add"`); el texto cabe en 640×480. `pytest tests/test_gamepad.py`
+  → 7 pasan.
+- **Pendiente:** la prueba con un mando real, que hace el autor.
