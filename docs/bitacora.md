@@ -2409,3 +2409,117 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   y los archivos sin seguimiento `docs/comparacion-love.md` y
   `course_videogame*`.
 - **Pendiente:** la captura de Invasores de la web es anterior al récord.
+
+## 2026-12-15 · Ventana · Escalado en modo ventana
+
+- **Objetivo:** corregir que los juegos se vieran demasiado pequeños en
+  pantallas grandes. La ventana se abría con el tamaño lógico exacto
+  (`640×480`, `432×243`…), sin ampliación; solo la pantalla completa usaba
+  `SCALED`.
+- **Archivos modificados:** `src/pypex/_pygame.py` (el modo ventana usa
+  `pygame.SCALED` y la pantalla completa añade `FULLSCREEN`),
+  `docs/contrato-api.md`, `docs/referencia-api.md`, `CHANGELOG.md`.
+- **Comportamiento:** la resolución lógica y `get_width()`/`get_height()` no
+  cambian; Pygame elige el múltiplo entero que quepa en el monitor. El ratón
+  sigue dando coordenadas del juego y las capturas de `--screenshot`
+  conservan la resolución lógica.
+- **Comandos:** `.venv/bin/python -m pytest -q` → 303 pasan. Prueba con
+  ventana X11 real: `px.run("Prueba de escala", 640, 480)` abre una ventana de
+  1280×960; `px.run("Pong", 432, 243)` abre 1728×972; en ambos casos
+  `px.graphics.get_width()` devuelve la resolución lógica.
+- **Pendientes:** comprobar el escalado en Windows y en un monitor HiDPI real.
+
+## 2026-12-15 · Ventana y Pong · Suavizado y código sin clases
+
+- **Objetivo:** corregir la pixelación que introdujo el escalado de ventana y
+  adaptar el Pong de la clase 0 a las reglas del motor: funciones y
+  diccionarios, sin programación orientada a objetos.
+- **Archivos modificados:** `src/pypex/_pygame.py` (`SDL_RENDER_SCALE_QUALITY=1`
+  por defecto: la ventana se amplía con filtrado lineal y el texto deja de
+  verse pixelado), `course_videogame/pong/main.py` (reescrito con funciones y
+  diccionarios, resolución 1280×720, fuentes de 24 y 96),
+  `course_videogame/lecture_0_pong_pypex.md` (misma adaptación sin clases),
+  `docs/contrato-api.md`, `docs/referencia-api.md`, `CHANGELOG.md`.
+- **Comportamiento:** la resolución lógica no cambia y `get_width()`/
+  `get_height()` devuelven la pedida. Un juego de pixel art puede pedir
+  `SDL_RENDER_SCALE_QUALITY=0` antes de importar PyPex.
+- **Comandos:** `.venv/bin/python -m pytest` → 303 pasan.
+  `pypex run course_videogame/pong --headless --frames 60 --screenshot ...` y
+  `pypex doctor course_videogame/pong` → todo bien.
+- **Verificación con ventana real (X11, 1920×1080):** Pong abre a 1280×720 y
+  el texto se ve nítido; una prueba a 432×243 se amplía a 1728×972 con
+  filtrado lineal, sin bordes de píxel.
+- **Pendientes:** comprobar el escalado en Windows y en un monitor HiDPI real;
+  decidir si el filtrado lineal debe ser configurable por juego.
+
+## 2026-12-15 · Ventana y Pong · Reversión del escalado y Pong a 1280×720
+
+- **Objetivo:** atender la revisión del autor: el escalado automático de la
+  ventana pixelaba los juegos y el Pong estaba escrito con clases. Esta
+  entrada sustituye a la anterior («Suavizado y código sin clases»).
+- **Decisión:** se revierte el escalado de ventana; vuelve el comportamiento
+  de D-050 (solo la pantalla completa usa `pygame.SCALED`). El tamaño grande
+  se consigue en el propio juego: Pong se diseña a 1280×720, así que la ventana
+  es grande y el texto es nítido sin ampliar nada.
+- **Archivos modificados:** `src/pypex/_pygame.py` (revertido),
+  `docs/contrato-api.md`, `docs/referencia-api.md`, `CHANGELOG.md` (revertidos),
+  `course_videogame/pong/main.py` (1280×720, funciones y diccionarios),
+  `course_videogame/lecture_0_pong_pypex.md`.
+- **Comandos:** `.venv/bin/python -m pytest` → 303 pasan.
+  `pypex run course_videogame/pong --headless --frames 60 --screenshot ...` y
+  `pypex doctor course_videogame/pong` → todo bien.
+- **Verificación con ventana real (X11, 1920×1080):** la ventana de Pong mide
+  1280×720 (sin decoración) y el texto se ve nítido, sin píxeles ampliados.
+- **Pendientes:** Windows y HiDPI. Los demás juegos de ejemplo conservan su
+  resolución de diseño (640×480); si también deben verse mayores, conviene
+  decidir una política de escalado antes de tocar el motor.
+
+## 2026-12-15 · Documentación · Informe PyPex frente a LÖVE
+
+- **Objetivo:** dejar por escrito qué le falta a PyPex respecto a un motor
+  consolidado (LÖVE), para decidir el trabajo posterior a 1.0 sin cambiar el
+  alcance acordado en D-044.
+- **Archivos creados:** `docs/comparacion-love.md` (estado, fuentes, tabla de
+  los 21 módulos de LÖVE con su equivalente en PyPex, huecos con coste
+  aproximado, lo que PyPex aporta de más, qué se puede hacer hoy por género,
+  prioridades propuestas y límites del informe).
+- **Archivos modificados:** `README.md` (entrada 27 del índice «Empieza aquí»;
+  la guía de contribución pasa a 28).
+- **Evidencia usada:** listado de `src/modules` de `love2d/love` (rama `main`,
+  21 módulos) y última versión estable 11.5 (3/12/2023) por la API de GitHub;
+  recuento local con `wc -l` de `src/pypex` (3.340 líneas, 11 módulos);
+  `grep` de `joystick`, `physics`, `shader`, `canvas`, `touch`, `blend` y
+  `scissor` en `src/pypex` para confirmar qué no existe.
+- **Decisiones aplicadas:** D-044 (fuera de 1.0: Studio, web, móviles, mandos,
+  física y ejecutable único) y D-040 (documentación CC BY 4.0; no hace falta
+  cabecera por archivo, la carpeta está anotada en `REUSE.toml`).
+- **Verificación:** los enlaces internos del informe apuntan a archivos
+  existentes (`referencia-api.md`, `diseno-empaquetado.md`); no se ejecutaron
+  pruebas porque no se tocó código. `reuse` no está instalado en este entorno,
+  así que la comprobación de licencias queda pendiente.
+- **Pendientes:** revisar el informe cuando cambie un módulo público o el
+  alcance de 1.0; la comparación usó la rama `main` de LÖVE, no la 11.5
+  estable, y los costes en líneas son estimaciones.
+
+## 2026-12-16 · Informe PyPex frente a LÖVE actualizado a 0.7 y entradas del 15/12
+
+- **Objetivo:** a petición del autor, poner al día `docs/comparacion-love.md`
+  y subirlo al repositorio con su entrada del índice del README y las cuatro
+  entradas de la bitácora anteriores.
+- **Entradas del 15/12 movidas aquí:** las cuatro entradas de arriba
+  («Escalado en modo ventana», «Suavizado y código sin clases», «Reversión
+  del escalado y Pong a 1280×720» e «Informe PyPex frente a LÖVE») estaban
+  sin commit e insertadas en medio del archivo; se añaden al final, sin
+  cambiar su texto, para respetar que la bitácora solo crece por el final.
+  Las dos primeras quedaron revertidas por la tercera, como ella misma dice.
+  `course_videogame/`, que citan, no está en el repositorio.
+- **Informe actualizado:** estado de 0.7.0; tabla de módulos con
+  `px.gamepad`, `px.save` y `px.system`, y `love.graphics` y
+  `love.window` con lo nuevo; tabla de huecos cerrados con el coste real
+  medido (`gamepad.py` 168 líneas, `save.py` 139, `system.py` 49, unas
+  130 en `graphics.py` y 30 en `window.py`); lo que sigue faltando; «Qué se
+  puede hacer hoy» y prioridades al día; 14 nombres públicos y unas 4.100
+  líneas (`cat src/pypex/*.py | wc -l` → 4141).
+- **README:** entrada «PyPex frente a LÖVE» del autor en el índice.
+- **Pendiente:** la captura de Invasores de la web sigue siendo anterior al
+  récord, por decisión del autor.

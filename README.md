@@ -81,7 +81,8 @@ Toda la documentación se lee también en la web: **<https://epimient.github.io/
 27. [Compatibilidad verificada](docs/compatibilidad.md): sistemas, versiones y pruebas reales.
 28. [Bitácora de trabajo](docs/bitacora.md): qué hizo cada agente, con evidencia y pendientes.
 29. [Licencia](docs/licencia.md): qué licencia tiene cada parte y qué puedes hacer con tu juego.
-30. [Guía de contribución](CONTRIBUTING.md) y [guía para agentes](AGENTS.md).
+30. [PyPex frente a LÖVE](docs/comparacion-love.md): qué módulos faltan respecto a un motor consolidado y qué prioridad tienen.
+31. [Guía de contribución](CONTRIBUTING.md) y [guía para agentes](AGENTS.md).
 
 El [borrador inicial](pypex.md) conserva la idea original. Ante una diferencia, rige la decisión aceptada más reciente en `docs/decisiones/` y luego el documento maestro. El contrato se comprueba con pruebas automáticas en Linux y Windows.
 
