@@ -162,3 +162,30 @@ def test_shooting_plays_the_shoot_sound(frames):
 
     play(frames, [[key("space")], [key("space", down=False)], [key("space")], []], hook=listen)
     assert heard == [True]
+
+
+def test_the_record_is_saved_when_a_game_ends_and_loaded_next_time(frames, save_folder):
+    def win_with_40_points(frame):
+        if frame == 2:
+            target = invaders.enemies[0]
+            invaders.enemies[:] = [target]
+            invaders.bullet = {"x": target["x"] + 4, "y": target["y"] + 4}
+            invaders.check_player_bullet()
+
+    play(frames, [[key("space")], [], [], []], win_with_40_points)
+    assert (invaders.state, invaders.score, invaders.new_record) == ("result", 40, True)
+    assert (save_folder / "record").read_text(encoding="utf-8").strip() == "40"
+
+    invaders.record = 0
+    play(frames, [[]])  # al cargar, lee el récord guardado
+    assert invaders.record == 40
+
+
+def test_a_damaged_record_file_does_not_stop_the_game(frames, save_folder):
+    save_folder.mkdir()
+    (save_folder / "record").write_text("{roto", encoding="utf-8")
+    play(frames, [[]])
+    assert invaders.record == 0
+    (save_folder / "record").write_text('"mucho"', encoding="utf-8")
+    play(frames, [[]])
+    assert invaders.record == 0

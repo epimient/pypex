@@ -2292,3 +2292,24 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   `px.save` presentes; `pypex export` → el ejecutable sigue vivo a los 4 s
   con `env -i` y sin pantalla.
 - **Pendiente:** mando de Xbox o PlayStation; Windows real (P10-08).
+
+## 2026-12-16 · Invasores guarda el récord (`px.save`)
+
+- **Objetivo:** primer uso real de `px.save` (D-056) en un juego de ejemplo,
+  a petición del autor.
+- **Modificado:** `games/invaders/main.py` (`load_record()` lee el récord y
+  devuelve 0 si falta, está dañado o no es un entero no negativo; `finish()`
+  lo guarda al terminar la partida si se supera; portada, marcador y
+  resultado lo muestran, con «¡Nuevo récord!»), `games/invaders/README.md`,
+  `docs/diseno-space-invaders.md` (nota de 0.7; las reglas no cambian).
+- **Pruebas:** `tests/conftest.py` gana el fixture automático
+  `save_folder`: todas las pruebas guardan en una carpeta temporal
+  (`PYPEX_SAVE_DIR`); sin él, las pruebas que ejecutan Invasores sin
+  `--headless` habrían escrito en `~/.local/share`. Nuevas en
+  `tests/test_invaders.py`: el récord se guarda al ganar y se lee en la
+  siguiente partida; un archivo dañado o con otro tipo da 0.
+- **Comandos:** `pytest` → 357 pasan, 2 omitidas; `~/.local/share` sin
+  carpeta de Invasores tras las pruebas; capturas del resultado y del
+  marcador con récord correctas; `web/build.py` sin enlaces rotos.
+- **Pendiente:** el tutorial de Invasores (`examples/tutorial`) no incluye el
+  récord; la captura de la web es anterior.

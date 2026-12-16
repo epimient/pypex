@@ -6,6 +6,7 @@ Uso::
 
 Flechas o A/D para moverse, Espacio para disparar, Escape para salir.
 Desde 0.2 tiene efectos de sonido; sin salida de audio, el juego sigue en silencio.
+Desde 0.7 guarda el récord con ``px.save``.
 """
 
 import pypex as px
@@ -56,10 +57,22 @@ STARS = [
 # --- Estado ------------------------------------------------------------------
 
 state = "start"  # "start", "play" o "result"
+record = 0  # la mejor puntuación, guardada entre partidas
+new_record = False
+
+
+def load_record():
+    """El récord guardado; 0 si no hay o si el archivo está dañado."""
+    try:
+        saved = px.save.read("record", 0)
+    except ValueError:  # archivo dañado: mejor empezar de cero que no poder jugar
+        return 0
+    return saved if isinstance(saved, int) and saved >= 0 else 0
 
 
 def load():
-    global images, font, sounds
+    global images, font, sounds, record
+    record = load_record()
     images = {
         name: px.graphics.new_sprite(f"assets/{name}.png")
         for name in (
@@ -104,8 +117,12 @@ def new_game():
 
 
 def finish(victory):
-    global state, won, result_time
+    global state, won, result_time, record, new_record
     state, won, result_time = "result", victory, 0.0
+    new_record = score > record
+    if new_record:
+        record = score
+        px.save.write("record", record)  # al terminar, no al cerrar: así no se pierde
 
 
 # --- Zonas de impacto --------------------------------------------------------
@@ -277,6 +294,8 @@ def draw():
         centered("Mueve: flechas o A / D", 205, white)
         centered("Dispara: Espacio", 245, white)
         centered("Pulsa Espacio para empezar", 325, yellow)
+        if record:
+            centered(f"Récord: {record}", 395, white)
     elif state == "play":
         draw_play()
     else:
@@ -286,6 +305,10 @@ def draw():
             centered("DERROTA", 135, (1, 0.4, 0.4))
         centered(f"Puntos: {score}", 215, white)
         centered(f"Vidas: {lives}", 255, white)
+        if new_record:
+            centered("¡Nuevo récord!", 175, yellow)
+        else:
+            centered(f"Récord: {record}", 295, white)
         if result_time >= RESULT_DELAY:
             centered("Pulsa Espacio para reiniciar", 330, yellow)
 
@@ -297,6 +320,7 @@ def draw_play():
 
     px.graphics.set_color(1, 1, 1)
     px.graphics.print(f"Puntos: {score}", 16, 10)
+    centered(f"Récord: {max(record, score)}", 10, (1, 1, 1))
     px.graphics.print(f"Vidas: {lives}", 485, 10)
 
     for enemy in enemies:

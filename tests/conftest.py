@@ -34,6 +34,14 @@ def clean_pygame():
     pygame.quit()
 
 
+@pytest.fixture(autouse=True)
+def save_folder(tmp_path, monkeypatch):
+    """Lo que guarden los juegos (px.save) va a una carpeta temporal, nunca a la del usuario."""
+    folder = tmp_path / "guardado"
+    monkeypatch.setenv("PYPEX_SAVE_DIR", str(folder))
+    return folder
+
+
 @pytest.fixture
 def canvas(tmp_path):
     """Lienzo de 120×80 con ``px.graphics`` abierto y raíz en ``tmp_path``."""

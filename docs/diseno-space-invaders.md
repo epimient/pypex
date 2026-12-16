@@ -86,6 +86,10 @@ Máximo de la partida: **800 puntos** sin bonificaciones. La puntuación es solo
 de la sesión: no se guarda en disco ni hay récord persistente en 0.1. El
 resultado muestra los puntos conseguidos y las vidas restantes.
 
+> Desde 0.7 el juego guarda el récord con `px.save` (D-056): se muestra en
+> la portada, en el marcador y en el resultado, que avisa de «¡Nuevo
+> récord!». Las reglas de la partida no cambian.
+
 ## 6. Disposición y colisión
 
 | Elemento | Tamaño | Posición inicial | Zona de impacto |

@@ -1,8 +1,8 @@
 # Invasores de PyPex
 
 Juego de referencia de PyPex 0.1. La partida usa 4 filas de 8 enemigos, 3 vidas
-y una bala propia activa. No necesita audio, barreras ni archivos de
-puntuación. Las reglas completas están en [el diseño](../../docs/diseno-space-invaders.md).
+y una bala propia activa. No necesita audio ni barreras. Desde 0.7 guarda el
+récord entre partidas. Las reglas completas están en [el diseño](../../docs/diseno-space-invaders.md).
 
 ## Ejecutar
 
@@ -38,7 +38,8 @@ Todo el juego está en `main.py`, en funciones sueltas:
 - La nave, los enemigos y las balas son diccionarios (`{"x": ..., "y": ...}`) en listas.
 - `load()` carga imágenes y fuente, `keypressed(key)` empieza o sale, `update(dt)` mueve y comprueba choques con `px.Rect`, y `draw()` pinta según `state`.
 - `assets/` contiene los gráficos originales y su generador reproducible.
+- El récord se lee en `load()` con `px.save.read("record", 0)` y se guarda en `finish()` con `px.save.write`, al terminar la partida y no al cerrar, para que no se pierda si el juego se cierra de golpe. Un archivo de récord dañado no impide jugar: se empieza de cero. Dónde queda el archivo lo explica la [referencia de `px.save`](../../docs/referencia-api.md#pxsave).
 - `sounds/` contiene tres efectos originales (disparo, explosión, impacto) y su generador; se añadieron en 0.2 con `px.audio` (D-023). Sin salida de audio el juego funciona en silencio.
 
-El juego solo usa `pypex` (`px.run`, `px.graphics`, `px.keyboard`, `px.audio`, `px.Rect`);
+El juego solo usa `pypex` (`px.run`, `px.graphics`, `px.keyboard`, `px.audio`, `px.save`, `px.Rect`);
 no maneja la ventana, los eventos ni la presentación de fotogramas.
