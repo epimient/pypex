@@ -5,7 +5,7 @@ versiones siguientes, y qué hay de nuevo. La mayoría de los juegos no
 necesitan ningún cambio. El detalle de cada versión está en el
 [registro de cambios](../CHANGELOG.md).
 
-> Esta guía recoge los cambios hasta **0.6.0**. Se completará al publicar la
+> Esta guía recoge los cambios hasta **0.7.0**. Se completará al publicar la
 > 1.0; desde 0.5.0, una versión menor solo rompe algo con un aviso claro y
 > una entrada aquí ([política de versiones](contrato-api.md#política-de-versiones-desde-050-d-045)).
 
@@ -97,3 +97,7 @@ Todo esto es opcional; un juego de 0.5 funciona sin usarlo.
 | `wheelmoved(x, y)` | La rueda del ratón. | [Funciones que escribes tú](referencia-api.md#funciones-que-escribes-tú) |
 | `quit()` | Guardar al cerrar o preguntar «¿Seguro?». | [Funciones que escribes tú](referencia-api.md#funciones-que-escribes-tú) |
 | `pypex export` | Repartir el juego sin que haga falta Python. | [Publica tu juego](publica-tu-juego.md) |
+| `px.save` (0.7) | Guardar el récord, las opciones o la partida. | [Referencia](referencia-api.md#pxsave) |
+| `px.gamepad` (0.7) | Jugar con mando. | [Referencia](referencia-api.md#pxgamepad) |
+| `set_blend_mode`, `set_scissor`, `set_line_width` (0.7) | Luces que brillan, paneles con recorte, líneas gruesas. | [Referencia](referencia-api.md#grosor-recorte-y-mezcla) |
+| `px.window.set_icon` (0.7) | El icono de tu juego en la barra de tareas. | [Referencia](referencia-api.md#pxwindow) |

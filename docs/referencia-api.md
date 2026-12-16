@@ -8,7 +8,7 @@ y sigue con los de [Brinco](tutorial/brinco.md) y
 exacto (orden del fotograma, errores, casos límite) está en el
 [contrato de la API](contrato-api.md).
 
-**Novedades de 0.7** (sin publicar): [guardar partidas](#pxsave)
+**Novedades de 0.7**: [guardar partidas](#pxsave)
 (`px.save`), [mandos](#pxgamepad) (`px.gamepad`), [sistema](#pxsystem)
 (`px.system`), [grosor de línea, recorte y modos de mezcla](#grosor-recorte-y-mezcla) en
 `px.graphics`, y el icono y el tamaño de la pantalla en

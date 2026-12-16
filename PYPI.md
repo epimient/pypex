@@ -11,7 +11,7 @@ español, está en [epimient.github.io/pypex](https://epimient.github.io/pypex/)
 [referencia de la API](https://epimient.github.io/pypex/docs/referencia/). El código está en
 [github.com/epimient/pypex](https://github.com/epimient/pypex).
 
-> Versión 0.6, beta. Probada en Linux y Windows con Python 3.10 a 3.14
+> Versión 0.7, beta. Probada en Linux y Windows con Python 3.10 a 3.14
 > (pruebas automáticas; en Windows aún sin jugar a mano). macOS sin comprobar.
 
 ## Instalación
@@ -56,8 +56,9 @@ px.run("Mi juego", 640, 480)
 
 - **Gráficos:** imágenes, formas, texto, colores, cámara (`translate`),
   animaciones por fotogramas y partículas.
-- **Entrada:** teclado y ratón, por consulta (`px.keyboard.is_down`) o por
-  aviso (`keypressed`, `mousepressed`).
+- **Entrada:** teclado, ratón y mandos (Xbox, PlayStation, Switch y
+  genéricos), por consulta (`px.keyboard.is_down`, `px.gamepad.is_down`) o
+  por aviso (`keypressed`, `mousepressed`, `gamepadpressed`).
 - **Sonido:** efectos y música (`px.audio`).
 - **Mapas de mosaicos** desde texto, con choques y búsqueda de caminos
   (`px.tilemap`).
@@ -68,7 +69,11 @@ px.run("Mi juego", 640, 480)
   `doctor` para diagnosticar el entorno y el proyecto, `export` y `version`.
 - **Ventana y tiempo:** pantalla completa sin deformar el juego, título y
   tamaño (`px.window`); tiempo de juego y FPS (`px.timer`). Imágenes que
-  giran y se escalan; texto escrito (`textinput`) y rueda del ratón.
+  giran y se escalan; texto escrito (`textinput`) y rueda del ratón. Desde
+  0.7: grosor de línea, recorte, modos de mezcla (`"add"` para luces) e
+  icono de la ventana.
+- **Guardar partidas** en la carpeta del usuario, sin que un cierre a medias
+  las estropee (`px.save`).
 - **`pypex export`:** tu juego en una carpeta y un `.zip` que se abren sin
   instalar Python, en Linux y Windows, con los avisos de licencia ya puestos.
   Se instala con `pip install "pypex-engine[export]"`; guía hasta itch.io en

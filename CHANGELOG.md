@@ -7,6 +7,10 @@ El paquete se publica en PyPI como `pypex-engine`.
 
 ## [Sin publicar]
 
+## [0.7.0] - 2026-12-16
+
+Guardar partidas, mandos y acabado gráfico, y la web de la documentación.
+
 ### Añadido
 - Web con toda la documentación: <https://epimient.github.io/pypex/>.
 - Guía «Pasar de 0.5 a 1.0» (`docs/cambios-1.0.md`): qué revisar en un
@@ -21,6 +25,11 @@ El paquete se publica en PyPI como `pypex-engine`.
 - `px.graphics`: `set_line_width`, `set_scissor` y `set_blend_mode`, con
   sus `get_` (D-057).
 - `px.window`: `set_icon` y `get_desktop_size` (D-058).
+- Ejemplo `examples/mandos`: probador de mandos y modos de mezcla.
+
+### Comprobado
+- Mando real: PDP Rock Candy de Switch por USB, en Linux. Falta un mando de
+  Xbox o PlayStation y Windows.
 
 ## [0.6.0] - 2026-12-15
 
@@ -83,5 +92,6 @@ Primera versión publicada. Reúne todo lo construido de 0.1 a 0.5.
   licencia.
 
 [Sin publicar]: #
+[0.7.0]: https://pypi.org/project/pypex-engine/0.7.0/
 [0.6.0]: https://pypi.org/project/pypex-engine/0.6.0/
 [0.5.0]: https://pypi.org/project/pypex-engine/0.5.0/
