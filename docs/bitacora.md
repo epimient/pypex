@@ -1991,3 +1991,15 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   CPython 3.12: el aviso que el Python de Windows da para el código
   distribuible de Microsoft). Cinco casos nuevos en `tests/test_export.py`.
 - **Comandos:** `pytest -q tests/test_export.py` → 31 pasan, 2 omitidas.
+
+## 2026-12-15 · P10-06, P10-08 · Exportación verde en Linux y Windows
+
+- Ejecución 49696984656 (commit `4dd998a`): todos los trabajos en verde,
+  también «Exportar · ubuntu-latest» y «Exportar · windows-latest». En los
+  dos, Invasores y el ejemplo de escenas se exportan, llevan sus licencias y
+  el ejecutable sigue vivo a los 3 s sin las variables de Python
+  (`SDL_VIDEODRIVER=dummy`).
+- Artefactos descargables 14 días: `invasores-Windows` (14 MB) e
+  `invasores-Linux` (32 MB).
+- **Pendiente:** abrir el `.zip` de Windows en un PC con Windows real, con
+  pantalla y sonido (P10-08).
