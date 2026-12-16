@@ -1,9 +1,20 @@
 # Compatibilidad verificada
 
 Registro de sistemas, versiones y comprobaciones reales de cada versión; la más
-reciente, 0.7.0, en [su sección](#070-16122026).
+reciente, 0.8.0, en [su sección](#080-16122026).
 Una casilla solo se marca cuando existe una ejecución reproducible; el resto
 queda como pendiente explícito.
+
+## 0.8.0 (16/12/2026)
+
+| Comprobación | Resultado |
+| --- | --- |
+| Pruebas automáticas | Local: Ubuntu 24.04, Python 3.12.3, 393 pasan y 3 omitidas (con pymunk instalado). Integración continua en Linux y Windows con Python 3.10 a 3.14, con el extra `[physics]`. |
+| Paquete | Wheel y sdist construidos desde `git archive` de la etiqueta `v0.8.0`; `twine check` aprobado; el wheel lleva los cuatro textos de licencia nuevos (pymunk, Chipmunk2D, cffi, libffi) y el extra `physics` (`pymunk<8,>=7.4`). |
+| Instalación limpia sin extras | `pypex version` da 0.8.0; `pypex new` y `pypex run --headless` funcionan; pymunk no se instala. |
+| Instalación limpia con `[physics,export]` | pymunk 7.4.0; Derribo corre con `--headless`; `pypex export` lo exporta con los avisos de pymunk y cffi, y el ejecutable sigue vivo a los 4 s con `env -i`. La integración continua exporta `examples/fisica` en Linux y Windows. |
+| Ventana ampliada | Monitor de 1920×1080 (X11): Invasores, Brinco y Fortín se abren a 1280×960 con texto nítido y unos 60 FPS. El autor probó `F11` (pantalla completa con la ventana al doble) y se ve bien. |
+| **Pendiente** | Derribo con mando real y el puntero de Fortín con mando, a mano; Windows a mano (P10-08); monitores HiDPI. |
 
 ## 0.7.0 (16/12/2026)
 

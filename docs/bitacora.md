@@ -2698,3 +2698,30 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   monitor (×1,125) con franjas a los lados.
 - **Pendiente:** que el autor lo vea en su monitor y diga si el texto se ve
   bien en pantalla completa: la ampliación de 1,125 no es entera.
+
+## 2026-12-16 · Publicación · Versión 0.8.0 preparada
+
+- **Objetivo:** a petición del autor, preparar 0.8.0 con lo que estaba en
+  «Sin publicar»: física con pymunk (D-060), Derribo, `set_visible` (D-061),
+  `set_scale` (D-062), mando y F11 en los juegos y récord en Invasores.
+- **Commit `Versión 0.8.0` y etiqueta `v0.8.0`:** versión en `pyproject.toml`
+  y `src/pypex/__init__.py`; CHANGELOG `[0.8.0] - 2026-12-16` con «Comprobado»;
+  estado en README, CONTRIBUTING, PYPI.md (física y `set_scale`), contrato
+  («de 0.1 a 0.8»), referencia («Novedades de 0.8»), `cambios-1.0.md` y
+  `plan-1.0.md`.
+- **Comprobado:**
+  - `pytest` 393 passed, 3 skipped; web sin enlaces rotos.
+  - `git archive v0.8.0` → `pyproject-build`: wheel 518 kB y sdist 475 kB;
+    `twine check` PASSED en los dos; el wheel trae los 4 textos de licencia
+    nuevos y `Provides-Extra: physics`.
+  - Entorno limpio sin extras: `pypex version` → «PyPex 0.8.0 · pygame-ce
+    2.5.8 · SDL 2.32.10 · Python 3.12.3 · linux»; `new` y `run --headless`
+    funcionan; `import pymunk` falla, como debe.
+  - Entorno limpio con `[physics,export]`: pymunk 7.4.0; Derribo corre;
+    `pypex export` lo exporta con los avisos de pymunk y cffi y el
+    ejecutable sigue vivo a los 4 s con `env -i`.
+  - El autor probó F11 con la ventana al doble en su monitor: bien.
+- **Sección 0.8.0** en `docs/compatibilidad.md`.
+- **Pendiente:** subir a PyPI (lo hace el autor con su token:
+  `.venv/bin/python -m twine upload dist/pypex_engine-0.8.0*`) y comprobar
+  después la instalación desde PyPI.
