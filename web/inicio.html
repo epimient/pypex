@@ -1,0 +1,97 @@
+<section class="portada" id="contenido" aria-labelledby="portada-titulo">
+  <canvas class="campo" aria-hidden="true"></canvas>
+  <div class="portada-dentro">
+    <div class="logo" role="img" aria-label="PYPEX">{{logo}}<span class="logo-barrido" aria-hidden="true"></span></div>
+    <p class="descriptor">Python 2D Game Engine</p>
+    <h1 id="portada-titulo">Motor 2D en Python.<br>Tres funciones y a jugar.</h1>
+    <p class="entrada">Escribes <code>load</code>, <code>update(dt)</code> y <code>draw</code>. PyPex abre la ventana, mueve el bucle y te da el teclado, el ratón, las imágenes y el sonido. Si algo falla, te lo dice en español y señala tu línea.</p>
+    <div class="acciones">
+      <a class="boton boton-primario" href="{{raiz}}docs/inicio-rapido/">Empezar</a>
+      <a class="boton boton-secundario" href="{{raiz}}docs/tutorial/">Hacer el tutorial</a>
+    </div>
+    <div class="instalar">
+      <code><span class="prompt" aria-hidden="true">$</span> pip install pypex-engine</code>
+      <button type="button" class="copiar" data-copiar="pip install pypex-engine" aria-label="Copiar el comando de instalación">Copiar</button>
+    </div>
+    <p class="pista"><kbd>Ctrl</kbd> <kbd>K</kbd> o <kbd>/</kbd> abre el menú</p>
+  </div>
+</section>
+
+<section class="seccion" aria-labelledby="escritorio-titulo">
+  <div class="seccion-dentro">
+    <p class="rotulo">01 · Así se trabaja</p>
+    <h2 id="escritorio-titulo">Un archivo, un comando, una ventana</h2>
+    <p class="seccion-entrada">Tu juego es un <code>main.py</code> con funciones normales de Python. Sin clases que heredar ni registros: <code>px.run()</code> las encuentra y las llama.</p>
+    <div class="escritorio" data-escritorio>
+      <article class="ventana ventana-editor" tabindex="0" aria-label="Editor con main.py">
+        <header class="ventana-titulo"><span class="ventana-puntos" aria-hidden="true"></span>main.py</header>
+        <div class="ventana-cuerpo">{{ejemplo}}</div>
+      </article>
+      <article class="ventana ventana-juego" tabindex="0" aria-label="Invasores de PyPex en marcha">
+        <header class="ventana-titulo"><span class="ventana-puntos" aria-hidden="true"></span>Invasores de PyPex</header>
+        <div class="ventana-cuerpo"><img src="{{raiz}}img/invaders.png" width="640" height="480" alt="Partida de Invasores de PyPex: la nave dispara a una formación de invasores de colores." loading="lazy"></div>
+      </article>
+      <article class="ventana ventana-terminal" tabindex="0" aria-label="Terminal con los comandos de PyPex">
+        <header class="ventana-titulo"><span class="ventana-puntos" aria-hidden="true"></span>terminal</header>
+        <div class="ventana-cuerpo">
+<pre class="terminal" data-escribir><span class="linea" data-orden>pip install pypex-engine</span><span class="linea salida">Successfully installed pygame-ce-2.5.8 pypex-engine-{{version}}</span><span class="linea" data-orden>pypex new mi_juego</span><span class="linea salida">Creado mi_juego: main.py, README.md y assets/player.png.</span><span class="linea" data-orden>pypex doctor mi_juego</span><span class="linea salida"><span class="ok">[ok]</span> Arranca y dibuja 60 fotogramas sin pantalla sin errores.</span><span class="linea salida">Resultado: todo bien.</span><span class="linea" data-orden>pypex run mi_juego --watch</span><span class="linea salida">PyPex: vigilando mi_juego. Ctrl+C para salir.</span><span class="linea salida">PyPex: cambió main.py; reiniciando.</span></pre>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="seccion" aria-labelledby="modulos-titulo">
+  <div class="seccion-dentro">
+    <p class="rotulo">02 · Qué incluye</p>
+    <h2 id="modulos-titulo">Lo necesario para un juego 2D completo</h2>
+    <ul class="modulos">
+      <li><a href="{{raiz}}docs/referencia/#pxgraphics"><code>px.graphics</code><span>Imágenes, formas, texto y colores. Cámara, animaciones, partículas, giro y escala.</span></a></li>
+      <li><a href="{{raiz}}docs/referencia/#pxkeyboard"><code>px.keyboard</code><span>Teclas por consulta (<code>is_down</code>) o por aviso (<code>keypressed</code>), y <code>textinput</code> para escribir.</span></a></li>
+      <li><a href="{{raiz}}docs/referencia/#pxmouse"><code>px.mouse</code><span>Posición, botones y rueda del ratón.</span></a></li>
+      <li><a href="{{raiz}}docs/referencia/#pxaudio"><code>px.audio</code><span>Efectos de sonido y música.</span></a></li>
+      <li><a href="{{raiz}}docs/referencia/#pxtilemap"><code>px.tilemap</code><span>Mapas de mosaicos escritos como texto, con choques y búsqueda de caminos.</span></a></li>
+      <li><a href="{{raiz}}docs/referencia/#pxscene"><code>px.scene</code><span>Escenas opcionales: un archivo por pantalla y pausa con <code>push</code> y <code>pop</code>.</span></a></li>
+      <li><a href="{{raiz}}docs/referencia/#pxwindow"><strong><code>px.window</code> · <code>px.timer</code></strong><span>Pantalla completa sin deformar, título y tamaño. Tiempo de juego y FPS.</span></a></li>
+      <li><a href="{{raiz}}docs/referencia/#el-comando-pypex"><code>pypex</code><span><code>new</code>, <code>run --watch</code>, <code>doctor</code> y <code>export</code>: crear, probar, revisar y compartir.</span></a></li>
+      <li><a href="{{raiz}}docs/referencia/#errores-frecuentes"><code>¿Quisiste decir…?</code><span>Errores en español que señalan la línea de tu juego y sugieren el nombre correcto.</span></a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="seccion" aria-labelledby="juegos-titulo">
+  <div class="seccion-dentro">
+    <p class="rotulo">03 · Aprende haciendo</p>
+    <h2 id="juegos-titulo">Tres juegos completos, paso a paso</h2>
+    <p class="seccion-entrada">Cada tutorial construye un juego entero desde un archivo vacío, con un programa que funciona al final de cada paso.</p>
+    <div class="juegos">
+      <a class="juego" href="{{raiz}}docs/tutorial/">
+        <img src="{{raiz}}img/invaders.png" width="640" height="480" alt="Invasores de PyPex: una nave contra una formación de invasores." loading="lazy">
+        <span class="juego-nombre">Invasores</span>
+        <span class="juego-texto">Teclado, imágenes, choques y pantallas de juego.</span>
+      </a>
+      <a class="juego" href="{{raiz}}docs/tutorial-brinco/">
+        <img src="{{raiz}}img/platformer.png" width="640" height="480" alt="Brinco: un personaje salta entre plataformas de hierba recogiendo monedas." loading="lazy">
+        <span class="juego-nombre">Brinco</span>
+        <span class="juego-texto">Plataformas: mapas, cámara, animaciones y sonido.</span>
+      </a>
+      <a class="juego" href="{{raiz}}docs/tutorial-fortin/">
+        <img src="{{raiz}}img/defense.png" width="640" height="480" alt="Fortín: torres junto al camino disparan a caracoles que avanzan hacia el castillo." loading="lazy">
+        <span class="juego-nombre">Fortín</span>
+        <span class="juego-texto">Defensa de torres: ratón, caminos, partículas y botones.</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="seccion" aria-labelledby="publica-titulo">
+  <div class="seccion-dentro publica">
+    <div>
+      <p class="rotulo">04 · Compártelo</p>
+      <h2 id="publica-titulo">De tu carpeta a itch.io</h2>
+      <p class="seccion-entrada"><code>pypex export</code> convierte el juego en una carpeta y un <code>.zip</code> que se abren sin instalar Python, en Linux y en Windows, con los avisos de licencia ya puestos. Tu juego puede tener la licencia que quieras, también de pago.</p>
+      <a class="boton boton-secundario" href="{{raiz}}docs/publica-tu-juego/">Guía «Publica tu juego»</a>
+    </div>
+<pre class="terminal terminal-suelta"><span class="linea" data-orden>pip install "pypex-engine[export]"</span><span class="linea" data-orden>pypex export mi_juego</span><span class="linea salida">Exportando para Linux con PyInstaller (tarda un minuto)…</span><span class="linea salida"> </span><span class="linea salida">Listo. En mi_juego/exportado:</span><span class="linea salida">  Mi juego-linux/      la carpeta del juego, con LICENCIAS/ y AVISOS.txt</span><span class="linea salida">  Mi juego-linux.zip   para compartir o subir a itch.io</span></pre>
+  </div>
+</section>

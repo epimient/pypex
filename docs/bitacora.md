@@ -2081,3 +2081,45 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   `pip install "pypex-engine[export]==0.6.0"` desde PyPI → `pypex version`
   dice 0.6.0; `pypex new` y `pypex export` crean el `.zip`, y su
   `AVISOS.txt` enlaza `tree/v0.6.0`.
+
+## 2026-12-16 · P10-09 · Web pública de PyPex
+
+- **Objetivo:** leer la documentación sin clonar el repositorio, con la
+  identidad de `DESIGN.md` (autor) y un menú tipo lanzador de escritorio
+  inspirado en el de Omarchy (diseño propio, sin código ni recursos suyos).
+- **Creado:**
+  - `web/build.py`: convierte 12 `.md` públicos (inicio rápido, tutoriales,
+    escenas, referencia, contrato, publica tu juego, licencia, preguntas,
+    compatibilidad y `CHANGELOG.md`) con markdown-it-py y Pygments; los
+    enlaces a `.md` publicados van a su página y el resto a GitHub; genera
+    `indice.json` para el menú y deja todo en `_site/`.
+  - `web/plantilla.html`, `web/inicio.html`, `web/404.html`,
+    `web/estilos.css` (tokens de `DESIGN.md` §12) y `web/web.js`: barra
+    superior con cinco espacios numerados; lanzador con `Ctrl K`, `/` o la
+    marca (niveles grupo → página → secciones, búsqueda sin tildes,
+    `↑ ↓ ⏎ → ← Esc`); portada con el contorno del logo trazado, barrido,
+    campo de píxeles que reacciona al puntero, tres ventanas en mosaico y
+    terminal que escribe salidas reales de `pypex`. Sin animaciones con
+    `prefers-reduced-motion`.
+  - `web/capturas.py` y `web/img/{invaders,platformer,defense}.png`: los
+    tres juegos jugados con eventos simulados y capturados sin pantalla.
+  - `web/fuentes/`: VT323, IBM Plex Mono e IBM Plex Sans (woff2 latín de
+    Fontsource, OFL 1.1). `web/img/favicon.svg`: la P del logotipo
+    (isotipo provisional). `web/requirements.txt`.
+  - `.github/workflows/web.yml`: construye y publica en GitHub Pages en cada
+    cambio de `main`.
+  - `LICENSES/LicenseRef-PyPex-Marca.txt`: logotipo reservado como marca.
+- **Añadido al repositorio a petición del autor:** `DESIGN.md` (CC BY 4.0) y
+  `assets/PYPEX_logo.svg` (marca reservada).
+- **Modificado:** `REUSE.toml`, `docs/licencia.md` (filas del logotipo y de
+  la web), `docs/decisiones/README.md` (D-055), `.gitignore` (`_site/`).
+- **Verificación:** `python web/build.py` → 12 páginas, portada, 404 e
+  índice (149 entradas). Chrome sin ventana con Puppeteer a 1440×900 y
+  390×844: animaciones, menú con teclado (entrar en «Aprende», buscar
+  «sonido» → `px.audio` y los pasos de sonido) y sin errores de JavaScript.
+  Comprobador propio: todos los enlaces internos y anclas existen, y los
+  enlaces a GitHub apuntan a archivos registrados. `pytest` → 334 pasan,
+  2 omitidas. `reuse lint` en una copia limpia del índice → conforme.
+- **Pendiente:** el autor activa Pages (Settings → Pages → Source: GitHub
+  Actions); después, enlazar la web desde `README.md` y `PYPI.md`. Sin
+  probar en Firefox, Safari ni con lector de pantalla.

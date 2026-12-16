@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="2172" height="724" viewBox="0 0 2172 724" role="img" aria-labelledby="title desc">
+  <title id="title">PYPEX</title>
+  <desc id="desc">Retro pixel-art PYPEX wordmark with icy cyan, blue and violet vertical gradient and double offset outline on a transparent background.</desc>
+  <defs>
+    <linearGradient id="pypex-gradient" gradientUnits="userSpaceOnUse"
+                    x1="0" y1="114" x2="0" y2="562">
+      <stop offset="0" stop-color="#E4FAFF"/>
+      <stop offset="0.30" stop-color="#7BDDF4"/>
+      <stop offset="0.54" stop-color="#59B9E9"/>
+      <stop offset="0.77" stop-color="#6193E1"/>
+      <stop offset="1" stop-color="#8A4EBA"/>
+    </linearGradient>
+    <g id="pypex-letterforms" fill-rule="evenodd">
+      <!-- P -->
+      <path d="M126 114 H414 V148 H434 V165 H455 V335 H437 V356 H414 V385 H226 V562 H126 Z
+               M226 209 H364 V294 H226 Z"/>
+      <!-- Y -->
+      <path d="M516 114 H623 V249 H644 V276 H665 V296 H724 V249 H764 V114 H865 V253 H844 V294 H823 V333 H801 V365 H746 V562 H646 V383 H618 V365 H597 V342 H576 V321 H555 V295 H535 V253 H516 Z"/>
+      <!-- P -->
+      <path d="M126 114 H414 V148 H434 V165 H455 V335 H437 V356 H414 V385 H226 V562 H126 Z
+               M226 209 H364 V294 H226 Z" transform="translate(797 0)"/>
+      <!-- E -->
+      <path d="M1321 114 H1635 V208 H1420 V294 H1577 V385 H1420 V467 H1639 V562 H1321 Z"/>
+      <!-- X -->
+      <path d="M1702 114 H1805 V211 H1825 V232 H1846 V257 H1900 V232 H1921 V211 H1942 V114 H2044 V233 H2024 V256 H2004 V278 H1983 V304 H1962 V327 H1941 V357 H1961 V383 H1982 V410 H2003 V434 H2024 V461 H2044 V562 H1942 V482 H1921 V461 H1900 V436 H1846 V461 H1825 V482 H1805 V562 H1702 V463 H1723 V437 H1744 V409 H1765 V383 H1785 V357 H1806 V327 H1785 V302 H1764 V278 H1743 V255 H1722 V232 H1702 Z"/>
+    </g>
+  </defs>
+  <g stroke="url(#pypex-gradient)" fill="none" stroke-width="7" stroke-linejoin="miter" stroke-linecap="square">
+    <use xlink:href="#pypex-letterforms" transform="translate(35 35)"/>
+    <use xlink:href="#pypex-letterforms" transform="translate(17.5 17.5)"/>
+  </g>
+  <use xlink:href="#pypex-letterforms" fill="url(#pypex-gradient)"/>
+</svg>

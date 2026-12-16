@@ -1,0 +1,4 @@
+# Para generar la web (python web/build.py). No hace falta para usar PyPex.
+markdown-it-py>=3
+mdit-py-plugins>=0.4
+pygments>=2.17

@@ -1,0 +1,37 @@
+Logotipo de PyPex: todos los derechos reservados
+Copyright 2026 Eduardo Pimienta León
+
+El logotipo de PyPex (assets/PYPEX_logo.svg) y el isotipo que deriva de él
+(web/img/favicon.svg) son la marca del proyecto y no se publican con una
+licencia libre.
+
+Puedes mostrarlos sin modificar para referirte a PyPex: por ejemplo, en un
+artículo, un curso, una presentación o la página de un juego hecho con PyPex.
+
+No puedes modificarlos, usarlos como logotipo de otro proyecto o producto, ni
+usarlos de forma que sugiera que PyPex respalda o patrocina algo que no es
+suyo. Para cualquier otro uso, pide permiso en
+https://github.com/epimient/pypex/issues.
+
+Esta reserva solo afecta al logotipo. El código, la documentación, las
+imágenes y los sonidos de PyPex conservan sus licencias (ver REUSE.toml).
+
+---
+
+PyPex logo: all rights reserved
+Copyright 2026 Eduardo Pimienta León
+
+The PyPex logo (assets/PYPEX_logo.svg) and the icon derived from it
+(web/img/favicon.svg) are the project's mark and are not released under a free
+license.
+
+You may display them unmodified to refer to PyPex: for example, in an article,
+a course, a talk or the page of a game made with PyPex.
+
+You may not modify them, use them as the logo of another project or product,
+or use them in a way that suggests PyPex endorses or sponsors something that
+is not its own. For any other use, ask for permission at
+https://github.com/epimient/pypex/issues.
+
+This reservation covers only the logo. PyPex's code, documentation, images and
+sounds keep their own licenses (see REUSE.toml).

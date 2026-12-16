@@ -4,7 +4,7 @@ version = 1
 
 # Motor, comando, pruebas y archivos del paquete.
 [[annotations]]
-path = ["src/**", "tests/**", "pyproject.toml", "README.md", "PYPI.md", "CHANGELOG.md", "LICENSE", "REUSE.toml", "THIRD_PARTY_NOTICES.md", ".gitignore", ".github/**"]
+path = ["src/**", "tests/**", "pyproject.toml", "README.md", "PYPI.md", "CHANGELOG.md", "LICENSE", "REUSE.toml", "THIRD_PARTY_NOTICES.md", ".gitignore", ".github/**", "web/**"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Eduardo Pimienta León"
 SPDX-License-Identifier = "MPL-2.0"
@@ -39,7 +39,34 @@ SPDX-License-Identifier = "CC0-1.0"
 
 # Documentación. Los fragmentos de código que contiene son 0BSD (docs/licencia.md).
 [[annotations]]
-path = ["docs/**", "AGENTS.md", "CONTRIBUTING.md", "PLAN_MAESTRO_PYPEX.md", "pypex.md"]
+path = ["docs/**", "AGENTS.md", "CONTRIBUTING.md", "PLAN_MAESTRO_PYPEX.md", "pypex.md", "DESIGN.md"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Eduardo Pimienta León"
 SPDX-License-Identifier = "CC-BY-4.0"
+
+# Fuentes de la web: VT323 e IBM Plex, sin cambios salvo el recorte a latín (Fontsource).
+[[annotations]]
+path = "web/fuentes/vt323-*"
+precedence = "override"
+SPDX-FileCopyrightText = "2011 The VT323 Project Authors (peter.hull@oikoi.com)"
+SPDX-License-Identifier = "OFL-1.1"
+
+[[annotations]]
+path = ["web/fuentes/ibm-plex-mono-*", "web/fuentes/ibm-plex-sans-*"]
+precedence = "override"
+SPDX-FileCopyrightText = "2017 IBM Corp. (Reserved Font Name «Plex»)"
+SPDX-License-Identifier = "OFL-1.1"
+
+# Capturas de los juegos de ejemplo para la web (web/capturas.py).
+[[annotations]]
+path = "web/img/*.png"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Eduardo Pimienta León"
+SPDX-License-Identifier = "CC0-1.0"
+
+# Logotipo e isotipo: marca reservada (D-055).
+[[annotations]]
+path = ["assets/PYPEX_logo.svg", "web/img/favicon.svg"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Eduardo Pimienta León"
+SPDX-License-Identifier = "LicenseRef-PyPex-Marca"

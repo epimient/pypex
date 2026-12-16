@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="100 90 400 500" width="40" height="50" role="img" aria-label="PyPex">
+  <!-- Isotipo provisional: la P del logotipo (assets/PYPEX_logo.svg) con su degradado y un contorno desplazado. -->
+  <defs>
+    <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="114" x2="0" y2="562">
+      <stop offset="0" stop-color="#E4FAFF"/><stop offset="0.30" stop-color="#7BDDF4"/>
+      <stop offset="0.54" stop-color="#59B9E9"/><stop offset="0.77" stop-color="#6193E1"/>
+      <stop offset="1" stop-color="#8A4EBA"/>
+    </linearGradient>
+    <path id="p" fill-rule="evenodd" d="M126 114 H414 V148 H434 V165 H455 V335 H437 V356 H414 V385 H226 V562 H126 Z M226 209 H364 V294 H226 Z"/>
+  </defs>
+  <use href="#p" transform="translate(22 22)" fill="none" stroke="url(#g)" stroke-width="10"/>
+  <use href="#p" fill="url(#g)"/>
+</svg>

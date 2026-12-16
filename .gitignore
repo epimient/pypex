@@ -25,3 +25,4 @@ exportado/
 
 # Recursos locales de verificación
 *.log
+_site/
