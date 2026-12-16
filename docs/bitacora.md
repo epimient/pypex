@@ -2072,3 +2072,12 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
     `env -i` y SDL `dummy`.
 - **Pendiente:** el autor sube a PyPI con
   `python -m twine upload dist/pypex_engine-0.6.0*`.
+
+## 2026-12-15 · Publicación · pypex-engine 0.6.0 en PyPI
+
+- El autor subió `dist/pypex_engine-0.6.0*` (entrada anterior) desde su
+  terminal. https://pypi.org/project/pypex-engine/0.6.0/
+- **Verificación:** entorno limpio en Linux con Python 3.12:
+  `pip install "pypex-engine[export]==0.6.0"` desde PyPI → `pypex version`
+  dice 0.6.0; `pypex new` y `pypex export` crean el `.zip`, y su
+  `AVISOS.txt` enlaza `tree/v0.6.0`.
