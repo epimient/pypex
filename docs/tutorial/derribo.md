@@ -381,9 +381,13 @@ itch.io.
   dianas escondidas.
 - **Otros materiales.** Una caja de piedra (`mass` 4) que cuesta mover, o una
   de hielo (`friction` 0,1) que resbala.
-- **Más efecto.** Un sonido y una explosión de partículas
-  (`px.graphics.new_particle_system`) en `update`, al quitar cada diana rota.
-- **Con mando.** Tensa la honda con la palanca izquierda
-  (`px.gamepad.get_axis(1, "leftx")`) y lanza al soltar `A`.
+- **Más efecto.** Una explosión de partículas
+  (`px.graphics.new_particle_system`) al quitar cada diana rota.
+- **Mira el sonido y el mando del juego final.** `games/demolition/main.py`
+  suena al lanzar, al romper una diana y al superar el nivel, y la piedra
+  hace ruido al chocar gracias a un segundo aviso de pymunk
+  (`space.on_collision(BALL, begin=knock)`). Con mando, `stick()` lee la
+  palanca izquierda, `pull()` la usa para tensar la honda y
+  `gamepadpressed` lanza con `A`.
 - **Bisagras y cuerdas.** `pymunk.constraints` une cuerpos: un puente
   colgante o una bola de demolición.

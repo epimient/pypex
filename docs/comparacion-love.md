@@ -53,7 +53,7 @@ Estados: **completo** (cubre lo que un juego normal necesita), **parcial**
 | `love.audio` y `love.sound` | `pypex.audio` | Parcial | Fuente, volumen, bucle, pausa y duración. Sin filtros ni efectos, grabación ni audio espacial |
 | `love.timer` | `pypex.timer` | Completo | `get_time`, `get_delta`, `get_fps` |
 | `love.keyboard` | `pypex.keyboard` | Parcial | `is_down`, `keypressed`, `keyreleased`, texto. Sin repetición configurable |
-| `love.mouse` | `pypex.mouse` | Parcial | Posición y botones. Sin cursor propio, captura ni modo relativo |
+| `love.mouse` | `pypex.mouse` | Parcial | Posición, botones y, desde 0.8, ocultar el puntero (`set_visible`). Sin cursores del sistema, captura ni modo relativo |
 | `love.window` | `pypex.window` | Parcial | Título, tamaño, pantalla completa y, desde 0.7, icono y tamaño de la pantalla (del primer monitor). Sin vsync, DPI ni elegir monitor |
 | `love.math` | — | Cubierto por Python | `math` y `random` de la biblioteca estándar; no hay vectores ni ruido |
 | `love.data` | — | Cubierto por Python | `hashlib`, `base64` y `zlib` |

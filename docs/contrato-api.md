@@ -82,6 +82,8 @@ Nombres válidos: letras, dígitos, `f1`–`f12`, flechas (`left`, `right`, `up`
 | `get_position()` | `(x, y)` del puntero en píxeles de la ventana, enteros. Al abrir la ventana, donde esté el puntero; después, según los eventos. Sin cámara: para coordenadas del mundo, sumar el desplazamiento de la cámara. |
 | `get_x()`, `get_y()` | Cada coordenada por separado. |
 | `is_down(*buttons)` | `True` si alguno está pulsado. Sin argumentos o con un valor que no es entero → `TypeError`; un entero fuera de 1–5 → `ValueError`. |
+| `set_visible(visible)` | Desde 0.8 (D-061). Muestra u oculta el puntero del sistema sobre la ventana. Un valor que no es `bool` → `TypeError`. Cada `run` empieza con el puntero visible. |
+| `is_visible()` | Desde 0.8 (D-061). `True` si el puntero del sistema se ve. |
 
 Botones: 1 izquierdo, 2 derecho, 3 central, 4 y 5 laterales. La rueda no es un botón: desde 0.6 se avisa con `wheelmoved(x, y)`. Si la ventana pierde el foco, el motor suelta los botones pulsados y llama a `mousereleased` por cada uno, como con el teclado. Al terminar `run`, la posición vuelve a `(0, 0)` y no hay botones pulsados.
 

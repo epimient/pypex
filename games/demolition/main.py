@@ -4,6 +4,8 @@ Juego de ejemplo de física con pymunk (D-060). Necesita el extra de física:
 
     pip install "pypex-engine[physics]"
     python games/demolition/main.py
+
+Con mando: la palanca izquierda tensa la honda y A lanza.
 """
 
 import pymunk
@@ -18,6 +20,7 @@ POWER = 8  # velocidad por píxel tensado
 STEP = 1 / 120  # paso fijo de la física
 CELL = 40  # cada carácter de un nivel es una casilla de 40×40
 TARGET = 1  # collision_type de las dianas
+BALL = 2  # collision_type de la piedra
 BREAK = 60  # impulso que rompe una diana
 SHOTS = 4  # piedras por nivel
 
@@ -66,9 +69,11 @@ def load_record():
 
 
 def load():
-    global images, font, big_font, record
+    global images, sounds, font, big_font, record
     record = load_record()
     images = {name: px.graphics.new_sprite(f"assets/{name}.png") for name in ("box", "target", "ball")}
+    sounds = {name: px.audio.new_source(f"sounds/{name}.wav")
+              for name in ("launch", "pop", "knock", "clear")}
     font = px.graphics.new_font(size=22)
     big_font = px.graphics.new_font(size=44)
     px.graphics.set_background_color(0.55, 0.78, 0.95)
@@ -86,6 +91,7 @@ def new_space():
     floor.friction = 1.0
     space.add(floor)
     space.on_collision(TARGET, post_solve=hit)
+    space.on_collision(BALL, begin=knock)
 
 
 def add_box(x, y):
@@ -127,6 +133,12 @@ def hit(arbiter, space, data):
         broken.update(shape for shape in arbiter.shapes if shape.collision_type == TARGET)
 
 
+def knock(arbiter, space, data):
+    """La piedra toca algo: suena si llega rápida."""
+    if ball is not None and ball.velocity.length > 200:
+        sounds["knock"].play()
+
+
 def start_level(number):
     global level, shots, ball, pulling, state
     level, shots, ball, pulling, state = number, SHOTS, None, False, "play"
@@ -151,10 +163,24 @@ def finish():
         px.save.write("record", record)
 
 
+def stick():
+    """La palanca izquierda del primer mando; (0, 0) si está en reposo o no hay mando."""
+    return px.gamepad.get_axis("leftx"), px.gamepad.get_axis("lefty")
+
+
+def aiming():
+    """Se está tensando la honda, con el ratón o con la palanca."""
+    return pulling or stick() != (0, 0)
+
+
 def pull():
     """Hacia dónde está tensada la honda: el ratón, a MAX_PULL como mucho."""
-    mx, my = px.mouse.get_position()
-    dx, dy = mx - SLING[0], my - SLING[1]
+    sx, sy = stick()
+    if not pulling and (sx, sy) != (0, 0):
+        dx, dy = sx * MAX_PULL, sy * MAX_PULL  # con mando, la palanca tensa la honda
+    else:
+        mx, my = px.mouse.get_position()
+        dx, dy = mx - SLING[0], my - SLING[1]
     length = (dx * dx + dy * dy) ** 0.5
     if length > MAX_PULL:
         dx, dy = dx * MAX_PULL / length, dy * MAX_PULL / length
@@ -168,9 +194,11 @@ def launch(dx, dy):
     ball.velocity = (-dx * POWER, -dy * POWER)  # sale hacia el lado contrario
     shape = pymunk.Circle(ball, 14)
     shape.mass, shape.friction, shape.elasticity = 2, 0.8, 0.3
+    shape.collision_type = BALL
     space.add(ball, shape)
     shots -= 1
     still = 0.0
+    sounds["launch"].play()
 
 
 def update(dt):
@@ -188,6 +216,7 @@ def update(dt):
         space.remove(shape.body, shape)
         targets.remove(shape)
         score += 100
+        sounds["pop"].play()
     broken.clear()
     if ball is not None:
         still = still + dt if ball.velocity.length < 15 else 0.0
@@ -196,6 +225,7 @@ def update(dt):
             ball = None
     if not targets:
         score += 50 * shots  # premio por cada piedra que sobra
+        sounds["clear"].play()
         state = "won" if level == len(LEVELS) - 1 else "cleared"
         if state == "won":
             finish()
@@ -221,6 +251,17 @@ def mousereleased(x, y, button):
         dx, dy = pull()
         if dx * dx + dy * dy > 15 * 15:  # un clic sin tensar no dispara
             launch(dx, dy)
+
+
+def gamepadpressed(gamepad, button):
+    if button == "a" and state == "play":
+        dx, dy = pull()
+        if ball is None and shots > 0 and stick() != (0, 0) and dx * dx + dy * dy > 15 * 15:
+            launch(dx, dy)
+    elif button in ("a", "start"):
+        advance()
+    elif button == "y":
+        keypressed("r")
 
 
 def advance():
@@ -254,9 +295,9 @@ def draw_aim():
     px.graphics.rectangle("fill", SLING[0] - 6, SLING[1], 12, GROUND - SLING[1])
     if ball is not None or shots == 0:
         return
-    dx, dy = pull() if pulling else (0, 0)
+    dx, dy = pull() if aiming() else (0, 0)
     x, y = SLING[0] + dx, SLING[1] + dy
-    if pulling:
+    if aiming():
         px.graphics.set_color(1, 1, 1, 0.8)
         for i in range(1, 12):
             t = i * 0.08
@@ -283,7 +324,8 @@ def draw():
     px.graphics.set_color(0.3, 0.6, 0.25)
     px.graphics.rectangle("fill", 0, GROUND, WIDTH, HEIGHT - GROUND)
     if state == "start":
-        draw_message("Derribo", ["Tensa la honda con el ratón y suelta para lanzar.",
+        draw_message("Derribo", ["Tensa la honda con el ratón y suelta para lanzar",
+                                 "(con mando: palanca izquierda y A).",
                                  "Rompe todas las dianas verdes.",
                                  f"Récord: {record}", "Haz clic para empezar"])
         return

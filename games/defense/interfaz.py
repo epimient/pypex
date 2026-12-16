@@ -25,6 +25,7 @@ def pointer():
 def move_cursor(dx, dy, dt):
     """Mueve el cursor del mando; empieza donde estaba el ratón."""
     global cursor
+    px.mouse.set_visible(False)  # con mando, solo se ve la flecha del juego
     x, y = pointer()
     cursor = (min(max(x + dx * CURSOR_SPEED * dt, 0), WIDTH - 1),
               min(max(y + dy * CURSOR_SPEED * dt, 0), HEIGHT - 1))
@@ -33,6 +34,7 @@ def move_cursor(dx, dy, dt):
 def use_mouse():
     """El ratón se movió: vuelve a mandar él."""
     global cursor
+    px.mouse.set_visible(True)
     cursor = None
 
 

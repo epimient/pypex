@@ -10,9 +10,29 @@ import pygame  # noqa: E402
 
 import pypex as px  # noqa: E402
 from games.demolition import main as derribo  # noqa: E402
+from pypex import gamepad  # noqa: E402
+
+from .test_gamepad_juegos import added, button, stick  # noqa: E402
 
 # Tensar la honda 95 px a la izquierda y 55 hacia abajo: rompe la diana del nivel 1.
 GOOD_SHOT = (derribo.SLING[0] - 95, derribo.SLING[1] + 55)
+
+
+class Silent:
+    """Sonido de mentira para las pruebas que no pasan por load()."""
+
+    def __init__(self):
+        self.plays = 0
+
+    def play(self):
+        self.plays += 1
+
+
+@pytest.fixture(autouse=True)
+def silent_sounds(monkeypatch):
+    sounds = {name: Silent() for name in ("launch", "pop", "knock", "clear")}
+    monkeypatch.setattr(derribo, "sounds", sounds, raising=False)
+    return sounds
 
 
 def mouse(kind, x, y):
@@ -70,3 +90,33 @@ def test_running_out_of_stones_loses():
         while derribo.ball is not None:
             derribo.update(1 / 60)
     assert derribo.state == "lost" and derribo.score == 0
+
+
+def test_sounds_for_launch_break_and_clear(silent_sounds):
+    derribo.new_game()
+    derribo.launch(-95, 55)
+    for _ in range(300):
+        derribo.update(1 / 60)
+    assert derribo.state == "cleared"
+    assert [silent_sounds[n].plays for n in ("launch", "pop", "clear")] == [1, 1, 1]
+    assert silent_sounds["knock"].plays >= 1
+
+
+def test_the_left_stick_aims_and_a_launches(frames, monkeypatch):
+    """Con mando: la palanca tensa la honda y A lanza; sin tensar, A no lanza."""
+    monkeypatch.setattr(gamepad, "_open_device", lambda index: 100 + index)
+    derribo.state = "start"
+    seen = []
+
+    def update(dt):
+        derribo.update(dt)
+        seen.append((derribo.state, derribo.shots, derribo.ball and derribo.ball.velocity.x))
+
+    aim = [stick("LEFTX", -32767), stick("LEFTY", 16000)]
+    frames([[added()], [button("A")], [button("A", down=False)],
+            [button("A")], [button("A", down=False)],  # palanca en reposo: no lanza
+            aim, [button("A")], [button("A", down=False)], []], dt=1 / 60)
+    px.run(game={**vars(derribo), "update": update})
+    assert seen[2][:2] == ("play", derribo.SHOTS)
+    state, shots, speed = seen[-1]
+    assert shots == derribo.SHOTS - 1 and speed > 0  # sale hacia la derecha

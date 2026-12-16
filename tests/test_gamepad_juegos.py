@@ -85,7 +85,7 @@ def test_fortin_cursor_and_a_press_the_play_button(frames):
 
     def update(dt):
         main.update(dt)
-        seen.append((px.scene.current(), interfaz.pointer()))
+        seen.append((px.scene.current(), interfaz.pointer(), px.mouse.is_visible()))
 
     # El botón «Jugar» está en (240, 260)-(400, 304). Desde (0, 0), la palanca
     # en diagonal lleva el cursor hasta él; A lo pulsa y lo suelta.
@@ -96,6 +96,7 @@ def test_fortin_cursor_and_a_press_the_play_button(frames):
     x, y = seen[-3][1]
     assert 240 <= x <= 400 and 260 <= y <= 304, (x, y)
     assert seen[-1][0] is partida
+    assert seen[0][2] and not seen[-1][2]  # con el mando, el puntero del sistema se oculta
 
 
 def test_fortin_shortcuts_in_play(frames):

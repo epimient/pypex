@@ -25,7 +25,8 @@ El diseño está en [`docs/diseno-defensa.md`](../../docs/diseno-defensa.md).
 | Velocidad ×2 | Botón **×2** | `F` | `Y` |
 | Pausa / continuar | — | `Escape` | `Start` |
 
-Con mando aparece un cursor propio, una flecha blanca; en cuanto se mueve el
+Con mando aparece un cursor propio, una flecha blanca, y el puntero del
+sistema se oculta (`px.mouse.set_visible`, desde 0.8); en cuanto se mueve el
 ratón, vuelve a mandar el ratón. `main.py` mueve el cursor y convierte `A` y
 `B` en clics de la escena de arriba (`px.scene.current()`); `interfaz.pointer()`
 da la posición del cursor o del ratón. Los nombres de botón son los de un

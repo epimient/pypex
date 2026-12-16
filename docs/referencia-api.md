@@ -166,6 +166,8 @@ Desde 0.3. Los botones se numeran así: **1 izquierdo, 2 derecho,
 | `get_position()` | Dónde está el puntero: `(x, y)` en píxeles de la ventana. |
 | `get_x()`, `get_y()` | Cada coordenada por separado. |
 | `is_down(*buttons)` | `True` si alguno de esos botones está pulsado. |
+| `set_visible(visible)` | Desde 0.8. `False` oculta el puntero del sistema: para dibujar un cursor propio o mientras se juega con mando. Cada partida empieza con él a la vista. |
+| `is_visible()` | Desde 0.8. `True` si el puntero del sistema se ve. |
 
 Para reaccionar a **un clic**, usa `mousepressed`; para algo que dura
 **mientras se mantiene** el botón, `is_down`:

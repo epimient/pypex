@@ -10,15 +10,15 @@ pip install "pypex-engine[physics]"
 python games/demolition/main.py
 ```
 
-| Acción | Control |
-| --- | --- |
-| Tensar la honda y apuntar | mantener pulsado el botón izquierdo del ratón y arrastrar |
-| Lanzar | soltar el botón (un clic sin arrastrar no lanza) |
-| Empezar, seguir, volver a empezar | clic, `Espacio` o `Enter` |
-| Repetir el nivel | `R` |
-| Salir | `Escape` o cerrar la ventana |
+| Acción | Ratón y teclado | Mando |
+| --- | --- | --- |
+| Tensar la honda y apuntar | mantener pulsado el botón izquierdo y arrastrar | palanca izquierda |
+| Lanzar | soltar el botón (un clic sin arrastrar no lanza) | `A`, con la palanca tensada |
+| Empezar, seguir, volver a empezar | clic, `Espacio` o `Enter` | `A` o `Start` |
+| Repetir el nivel | `R` | `Y` |
+| Salir | `Escape` o cerrar la ventana | — |
 
-Sin control con mando: es una idea del tutorial («¿Y ahora qué?»).
+El botón `A` es siempre el de abajo (en un mando de Switch lleva la letra B).
 
 ## Reglas
 
@@ -35,6 +35,8 @@ Sin control con mando: es una idea del tutorial («¿Y ahora qué?»).
 - `main.py`: todo el juego. Los niveles son texto en `LEVELS` (`#` caja,
   `o` diana); `build` los coloca y `hit` recibe los choques de las dianas.
 - `assets/`: tres PNG originales, ver su `README.md`.
+- `sounds/`: cuatro WAV originales (lanzar, romper, golpe y nivel superado),
+  ver su `README.md`.
 
 ## Exportar
 

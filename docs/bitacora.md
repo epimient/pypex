@@ -2600,3 +2600,38 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   eventos simulados); sin sonido ni mando (ideas en «¿Y ahora qué?»); la
   tarjeta de la portada no se vio en el navegador (la animación de entrada
   tapa la captura sin pantalla).
+
+## 2026-12-16 · D-061 · Sonido y mando en Derribo, puntero oculto en Fortín, captura de Invasores
+
+- **Objetivo:** las tres mejoras pequeñas que pidió el autor.
+- **`px.mouse.set_visible` / `is_visible` (D-061, API nueva desde 0.8):**
+  - `src/pypex/mouse.py`: guarda el estado y llama a
+    `pygame.mouse.set_visible`; un valor que no es `bool` → `TypeError`;
+    cada `run` empieza con el puntero visible (`_open`), y `_reset` lo deja
+    en `True`.
+  - Fortín (`games/defense/interfaz.py`): `move_cursor` lo oculta y
+    `use_mouse` lo muestra.
+  - Documentado en contrato, referencia, `cambios-1.0.md`,
+    `comparacion-love.md`, README de Fortín y CHANGELOG.
+  - Pruebas: `test_mouse.py` (ocultar, error, vuelve a verse en la partida
+    siguiente) y la de Fortín con mando (visible al empezar, oculto tras
+    mover la palanca).
+- **Derribo con sonido:** `games/demolition/sounds/` con
+  `generate_sounds.py` (biblioteca estándar, a partir del de Brinco) y
+  `launch`, `pop`, `knock` y `clear` (CC0). Suenan al lanzar, al romper una
+  diana, al superar el nivel y, con un segundo aviso de pymunk
+  (`collision_type` `BALL` y `on_collision(BALL, begin=knock)`), cuando la
+  piedra choca a más de 200 px/s.
+- **Derribo con mando:** `stick()` lee la palanca izquierda; `pull()` la usa
+  si no se está tensando con el ratón; `A` lanza solo con la palanca
+  tensada; `A`/`Start` pasan de pantalla y `Y` repite el nivel. Pruebas con
+  eventos simulados (la palanca en reposo no lanza; tensada, sale hacia la
+  derecha) y de los sonidos (con sonidos de mentira, sin `load`).
+- **Tutorial de Derribo:** «¿Y ahora qué?» ya no propone sonido y mando como
+  ideas, sino que señala dónde están en el juego final.
+- **Captura de Invasores:** `python web/capturas.py invaders`; ahora se ve
+  «Récord: 30» en el marcador.
+- **Comprobado:** `pytest` 383 passed, 3 skipped; `pypex doctor` en Derribo
+  y Fortín: todo bien; web sin enlaces rotos; `reuse lint` compatible.
+- **Pendiente:** oír los sonidos y probar el mando real en Derribo, y ver en
+  Fortín que el puntero desaparece con el mando del autor.

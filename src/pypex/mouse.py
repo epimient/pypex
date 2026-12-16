@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import pygame
 
-__all__ = ["get_position", "get_x", "get_y", "is_down"]
+__all__ = ["get_position", "get_x", "get_y", "is_down", "is_visible", "set_visible"]
 
 # Pygame numera 1 izquierdo, 2 central, 3 derecho, 4 y 5 la rueda y 6 y 7 los
 # laterales; PyPex usa 1 izquierdo, 2 derecho, 3 central.
@@ -24,6 +24,7 @@ BUTTONS = (1, 2, 3, 4, 5)
 
 _down: set[int] = set()
 _position: tuple[int, int] = (0, 0)
+_visible = True
 
 
 def get_position() -> tuple[int, int]:
@@ -49,6 +50,25 @@ def is_down(*buttons: int) -> bool:
         if button not in BUTTONS:
             raise ValueError(f"Botón desconocido: {button}. Usa 1 (izquierdo), 2 (derecho), 3 (central), 4 o 5.")
     return any(button in _down for button in buttons)
+
+
+def set_visible(visible: bool) -> None:
+    """Muestra u oculta el puntero del sistema sobre la ventana (desde 0.8).
+
+    Sirve para dibujar un cursor propio, o mientras se juega con mando. Al
+    empezar cada partida vuelve a verse.
+    """
+    global _visible
+    if not isinstance(visible, bool):
+        raise TypeError(f"set_visible espera True o False, no {visible!r}.")
+    _visible = visible
+    if pygame.display.get_init():
+        pygame.mouse.set_visible(visible)
+
+
+def is_visible() -> bool:
+    """``True`` si el puntero del sistema se ve (desde 0.8)."""
+    return _visible
 
 
 def _handle(event: pygame.event.Event) -> list[tuple[str, tuple[int, int, int]]]:
@@ -83,12 +103,15 @@ def _handle(event: pygame.event.Event) -> list[tuple[str, tuple[int, int, int]]]
 
 def _open() -> None:
     """Posición inicial: donde esté el puntero al abrir la ventana."""
-    global _position
+    global _position, _visible
     _down.clear()
     _position = tuple(pygame.mouse.get_pos())
+    _visible = True
+    pygame.mouse.set_visible(True)
 
 
 def _reset() -> None:
-    global _position
+    global _position, _visible
     _down.clear()
     _position = (0, 0)
+    _visible = True

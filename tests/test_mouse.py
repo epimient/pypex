@@ -131,3 +131,22 @@ def test_bad_circles(canvas):
         graphics.circle("fill", 0, 0, "5")
     with pytest.raises(ValueError, match="fill"):
         graphics.circle("solid", 0, 0, 5)
+
+
+def test_set_visible_hides_the_pointer_until_the_next_game(frames, monkeypatch):
+    shown = []
+    monkeypatch.setattr(pygame.mouse, "set_visible", lambda visible: shown.append(visible))
+    seen = []
+
+    def load():
+        px.mouse.set_visible(False)
+        seen.append(px.mouse.is_visible())
+        with pytest.raises(TypeError, match="True o False"):
+            px.mouse.set_visible(0)
+
+    frames([[]])
+    px.run(game={"load": load})
+    frames([[]])
+    px.run(game={"load": lambda: seen.append(px.mouse.is_visible())})
+    assert seen == [False, True]  # cada partida empieza con el puntero a la vista
+    assert shown == [True, False, True]
