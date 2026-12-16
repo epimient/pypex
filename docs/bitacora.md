@@ -2346,3 +2346,23 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   rotos.
 - **Pendiente:** que el autor lo juegue con su mando; en Fortín el cursor no
   oculta el puntero del sistema.
+
+## 2026-12-16 · Diseño de la física con pymunk (para 1.1)
+
+- **Objetivo:** proponer la integración de un motor de física, a petición del
+  autor, sin cambiar el alcance de la 1.0.
+- **Creado:** `docs/diseno-fisica.md` (propuesta pendiente de aprobación; sin
+  decisión registrada todavía). Fase 1: extra `pypex-engine[physics]` con
+  `pymunk>=7.4,<8`, `pypex export` que reconoce sus licencias, guía y
+  ejemplo. Fase 2: `px.physics`, capa fina al estilo de LÖVE, con acceso a
+  `pymunk.Space`. Tres preguntas abiertas para el autor.
+- **Evidencia** (Ubuntu 24.04, Python 3.12.3, entorno limpio con
+  `pypex-engine[export]==0.7.0`): PyPI da pymunk 7.4.0 (24/11/2026, MIT,
+  paquetes para 3.10 a 3.14 en Linux, Windows y macOS; depende de cffi).
+  Instalado: pymunk 7.4.0, Chipmunk 2.4.1, cffi 2.1.1. Un juego con pymunk
+  directo → `pypex run --headless --frames 60` sale con 0. `pypex export` se
+  detiene: «llevaría bibliotecas sin su aviso de licencia… `_chipmunk.abi3.so`».
+  Tamaños: `_chipmunk.abi3.so` 3,1 MB, `_cffi_backend` 0,35 MB.
+- **Incidente:** el primer borrador estimaba «pocos cientos de kB» sin
+  medirlo; corregido con la medida antes del commit.
+- **Sin cambios de código ni de API.**
