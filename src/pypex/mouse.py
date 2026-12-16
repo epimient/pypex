@@ -15,6 +15,8 @@ from __future__ import annotations
 
 import pygame
 
+from . import graphics
+
 __all__ = ["get_position", "get_x", "get_y", "is_down", "is_visible", "set_visible"]
 
 # Pygame numera 1 izquierdo, 2 central, 3 derecho, 4 y 5 la rueda y 6 y 7 los
@@ -71,14 +73,19 @@ def is_visible() -> bool:
     return _visible
 
 
+def _game(position) -> tuple[int, int]:
+    """Del píxel de la ventana al del juego (con ``px.window.set_scale``, D-062)."""
+    return position[0] // graphics._scale, position[1] // graphics._scale
+
+
 def _handle(event: pygame.event.Event) -> list[tuple[str, tuple[int, int, int]]]:
     """Actualiza posición y botones con un evento y devuelve los avisos."""
     global _position
     if event.type == pygame.MOUSEMOTION:
-        _position = tuple(event.pos)
+        _position = _game(event.pos)
         return []
     if event.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP):
-        _position = tuple(event.pos)
+        _position = _game(event.pos)
         button = _FROM_PYGAME.get(event.button)
         if button is None:
             return []  # la rueda llega también como botones 4 y 5 de Pygame

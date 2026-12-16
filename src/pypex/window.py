@@ -12,6 +12,10 @@ marcha::
 En pantalla completa el juego conserva su resolución: se amplía al monitor
 con franjas negras si la proporción no coincide, y el ratón sigue dando
 coordenadas del juego.
+
+Desde 0.8 (D-062), ``set_scale(2)`` abre la ventana al doble sin cambiar las
+coordenadas del juego: el texto y las formas se dibujan a la resolución de la
+ventana, nítidos, y las imágenes se amplían sin suavizar.
 """
 
 from __future__ import annotations
@@ -20,7 +24,8 @@ import pygame
 
 from . import graphics
 
-__all__ = ["get_desktop_size", "get_fullscreen", "get_title", "set_fullscreen", "set_icon", "set_size", "set_title"]
+__all__ = ["get_desktop_size", "get_fullscreen", "get_scale", "get_title", "set_fullscreen", "set_icon",
+           "set_scale", "set_size", "set_title"]
 
 _media = None  # la ventana de px.run mientras el juego está en marcha
 
@@ -101,6 +106,36 @@ def get_desktop_size() -> tuple[int, int]:
     # shortcut: con varios monitores da el primero; elegir monitor, cuando alguien lo pida.
     width, height = sizes[0] if sizes else pygame.display.get_surface().get_size()
     return int(width), int(height)
+
+
+def set_scale(scale: int) -> None:
+    """Amplía la ventana ``scale`` veces sin cambiar las coordenadas del juego (desde 0.8).
+
+    Un juego de 640×480 con ``set_scale(2)`` se ve en una ventana de
+    1280×960, pero sigue dibujando, moviendo y recibiendo el ratón en
+    640×480. El texto y las formas se dibujan a la resolución de la ventana,
+    nítidos; las imágenes se amplían sin suavizar, con el píxel limpio. Si la
+    ventana no cabe en la pantalla, se usa la mayor escala que quepa (como
+    mínimo 1): ``get_scale()`` dice cuál.
+    """
+    media = _require("set_scale")
+    if isinstance(scale, bool) or not isinstance(scale, int):
+        raise TypeError(f"set_scale espera un entero (1, 2, 3…), no {type(scale).__name__}.")
+    if scale < 1:
+        raise ValueError(f"La escala es de al menos 1; se recibió {scale}.")
+    desktop_width, desktop_height = get_desktop_size()
+    width, height = graphics.get_width(), graphics.get_height()
+    # shortcut: deja un 10 % del alto para la barra de título y la de tareas; un
+    # monitor con otra disposición podría admitir un poco más.
+    while scale > 1 and (width * scale > desktop_width or height * scale > desktop_height * 0.9):
+        scale -= 1
+    if scale != media.scale:
+        graphics._set_scale(scale, media.set_scale(scale))
+
+
+def get_scale() -> int:
+    """Cuántas veces se amplía la ventana; 1 si no se llamó a ``set_scale`` (desde 0.8)."""
+    return _require("get_scale").scale
 
 
 def _open(media) -> None:

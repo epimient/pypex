@@ -445,12 +445,32 @@ Desde 0.6. Cambia la ventana con el juego en marcha (en `load()` o después).
 | `set_size(ancho, alto)` | Cambia el tamaño del juego. |
 | `set_icon(ruta)` | Desde 0.7. Icono de la ventana y de la barra de tareas, desde una imagen del juego (un PNG de 32×32 o 64×64). |
 | `get_desktop_size()` | Desde 0.7. Ancho y alto de la pantalla, para elegir un tamaño que quepa. Con varios monitores, el primero. |
+| `set_scale(n)` | Desde 0.8. Ventana `n` veces más grande, nítida, sin cambiar las coordenadas del juego. Si no cabe en la pantalla, usa la mayor escala que quepa. |
+| `get_scale()` | Desde 0.8. La escala que se usa de verdad (1 si no se pidió otra). |
 
 ```python
 def keypressed(key):
     if key == "f11":
         px.window.set_fullscreen(not px.window.get_fullscreen())
 ```
+
+### Una ventana más grande y nítida
+
+Un juego de 640×480 se ve pequeño en una pantalla grande. Con
+`set_scale(2)` en `load()` la ventana mide 1280×960, pero el juego sigue
+siendo de 640×480: las posiciones, `get_width()`, la cámara y el ratón no
+cambian. El texto y las formas se dibujan a la resolución de la ventana, así
+que se ven nítidos, y las imágenes se amplían sin suavizar, con el píxel
+limpio:
+
+```python
+def load():
+    px.window.set_scale(2)
+```
+
+Si la pantalla es pequeña (un portátil de 1366×768), PyPex usa la mayor
+escala que quepa; `get_scale()` dice cuál. Los juegos de ejemplo Invasores,
+Brinco y Fortín lo usan desde 0.8.
 
 ## `px.timer`
 

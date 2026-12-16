@@ -73,6 +73,7 @@ def load_record():
 
 def load():
     global images, font, sounds, record
+    px.window.set_scale(2)  # ventana al doble y nítida; las coordenadas no cambian (0.8)
     record = load_record()
     images = {
         name: px.graphics.new_sprite(f"assets/{name}.png")

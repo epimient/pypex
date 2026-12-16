@@ -145,12 +145,13 @@ class ParticleSystem:
         self,
         blit: Callable[[pygame.Surface, tuple[int, int]], None],
         place: Callable[[float, float], tuple[int, int]],
+        scale: int = 1,
     ) -> None:
         for x, y, _vx, _vy, age, life, color, size in self._particles:
             # Se desvanece: de opaco a transparente a lo largo de su vida.
             step = max(1, math.ceil((1 - age / life) * ALPHA_STEPS))
             px, py = place(x - size / 2, y - size / 2)
-            blit(self._square(size, color, step), (px, py))
+            blit(self._square(size * scale, color, step), (px, py))
 
     def __repr__(self) -> str:
         return f"ParticleSystem({len(self._particles)} vivas, límite {self.limit})"

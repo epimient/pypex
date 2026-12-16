@@ -73,6 +73,9 @@ _stack: list[tuple[float, float]] = []
 _line_width = 1
 _blend = "alpha"
 _scissor: pygame.Rect | None = None
+# Desde 0.8 (D-062): la ventana mide el juego por _scale (px.window.set_scale).
+# Las coordenadas del juego no cambian; aquí se multiplican al dibujar.
+_scale = 1
 BLEND_MODES = ("alpha", "add", "multiply", "replace")
 
 
@@ -103,7 +106,7 @@ class Sprite:
         self._height = surface.get_height()
         # Recortes y versiones volteadas ya preparados, para no repetirlos
         # en cada fotograma.
-        self._cache: dict[tuple[int, int, int, int, bool], pygame.Surface] = {}
+        self._cache: dict[tuple, pygame.Surface] = {}
 
     def _image(self, quad: Quad | None, flip_x: bool) -> pygame.Surface:
         if quad is None and not flip_x:
@@ -123,6 +126,20 @@ class Sprite:
                 image = pygame.transform.flip(image, True, False)
             self._cache[key] = image
         return image
+
+    def _scaled(self, quad: Quad | None, flip_x: bool, scale: int) -> pygame.Surface:
+        """La imagen ampliada a la escala de la ventana, preparada una vez."""
+        image = self._image(quad, flip_x)
+        if scale == 1:
+            return image
+        area = (0, 0, self.width, self.height) if quad is None else quad._area
+        key = (*area, flip_x, scale)
+        scaled = self._cache.get(key)
+        if scaled is None:
+            # Vecino más próximo: el pixel art se amplía con el píxel limpio.
+            scaled = pygame.transform.scale_by(image, scale)
+            self._cache[key] = scaled
+        return scaled
 
     def __repr__(self) -> str:
         return f"Sprite({str(self.path)!r}, {self.width}x{self.height})"
@@ -155,14 +172,25 @@ class Font:
     size = _read_only("Font", "size", _NEW)
     path = _read_only("Font", "path", _NEW)
 
-    def __init__(self, font: pygame.font.Font, size: int, path: Path | None) -> None:
+    def __init__(self, font: pygame.font.Font, size: int, path: Path | None, build=None) -> None:
         self._font = font
         self._size = size
         self._path = path
+        # Con la ventana ampliada, el texto se dibuja con la fuente a ese tamaño:
+        # build(tamaño) la crea, y se guarda una por escala.
+        self._build = build
+        self._scaled: dict[int, pygame.font.Font] = {1: font}
+
+    def _at(self, scale: int) -> pygame.font.Font:
+        font = self._scaled.get(scale)
+        if font is None:
+            font = self._scaled[scale] = self._build(self._size * scale)
+        return font
 
     def measure(self, text: str) -> tuple[int, int]:
         """Ancho y alto que ocuparía ``text`` con esta fuente, en píxeles."""
-        return self._font.size(str(text))
+        width, height = self._at(_scale).size(str(text))
+        return round(width / _scale), round(height / _scale)
 
     def __repr__(self) -> str:
         origin = str(self.path) if self.path is not None else "por defecto"
@@ -211,13 +239,13 @@ def _canvas() -> pygame.Surface:
 
 
 def get_width() -> int:
-    """Ancho de la ventana en píxeles."""
-    return _canvas().get_width()
+    """Ancho del juego en píxeles (el de la ventana sin ``px.window.set_scale``)."""
+    return _canvas().get_width() // _scale
 
 
 def get_height() -> int:
-    """Alto de la ventana en píxeles."""
-    return _canvas().get_height()
+    """Alto del juego en píxeles (el de la ventana sin ``px.window.set_scale``)."""
+    return _canvas().get_height() // _scale
 
 
 # --- Cámara: translate, push, pop y origin ----------------------
@@ -260,8 +288,8 @@ def origin() -> None:
 
 
 def _px(x: float, y: float) -> tuple[int, int]:
-    """Posición en pantalla, ya desplazada y redondeada al píxel."""
-    return round(x + _offset[0]), round(y + _offset[1])
+    """Posición en la ventana, ya desplazada, ampliada y redondeada al píxel."""
+    return round((x + _offset[0]) * _scale), round((y + _offset[1]) * _scale)
 
 
 def _visible_area() -> tuple[float, float, float, float]:
@@ -269,15 +297,15 @@ def _visible_area() -> tuple[float, float, float, float]:
 
     Tiene en cuenta ``translate``; sirve para no dibujar lo que queda fuera.
     """
-    canvas = _canvas()
-    return (-_offset[0], -_offset[1], float(canvas.get_width()), float(canvas.get_height()))
+    return (-_offset[0], -_offset[1], float(get_width()), float(get_height()))
 
 
 def get_surface() -> pygame.Surface:
     """Superficie de Pygame de la ventana, para casos avanzados.
 
     Dibuja en ella desde ``draw()``. No presentes el fotograma, no leas la cola
-    de eventos ni cierres Pygame: eso es tarea del motor.
+    de eventos ni cierres Pygame: eso es tarea del motor. Con
+    ``px.window.set_scale`` mide lo que la ventana, no lo que el juego.
     """
     return _canvas()
 
@@ -342,20 +370,20 @@ def _blit(image: pygame.Surface, position: tuple[int, int]) -> None:
 
 def rectangle(mode: str, x: float, y: float, width: float, height: float) -> None:
     """Rectángulo relleno (``"fill"``) o solo su contorno (``"line"``)."""
-    border = _check_mode(mode) and _line_width
-    rect = pygame.Rect(_px(x, y), (round(width), round(height)))
+    border = _check_mode(mode) and _line_width * _scale
+    rect = pygame.Rect(_px(x, y), (round(width * _scale), round(height * _scale)))
     _shape(rect, lambda surface, dx, dy: pygame.draw.rect(surface, _color, rect.move(dx, dy), border))
 
 
 def circle(mode: str, x: float, y: float, radius: float) -> None:
     """Círculo relleno (``"fill"``) o su contorno (``"line"``) con centro en ``(x, y)``."""
-    border = _check_mode(mode) and _line_width
+    border = _check_mode(mode) and _line_width * _scale
     if isinstance(radius, bool) or not isinstance(radius, (int, float)):
         raise TypeError(f"radius debe ser un número, no {type(radius).__name__}.")
     if radius <= 0:
         raise ValueError(f"radius debe ser positivo; se recibió {radius}.")
     cx, cy = _px(x, y)
-    r = round(radius)
+    r = round(radius * _scale)
     bounds = pygame.Rect(cx - r, cy - r, 2 * r + 1, 2 * r + 1)
     _shape(bounds, lambda surface, dx, dy: pygame.draw.circle(surface, _color, (cx + dx, cy + dy), r, border))
 
@@ -363,11 +391,12 @@ def circle(mode: str, x: float, y: float, radius: float) -> None:
 def line(x1: float, y1: float, x2: float, y2: float) -> None:
     """Línea de ``(x1, y1)`` a ``(x2, y2)``, del grosor de ``set_line_width`` (1 por defecto)."""
     start, end = _px(x1, y1), _px(x2, y2)
-    margin = _line_width // 2 + 1
+    thickness = _line_width * _scale
+    margin = thickness // 2 + 1
     left, top = min(start[0], end[0]) - margin, min(start[1], end[1]) - margin
     bounds = pygame.Rect(left, top, abs(end[0] - start[0]) + 2 * margin + 1, abs(end[1] - start[1]) + 2 * margin + 1)
     _shape(bounds, lambda surface, dx, dy: pygame.draw.line(
-        surface, _color, (start[0] + dx, start[1] + dy), (end[0] + dx, end[1] + dy), _line_width))
+        surface, _color, (start[0] + dx, start[1] + dy), (end[0] + dx, end[1] + dy), thickness))
 
 
 def set_line_width(width: float) -> None:
@@ -429,7 +458,7 @@ def set_scissor(x: float | None = None, y: float | None = None,
         x, y, width, height = (_number(n, v) for n, v in zip(("x", "y", "width", "height"), values))
         if width < 0 or height < 0:
             raise ValueError(f"El recorte necesita ancho y alto no negativos; se recibió {width}x{height}.")
-        _scissor = pygame.Rect(round(x), round(y), round(width), round(height))
+        _scissor = pygame.Rect(round(x * _scale), round(y * _scale), round(width * _scale), round(height * _scale))
     canvas.set_clip(_scissor)
 
 
@@ -485,7 +514,7 @@ def draw(
                 "para sprites, no para partículas."
             )
         _canvas()
-        drawable._render(_blit, lambda px_, py_: _px(px_ + x, py_ + y))
+        drawable._render(_blit, lambda px_, py_: _px(px_ + x, py_ + y), _scale)
         return
     sprite = drawable
     if not isinstance(sprite, Sprite):
@@ -495,10 +524,10 @@ def draw(
         )
     if quad is not None and not isinstance(quad, Quad):
         raise TypeError(f"quad debe crearse con new_quad, no ser {type(quad).__name__}.")
-    image = sprite._image(quad, bool(flip_x))
     if not transform:
-        _blit(image, _px(x, y))
+        _blit(sprite._scaled(quad, bool(flip_x), _scale), _px(x, y))
         return
+    image = sprite._image(quad, bool(flip_x))
     _draw_transformed(image, x, y, angle, scale_x, scale_y, origin_x, origin_y)
 
 
@@ -520,7 +549,9 @@ def _draw_transformed(
     sy = sx if scale_y is None else _number("scale_y", scale_y)
     ox, oy = _number("origin_x", origin_x), _number("origin_y", origin_y)
     width, height = image.get_size()
-    size = (round(abs(sx) * width), round(abs(sy) * height))
+    # Todo en píxeles de la ventana: la escala del juego se suma a la del dibujo.
+    k = _scale
+    size = (round(abs(sx) * width * k), round(abs(sy) * height * k))
     if size[0] == 0 or size[1] == 0:
         return  # escala cero: no hay nada que dibujar
     # Reflejo y escala (vecino más próximo: el pixel art no se emborrona).
@@ -529,19 +560,20 @@ def _draw_transformed(
     image = pygame.transform.scale(image, size)
     # Dónde queda el origen dentro de la imagen ya reflejada y escalada.
     origin = (
-        (width - ox if sx < 0 else ox) * abs(sx),
-        (height - oy if sy < 0 else oy) * abs(sy),
+        (width - ox if sx < 0 else ox) * abs(sx) * k,
+        (height - oy if sy < 0 else oy) * abs(sy) * k,
     )
     # Vector del origen al centro, girado como la imagen (y hacia abajo:
     # un ángulo positivo gira en el sentido de las agujas del reloj).
     cx, cy = size[0] / 2 - origin[0], size[1] / 2 - origin[1]
     cos, sin = math.cos(angle), math.sin(angle)
-    center = (x + cx * cos - cy * sin, y + cx * sin + cy * cos)
+    wx, wy = (x + _offset[0]) * k, (y + _offset[1]) * k  # (x, y) en la ventana
+    center = (wx + cx * cos - cy * sin, wy + cx * sin + cy * cos)
     if angle:
         image = pygame.transform.rotate(image, -math.degrees(angle))
     left = center[0] - image.get_width() / 2
     top = center[1] - image.get_height() / 2
-    _blit(image, _px(left, top))
+    _blit(image, (round(left), round(top)))
 
 
 def new_particle_system(**settings) -> ParticleSystem:
@@ -563,7 +595,7 @@ def print(text: object, x: float, y: float) -> None:  # noqa: A001 - nombre cort
     """Escribe texto con la fuente y el color actuales."""
     _canvas()
     font = _font if _font is not None else set_font(new_font())
-    image = font._font.render(str(text), True, _color[:3])
+    image = font._at(_scale).render(str(text), True, _color[:3])
     if _color[3] < 255:
         image.set_alpha(_color[3])
     _blit(image, _px(x, y))
@@ -584,7 +616,7 @@ def printf(text: object, x: float, y: float, width: float, align: str = "left") 
         raise ValueError(f"width debe ser un número positivo; se recibió {width!r}.")
     _canvas()
     font = _font if _font is not None else set_font(new_font())
-    line_height = font._font.get_linesize()
+    line_height = font._at(_scale).get_linesize() / _scale
     for i, line in enumerate(_wrap(font, str(text), width)):
         line_width, _ = font.measure(line)
         if align == "center":
@@ -654,13 +686,13 @@ def new_font(path: PathLike | None = None, size: int = DEFAULT_FONT_SIZE) -> Fon
         raise ValueError(f"size debe ser positivo; se recibió {size}.")
     if path is None:
         _canvas()
-        return Font(_default_font(size), size, None)
+        return Font(_default_font(size), size, None, _default_font)
     resolved = _require_file("la fuente", path)
     try:
         font = pygame.font.Font(str(resolved), size)
     except (pygame.error, OSError) as error:
         raise ValueError(f"No se pudo cargar la fuente '{path}': {error}") from error
-    return Font(font, size, resolved)
+    return Font(font, size, resolved, lambda scaled: pygame.font.Font(str(resolved), scaled))
 
 
 def _default_font(size: int) -> pygame.font.Font:
@@ -683,8 +715,8 @@ def set_font(font: Font) -> Font:
 
 
 def _open(surface: pygame.Surface, root: Path) -> None:
-    global _surface, _root, _color, _background, _font, _offset, _line_width, _blend, _scissor
-    _surface, _root = surface, root
+    global _surface, _root, _color, _background, _font, _offset, _line_width, _blend, _scissor, _scale
+    _surface, _root, _scale = surface, root, 1
     _color, _background, _font = (255, 255, 255, 255), (0, 0, 0, 255), None
     _offset = (0.0, 0.0)
     _line_width, _blend, _scissor = 1, "alpha", None
@@ -696,6 +728,15 @@ def _replace_surface(surface: pygame.Surface) -> None:
     global _surface
     _surface = surface
     _surface.set_clip(_scissor)
+
+
+def _set_scale(scale: int, surface: pygame.Surface) -> None:
+    """px.window.set_scale cambió la ventana: se dibuja ampliado en la nueva."""
+    global _scale
+    _scale = scale
+    _replace_surface(surface)
+    if _scissor is not None:  # el recorte estaba en píxeles de la escala anterior
+        set_scissor()
 
 
 def _reset_transform() -> None:
@@ -713,6 +754,6 @@ def _begin_frame() -> None:
 
 
 def _close() -> None:
-    global _surface, _font, _offset
-    _surface, _font, _offset = None, None, (0.0, 0.0)
+    global _surface, _font, _offset, _scale
+    _surface, _font, _offset, _scale = None, None, (0.0, 0.0), 1
     _stack.clear()

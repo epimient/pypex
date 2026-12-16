@@ -28,6 +28,7 @@ class Media:
         self._width = width
         self._height = height
         self._fps = fps
+        self._scale = 1  # px.window.set_scale: la ventana mide el juego por esto
         self._surface: pygame.Surface | None = None
         self._clock: pygame.time.Clock | None = None
 
@@ -58,7 +59,7 @@ class Media:
             # Sin tarjeta gráfica (pruebas, servidores) SDL avisa de que no hay
             # renderizador rápido; funciona igual.
             warnings.simplefilter("ignore")
-            return pygame.display.set_mode((self._width, self._height), flags)
+            return pygame.display.set_mode((self._width * self._scale, self._height * self._scale), flags)
 
     @property
     def fullscreen(self) -> bool:
@@ -75,6 +76,15 @@ class Media:
 
     def set_size(self, width: int, height: int) -> pygame.Surface:
         self._width, self._height = width, height
+        self._surface = self._set_mode()
+        return self._surface
+
+    @property
+    def scale(self) -> int:
+        return self._scale
+
+    def set_scale(self, scale: int) -> pygame.Surface:
+        self._scale = scale
         self._surface = self._set_mode()
         return self._surface
 

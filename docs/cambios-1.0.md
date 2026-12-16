@@ -101,4 +101,5 @@ Todo esto es opcional; un juego de 0.5 funciona sin usarlo.
 | `px.gamepad` (0.7) | Jugar con mando. | [Referencia](referencia-api.md#pxgamepad) |
 | `set_blend_mode`, `set_scissor`, `set_line_width` (0.7) | Luces que brillan, paneles con recorte, líneas gruesas. | [Referencia](referencia-api.md#grosor-recorte-y-mezcla) |
 | `px.window.set_icon` (0.7) | El icono de tu juego en la barra de tareas. | [Referencia](referencia-api.md#pxwindow) |
+| `px.window.set_scale` (0.8) | Una ventana al doble, nítida, sin tocar las coordenadas del juego. | [Referencia](referencia-api.md#una-ventana-más-grande-y-nítida) |
 | `px.mouse.set_visible` (0.8) | Ocultar el puntero para dibujar uno propio o jugar con mando. | [Referencia](referencia-api.md#pxmouse) |

@@ -2635,3 +2635,45 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   y Fortín: todo bien; web sin enlaces rotos; `reuse lint` compatible.
 - **Pendiente:** oír los sonidos y probar el mando real en Derribo, y ver en
   Fortín que el puntero desaparece con el mando del autor.
+
+## 2026-12-16 · D-062 · Ventana ampliada y nítida: `px.window.set_scale`
+
+- **Objetivo:** el autor pidió que los juegos de ejemplo se vieran más
+  grandes y nítidos, «como Pong». Eligió escala en el motor frente a
+  rediseñar cada juego a 1280×720. Sustituye el enfoque revertido el
+  15/12/2026 (ampliar el fotograma ya dibujado pixelaba o emborronaba el
+  texto): ahora el texto y las formas se dibujan grandes.
+- **Motor:**
+  - `_pygame.py`: `Media` guarda la escala y abre la ventana a
+    `tamaño × escala`, también en pantalla completa y con `set_size`.
+  - `window.py`: `set_scale` (entero ≥ 1; si no cabe en el primer monitor,
+    con el 90 % del alto, baja hasta la mayor que quepa) y `get_scale`.
+  - `graphics.py`: `_scale`; `_px` multiplica; `get_width`/`get_height`
+    dividen; rectángulos, círculos, líneas, grosor y recorte en píxeles de
+    la ventana; `Sprite._scaled` guarda cada imagen ampliada por el vecino
+    más próximo (una vez, no en cada fotograma); `_draw_transformed` calcula
+    en píxeles de la ventana; `Font._at(escala)` crea la fuente a
+    `size × escala` y `measure`/`printf` devuelven medidas del juego.
+  - `particles.py`: `_render` recibe la escala para el lado del cuadrado.
+  - `mouse.py`: las posiciones de los eventos se dividen por la escala.
+  - Con escala 1 todo es igual que antes: las 383 pruebas anteriores pasan
+    sin cambios.
+- **Juegos:** Invasores, Brinco y Fortín llaman a `px.window.set_scale(2)`
+  en `load`. Derribo (960×540) no: al doble no cabe en 1920×1080.
+- **Pruebas nuevas** (`tests/test_scale.py`, 7): formas, cámara, grosor,
+  círculo, imágenes sin colores mezclados, giro centrado, texto con fuente
+  grande, recorte, partículas, ratón y `set_size` en una partida real,
+  escala que no cabe y vuelta a 1 en la partida siguiente.
+- **Comprobado (Ubuntu 24.04, X11, monitor de 1920×1080):**
+  - `pytest` 390 passed, 3 skipped; web sin enlaces rotos; `pypex doctor`
+    en los cuatro juegos: todo bien.
+  - Capturas con ventana real (`pypex run games/<juego> --frames 20
+    --screenshot`): 1280×960, texto nítido y tiles con el píxel limpio
+    (Fortín y Brinco revisados a ojo).
+  - 300 fotogramas con ventana real: Brinco 5,6 s, Fortín 6,2 s, Invasores
+    5,4 s, arranque incluido (unos 60 por segundo).
+  - Sin pantalla, SDL dice que el escritorio mide 1024×768: los juegos se
+    quedan a escala 1, así que las pruebas y las capturas de la web no
+    cambian.
+- **Pendiente:** jugarlos el autor; pantalla completa con escala en un
+  monitor real; Windows y monitores HiDPI.

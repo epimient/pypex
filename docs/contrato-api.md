@@ -107,7 +107,7 @@ Solo funciona mientras `px.run()` está en marcha; fuera produce `RuntimeError` 
 | `print(text, x, y)` | Escribe texto con la fuente y el color activos; sin `set_font` usa la fuente de 16 px. Acepta números u otros valores y los convierte a texto. |
 | `printf(text, x, y, width, align="left")` | Desde 0.3 (D-035). Como `print`, pero parte el texto en líneas por palabras (y en cada `\n`) para no pasar de `width` píxeles; una palabra más larga que `width` ocupa su propia línea. Cada línea se alinea dentro de `width` con `align` (`"left"`, `"center"`, `"right"`; otro → `ValueError`). Las líneas se separan con el interlineado de la fuente. `width` no positivo → `ValueError`. |
 | `font.measure(text)` | `(ancho, alto)` del texto en píxeles. |
-| `get_width()`, `get_height()` | Resolución del juego: la de `px.run` o la última de `px.window.set_size`; no cambia en pantalla completa. |
+| `get_width()`, `get_height()` | Resolución del juego: la de `px.run` o la última de `px.window.set_size`; no cambia en pantalla completa ni con `px.window.set_scale`. |
 | `get_surface()` | Superficie de Pygame de la ventana, para casos avanzados (sustituye a `game.surface`, D-018). No aplica `translate`. |
 | `translate(dx, dy)` | Desde 0.2 (D-026). Suma un desplazamiento a todo lo que se dibuje después: `rectangle`, `draw`, `print` y `TileMap.draw`; `clear` no se desplaza. Valores no numéricos → `TypeError`. |
 | `push()`, `pop()` | Desde 0.2 (D-026). Guardan y recuperan el desplazamiento. `pop()` sin `push()` previo → `RuntimeError`. Solo se apila el desplazamiento, no el color ni la fuente. |
@@ -136,6 +136,8 @@ Solo funciona con el juego en marcha (desde `load()`); fuera → `RuntimeError`.
 | `set_size(width, height)` | Cambia la resolución del juego, como si se hubiera pasado a `px.run`. Enteros positivos (`ValueError`). Conserva la pantalla completa. |
 | `set_icon(path)` | Desde 0.7 (D-058). Icono de la ventana, desde una imagen relativa a la carpeta del juego. Ausente → `FileNotFoundError` como `new_sprite`; ilegible → `ValueError`. |
 | `get_desktop_size()` | Desde 0.7 (D-058). `(ancho, alto)` enteros del primer monitor. |
+| `set_scale(scale)` | Desde 0.8 (D-062). La ventana mide la resolución del juego por `scale`, un entero (`TypeError` si no lo es, también con `bool`; `ValueError` si es menor que 1). Si no cabe en el primer monitor (ancho, y 90 % del alto), usa la mayor escala que quepa, como mínimo 1. Las coordenadas del juego no cambian: `get_width()`/`get_height()`, el dibujo, `translate`, `set_scissor`, el grosor de línea y el ratón siguen en píxeles del juego. Formas y texto se dibujan a la resolución de la ventana (la fuente, a `size × scale`); las imágenes se amplían por el vecino más próximo. `get_surface()` y `--screenshot` miden lo que la ventana. `set_size` y la pantalla completa conservan la escala. Cada `run` empieza con escala 1. |
+| `get_scale()` | Desde 0.8 (D-062). La escala que se usa; 1 al empezar. |
 
 ## `px.timer` (desde 0.6, D-052)
 

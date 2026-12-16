@@ -59,6 +59,7 @@ def strip(sprite, width, height):
 
 def load():
     global tiles, sheets, frames, sounds, font, big_font, time, state
+    px.window.set_scale(2)  # ventana al doble y nítida; las coordenadas no cambian (0.8)
     tiles = {
         "#": px.graphics.new_sprite("assets/grass.png"),
         "d": px.graphics.new_sprite("assets/dirt.png"),

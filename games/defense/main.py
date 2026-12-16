@@ -39,6 +39,7 @@ mouse_position = (0, 0)
 
 
 def load():
+    px.window.set_scale(2)  # ventana al doble y nítida; las coordenadas no cambian (0.8)
     recursos.load()
     px.scene.switch(titulo)
 

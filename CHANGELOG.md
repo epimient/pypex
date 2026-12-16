@@ -12,6 +12,10 @@ El paquete se publica en PyPI como `pypex-engine`.
 - Los tres juegos de ejemplo se juegan también con mando: palanca o cruceta
   y `A` en Invasores y Brinco; en Fortín, un cursor que se mueve con la
   palanca, `A`/`B` como clics y atajos en `X`, `Y`, `L`, `R` y `Start`.
+- `px.window.set_scale` y `get_scale` (D-062): ventana ampliada sin cambiar
+  las coordenadas del juego; texto y formas nítidos, imágenes con el píxel
+  limpio. Invasores, Brinco y Fortín se abren al doble (1280×960) si la
+  pantalla lo permite.
 - `px.mouse.set_visible` e `is_visible` (D-061): ocultar el puntero del
   sistema. Fortín lo oculta mientras se juega con mando.
 - Física con pymunk (D-060): extra opcional `pip install "pypex-engine[physics]"`,
