@@ -152,6 +152,8 @@ def bullet_box(shot, image, travel=0.0):
 def keypressed(key):
     if key == "escape":
         px.quit()
+    elif key == "f11":
+        px.window.set_fullscreen(not px.window.get_fullscreen())
     elif key in ("space", "return"):
         if state == "start" or (state == "result" and result_time >= RESULT_DELAY):
             new_game()

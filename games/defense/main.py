@@ -60,6 +60,12 @@ def update(dt):
         interfaz.move_cursor(max(-1, min(1, dx)), max(-1, min(1, dy)), dt)
 
 
+def keypressed(key):
+    """Teclas de todas las escenas: el juego las recibe además de la escena de arriba."""
+    if key == "f11":
+        px.window.set_fullscreen(not px.window.get_fullscreen())
+
+
 def gamepadpressed(gamepad, button):
     """A y B hacen clic izquierdo y derecho donde está el cursor."""
     click("mousepressed", button)

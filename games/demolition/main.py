@@ -277,6 +277,8 @@ def advance():
 def keypressed(key):
     if key == "escape":
         px.quit()
+    elif key == "f11":
+        px.window.set_fullscreen(not px.window.get_fullscreen())
     elif key == "r" and state == "play":
         start_level(level)
     elif key in ("space", "return"):

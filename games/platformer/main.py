@@ -148,6 +148,8 @@ def keypressed(key):
     global state
     if key == "escape":
         px.quit()
+    elif key == "f11":
+        px.window.set_fullscreen(not px.window.get_fullscreen())
     elif state == "title" and key in START_KEYS:
         new_game()
     elif state == "result" and key in START_KEYS and result_time >= RESULT_DELAY:

@@ -2677,3 +2677,24 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
     cambian.
 - **Pendiente:** jugarlos el autor; pantalla completa con escala en un
   monitor real; Windows y monitores HiDPI.
+
+## 2026-12-16 · Juegos de ejemplo · F11 para pantalla completa
+
+- **Objetivo:** a petición del autor, `F11` pone y quita la pantalla completa
+  en Invasores, Brinco, Derribo y Fortín
+  (`px.window.set_fullscreen(not px.window.get_fullscreen())`).
+- **Archivos:** `keypressed` de `games/invaders/main.py`,
+  `games/platformer/main.py` y `games/demolition/main.py`; en Fortín, un
+  `keypressed` nuevo en `games/defense/main.py`, que el motor llama además del
+  de la escena de arriba, así que vale en el título, la partida y la pausa.
+  Tablas de controles de los cuatro README; CHANGELOG.
+- **Pruebas:** `tests/test_f11_juegos.py` (3): F11 pone, la suelta no cambia
+  nada y otro F11 quita, en los cuatro juegos (Derribo solo con pymunk).
+  `pytest`: 393 passed, 3 skipped.
+- **Pantalla completa con `set_scale(2)` en un monitor real** (X11,
+  1920×1080): un programa de prueba con `set_scale(2)` y
+  `set_fullscreen(True)` da escala 2, pantalla completa, superficie de
+  1280×960 y juego de 640×480, sin errores. SDL amplía esos 1280×960 al
+  monitor (×1,125) con franjas a los lados.
+- **Pendiente:** que el autor lo vea en su monitor y diga si el texto se ve
+  bien en pantalla completa: la ampliación de 1,125 no es entera.

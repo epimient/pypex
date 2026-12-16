@@ -24,6 +24,7 @@ El diseño está en [`docs/diseno-defensa.md`](../../docs/diseno-defensa.md).
 | Empezar oleada | Botón **Empezar oleada** | `Espacio` | `X` |
 | Velocidad ×2 | Botón **×2** | `F` | `Y` |
 | Pausa / continuar | — | `Escape` | `Start` |
+| Pantalla completa | — | `F11` | — |
 
 Con mando aparece un cursor propio, una flecha blanca, y el puntero del
 sistema se oculta (`px.mouse.set_visible`, desde 0.8); en cuanto se mueve el

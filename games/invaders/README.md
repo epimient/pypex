@@ -26,7 +26,7 @@ Si ves `ModuleNotFoundError: No module named 'pypex'` o `'pygame'`, estás usand
 el Python del sistema en lugar del de `.venv`.
 
 Flechas o `A`/`D` mueven la nave; Espacio dispara y empieza o reinicia la
-partida (en el resultado, tras 1 s para que no se salte sin querer); Escape cierra el juego. Una victoria exige destruir los 32 enemigos.
+partida (en el resultado, tras 1 s para que no se salte sin querer); Escape cierra el juego y F11 pone o quita la pantalla completa. Una victoria exige destruir los 32 enemigos.
 Se pierde al agotar las vidas o cuando un enemigo alcanza la línea de defensa.
 
 Desde 0.7 también se juega con mando: la palanca izquierda o la cruceta mueven

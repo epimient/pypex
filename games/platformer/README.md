@@ -14,6 +14,7 @@ python games/platformer/main.py
 | Correr | flechas o `A` / `D` | palanca izquierda o cruceta |
 | Saltar (mantener para saltar más alto) | `Espacio`, flecha arriba o `W` | `A` |
 | Empezar / volver al inicio | `Espacio` o `Enter` | `A` o `Start` |
+| Pantalla completa | `F11` | — |
 | Salir | `Escape` o cerrar la ventana | — |
 
 Con mando, `A` hace lo mismo que `Espacio` y `Start` lo mismo que `Enter`:

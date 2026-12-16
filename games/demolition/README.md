@@ -16,6 +16,7 @@ python games/demolition/main.py
 | Lanzar | soltar el botón (un clic sin arrastrar no lanza) | `A`, con la palanca tensada |
 | Empezar, seguir, volver a empezar | clic, `Espacio` o `Enter` | `A` o `Start` |
 | Repetir el nivel | `R` | `Y` |
+| Pantalla completa | `F11` | — |
 | Salir | `Escape` o cerrar la ventana | — |
 
 El botón `A` es siempre el de abajo (en un mando de Switch lleva la letra B).

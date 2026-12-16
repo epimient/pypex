@@ -16,6 +16,7 @@ El paquete se publica en PyPI como `pypex-engine`.
   las coordenadas del juego; texto y formas nítidos, imágenes con el píxel
   limpio. Invasores, Brinco y Fortín se abren al doble (1280×960) si la
   pantalla lo permite.
+- Los cuatro juegos de ejemplo ponen y quitan la pantalla completa con `F11`.
 - `px.mouse.set_visible` e `is_visible` (D-061): ocultar el puntero del
   sistema. Fortín lo oculta mientras se juega con mando.
 - Física con pymunk (D-060): extra opcional `pip install "pypex-engine[physics]"`,
