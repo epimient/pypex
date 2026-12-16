@@ -2003,3 +2003,21 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   `invasores-Linux` (32 MB).
 - **Pendiente:** abrir el `.zip` de Windows en un PC con Windows real, con
   pantalla y sonido (P10-08).
+
+## 2026-12-15 · Publicación · pypex-engine 0.5.0 en PyPI
+
+- El autor subió desde su terminal `dist/pypex_engine-0.5.0-py3-none-any.whl`
+  y `dist/pypex_engine-0.5.0.tar.gz` (construidos el 13 de diciembre desde la
+  etiqueta `v0.5.0`; `twine check` → PASSED) con
+  `python -m twine upload dist/pypex_engine-0.5.0*`. El token no pasó por la
+  conversación. https://pypi.org/project/pypex-engine/0.5.0/
+- **Incidente:** el primer intento dio `403 Forbidden` (token mal pegado); el
+  nombre seguía libre (`/pypi/pypex-engine/json` → 404). El segundo subió los
+  dos archivos.
+- **Verificación:** entorno virtual limpio con Python 3.12 en Linux:
+  `pip install pypex-engine==0.5.0` → `pypex.__version__ == "0.5.0"`;
+  `pypex new juego` y `pypex run juego --frames 30` con SDL `dummy` → salida 0.
+- **Observación:** `pypex --version` no existe (error «opciones
+  desconocidas»); la versión se consulta con `python -c "import pypex;
+  print(pypex.__version__)"`.
+- **Pendiente:** limitar el token de PyPI al proyecto `pypex-engine`.
