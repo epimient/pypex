@@ -37,8 +37,8 @@ classifiers = [
 ]
 
 [project.urls]
-Documentación = "https://epimient.github.io/pypex/"
-Código = "https://github.com/epimient/pypex"
+"Documentación" = "https://epimient.github.io/pypex/"
+"Código" = "https://github.com/epimient/pypex"
 "Registro de cambios" = "https://epimient.github.io/pypex/docs/cambios/"
 "Errores" = "https://github.com/epimient/pypex/issues"
 

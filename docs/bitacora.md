@@ -2139,3 +2139,12 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   de PyPI cambia con la próxima versión publicada.
 - Con esto P10-09 cumple su criterio: la documentación se lee sin clonar nada
   y los enlaces de `PYPI.md` apuntan allí.
+
+## 2026-12-16 · P10-09 · Corrección: `pyproject.toml` inválido
+
+- **Incidente:** el commit `aaea995` dejó claves sin comillas con tildes
+  (`Documentación`, `Código`) en `[project.urls]`; TOML no las admite y
+  `pytest` no arrancaba («Expected '=' after a key»). Se subió sin ver ese
+  error porque el resultado de `pytest` se leyó mal (salida vacía).
+- **Corrección:** claves entre comillas. `tomllib` lee el archivo;
+  `pytest` → 334 pasan, 2 omitidas.
