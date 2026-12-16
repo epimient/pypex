@@ -65,9 +65,9 @@ el Developer Certificate of Origin 1.1 (D-043, `CONTRIBUTING.md`).
 ## El paquete
 
 En PyPI el nombre `pypex` es de otro proyecto (una biblioteca de polígonos).
-PyPex se publicará como **`pypex-engine`** (D-041): se instala con
+PyPex se publica como **`pypex-engine`** (D-041): se instala con
 `pip install pypex-engine` y se sigue usando con `import pypex` y el comando
-`pypex`. Aún no se ha publicado.
+`pypex`. Publicado desde la 0.5.0: <https://pypi.org/project/pypex-engine/>.
 
 ## Historia
 

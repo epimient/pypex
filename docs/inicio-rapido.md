@@ -7,14 +7,16 @@ Es el recorrido de referencia de PyPex 0.4
 
 ## 1. Instalar
 
-PyPex aún no está publicado; se instala desde una copia del repositorio. Desde
-su carpeta raíz, una sola vez:
+Crea un entorno para tus juegos e instala PyPex desde PyPI, una sola vez:
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
-python -m pip install -e ".[dev]"
+python -m pip install pypex-engine
 ```
+
+Si trabajas con una copia del repositorio, instálalo desde su carpeta raíz con
+`python -m pip install -e ".[dev]"`.
 
 En cada terminal nueva, vuelve a activar el entorno (la segunda línea).
 Comprueba que todo está en su sitio:

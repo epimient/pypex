@@ -6,7 +6,8 @@ teclado, el ratón, las imágenes y el sonido. Funciona sobre
 [pygame-ce](https://pypi.org/project/pygame-ce/). La documentación, en
 español, está en [github.com/epimient/pypex](https://github.com/epimient/pypex):
 [inicio rápido](https://github.com/epimient/pypex/blob/main/docs/inicio-rapido.md),
-[tutoriales](https://github.com/epimient/pypex/blob/main/docs/tutorial/README.md) y
+[tutoriales](https://github.com/epimient/pypex/blob/main/docs/tutorial/README.md),
+[publica tu juego](https://github.com/epimient/pypex/blob/main/docs/publica-tu-juego.md) y
 [referencia de la API](https://github.com/epimient/pypex/blob/main/docs/referencia-api.md).
 
 > Versión 0.5, beta. Probada en Linux y Windows con Python 3.10 a 3.14

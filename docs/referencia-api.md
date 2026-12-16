@@ -794,6 +794,8 @@ Listo. En mi_juego/exportado:
   Si tu carpeta tiene un archivo `LICENSE`, también lo copia.
 - Reparte la carpeta entera (o el `.zip`): el ejecutable no funciona solo.
 
+Paso a paso hasta una página de itch.io: [Publica tu juego](publica-tu-juego.md).
+
 ### `pypex version`
 
 Una línea con las versiones de PyPex, pygame-ce, SDL y Python. Cópiala al pedir

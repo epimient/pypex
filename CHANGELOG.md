@@ -16,7 +16,8 @@ El paquete se publica en PyPI como `pypex-engine`.
   `origin_x` y `origin_y`.
 - `pypex export`: convierte el juego en una carpeta (y un `.zip`) que se
   abre sin instalar Python, con los avisos de licencia de todo lo que lleva.
-  Se instala con `pip install "pypex-engine[export]"`.
+  Se instala con `pip install "pypex-engine[export]"`. Guía paso a paso
+  hasta itch.io en `docs/publica-tu-juego.md`.
 - Funciones del juego `textinput(text)` para escribir, `wheelmoved(x, y)`
   para la rueda del ratón y `quit()` para guardar o impedir el cierre.
 

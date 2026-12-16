@@ -2021,3 +2021,29 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   desconocidas»); la versión se consulta con `python -c "import pypex;
   print(pypex.__version__)"`.
 - **Pendiente:** limitar el token de PyPI al proyecto `pypex-engine`.
+
+## 2026-12-15 · P10-10 · Guía «Publica tu juego»
+
+- **Objetivo:** del juego terminado a una página de itch.io, con lo que exigen
+  las licencias (plan 1.0).
+- **Creado:** `docs/publica-tu-juego.md`: revisión previa (`pypex doctor`,
+  rutas relativas, recursos ajenos), exportación, Windows y Linux, tabla de
+  obligaciones de licencia, página de itch.io campo a campo (Draft,
+  Restricted, Public), qué ve quien descarga (SmartScreen, `chmod +x`),
+  versiones nuevas y `butler`, y problemas frecuentes.
+- **Modificado:** `README.md` (punto 6 de «Empieza aquí»; «aún no está
+  publicado» → enlace a PyPI), `PYPI.md` (enlace a la guía),
+  `docs/referencia-api.md` (enlace desde `pypex export`), `CHANGELOG.md`,
+  `docs/licencia.md` y `docs/inicio-rapido.md` (se instala con
+  `pip install pypex-engine`; antes decía que no estaba publicado).
+- **Verificación:** `pypex export games/invaders` en Linux → nombres, salida
+  y tamaños citados en la guía (38 MB la carpeta, 20 MB el `.zip`); el `.zip`
+  conserva el permiso de ejecución (`0o755`). Los mensajes de error citados
+  existen en `src/pypex/_export.py`. `pytest` → 334 pasan, 2 omitidas.
+  `reuse lint` solo marca archivos sin registrar del autor (`DESIGN.md`,
+  `assets/`, `course_videogame/`), ninguno de este commit.
+- **Corrección a la entrada anterior:** la versión se consulta con
+  `pypex version` (existe); lo que no existe es `pypex --version`.
+- **Sin comprobar:** los pasos dentro de la web de itch.io (nombres de los
+  campos tomados de la web de itch.io, que puede cambiar) y `butler`. Se
+  comprueban cuando el autor suba Invasores en borrador, y en P10-11.
