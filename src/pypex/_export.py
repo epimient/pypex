@@ -59,6 +59,9 @@ COMPONENTS = {
     "expat": ("Expat", "MIT", ["LICENSE.expat.txt"], ""),
     "xz": ("liblzma (XZ Utils)", "dominio público", ["LICENSE.xz.txt"], ""),
     "bzip2": ("bzip2", "bzip2-1.0.6", ["LICENSE.bzip2.txt"], ""),
+    "zstd": ("Zstandard", "BSD-3-Clause", ["LICENSE.zstd.txt"], ""),
+    "msvc": ("Bibliotecas de ejecución de Microsoft Visual C++ (Windows)",
+             "código distribuible de Microsoft", ["LICENSE.msvc-runtime.txt"], ""),
     "gcc": ("Bibliotecas de ejecución de GCC", "GPL-3.0 con excepción de ejecución",
             ["LICENSE.gcc-GPL-3.0.txt", "LICENSE.gcc-runtime-exception.txt"], ""),
 }
@@ -73,7 +76,8 @@ LIBRARIES = {
     "sndfile": "sndfile", "mpg123": "mpg123", "fluidsynth": "fluidsynth", "xmp": "xmp",
     "wavpack": "wavpack", "portmidi": "portmidi", "asound": "alsa", "z.": "zlib", "zlib": "zlib",
     "python": "python", "crypto": "openssl", "ssl": "openssl", "expat": "expat", "lzma": "xz",
-    "bz2": "bzip2", "gcc_s": "gcc", "stdc++": "gcc",
+    "bz2": "bzip2", "gcc_s": "gcc", "stdc++": "gcc", "zstd": "zstd",
+    "vcruntime": "msvc", "msvcp": "msvc", "ucrtbase": "msvc", "api-ms-win-": "msvc",
 }
 BINARY = re.compile(r"\.(so(\.[\d.]+)?|dll|pyd)$", re.IGNORECASE)
 SKIPPED = {"__pycache__", "exportado"}
@@ -111,8 +115,9 @@ def component_of(path: Path) -> str | None:
     parts = [part.lower() for part in path.parts]
     if parts[0] == "pygame":
         return "pygame"
-    if "lib-dynload" in parts or (len(parts) == 1 and parts[0].startswith("_")):
-        return "python"  # módulos de la biblioteca estándar (en Windows, sueltos en _internal)
+    loose = len(parts) == 1 and (parts[0].startswith("_") or parts[0].endswith(".pyd"))
+    if "lib-dynload" in parts or loose:
+        return "python"  # módulos de la biblioteca estándar (en Windows, .pyd sueltos en _internal)
     name = path.name.lower().removeprefix("lib")
     matches = [key for key in LIBRARIES if name.startswith(key)]
     return LIBRARIES[max(matches, key=len)] if matches else None

@@ -1977,3 +1977,17 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Pendientes:** que la integración continua exporte en Windows (las
   bibliotecas de Windows no están probadas y pueden faltar textos); prueba
   manual en un PC con Windows (P10-08); guía «Publica tu juego» (P10-10).
+
+## 2026-12-15 · P10-06, P10-08 · Bibliotecas de la integración continua y de Windows
+
+- **Incidente:** la ejecución 49696596106 (commit `04352a8`) falló en el
+  trabajo «Exportar» de los dos sistemas por la regla de seguridad, como debía:
+  en Ubuntu, `libzstd.so.1` (lo trae el Python de `setup-python`); en Windows,
+  `select.pyd` y `unicodedata.pyd` (biblioteca estándar suelta en
+  `_internal/`, sin `_` delante), `VCRUNTIME140.dll`, `VCRUNTIME140_1.dll`,
+  `ucrtbase.dll` y 42 `api-ms-win-*.dll`.
+- **Corrección:** `.pyd` sueltos en `_internal/` → Python; componentes
+  `zstd` (`LICENSE` de Zstandard `v1.5.5`) y `msvc` (`PC/crtlicense.txt` de
+  CPython 3.12: el aviso que el Python de Windows da para el código
+  distribuible de Microsoft). Cinco casos nuevos en `tests/test_export.py`.
+- **Comandos:** `pytest -q tests/test_export.py` → 31 pasan, 2 omitidas.

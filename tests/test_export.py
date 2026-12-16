@@ -57,6 +57,11 @@ def test_names_are_valid_files_on_windows():
     ("pygame_ce.libs/libsharpyuv-f86ac02c.so.0.1.2", "webp"),
     ("libz.so.1", "zlib"),
     ("libstdc++.so.6", "gcc"),
+    ("select.pyd", "python"),
+    ("libzstd.so.1", "zstd"),
+    ("VCRUNTIME140_1.dll", "msvc"),
+    ("api-ms-win-core-file-l1-2-0.dll", "msvc"),
+    ("ucrtbase.dll", "msvc"),
     ("numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so", None),
     ("libdesconocida.so.1", None),
 ])
