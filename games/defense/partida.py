@@ -134,6 +134,20 @@ def keypressed(key):
         toggle_fast()
 
 
+def gamepadpressed(gamepad, button):
+    # A y B son los clics (main.py); el resto, atajos como los del teclado.
+    if button == "start":
+        keypressed("escape")
+    elif button == "x":
+        keypressed("space")
+    elif button == "y":
+        keypressed("f")
+    elif button == "leftshoulder":
+        keypressed("1")
+    elif button == "rightshoulder":
+        keypressed("2")
+
+
 def choose(kind):
     global chosen
     chosen = kind
@@ -468,7 +482,7 @@ def draw_enemies():
 
 def draw_preview():
     """Torre y su alcance bajo el puntero, en verde o en rojo con el motivo."""
-    x, y = px.mouse.get_position()
+    x, y = interfaz.pointer()
     if y >= PANEL_Y:
         return
     col, row = level.cell_at(x, y)

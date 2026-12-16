@@ -6,6 +6,9 @@ niveles. El diseño completo está en docs/diseno-plataformas.md.
 Uso::
 
     python games/platformer/main.py
+
+Desde 0.7 se juega también con mando: palanca o cruceta para correr, A para
+saltar (soltarlo pronto da un salto más bajo, como con el teclado).
 """
 
 import pypex as px
@@ -159,6 +162,35 @@ def keyreleased(key):
         player["vy"] *= JUMP_CUT
 
 
+# --- Mando ------------------------------------------------------------------------
+# A hace lo mismo que Espacio y Start, lo mismo que Enter; así la lógica de
+# arriba sirve para los dos.
+
+
+def gamepadpressed(gamepad, button):
+    if button == "a":
+        keypressed("space")
+    elif button == "start":
+        keypressed("return")
+
+
+def gamepadreleased(gamepad, button):
+    # Como keyreleased: soltar A pronto corta la subida.
+    # shortcut: soltar una tecla de salto con A aún pulsado también corta; da igual al jugar.
+    if button == "a" and state == "play" and player["vy"] < 0 and not px.keyboard.is_down(*JUMP_KEYS):
+        player["vy"] *= JUMP_CUT
+
+
+def gamepad_axis():
+    """-1, 0 o 1 según la palanca izquierda o la cruceta de cualquier mando."""
+    axis = 0
+    for number in range(1, px.gamepad.get_count() + 1):
+        stick = px.gamepad.get_axis("leftx", number)
+        axis += (px.gamepad.is_down("dpright", number) or stick > 0.5) - (
+            px.gamepad.is_down("dpleft", number) or stick < -0.5)
+    return max(-1, min(1, axis))
+
+
 # --- Lógica -----------------------------------------------------------------------
 
 
@@ -184,7 +216,7 @@ def update(dt):
 def move_player(dt):
     global invulnerable
     invulnerable = max(0.0, invulnerable - dt)
-    axis = px.keyboard.is_down("right", "d") - px.keyboard.is_down("left", "a")
+    axis = px.keyboard.is_down("right", "d") - px.keyboard.is_down("left", "a") or gamepad_axis()
     player["moving"] = axis != 0
     if axis:
         player["facing"] = axis
@@ -327,7 +359,8 @@ def draw():
         centered("Correr: flechas o A / D", 150, white)
         centered("Saltar: Espacio, flecha arriba o W", 185, white)
         centered("Pisa a los escarabajos; evita los pinchos", 220, white)
-        centered("Pulsa Espacio para empezar", 280, yellow)
+        centered("Con mando: palanca o cruceta y A", 255, white)
+        centered("Pulsa Espacio o A para empezar", 300, yellow)
     elif state == "level_done":
         veil()
         draw_hud(white)

@@ -9,12 +9,17 @@ source .venv/bin/activate
 python games/platformer/main.py
 ```
 
-| Acción | Teclas |
-| --- | --- |
-| Correr | flechas o `A` / `D` |
-| Saltar (mantener para saltar más alto) | `Espacio`, flecha arriba o `W` |
-| Empezar / volver al inicio | `Espacio` o `Enter` |
-| Salir | `Escape` o cerrar la ventana |
+| Acción | Teclas | Mando (desde 0.7) |
+| --- | --- | --- |
+| Correr | flechas o `A` / `D` | palanca izquierda o cruceta |
+| Saltar (mantener para saltar más alto) | `Espacio`, flecha arriba o `W` | `A` |
+| Empezar / volver al inicio | `Espacio` o `Enter` | `A` o `Start` |
+| Salir | `Escape` o cerrar la ventana | — |
+
+Con mando, `A` hace lo mismo que `Espacio` y `Start` lo mismo que `Enter`:
+`gamepadpressed` y `gamepadreleased` llaman a `keypressed` y `keyreleased`,
+así que la lógica del juego no cambia. El botón `A` es siempre el de abajo
+(en un mando de Switch lleva la letra B).
 
 ## Reglas
 

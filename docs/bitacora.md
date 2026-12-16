@@ -2313,3 +2313,36 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   marcador con récord correctas; `web/build.py` sin enlaces rotos.
 - **Pendiente:** el tutorial de Invasores (`examples/tutorial`) no incluye el
   récord; la captura de la web es anterior.
+
+## 2026-12-16 · Mando en los tres juegos de ejemplo
+
+- **Objetivo:** usar `px.gamepad` (D-059) en Invasores, Brinco y Fortín, a
+  petición del autor.
+- **Invasores y Brinco:** la palanca izquierda o la cruceta de cualquier
+  mando dan el mismo `axis` que las flechas (`gamepad_axis()`, umbral 0,5);
+  `gamepadpressed` traduce `A` a `keypressed("space")` y `Start` a
+  `"space"`/`"return"`; en Invasores, `A` mantenido dispara como Espacio; en
+  Brinco, soltar `A` corta el salto como soltar Espacio. Portadas con «Con
+  mando: palanca o cruceta y A».
+- **Fortín:** `interfaz.py` gana un cursor de mando (`pointer()`,
+  `move_cursor`, `use_mouse`, `draw_cursor`, dibujado al final de
+  `draw_buttons`); `main.py` lo mueve en `update` (mover el ratón le
+  devuelve el control) y convierte `A`/`B` en clics de
+  `px.scene.current()`; `partida.py` añade atajos (`X` oleada, `Y` ×2,
+  `L`/`R` torre, `Start` pausa) y `pausa.py`, `Start` para continuar.
+- **Documentación:** README de los tres juegos (tablas de controles con
+  columna de mando), `docs/tutorial/brinco.md` (portada nueva y una idea en
+  «¿Y ahora qué?»), `CHANGELOG.md` en `[Sin publicar]`.
+- **Incidente:** `test_tutorial_code_matches_the_real_programs` falló porque
+  cambié la línea de `keyreleased` que cita el tutorial; se dejó como estaba y
+  la comprobación del mando pasó a `gamepadreleased` (con un `shortcut:` para
+  el caso, sin importancia, de soltar Espacio con `A` aún pulsado).
+- **Comandos:** `pytest` → 362 pasan, 2 omitidas (5 nuevas en
+  `tests/test_gamepad_juegos.py`: Invasores empieza, se mueve y dispara;
+  Brinco salta, corta el salto y corre con la cruceta; Fortín lleva el cursor
+  hasta «Jugar» y lo pulsa con `A`; atajos `R` y `Start`).
+  `pypex doctor` en los tres → «todo bien». Capturas de las tres portadas y
+  del cursor de Fortín sobre «Jugar» revisadas. `web/build.py` sin enlaces
+  rotos.
+- **Pendiente:** que el autor lo juegue con su mando; en Fortín el cursor no
+  oculta el puntero del sistema.

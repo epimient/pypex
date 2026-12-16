@@ -30,6 +30,11 @@ def keypressed(key):
         px.scene.pop()
 
 
+def gamepadpressed(gamepad, button):
+    if button == "start":
+        px.scene.pop()
+
+
 def mousepressed(x, y, button):
     if button == 1:
         interfaz.mousepressed(buttons, x, y)

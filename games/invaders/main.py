@@ -6,7 +6,8 @@ Uso::
 
 Flechas o A/D para moverse, Espacio para disparar, Escape para salir.
 Desde 0.2 tiene efectos de sonido; sin salida de audio, el juego sigue en silencio.
-Desde 0.7 guarda el récord con ``px.save``.
+Desde 0.7 guarda el récord con ``px.save`` y se juega también con mando:
+palanca o cruceta para moverse, A para disparar y empezar.
 """
 
 import pypex as px
@@ -155,6 +156,26 @@ def keypressed(key):
             new_game()
 
 
+def gamepadpressed(gamepad, button):
+    # Con mando, A o Start hacen lo mismo que Espacio.
+    if button in ("a", "start"):
+        keypressed("space")
+
+
+def gamepad_axis():
+    """-1, 0 o 1 según la palanca izquierda o la cruceta de cualquier mando."""
+    axis = 0
+    for number in range(1, px.gamepad.get_count() + 1):
+        stick = px.gamepad.get_axis("leftx", number)
+        axis += (px.gamepad.is_down("dpright", number) or stick > 0.5) - (
+            px.gamepad.is_down("dpleft", number) or stick < -0.5)
+    return max(-1, min(1, axis))
+
+
+def gamepad_fire():
+    return any(px.gamepad.is_down("a", n) for n in range(1, px.gamepad.get_count() + 1))
+
+
 # --- Actualización -----------------------------------------------------------
 
 
@@ -175,13 +196,13 @@ def update(dt):
 
 def move_player(dt):
     global bullet
-    axis = px.keyboard.is_down("right", "d") - px.keyboard.is_down("left", "a")
+    axis = px.keyboard.is_down("right", "d") - px.keyboard.is_down("left", "a") or gamepad_axis()
     max_x = WIDTH - images["player"].width
     player["x"] = min(max(player["x"] + axis * PLAYER_SPEED * dt, 0), max_x)
     if player["invulnerable"] > 0:
         player["invulnerable"] = max(0.0, player["invulnerable"] - dt)
         player["blink"] += dt
-    if bullet is None and px.keyboard.is_down("space"):
+    if bullet is None and (px.keyboard.is_down("space") or gamepad_fire()):
         bullet = {"x": player["x"] + 14, "y": player["y"] - images["bullet_player"].height}
         sounds["shoot"].play()
 
@@ -293,7 +314,8 @@ def draw():
         centered("INVASORES DE PYPEX", 120, (0.3, 0.9, 1))
         centered("Mueve: flechas o A / D", 205, white)
         centered("Dispara: Espacio", 245, white)
-        centered("Pulsa Espacio para empezar", 325, yellow)
+        centered("Con mando: palanca o cruceta y A", 285, white)
+        centered("Pulsa Espacio o A para empezar", 325, yellow)
         if record:
             centered(f"Récord: {record}", 395, white)
     elif state == "play":

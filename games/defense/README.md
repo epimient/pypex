@@ -15,14 +15,21 @@ El diseño está en [`docs/diseno-defensa.md`](../../docs/diseno-defensa.md).
 
 ## Controles
 
-| Acción | Ratón | Teclado |
-| --- | --- | --- |
-| Elegir torre | Botón del panel | `1` Ballesta, `2` Bombarda |
-| Colocar torre | Clic izquierdo en la hierba | — |
-| Vender torre (por la mitad) | Clic derecho sobre ella | — |
-| Empezar oleada | Botón **Empezar oleada** | `Espacio` |
-| Velocidad ×2 | Botón **×2** | `F` |
-| Pausa | — | `Escape` |
+| Acción | Ratón | Teclado | Mando (desde 0.7) |
+| --- | --- | --- | --- |
+| Mover el puntero | Ratón | — | palanca izquierda o cruceta |
+| Elegir torre | Botón del panel | `1` Ballesta, `2` Bombarda | `L` Ballesta, `R` Bombarda |
+| Colocar torre o pulsar un botón | Clic izquierdo | — | `A` |
+| Vender torre (por la mitad) | Clic derecho sobre ella | — | `B` |
+| Empezar oleada | Botón **Empezar oleada** | `Espacio` | `X` |
+| Velocidad ×2 | Botón **×2** | `F` | `Y` |
+| Pausa / continuar | — | `Escape` | `Start` |
+
+Con mando aparece un cursor propio, una flecha blanca; en cuanto se mueve el
+ratón, vuelve a mandar el ratón. `main.py` mueve el cursor y convierte `A` y
+`B` en clics de la escena de arriba (`px.scene.current()`); `interfaz.pointer()`
+da la posición del cursor o del ratón. Los nombres de botón son los de un
+mando de Xbox: en uno de Switch, `A` es el de abajo (con la letra B).
 
 Al pasar el puntero por el mapa se ve la torre y su alcance: en verde si se
 puede construir; en rojo si no, con el motivo en el panel.

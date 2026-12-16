@@ -2,6 +2,10 @@
 
 Un botón es un diccionario con su rectángulo, su texto y qué hace al pulsarlo.
 Se activa al SOLTAR el ratón dentro de él, como en casi todos los programas.
+
+Desde 0.7 el juego se puede jugar con mando: la palanca o la cruceta mueven un
+cursor propio, y A y B hacen clic izquierdo y derecho (main.py). ``pointer()``
+da la posición del cursor del mando, o la del ratón si es el que se usa.
 """
 
 import pypex as px
@@ -9,6 +13,45 @@ import recursos
 from datos import HEIGHT, WIDTH
 
 pressed = None  # el botón pulsado, hasta que se suelta
+cursor = None   # posición del cursor del mando; None mientras se usa el ratón
+CURSOR_SPEED = 420  # px/s con la palanca a fondo
+
+
+def pointer():
+    """Dónde apunta el jugador: el cursor del mando o el ratón."""
+    return cursor if cursor is not None else px.mouse.get_position()
+
+
+def move_cursor(dx, dy, dt):
+    """Mueve el cursor del mando; empieza donde estaba el ratón."""
+    global cursor
+    x, y = pointer()
+    cursor = (min(max(x + dx * CURSOR_SPEED * dt, 0), WIDTH - 1),
+              min(max(y + dy * CURSOR_SPEED * dt, 0), HEIGHT - 1))
+
+
+def use_mouse():
+    """El ratón se movió: vuelve a mandar él."""
+    global cursor
+    cursor = None
+
+
+def draw_cursor():
+    """Una flecha en el cursor del mando (el del ratón lo dibuja el sistema)."""
+    if cursor is None:
+        return
+    x, y = cursor
+    px.graphics.set_color(0.08, 0.08, 0.12)
+    px.graphics.set_line_width(5)
+    px.graphics.line(x, y, x + 14, y + 14)
+    px.graphics.line(x, y, x, y + 18)
+    px.graphics.line(x, y, x + 13, y)
+    px.graphics.set_color(1, 1, 1)
+    px.graphics.set_line_width(2)
+    px.graphics.line(x, y, x + 14, y + 14)
+    px.graphics.line(x, y, x, y + 18)
+    px.graphics.line(x, y, x + 13, y)
+    px.graphics.set_line_width(1)
 
 
 def new_button(label, x, y, width, height, action, enabled=lambda: True):
@@ -47,6 +90,7 @@ def draw_buttons(buttons):
     px.graphics.set_font(recursos.font)
     for button in buttons:
         draw_button(button)
+    draw_cursor()  # lo último de cada escena: queda encima de todo
 
 
 def draw_button(button):
@@ -56,7 +100,7 @@ def draw_button(button):
         fill, text = (0.22, 0.22, 0.27), (0.5, 0.5, 0.55)
     elif button is pressed:
         fill, text = (0.95, 0.75, 0.3), (0.1, 0.1, 0.15)
-    elif rect.contains(*px.mouse.get_position()) or button.get("selected", lambda: False)():
+    elif rect.contains(*pointer()) or button.get("selected", lambda: False)():
         fill, text = (0.4, 0.45, 0.62), (1, 1, 1)
     else:
         fill, text = (0.28, 0.3, 0.4), (1, 1, 1)

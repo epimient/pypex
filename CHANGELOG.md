@@ -7,6 +7,12 @@ El paquete se publica en PyPI como `pypex-engine`.
 
 ## [Sin publicar]
 
+### Añadido
+- Invasores guarda el récord con `px.save`.
+- Los tres juegos de ejemplo se juegan también con mando: palanca o cruceta
+  y `A` en Invasores y Brinco; en Fortín, un cursor que se mueve con la
+  palanca, `A`/`B` como clics y atajos en `X`, `Y`, `L`, `R` y `Start`.
+
 ## [0.7.0] - 2026-12-16
 
 Guardar partidas, mandos y acabado gráfico, y la web de la documentación.

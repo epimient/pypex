@@ -23,17 +23,56 @@ examples/tutorial_fortin/paso7_juego.py.
 Uso::
 
     python games/defense/main.py      # o: pypex run games/defense
+
+Desde 0.7 se juega también con mando: la palanca izquierda o la cruceta
+mueven un cursor, A construye o pulsa un botón, B vende, X lanza la oleada,
+Y acelera, L y R eligen la torre y Start pausa.
 """
 
+import interfaz
 import pypex as px
 import recursos
 import titulo
 from datos import HEIGHT, WIDTH
 
+mouse_position = (0, 0)
+
 
 def load():
     recursos.load()
     px.scene.switch(titulo)
+
+
+# --- Mando ------------------------------------------------------------------------
+# Estas funciones valen para todas las escenas: PyPex llama a las del juego y,
+# además, a las de la escena de arriba (que añaden sus propios atajos).
+
+
+def update(dt):
+    global mouse_position
+    if px.mouse.get_position() != mouse_position:  # se movió el ratón: manda él
+        mouse_position = px.mouse.get_position()
+        interfaz.use_mouse()
+    dx = px.gamepad.get_axis("leftx") + px.gamepad.is_down("dpright") - px.gamepad.is_down("dpleft")
+    dy = px.gamepad.get_axis("lefty") + px.gamepad.is_down("dpdown") - px.gamepad.is_down("dpup")
+    if dx or dy:
+        interfaz.move_cursor(max(-1, min(1, dx)), max(-1, min(1, dy)), dt)
+
+
+def gamepadpressed(gamepad, button):
+    """A y B hacen clic izquierdo y derecho donde está el cursor."""
+    click("mousepressed", button)
+
+
+def gamepadreleased(gamepad, button):
+    click("mousereleased", button)
+
+
+def click(name, button):
+    clicks = {"a": 1, "b": 2}
+    scene = px.scene.current()
+    if button in clicks and hasattr(scene, name):
+        getattr(scene, name)(*interfaz.pointer(), clicks[button])
 
 
 if __name__ == "__main__":

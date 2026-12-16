@@ -41,5 +41,6 @@ def draw():
     recursos.tiles["~"] = recursos.images["water1"]
     level.draw(recursos.tiles)
     interfaz.screen("FORTÍN", ["Coloca torres para que los enemigos no lleguen al castillo.",
-                               "Clic izquierdo: construir · clic derecho: vender · Esc: pausa"])
+                               "Clic izquierdo: construir · clic derecho: vender · Esc: pausa",
+                               "Con mando: palanca, A construye, B vende, X oleada, Start pausa"])
     interfaz.draw_buttons(buttons)

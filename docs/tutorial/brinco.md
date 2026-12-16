@@ -551,7 +551,8 @@ def draw():
         centered("Correr: flechas o A / D", 150, white)
         centered("Saltar: Espacio, flecha arriba o W", 185, white)
         centered("Pisa a los escarabajos; evita los pinchos", 220, white)
-        centered("Pulsa Espacio para empezar", 280, yellow)
+        centered("Con mando: palanca o cruceta y A", 255, white)
+        centered("Pulsa Espacio o A para empezar", 300, yellow)
     elif state == "level_done":
         veil()
         draw_hud(white)
@@ -658,6 +659,11 @@ Con esto tienes el juego completo. Compara tu programa con
   `check_touches`.
 - Si conviertes una casilla sólida en otro carácter (como `#` en `d`),
   añádelo a `SOLID`: si no, se podrá atravesar.
+- Juega con mando. El juego terminado ya lo hace desde 0.7:
+  `gamepadpressed(gamepad, button)` llama a `keypressed("space")` cuando
+  `button` es `"a"`, y la palanca se lee con `px.gamepad.get_axis("leftx")`.
+  Míralo al final de `games/platformer/main.py` y en la
+  [referencia de `px.gamepad`](../referencia-api.md#pxgamepad).
 - Consulta la [referencia de la API](../referencia-api.md) y el
   [diseño de Brinco](../diseno-plataformas.md).
 - Sigue con el [tutorial de Fortín](fortin.md): ratón, búsqueda de caminos,

@@ -29,6 +29,11 @@ Flechas o `A`/`D` mueven la nave; Espacio dispara y empieza o reinicia la
 partida (en el resultado, tras 1 s para que no se salte sin querer); Escape cierra el juego. Una victoria exige destruir los 32 enemigos.
 Se pierde al agotar las vidas o cuando un enemigo alcanza la línea de defensa.
 
+Desde 0.7 también se juega con mando: la palanca izquierda o la cruceta mueven
+la nave, y `A` (el botón de abajo; en un mando de Switch, el de la letra B)
+dispara y empieza; `Start` también empieza. `gamepadpressed` llama a
+`keypressed("space")`, así que la lógica es la misma que con el teclado.
+
 ## Cómo está hecho
 
 Todo el juego está en `main.py`, en funciones sueltas:
