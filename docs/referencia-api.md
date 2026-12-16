@@ -8,6 +8,11 @@ y sigue con los de [Brinco](tutorial/brinco.md) y
 exacto (orden del fotograma, errores, casos límite) está en el
 [contrato de la API](contrato-api.md).
 
+**Novedades de 0.8**: [ventana ampliada y nítida](#una-ventana-más-grande-y-nítida)
+(`px.window.set_scale`), [ocultar el puntero](#pxmouse)
+(`px.mouse.set_visible`) y [física con pymunk](fisica.md), un extra opcional
+que también se exporta.
+
 **Novedades de 0.7**: [guardar partidas](#pxsave)
 (`px.save`), [mandos](#pxgamepad) (`px.gamepad`), [sistema](#pxsystem)
 (`px.system`), [grosor de línea, recorte y modos de mezcla](#grosor-recorte-y-mezcla) en

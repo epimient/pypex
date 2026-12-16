@@ -9,7 +9,7 @@
 
 ## Estado
 
-Versión **0.7.0**, beta, [publicada en PyPI](https://pypi.org/project/pypex-engine/). Camino a la 1.0 ([plan](docs/plan-1.0.md)): API revisada y con política de versiones, pruebas automáticas en Linux y Windows con Python 3.10 a 3.14, `pypex export` para repartir juegos que se abren sin Python, guardado de partidas, mandos y web pública. Faltan las pruebas con personas ajenas al proyecto y jugar un juego exportado en un Windows real. macOS no está incluido.
+Versión **0.8.0**, beta, [publicada en PyPI](https://pypi.org/project/pypex-engine/). Camino a la 1.0 ([plan](docs/plan-1.0.md)): API revisada y con política de versiones, pruebas automáticas en Linux y Windows con Python 3.10 a 3.14, `pypex export` para repartir juegos que se abren sin Python, guardado de partidas, mandos y web pública. Faltan las pruebas con personas ajenas al proyecto y jugar un juego exportado en un Windows real. macOS no está incluido.
 
 ```python
 import pypex as px
@@ -65,7 +65,7 @@ Toda la documentación se lee también en la web: **<https://epimient.github.io/
 11. [Referencia de la API](docs/referencia-api.md): cada función de `px.run`, `px.graphics`, `px.keyboard`, `px.mouse`, `px.audio`, `px.tilemap`, `px.scene`, `px.window`, `px.timer` y `px.Rect`, y el comando `pypex`, con ejemplos.
 12. [Documento maestro](PLAN_MAESTRO_PYPEX.md): visión, decisiones y hoja de ruta.
 13. [Arquitectura](docs/arquitectura.md): límites y dependencias de los sistemas.
-14. [Contrato de la API](docs/contrato-api.md): comportamiento exacto de 0.1 a 0.7 (también del comando `pypex` y de las escenas), con la versión de cada función.
+14. [Contrato de la API](docs/contrato-api.md): comportamiento exacto de 0.1 a 0.8 (también del comando `pypex` y de las escenas), con la versión de cada función.
 15. [Plan de trabajo 0.0 y 0.1](docs/plan-0.0-0.1.md): tareas, dependencias y criterios de aceptación.
 16. [Plan de trabajo 0.2](docs/plan-0.2.md): audio, mosaicos, cámara, animaciones, colisiones y segundo juego.
 17. [Plan de trabajo 0.3](docs/plan-0.3.md): ratón, caminos, partículas e interfaz (cerrado en Linux).

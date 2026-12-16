@@ -11,7 +11,7 @@ español, está en [epimient.github.io/pypex](https://epimient.github.io/pypex/)
 [referencia de la API](https://epimient.github.io/pypex/docs/referencia/). El código está en
 [github.com/epimient/pypex](https://github.com/epimient/pypex).
 
-> Versión 0.7, beta. Probada en Linux y Windows con Python 3.10 a 3.14
+> Versión 0.8, beta. Probada en Linux y Windows con Python 3.10 a 3.14
 > (pruebas automáticas; en Windows aún sin jugar a mano). macOS sin comprobar.
 
 ## Instalación
@@ -71,9 +71,13 @@ px.run("Mi juego", 640, 480)
   tamaño (`px.window`); tiempo de juego y FPS (`px.timer`). Imágenes que
   giran y se escalan; texto escrito (`textinput`) y rueda del ratón. Desde
   0.7: grosor de línea, recorte, modos de mezcla (`"add"` para luces) e
-  icono de la ventana.
+  icono de la ventana. Desde 0.8: ventana al doble y nítida sin cambiar las
+  coordenadas del juego (`px.window.set_scale`).
 - **Guardar partidas** en la carpeta del usuario, sin que un cierre a medias
   las estropee (`px.save`).
+- **Física opcional con pymunk:** cosas que caen, ruedan, rebotan y se
+  apilan. Se instala con `pip install "pypex-engine[physics]"`, también se
+  exporta, y tiene un juego de ejemplo con tutorial (Derribo).
 - **`pypex export`:** tu juego en una carpeta y un `.zip` que se abren sin
   instalar Python, en Linux y Windows, con los avisos de licencia ya puestos.
   Se instala con `pip install "pypex-engine[export]"`; guía hasta itch.io en

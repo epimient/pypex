@@ -5,7 +5,7 @@ versiones siguientes, y qué hay de nuevo. La mayoría de los juegos no
 necesitan ningún cambio. El detalle de cada versión está en el
 [registro de cambios](../CHANGELOG.md).
 
-> Esta guía recoge los cambios hasta **0.7.0**. Se completará al publicar la
+> Esta guía recoge los cambios hasta **0.8.0**. Se completará al publicar la
 > 1.0; desde 0.5.0, una versión menor solo rompe algo con un aviso claro y
 > una entrada aquí ([política de versiones](contrato-api.md#política-de-versiones-desde-050-d-045)).
 
@@ -103,3 +103,4 @@ Todo esto es opcional; un juego de 0.5 funciona sin usarlo.
 | `px.window.set_icon` (0.7) | El icono de tu juego en la barra de tareas. | [Referencia](referencia-api.md#pxwindow) |
 | `px.window.set_scale` (0.8) | Una ventana al doble, nítida, sin tocar las coordenadas del juego. | [Referencia](referencia-api.md#una-ventana-más-grande-y-nítida) |
 | `px.mouse.set_visible` (0.8) | Ocultar el puntero para dibujar uno propio o jugar con mando. | [Referencia](referencia-api.md#pxmouse) |
+| `pypex-engine[physics]` (0.8) | Física con pymunk: cosas que caen, ruedan y se apilan, también al exportar. | [Física con pymunk](fisica.md) |

@@ -7,6 +7,11 @@ El paquete se publica en PyPI como `pypex-engine`.
 
 ## [Sin publicar]
 
+## [0.8.0] - 2026-12-16
+
+Física con pymunk y Derribo, ventana ampliada y nítida, y los juegos de
+ejemplo con mando y pantalla completa.
+
 ### Añadido
 - Invasores guarda el récord con `px.save`.
 - Los tres juegos de ejemplo se juegan también con mando: palanca o cruceta
@@ -26,6 +31,12 @@ El paquete se publica en PyPI como `pypex-engine`.
   cajas y dianas que se rompen con un golpe fuerte, hecho con pymunk. Con
   sonido, control con mando (palanca y `A`) y su tutorial de 6 pasos,
   «Tutorial: Derribo».
+
+### Comprobado
+- El autor probó `F11` en su monitor (1920×1080, Linux) con la ventana al
+  doble: la pantalla completa se ve bien.
+- Falta jugar Derribo con mando real y ver el puntero de Fortín con mando
+  fuera de las pruebas; Windows, a mano, sigue pendiente (P10-08).
 
 ## [0.7.0] - 2026-12-16
 
@@ -112,6 +123,7 @@ Primera versión publicada. Reúne todo lo construido de 0.1 a 0.5.
   licencia.
 
 [Sin publicar]: #
+[0.8.0]: https://pypi.org/project/pypex-engine/0.8.0/
 [0.7.0]: https://pypi.org/project/pypex-engine/0.7.0/
 [0.6.0]: https://pypi.org/project/pypex-engine/0.6.0/
 [0.5.0]: https://pypi.org/project/pypex-engine/0.5.0/
