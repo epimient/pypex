@@ -37,7 +37,7 @@ sin preguntarnos nada.
 | P10-04 | Revisión final de la API. | P10-02 | Cada nombre público revisado (nombres, parámetros, errores, coherencia con LÖVE); los cambios que salgan, aplicados antes de 1.0 con su decisión. Lista congelada en el contrato. |
 | P10-05 | Diseño del empaquetado de juegos. | P10-01 | `docs/diseno-empaquetado.md`: herramienta, formato de salida, avisos de licencia, qué se prueba. Aprobado por el autor (A-018). |
 | P10-06 | `pypex export` en Linux. | P10-05 | Los tres juegos y el ejemplo de escenas se exportan, el resultado arranca en un Linux limpio sin Python instalado y lleva los avisos de licencia de todo lo que incluye. |
-| P10-07 | Avisos de licencia automáticos. | P10-06 | El exportado incluye `licenses/` y `THIRD_PARTY_NOTICES.txt` con PyPex, Python, pygame-ce y sus bibliotecas, y cómo obtener el código de PyPex; una prueba falla si falta alguno. |
+| P10-07 | Avisos de licencia automáticos. | P10-06 | El exportado incluye `LICENCIAS/` y `AVISOS.txt` (nombres fijados en D-054) con PyPex, Python, pygame-ce y sus bibliotecas, y cómo obtener el código de PyPex; una prueba falla si falta alguno. |
 | P10-08 | Windows. | P10-06 | Pruebas automáticas en Windows (integración continua, A-020) y prueba manual de un juego exportado en un PC con Windows. Cierra P01-05. |
 | P10-09 | Documentación pública. | A-020 | La documentación se puede leer sin clonar nada; los enlaces de `PYPI.md` apuntan allí. |
 | P10-10 | Guía «Publica tu juego». | P10-07 | Del juego terminado a una página de itch.io, con lo que exigen las licencias. |
@@ -57,5 +57,22 @@ A-020 → D-048.
 
 ## Fuera de alcance de 1.0
 
-Studio, web (pygbag), móviles, mandos, física y un ejecutable de un solo
-archivo (dificulta cumplir la LGPL).
+Studio, web (pygbag), móviles, física y un ejecutable de un solo archivo
+(dificulta cumplir la LGPL). Los mandos estaban fuera y entraron en 0.7 por
+decisión del autor (D-059). La física está diseñada para 1.1
+([diseño](diseno-fisica.md), pendiente de aprobación).
+
+## Avance (16/12/2026)
+
+- **Hechas:** P10-01 a P10-07, P10-09 (web pública) y P10-10 (guía «Publica
+  tu juego»). Publicadas en PyPI 0.5.0, 0.6.0 y 0.7.0. La guía de cambios
+  de P10-12 (`cambios-1.0.md`) está escrita hasta 0.7.0.
+- **Pendientes, dependen de otras personas o equipos:** P10-08 (jugar un
+  juego exportado en un PC con Windows; las pruebas automáticas en Windows
+  ya pasan), P10-11 (prueba con una persona ajena, con
+  [esta hoja](prueba-externa.md)) y P10-12 (publicar la 1.0 cuando las dos
+  anteriores estén cerradas).
+- **Añadido fuera del plan inicial:** guardado (`px.save`), sistema
+  (`px.system`), mandos (`px.gamepad`, probado con un mando real de Switch
+  en Linux), mezcla, recorte y grosor de línea, e icono de ventana (0.7,
+  D-056 a D-059).

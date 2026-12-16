@@ -1,6 +1,6 @@
 # Diseño del bloque B: guardado, mandos, acabado gráfico y ventana
 
-**Estado:** aprobado por el autor el 16/12/2026 (D-056 a D-059) e implementado; falta probar `px.gamepad` con un mando real. Sale
+**Estado:** aprobado por el autor el 16/12/2026 (D-056 a D-059), implementado y publicado en 0.7.0. `px.gamepad` se probó con un mando real (Rock Candy de Switch por USB, Linux); falta uno de Xbox o PlayStation y Windows. Sale
 de las prioridades de `docs/comparacion-love.md` (sección 7). Todo es
 **nuevo y opcional**: un juego que no lo use no cambia. Cada función llevará
 «desde 0.7» en la referencia y su decisión registrada.

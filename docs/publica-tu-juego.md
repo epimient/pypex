@@ -6,7 +6,7 @@ licencias va incluido: la exportación lo hace por ti y aquí se explica qué no
 debes romper.
 
 Necesitas un juego que funcione con `pypex run`; si aún no lo tienes, empieza
-por el [inicio rápido](inicio-rapido.md). `pypex export` es nuevo en PyPex 0.6.
+por el [inicio rápido](inicio-rapido.md). `pypex export` existe desde PyPex 0.6.
 
 ## 1. Antes de exportar
 

@@ -2385,3 +2385,27 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   dañado). `pytest` → 362 pasan, 2 omitidas; `web/build.py` sin enlaces rotos.
 - **Sin cambios de código.** El paso 10 no tiene archivo propio en
   `examples/tutorial/`, igual que los pasos 8 y 9.
+
+## 2026-12-16 · Repaso de documentación tras 0.7
+
+- **Objetivo:** responder al autor si todo está al día y sincronizado.
+- **Desactualizado y corregido:**
+  - `docs/plan-1.0.md`: los mandos seguían «fuera de alcance» (entraron por
+    D-059; la física queda para 1.1, con su diseño); P10-07 nombraba
+    `licenses/` y `THIRD_PARTY_NOTICES.txt` en vez de `LICENCIAS/` y
+    `AVISOS.txt` (D-054); nueva sección «Avance (16/12/2026)».
+  - `docs/diseno-bloque-b.md` y D-059: decían que faltaba el mando real; ya
+    probado.
+  - `docs/publica-tu-juego.md`: «nuevo en 0.6» → «existe desde 0.6».
+  - `web/inicio.html`: la cuadrícula de módulos no tenía `px.gamepad`,
+    `px.save` ni `px.system` (ahora 12 tarjetas) y `px.graphics` menciona la
+    mezcla.
+- **Comandos:** búsqueda de textos que tratan 0.6 como actual (solo quedaba
+  el de la guía); `web/build.py` sin enlaces rotos; captura con Puppeteer a
+  1440×900 de la cuadrícula, sin errores de JavaScript; `git fetch`: `main`
+  igual a `origin/main` antes de este commit.
+- **Sin tocar (del autor):** cambios sin commit en `README.md` (entrada
+  «PyPex frente a LÖVE») y `docs/bitacora.md` (cuatro entradas del 15/12),
+  y los archivos sin seguimiento `docs/comparacion-love.md` y
+  `course_videogame*`.
+- **Pendiente:** la captura de Invasores de la web es anterior al récord.
