@@ -15,6 +15,9 @@ El paquete se publica en PyPI como `pypex-engine`.
 - Física con pymunk (D-060): extra opcional `pip install "pypex-engine[physics]"`,
   guía «Física con pymunk» y ejemplo `examples/fisica`. `pypex export`
   reconoce pymunk y añade los avisos de pymunk, Chipmunk2D, cffi y libffi.
+- Derribo (`games/demolition`), cuarto juego de ejemplo: una honda, torres de
+  cajas y dianas que se rompen con un golpe fuerte, hecho con pymunk. Con su
+  tutorial de 6 pasos, «Tutorial: Derribo».
 
 ## [0.7.0] - 2026-12-16
 

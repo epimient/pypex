@@ -3,7 +3,7 @@
 Ejecuta cada juego sin pantalla, juega por la persona (teclas y clics
 simulados como eventos de verdad) y guarda el último fotograma en web/img/.
 
-    python web/capturas.py              # los tres juegos
+    python web/capturas.py              # los cuatro juegos
     python web/capturas.py invaders     # solo uno
 """
 
@@ -26,6 +26,11 @@ SALIDA = Path(__file__).resolve().parent / "img"
 
 def tecla(nombre):
     return [("tecla", nombre)]
+
+
+def arrastre(x0, y0, x1, y1):
+    """Pulsar en (x0, y0), arrastrar y soltar en (x1, y1), en dos fotogramas."""
+    return [("mover", x0, y0), ("pulsar", x0, y0), ("mover", x1, y1), ("soltar", x1, y1)]
 
 
 def clic(columna, fila, tile=32):
@@ -53,6 +58,12 @@ GUIONES = {
             40: tecla("space"),
         },
     ),
+    # Derribo necesita pymunk: pip install "pypex-engine[physics]".
+    "demolition": (
+        108,
+        lambda f: set(),
+        {5: [("clic", 480, 300)], 40: arrastre(160, 380, 65, 435)},
+    ),
 }
 
 
@@ -62,9 +73,12 @@ def _publicar(accion):
         for tipo in (pygame.KEYDOWN, pygame.KEYUP):
             pygame.event.post(pygame.event.Event(tipo, key=codigo, mod=0, unicode="", scancode=0))
     else:
-        _, x, y = accion
-        pygame.event.post(pygame.event.Event(pygame.MOUSEMOTION, pos=(x, y), rel=(0, 0), buttons=(0, 0, 0)))
-        for tipo in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP):
+        tipo, x, y = accion
+        if tipo in ("clic", "mover"):
+            pygame.event.post(pygame.event.Event(pygame.MOUSEMOTION, pos=(x, y), rel=(0, 0), buttons=(0, 0, 0)))
+        botones = {"clic": (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP),
+                   "pulsar": (pygame.MOUSEBUTTONDOWN,), "soltar": (pygame.MOUSEBUTTONUP,)}
+        for tipo in botones.get(tipo, ()):
             pygame.event.post(pygame.event.Event(tipo, pos=(x, y), button=1))
 
 

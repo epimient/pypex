@@ -2562,3 +2562,41 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Pendiente:** la exportación en Windows la comprueba la integración
   continua; no se ha visto el ejemplo en una ventana real (solo sin
   pantalla). Publicar 0.8 cuando el autor lo pida.
+
+## 2026-12-16 · D-060 · Derribo: juego de ejemplo y tutorial de física
+
+- **Objetivo:** a petición del autor, un juego demo con física y su tutorial.
+  Usa pymunk directamente (fase 1 de D-060); sin API nueva en PyPex.
+- **Archivos nuevos:**
+  - `games/demolition/`: `main.py` (honda con el ratón, niveles como texto,
+    dianas que se rompen por impulso, 3 niveles, 4 piedras, récord con
+    `px.save`), `assets/generate_assets.py` y sus 3 PNG (CC0), `README.md`.
+  - `docs/tutorial/derribo.md` (6 pasos) y `examples/tutorial_derribo/`
+    (`paso1_mundo`, `paso2_torre`, `paso3_honda`, `paso4_dianas`, copia de
+    `assets/`).
+  - `tests/test_derribo.py` (7) y `tests/test_tutorial_derribo.py` (6): se
+    omiten sin pymunk. Incluyen que cada línea de código del tutorial exista
+    en un paso o en el juego final.
+  - `web/img/demolition.png`, hecha con `web/capturas.py`, que gana la
+    acción `arrastre` (pulsar, mover y soltar el ratón).
+- **Modificados:** `web/build.py` (página «Tutorial: Derribo»),
+  `web/inicio.html` (cuarta tarjeta, «Cuatro juegos completos»), README
+  (juegos e índice), `docs/fisica.md` (enlace al tutorial), CHANGELOG.
+- **Ajuste de la física, medido con simulaciones sin pantalla:**
+  - Con los valores por defecto la torre del nivel 3 temblaba y una diana se
+    rompía sola. Con `space.iterations = 30` y
+    `space.sleep_time_threshold = 0.5` las 3 torres quedan quietas 10 s; el
+    mayor impulso al asentarse es 30, la mitad del umbral `BREAK = 60`.
+  - Potencia: con `POWER = 6` la piedra no llegaba a la torre (alcance
+    máximo ~480 px, hacen falta ~650); con 8, sí. Piedra de masa 2: de 33
+    tiros repartidos por toda la honda, rompen alguna diana 4, 8 y 11 en
+    los niveles 1, 2 y 3; cada nivel se supera con un buen tiro.
+- **Comprobado (Ubuntu 24.04, Python 3.12.3):** `pytest` 380 passed,
+  3 skipped; `pypex doctor games/demolition`: todo bien; los 4 pasos corren
+  sin pantalla; `pypex export games/demolition` y el ejecutable sigue vivo
+  a los 4 s con `env -i`; web sin enlaces rotos; `reuse lint` compatible.
+  Capturas del juego revisadas a ojo (apuntar e impacto).
+- **Pendiente:** jugarlo en una ventana real con ratón (solo probado con
+  eventos simulados); sin sonido ni mando (ideas en «¿Y ahora qué?»); la
+  tarjeta de la portada no se vio en el navegador (la animación de entrada
+  tapa la captura sin pantalla).

@@ -37,6 +37,7 @@ PAGINAS = [
     ("docs/tutorial/brinco.md", "tutorial-brinco", "Tutorial: Brinco", "Aprende"),
     ("docs/tutorial/fortin.md", "tutorial-fortin", "Tutorial: Fortín", "Aprende"),
     ("docs/tutorial/escenas.md", "escenas", "Escenas", "Aprende"),
+    ("docs/tutorial/derribo.md", "tutorial-derribo", "Tutorial: Derribo", "Aprende"),
     ("docs/fisica.md", "fisica", "Física con pymunk", "Aprende"),
     ("docs/referencia-api.md", "referencia", "Referencia de la API", "Referencia"),
     ("docs/contrato-api.md", "contrato", "Contrato de la API", "Referencia"),

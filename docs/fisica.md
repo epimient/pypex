@@ -25,6 +25,9 @@ lo usan. El ejemplo completo está en
 pypex run examples/fisica
 ```
 
+Para un juego completo, sigue el [tutorial de Derribo](tutorial/derribo.md):
+una honda, torres de cajas y dianas que se rompen.
+
 ## Un mundo, un suelo y una bola
 
 ```python
