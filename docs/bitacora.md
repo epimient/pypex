@@ -2280,3 +2280,15 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - `docs/compatibilidad.md`: sección 0.7.0.
 - **Pendiente:** que el autor suba `dist/pypex_engine-0.7.0*` a PyPI y
   comprobarlo desde PyPI; mando de Xbox o PlayStation; Windows real.
+
+## 2026-12-16 · pypex-engine 0.7.0 publicado en PyPI
+
+- El autor subió `dist/pypex_engine-0.7.0*` con twine.
+- **Comprobado desde PyPI:** la API JSON da versión 0.7.0 con el wheel y el
+  sdist (pip tardó un minuto en verla). En un entorno nuevo,
+  `pip install "pypex-engine[export]==0.7.0"` → `pypex version` da
+  «PyPex 0.7.0 · pygame-ce 2.5.8 · SDL 2.32.10 · Python 3.12.3 · linux»;
+  `pypex new` y `pypex run --headless --frames 30` → 0; `px.gamepad` y
+  `px.save` presentes; `pypex export` → el ejecutable sigue vivo a los 4 s
+  con `env -i` y sin pantalla.
+- **Pendiente:** mando de Xbox o PlayStation; Windows real (P10-08).
