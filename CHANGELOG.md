@@ -7,6 +7,10 @@ El paquete se publica en PyPI como `pypex-engine`.
 
 ## [Sin publicar]
 
+## [0.6.0] - 2026-12-15
+
+Compartir el juego: `pypex export` y lo que faltaba para un juego completo.
+
 ### Añadido
 - Plan de trabajo de la 1.0 (`docs/plan-1.0.md`) y política de versiones.
 - `px.window`: pantalla completa (sin deformar el juego), título y tamaño
@@ -64,4 +68,5 @@ Primera versión publicada. Reúne todo lo construido de 0.1 a 0.5.
   licencia.
 
 [Sin publicar]: #
+[0.6.0]: https://pypi.org/project/pypex-engine/0.6.0/
 [0.5.0]: https://pypi.org/project/pypex-engine/0.5.0/

@@ -10,7 +10,7 @@ español, está en [github.com/epimient/pypex](https://github.com/epimient/pypex
 [publica tu juego](https://github.com/epimient/pypex/blob/main/docs/publica-tu-juego.md) y
 [referencia de la API](https://github.com/epimient/pypex/blob/main/docs/referencia-api.md).
 
-> Versión 0.5, beta. Probada en Linux y Windows con Python 3.10 a 3.14
+> Versión 0.6, beta. Probada en Linux y Windows con Python 3.10 a 3.14
 > (pruebas automáticas; en Windows aún sin jugar a mano). macOS sin comprobar.
 
 ## Instalación
@@ -64,7 +64,14 @@ px.run("Mi juego", 640, 480)
   `px.scene.switch`, `push` y `pop` para la pausa.
 - **El comando `pypex`:** `new`, `run` (con `--watch` para reiniciar al
   guardar, `--stats`, `--profile`, `--headless`, `--screenshot`, `--seed`),
-  `doctor` para diagnosticar el entorno y el proyecto, y `version`.
+  `doctor` para diagnosticar el entorno y el proyecto, `export` y `version`.
+- **Ventana y tiempo:** pantalla completa sin deformar el juego, título y
+  tamaño (`px.window`); tiempo de juego y FPS (`px.timer`). Imágenes que
+  giran y se escalan; texto escrito (`textinput`) y rueda del ratón.
+- **`pypex export`:** tu juego en una carpeta y un `.zip` que se abren sin
+  instalar Python, en Linux y Windows, con los avisos de licencia ya puestos.
+  Se instala con `pip install "pypex-engine[export]"`; guía hasta itch.io en
+  [publica tu juego](https://github.com/epimient/pypex/blob/main/docs/publica-tu-juego.md).
 - **Errores en español** que señalan la línea de tu juego y sugieren el
   nombre correcto («¿Quisiste decir…?»).
 

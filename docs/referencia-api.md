@@ -1,12 +1,18 @@
 # Referencia de la API de PyPex
 
-Todo lo que ofrece PyPex de 0.1 a 0.5, con un ejemplo por función. Para
+Todo lo que ofrece PyPex de 0.1 a 0.6, con un ejemplo por función. Para
 empezar, la [guía de inicio rápido](inicio-rapido.md); para aprender desde cero,
 el [tutorial de Invasores](tutorial/README.md)
 y sigue con los de [Brinco](tutorial/brinco.md) y
 [Fortín](tutorial/fortin.md). El comportamiento
 exacto (orden del fotograma, errores, casos límite) está en el
 [contrato de la API](contrato-api.md).
+
+**Novedades de 0.6**: [ventana](#pxwindow) (`px.window`: pantalla completa,
+título, tamaño), [tiempo](#pxtimer) (`px.timer`), imágenes que giran y se
+escalan con `draw`, las funciones `textinput`, `wheelmoved` y `quit`, y
+[`pypex export`](#pypex-export) para compartir el juego sin Python; ver
+[Publica tu juego](publica-tu-juego.md).
 
 **Novedades de 0.5**: [escenas](#pxscene) (`px.scene.switch`, `push`, `pop`)
 para repartir un juego en un archivo por pantalla; ver la
