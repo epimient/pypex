@@ -101,6 +101,10 @@ def test_set_scale_in_a_running_game(frames):
         seen["escala"] = px.window.get_scale()
         px.window.set_size(200, 100)
         seen["tamaño"] = graphics.get_surface().get_size()
+        px.window.set_size(600, 400)  # al doble no cabría en 1024×768: vuelve a 1
+        seen["grande"] = (graphics.get_surface().get_size(), px.window.get_scale())
+        px.window.set_size(320, 240)
+        px.window.set_scale(2)  # la escala bajó y no sube sola: se pide otra vez
 
     def mousepressed(x, y, button):
         seen["clic"] = (x, y)
@@ -109,7 +113,8 @@ def test_set_scale_in_a_running_game(frames):
     frames([[motion, click], []])
     px.run("Escala", 320, 240, game={"load": load, "mousepressed": mousepressed})
     assert seen == {"ventana": (640, 480), "juego": (320, 240), "escala": 2,
-                    "tamaño": (400, 200), "clic": (50, 25), "posición": (50, 25)}
+                    "tamaño": (400, 200), "grande": ((600, 400), 1),
+                    "clic": (50, 25), "posición": (50, 25)}
 
 
 def test_a_scale_that_does_not_fit_uses_the_largest_that_does(frames):

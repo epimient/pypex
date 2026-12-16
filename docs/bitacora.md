@@ -2740,3 +2740,27 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
     funciona y el ejecutable sigue vivo a los 4 s con `env -i`.
 - **Archivos:** fila «Instalación desde PyPI» en la sección 0.8.0 de
   `docs/compatibilidad.md`.
+
+## 2026-12-16 · D-062 · Revisión de `px.window.set_scale`
+
+- **Objetivo:** revisar a fondo el cambio de escala de 0.8, el mayor del
+  motor en esa versión. Veredicto: **aceptada con observaciones**.
+- **Equivalencia comprobada:** un programa dibuja 40 escenas al azar
+  (imágenes, recortes, volteos, ampliaciones con origen, rectángulos opacos
+  y semitransparentes, `translate`, `push`/`pop` y mapas) a escala 1 en
+  120×80 y a escala 2 en 240×160: en las 40, cada píxel del juego es a
+  escala 2 un bloque de 2×2 idéntico. 0 diferencias.
+- **Giro:** 60 imágenes giradas al azar (ángulo, escala, reflejo, origen y
+  cámara): el centro de lo dibujado coincide entre escala 1 y 2 con 0,56
+  píxeles del juego de media y 1,06 como máximo, por el redondeo de la
+  imagen girada (a escala 2 es más fino).
+- **Fallo encontrado y corregido:** `set_size` conservaba la escala sin
+  mirar si cabía (un juego al doble que pasara a 800×600 pediría
+  1600×1200). Ahora `set_size` baja la escala si hace falta, con la regla
+  de `set_scale` (`_fitting`, compartida). Prueba en `test_scale.py`;
+  contrato y CHANGELOG `[Sin publicar]` al día.
+- **Observaciones que se dejan así:** tras `set_scale`, `get_position()`
+  conserva la posición anterior del puntero hasta que se mueve (un
+  fotograma); la superposición de `--stats` se dibuja en píxeles de la
+  ventana, así que a escala 2 se ve a la mitad de tamaño relativo.
+- **Comprobado:** `pytest` 393 passed, 3 skipped.

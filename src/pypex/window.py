@@ -70,12 +70,19 @@ def set_size(width: int, height: int) -> None:
 
     ``px.graphics.get_width()`` y ``get_height()`` devuelven el tamaño nuevo
     desde ese momento. En pantalla completa se sigue ampliando al monitor.
+    Conserva la escala de ``set_scale`` si la ventana nueva cabe; si no, la
+    baja hasta la mayor que quepa.
     """
     media = _require("set_size")
     for name, value in (("width", width), ("height", height)):
         if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
             raise ValueError(f"{name} debe ser un entero positivo; se recibió {value!r}.")
-    graphics._replace_surface(media.set_size(width, height))
+    surface = media.set_size(width, height)
+    scale = _fitting(media.scale, width, height)
+    if scale != media.scale:
+        graphics._set_scale(scale, media.set_scale(scale))
+    else:
+        graphics._replace_surface(surface)
 
 
 def set_icon(path) -> None:
@@ -123,12 +130,7 @@ def set_scale(scale: int) -> None:
         raise TypeError(f"set_scale espera un entero (1, 2, 3…), no {type(scale).__name__}.")
     if scale < 1:
         raise ValueError(f"La escala es de al menos 1; se recibió {scale}.")
-    desktop_width, desktop_height = get_desktop_size()
-    width, height = graphics.get_width(), graphics.get_height()
-    # shortcut: deja un 10 % del alto para la barra de título y la de tareas; un
-    # monitor con otra disposición podría admitir un poco más.
-    while scale > 1 and (width * scale > desktop_width or height * scale > desktop_height * 0.9):
-        scale -= 1
+    scale = _fitting(scale, graphics.get_width(), graphics.get_height())
     if scale != media.scale:
         graphics._set_scale(scale, media.set_scale(scale))
 
@@ -136,6 +138,16 @@ def set_scale(scale: int) -> None:
 def get_scale() -> int:
     """Cuántas veces se amplía la ventana; 1 si no se llamó a ``set_scale`` (desde 0.8)."""
     return _require("get_scale").scale
+
+
+def _fitting(scale: int, width: int, height: int) -> int:
+    """La mayor escala, hasta ``scale``, con la que la ventana cabe en la pantalla."""
+    desktop_width, desktop_height = get_desktop_size()
+    # shortcut: deja un 10 % del alto para la barra de título y la de tareas; un
+    # monitor con otra disposición podría admitir un poco más.
+    while scale > 1 and (width * scale > desktop_width or height * scale > desktop_height * 0.9):
+        scale -= 1
+    return scale
 
 
 def _open(media) -> None:

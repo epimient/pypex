@@ -7,6 +7,10 @@ El paquete se publica en PyPI como `pypex-engine`.
 
 ## [Sin publicar]
 
+### Corregido
+- `px.window.set_size` con la ventana ampliada comprueba que la ventana nueva
+  quepa en la pantalla y, si no, baja la escala como `set_scale`.
+
 ## [0.8.0] - 2026-12-16
 
 Física con pymunk y Derribo, ventana ampliada y nítida, y los juegos de
