@@ -135,6 +135,6 @@ Todas las órdenes y opciones están en la
 
 ## Siguientes pasos
 
-- [Tutorial de Invasores](tutorial/README.md): un juego completo en 9 pasos.
+- [Tutorial de Invasores](tutorial/README.md): un juego completo en 10 pasos.
 - [Tutorial de Brinco](tutorial/brinco.md): plataformas, mapas, cámara y animaciones.
 - [Tutorial de Fortín](tutorial/fortin.md): ratón, caminos, partículas e interfaz.

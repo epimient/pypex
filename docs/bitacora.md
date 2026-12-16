@@ -2366,3 +2366,22 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Incidente:** el primer borrador estimaba «pocos cientos de kB» sin
   medirlo; corregido con la medida antes del commit.
 - **Sin cambios de código ni de API.**
+
+## 2026-12-16 · Tutorial de Invasores: paso 10, guardar el récord
+
+- **Objetivo:** que el tutorial llegue al juego actual, que desde `9707c37`
+  guarda el récord (pendiente anotado en esa entrada).
+- **Modificado:** `docs/tutorial/README.md`: paso 10 «Guardar el récord»
+  (variables `record` y `new_record`, `load_record()` con el porqué de
+  tolerar un archivo dañado, `load()`, `finish()` guardando al terminar la
+  partida, las tres pantallas, dónde queda el archivo y la carpeta temporal
+  de `--headless`); la introducción y el paso 8 dicen ahora paso 10; el final
+  avisa de que el juego terminado tiene además mando; «¿Y ahora qué?»
+  propone guardar más cosas con `px.save`. `docs/inicio-rapido.md`: «10
+  pasos».
+- **Comandos:** `test_tutorial_code_matches_the_real_programs` pasa: cada
+  línea de código del paso 10 está tal cual en `games/invaders/main.py`, y
+  ese código lo prueban `tests/test_invaders.py` (guardar, leer y archivo
+  dañado). `pytest` → 362 pasan, 2 omitidas; `web/build.py` sin enlaces rotos.
+- **Sin cambios de código.** El paso 10 no tiene archivo propio en
+  `examples/tutorial/`, igual que los pasos 8 y 9.

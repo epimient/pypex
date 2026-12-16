@@ -2,7 +2,7 @@
 
 En este tutorial construirás, desde cero, el juego de referencia de PyPex: una
 nave que dispara a una formación de invasores. Cada paso es un programa
-completo que puedes ejecutar y añade **una sola idea**. Al terminar el paso 9
+completo que puedes ejecutar y añade **una sola idea**. Al terminar el paso 10
 tendrás el juego de [`games/invaders/main.py`](../../games/invaders/main.py).
 
 Solo necesitas saber lo básico de Python: variables, `if`, `for`, listas,
@@ -623,8 +623,8 @@ Ya es un juego: se puede ganar, perder y volver a empezar.
 
 Este paso añade el peligro. Con él, tu archivo hace lo mismo que
 [`games/invaders/main.py`](../../games/invaders/main.py) salvo el sonido, que
-llega en el paso 9 (y algunos comentarios). Aquí se muestran completas todas
-las partes nuevas o cambiadas.
+llega en el paso 9, el récord, que llega en el 10, y algunos comentarios. Aquí
+se muestran completas todas las partes nuevas o cambiadas.
 
 **Nuevas constantes y reglas.** Las balas enemigas tienen su velocidad y un
 máximo en pantalla; los enemigos disparan más a menudo cuanto más avanza la
@@ -951,15 +951,100 @@ musica.set_looping(True)
 musica.play()
 ```
 
-¡Listo! Ahora tu juego es igual que `games/invaders/main.py`. Ejecútalo con
-`python games/invaders/main.py` y compara.
+## Paso 10 · Guardar el récord
+
+Hasta ahora los puntos se pierden al cerrar el juego. `px.save` (desde
+PyPex 0.7) guarda datos que duran entre partidas: aquí, la mejor puntuación.
+
+**Dos variables nuevas**, junto a `state`:
+
+```python
+record = 0  # la mejor puntuación, guardada entre partidas
+new_record = False
+```
+
+**Leer el récord.** `px.save.read("record", 0)` devuelve lo guardado con el
+nombre `"record"`, o `0` si todavía no hay nada. Si alguien estropea el
+archivo, `read` da un `ValueError`; el juego lo trata como si no hubiera
+récord, porque es mejor empezar de cero que no poder jugar. Y si el archivo
+contiene otra cosa que un número entero, también se empieza de cero:
+
+```python
+def load_record():
+    """El récord guardado; 0 si no hay o si el archivo está dañado."""
+    try:
+        saved = px.save.read("record", 0)
+    except ValueError:  # archivo dañado: mejor empezar de cero que no poder jugar
+        return 0
+    return saved if isinstance(saved, int) and saved >= 0 else 0
+```
+
+Llámala al principio de `load()`, y añade `record` a su línea `global`:
+
+```python
+    global images, font, sounds, record
+    record = load_record()
+```
+
+**Guardarlo.** El mejor momento es al terminar la partida, en `finish`: si el
+juego se cierra de golpe después, el récord ya está a salvo.
+`px.save.write("record", record)` lo escribe entero o no lo escribe, nunca a
+medias:
+
+```python
+def finish(victory):
+    global state, won, result_time, record, new_record
+    state, won, result_time = "result", victory, 0.0
+    new_record = score > record
+    if new_record:
+        record = score
+        px.save.write("record", record)  # al terminar, no al cerrar: así no se pierde
+```
+
+**Mostrarlo.** En la portada, si ya hay récord:
+
+```python
+        if record:
+            centered(f"Récord: {record}", 395, white)
+```
+
+en el resultado, debajo de `Vidas`, con un aviso si se acaba de superar:
+
+```python
+        if new_record:
+            centered("¡Nuevo récord!", 175, yellow)
+        else:
+            centered(f"Récord: {record}", 295, white)
+```
+
+y arriba, en el centro, mientras se juega; `max` hace que suba en cuanto
+los puntos lo superan, sin esperar al final:
+
+```python
+    centered(f"Récord: {max(record, score)}", 10, (1, 1, 1))
+```
+
+Esta última va en `draw_play`, justo después de escribir los puntos.
+
+¿Dónde queda el archivo? En una carpeta con el nombre del juego (el título de
+`px.run`): en Linux, `~/.local/share/Invasores de PyPex/record`; en Windows,
+`%APPDATA%\Invasores de PyPex\record`. Es un archivo de texto: ábrelo y verás
+el número. Con `pypex run --headless` se usa una carpeta temporal, para que
+las pruebas no toquen tu récord.
+
+¡Listo! Ahora tu juego hace lo mismo que `games/invaders/main.py`. Ejecútalo
+con `python games/invaders/main.py` y compara. El juego terminado tiene,
+además, control con mando (palanca o cruceta y `A`): está en
+`gamepadpressed`, `gamepad_axis` y `gamepad_fire`, y se explica en la
+[referencia de `px.gamepad`](../referencia-api.md#pxgamepad).
 
 ## ¿Y ahora qué?
 
 - Cambia constantes (`PLAYER_SPEED`, `ENEMY_ROWS`, `MAX_ENEMY_BULLETS`) y mira el
   efecto.
-- Añade una fila de enemigos con otra imagen, o un récord que dure mientras el
-  programa está abierto.
+- Añade una fila de enemigos con otra imagen.
+- Guarda algo más con `px.save`: las tres mejores puntuaciones en una lista,
+  o el volumen elegido. Mira la [referencia de `px.save`](../referencia-api.md#pxsave).
 - Consulta la [referencia de la API](../referencia-api.md) para ver todo lo que
   ofrece `px.graphics`.
 - Sigue con el [tutorial de Brinco](brinco.md): niveles más anchos que la
