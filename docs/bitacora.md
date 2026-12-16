@@ -2725,3 +2725,18 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Pendiente:** subir a PyPI (lo hace el autor con su token:
   `.venv/bin/python -m twine upload dist/pypex_engine-0.8.0*`) y comprobar
   después la instalación desde PyPI.
+
+## 2026-12-16 · Publicación · 0.8.0 en PyPI, verificada
+
+- **Objetivo:** comprobar la 0.8.0 que el autor subió a PyPI.
+- **Comprobado (Ubuntu 24.04, Python 3.12.3, entorno limpio):**
+  - `pip install "pypex-engine[physics,export]==0.8.0"`: `pypex version` →
+    «PyPex 0.8.0 · pygame-ce 2.5.8 · SDL 2.32.10 · Python 3.12.3 · linux»;
+    pymunk 7.4.0.
+  - `pip download pypex-engine==0.8.0`: el primer intento falló porque el
+    índice de PyPI aún no la listaba; al minuto, el wheel descargado tiene el
+    mismo SHA-256 que el construido desde `v0.8.0` (`817c1b65ef75b5f1…`).
+  - `pypex new` y `pypex run --headless` funcionan; `pypex export` de Derribo
+    funciona y el ejecutable sigue vivo a los 4 s con `env -i`.
+- **Archivos:** fila «Instalación desde PyPI» en la sección 0.8.0 de
+  `docs/compatibilidad.md`.
