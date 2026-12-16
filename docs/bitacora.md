@@ -2257,3 +2257,26 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   probados con un mando real todos los botones, las dos palancas y los dos
   gatillos de `px.gamepad` en Linux.
 - **Pendiente:** un mando de Xbox o PlayStation y Windows.
+
+## 2026-12-16 · Versión 0.7.0 preparada
+
+- **Objetivo:** publicar en PyPI lo nuevo de 0.7 (bloque B), por petición del
+  autor tras probar el mando.
+- **Commit de la versión:** `pyproject.toml` y `__init__.py` a 0.7.0;
+  `CHANGELOG.md` con la sección `[0.7.0] - 2026-12-16`; «sin publicar»
+  retirado de la referencia y el contrato; `PYPI.md` (mandos, guardado,
+  acabado), `README.md` (estado), `CONTRIBUTING.md`,
+  `docs/cambios-1.0.md` (hasta 0.7.0, con las novedades). Etiqueta `v0.7.0`.
+- **Comandos:** `pytest` → 355 pasan, 2 omitidas; `web/build.py` sin enlaces
+  rotos; paquetes construidos desde `git archive HEAD` con
+  `uvx --from build pyproject-build`; `twine check` → PASSED en los dos; el
+  wheel lleva `gamepad.py`, `save.py`, `system.py` y los textos de licencia.
+- **Entorno limpio:** instalar el wheel → `pypex version` da «PyPex 0.7.0 ·
+  pygame-ce 2.5.8 · SDL 2.32.10 · Python 3.12.3 · linux»; `pypex new` y
+  `pypex run --headless --frames 30` → 0. Con `[export]`: exportado, el
+  ejecutable sigue vivo a los 4 s con `env -i` y sin pantalla, así que
+  PyInstaller incluye `pygame._sdl2.controller` (que ahora se carga en cada
+  `px.run`); `AVISOS.txt` dice 0.7.0.
+- `docs/compatibilidad.md`: sección 0.7.0.
+- **Pendiente:** que el autor suba `dist/pypex_engine-0.7.0*` a PyPI y
+  comprobarlo desde PyPI; mando de Xbox o PlayStation; Windows real.

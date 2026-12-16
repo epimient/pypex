@@ -1,9 +1,19 @@
 # Compatibilidad verificada
 
 Registro de sistemas, versiones y comprobaciones reales de cada versión; la más
-reciente, 0.6.0, en [su sección](#060-16122026).
+reciente, 0.7.0, en [su sección](#070-16122026).
 Una casilla solo se marca cuando existe una ejecución reproducible; el resto
 queda como pendiente explícito.
+
+## 0.7.0 (16/12/2026)
+
+| Comprobación | Resultado |
+| --- | --- |
+| Pruebas automáticas | Local: Ubuntu 24.04, Python 3.12.3, 355 pasan y 2 omitidas. Integración continua en Linux y Windows con Python 3.10 a 3.14 en cada push. |
+| Paquete | Wheel y sdist construidos desde `git archive` del commit etiquetado `v0.7.0`; `twine check` aprobado. Instalado en un entorno limpio: `pypex version` da 0.7.0, `pypex new` y `pypex run --headless` funcionan. |
+| `pypex export` | Con el wheel de 0.7.0 en un entorno limpio de Linux: el juego exportado arranca sin las variables del sistema (`env -i`) y sigue vivo a los 4 s, así que lleva el módulo de mandos de pygame. |
+| Mando real | PDP Rock Candy Wired Controller for Nintendo Switch (USB, `0e6f:0187`) en Linux: botones, cruceta, palancas y gatillos correctos con `examples/mandos`. |
+| **Pendiente** | Mando de Xbox o PlayStation; mandos y exportado en un Windows real (P10-08). |
 
 ## 0.6.0 (16/12/2026)
 
