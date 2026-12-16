@@ -4,11 +4,12 @@
 `load`, `update(dt)` y `draw`, y PyPex se encarga de la ventana, el bucle, el
 teclado, el ratón, las imágenes y el sonido. Funciona sobre
 [pygame-ce](https://pypi.org/project/pygame-ce/). La documentación, en
-español, está en [github.com/epimient/pypex](https://github.com/epimient/pypex):
-[inicio rápido](https://github.com/epimient/pypex/blob/main/docs/inicio-rapido.md),
-[tutoriales](https://github.com/epimient/pypex/blob/main/docs/tutorial/README.md),
-[publica tu juego](https://github.com/epimient/pypex/blob/main/docs/publica-tu-juego.md) y
-[referencia de la API](https://github.com/epimient/pypex/blob/main/docs/referencia-api.md).
+español, está en [epimient.github.io/pypex](https://epimient.github.io/pypex/):
+[inicio rápido](https://epimient.github.io/pypex/docs/inicio-rapido/),
+[tutoriales](https://epimient.github.io/pypex/docs/tutorial/),
+[publica tu juego](https://epimient.github.io/pypex/docs/publica-tu-juego/) y
+[referencia de la API](https://epimient.github.io/pypex/docs/referencia/). El código está en
+[github.com/epimient/pypex](https://github.com/epimient/pypex).
 
 > Versión 0.6, beta. Probada en Linux y Windows con Python 3.10 a 3.14
 > (pruebas automáticas; en Windows aún sin jugar a mano). macOS sin comprobar.
@@ -71,7 +72,7 @@ px.run("Mi juego", 640, 480)
 - **`pypex export`:** tu juego en una carpeta y un `.zip` que se abren sin
   instalar Python, en Linux y Windows, con los avisos de licencia ya puestos.
   Se instala con `pip install "pypex-engine[export]"`; guía hasta itch.io en
-  [publica tu juego](https://github.com/epimient/pypex/blob/main/docs/publica-tu-juego.md).
+  [publica tu juego](https://epimient.github.io/pypex/docs/publica-tu-juego/).
 - **Errores en español** que señalan la línea de tu juego y sugieren el
   nombre correcto («¿Quisiste decir…?»).
 

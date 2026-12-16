@@ -43,6 +43,8 @@ está usando el Python del sistema y no el del entorno.
 
 ## Empieza aquí
 
+Toda la documentación se lee también en la web: **<https://epimient.github.io/pypex/>**.
+
 1. [Inicio rápido](docs/inicio-rapido.md): instala, crea y ejecuta tu primer juego con el comando `pypex`, y qué hacer cuando algo falla.
 2. [Tutorial paso a paso](docs/tutorial/README.md): construye Invasores de PyPex desde cero, en pasos ejecutables.
 3. [Tutorial de Brinco](docs/tutorial/brinco.md): el juego de plataformas de 0.2 en 8 pasos (mapas, cámara, animaciones, choques).

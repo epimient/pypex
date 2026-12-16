@@ -2123,3 +2123,19 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Pendiente:** el autor activa Pages (Settings → Pages → Source: GitHub
   Actions); después, enlazar la web desde `README.md` y `PYPI.md`. Sin
   probar en Firefox, Safari ni con lector de pantalla.
+
+## 2026-12-16 · P10-09 · Web publicada y enlazada
+
+- El autor activó GitHub Pages (Source: GitHub Actions). Se relanzó la
+  ejecución 49725607814 del flujo «Web» (la primera falló con 404 porque
+  Pages no estaba activado): «Construir» y «Publicar» en verde.
+- **Verificación en https://epimient.github.io/pypex/:** portada,
+  `docs/referencia/` e `indice.json` → 200; en Chrome, `Ctrl K` abre el menú
+  con 9 opciones; `/no-existe/` → 404 con estilos; sin errores de
+  JavaScript ni peticiones fallidas.
+- **Enlaces:** `README.md` («Empieza aquí» lleva a la web), `PYPI.md` (los
+  enlaces de documentación van a la web) y `pyproject.toml`
+  (`[project.urls]`: Documentación, Código, Registro de cambios). La página
+  de PyPI cambia con la próxima versión publicada.
+- Con esto P10-09 cumple su criterio: la documentación se lee sin clonar nada
+  y los enlaces de `PYPI.md` apuntan allí.
