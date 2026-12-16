@@ -16,9 +16,11 @@ coordenadas del juego.
 
 from __future__ import annotations
 
+import pygame
+
 from . import graphics
 
-__all__ = ["get_fullscreen", "get_title", "set_fullscreen", "set_size", "set_title"]
+__all__ = ["get_desktop_size", "get_fullscreen", "get_title", "set_fullscreen", "set_icon", "set_size", "set_title"]
 
 _media = None  # la ventana de px.run mientras el juego está en marcha
 
@@ -69,6 +71,36 @@ def set_size(width: int, height: int) -> None:
         if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
             raise ValueError(f"{name} debe ser un entero positivo; se recibió {value!r}.")
     graphics._replace_surface(media.set_size(width, height))
+
+
+def set_icon(path) -> None:
+    """Pone una imagen del juego como icono de la ventana y de la barra de tareas (desde 0.7).
+
+    La ruta es relativa a la carpeta del juego, como en ``new_sprite``. Un
+    PNG cuadrado de 32×32 o 64×64 píxeles se ve bien en todos los sistemas.
+    """
+    _require("set_icon")
+    resolved = graphics._require_file("el icono", path)
+    try:
+        image = pygame.image.load(str(resolved))
+    except pygame.error as error:
+        raise ValueError(f"No se pudo leer el icono '{path}': {error}") from None
+    pygame.display.set_icon(image)
+
+
+def get_desktop_size() -> tuple[int, int]:
+    """Ancho y alto en píxeles de la pantalla donde está la ventana (desde 0.7).
+
+    Sirve para elegir un tamaño de ventana que quepa::
+
+        width, height = px.window.get_desktop_size()
+        px.window.set_size(width // 2, height // 2)
+    """
+    _require("get_desktop_size")
+    sizes = pygame.display.get_desktop_sizes()
+    # shortcut: con varios monitores da el primero; elegir monitor, cuando alguien lo pida.
+    width, height = sizes[0] if sizes else pygame.display.get_surface().get_size()
+    return int(width), int(height)
 
 
 def _open(media) -> None:

@@ -272,5 +272,6 @@ def test_quit_is_not_called_when_load_fails(frames):
 
 def test_new_functions_are_in_the_public_api():
     assert {"timer", "window"} <= set(px.__all__)
-    assert px.window.__all__ == ["get_fullscreen", "get_title", "set_fullscreen", "set_size", "set_title"]
+    # 0.7 añade funciones (D-058); las de 0.6 siguen.
+    assert {"get_fullscreen", "get_title", "set_fullscreen", "set_size", "set_title"} <= set(px.window.__all__)
     assert px.timer.__all__ == ["get_delta", "get_fps", "get_time"]

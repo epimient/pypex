@@ -1,6 +1,6 @@
 # Contrato de la API de PyPex
 
-**Estado:** contrato vigente de 0.1 a 0.6 en un solo documento (D-029). Sustituye al contrato de clases (`Game`, `Scene`, `Entity`, `Input`) por decisión D-022 del 12 de diciembre de 2026. Validado por pruebas sin pantalla en Linux y Windows (integración continua, Python 3.10 a 3.14); falta jugar a mano en un Windows real (P10-08). Un cambio de firma debe registrarse en `decisiones/README.md` y reflejarse en ejemplos y pruebas.
+**Estado:** contrato vigente de 0.1 a 0.7 (0.7 sin publicar) en un solo documento (D-029). Sustituye al contrato de clases (`Game`, `Scene`, `Entity`, `Input`) por decisión D-022 del 12 de diciembre de 2026. Validado por pruebas sin pantalla en Linux y Windows (integración continua, Python 3.10 a 3.14); falta jugar a mano en un Windows real (P10-08). Un cambio de firma debe registrarse en `decisiones/README.md` y reflejarse en ejemplos y pruebas.
 
 **Versiones:** lo que no lleva marca existe desde 0.1. Lo añadido después se marca con «desde 0.2» y la decisión que lo aprobó. Hasta 0.1 este documento se llamó `contratos-api-0.1.md`.
 
@@ -110,6 +110,9 @@ Solo funciona mientras `px.run()` está en marcha; fuera produce `RuntimeError` 
 | `translate(dx, dy)` | Desde 0.2 (D-026). Suma un desplazamiento a todo lo que se dibuje después: `rectangle`, `draw`, `print` y `TileMap.draw`; `clear` no se desplaza. Valores no numéricos → `TypeError`. |
 | `push()`, `pop()` | Desde 0.2 (D-026). Guardan y recuperan el desplazamiento. `pop()` sin `push()` previo → `RuntimeError`. Solo se apila el desplazamiento, no el color ni la fuente. |
 | `origin()` | Desde 0.2 (D-026). Vuelve a desplazamiento cero. |
+| `set_line_width(width)`, `get_line_width()` | Desde 0.7 (D-057). Grosor entero en píxeles (se redondea) de `line` y de los bordes `"line"` de `rectangle` y `circle`; empieza en 1 y se conserva entre fotogramas. Menor que 1 → `ValueError`; no numérico → `TypeError`. |
+| `set_scissor(x, y, width, height)`, `set_scissor()` | Desde 0.7 (D-057). Solo se dibuja dentro del rectángulo, en coordenadas de la ventana sin `translate`; incluye `clear`. Sin argumentos lo quita. Algunos argumentos pero no los cuatro → `TypeError`; tamaño negativo → `ValueError`. Se quita al empezar cada fotograma y se conserva al cambiar de modo de ventana. |
+| `set_blend_mode(mode)`, `get_blend_mode()` | Desde 0.7 (D-057). `"alpha"` mezcla según la transparencia (el de siempre); `"add"` suma al color de debajo el color multiplicado por su transparencia; `"multiply"` multiplica, y lo transparente cuenta como blanco (no cambia nada); `"replace"` copia el color sin mezclar ni transparencia. Afecta a formas, `draw` (imágenes y partículas) y `print`; no a `clear` ni a `TileMap.draw`. Otro modo → `ValueError`. Vuelve a `"alpha"` al empezar cada fotograma. |
 
 Las tres formas usan el color actual con su transparencia y se desplazan con `translate`.
 
@@ -129,6 +132,8 @@ Solo funciona con el juego en marcha (desde `load()`); fuera → `RuntimeError`.
 | `get_fullscreen()` | `True` en pantalla completa. Al empezar, `False`. |
 | `set_title(title)`, `get_title()` | Título de la ventana; texto vacío o que no es texto → `ValueError`. |
 | `set_size(width, height)` | Cambia la resolución del juego, como si se hubiera pasado a `px.run`. Enteros positivos (`ValueError`). Conserva la pantalla completa. |
+| `set_icon(path)` | Desde 0.7 (D-058). Icono de la ventana, desde una imagen relativa a la carpeta del juego. Ausente → `FileNotFoundError` como `new_sprite`; ilegible → `ValueError`. |
+| `get_desktop_size()` | Desde 0.7 (D-058). `(ancho, alto)` enteros del primer monitor. |
 
 ## `px.timer` (desde 0.6, D-052)
 
@@ -139,6 +144,36 @@ Solo funciona con el juego en marcha (desde `load()`); fuera → `RuntimeError`.
 | `get_time()` | Segundos de juego desde que empezó `run`: la suma de los `dt` ya limitados. Con `--headless` avanza exactamente 1/60 por fotograma. En `load()`, `0.0`. |
 | `get_delta()` | El `dt` del fotograma actual, el mismo que recibe `update`; `0.0` en `load()`. |
 | `get_fps()` | Entero: fotogramas por segundo según los `dt` del último segundo; `0` antes del primer fotograma. |
+
+## `px.save` (desde 0.7, D-056)
+
+Solo funciona con el juego en marcha (desde `load()`; también en `quit()`); fuera → `RuntimeError`.
+
+| Miembro | Contrato |
+| --- | --- |
+| `write(name, data)` | Guarda `data` como JSON UTF-8 en el archivo `name` de la carpeta de guardado, que crea si falta. Escribe a un temporal y lo renombra: o queda el guardado nuevo entero o el anterior. Datos que JSON no admite (conjuntos, objetos, `nan`) → `TypeError`. |
+| `read(name, default=None)` | Lo guardado, o `default` si no existe. Archivo que no es JSON → `ValueError` con la ruta. |
+| `exists(name)`, `remove(name)` | `True` si existe; `remove` lo borra y devuelve si existía. |
+| `get_folder()` | Ruta de la carpeta como texto; puede no existir antes del primer `write`. |
+
+`name` debe ser texto (`TypeError`) simple: no vacío, sin empezar por punto, sin `\ / : * ? " < > |` ni caracteres de control (`ValueError`). La carpeta es, por orden: `PYPEX_SAVE_DIR` si está definida; una temporal que se borra al terminar `run` con `--headless`; o la de datos del usuario (`%APPDATA%` en Windows, `$XDG_DATA_HOME` o `~/.local/share` en Linux, `~/Library/Application Support` en macOS) más el título de `px.run` sin los caracteres prohibidos en nombres de archivo.
+
+## `px.gamepad` (desde 0.7, D-059)
+
+| Miembro | Contrato |
+| --- | --- |
+| `is_down(button, gamepad=1)` | `True` si el botón está pulsado en ese mando; `False` si no está conectado o fuera de `run`. |
+| `get_axis(axis, gamepad=1)` | Palancas de -1 a 1 y gatillos de 0 a 1; un valor absoluto menor que 0,15 da 0 y el resto se reescala desde ese borde. 0 si el mando no está conectado. |
+| `get_count()` | Mandos conectados. |
+
+Botón o eje desconocido → `ValueError` con la lista válida; `gamepad` que no es un entero desde 1 → `ValueError`. Los mandos toman el número libre más bajo al conectarse y lo conservan hasta desconectarse. Funciones del juego: `gamepadpressed(gamepad, button)`, `gamepadreleased(gamepad, button)`, `gamepadadded(gamepad)` y `gamepadremoved(gamepad)`; llegan, como las de teclado, antes de `update` y también a la escena de arriba. Los mandos ya conectados al empezar avisan con `gamepadadded` en el primer fotograma. Al terminar `run` no queda ningún mando.
+
+## `px.system` (desde 0.7, D-056)
+
+| Miembro | Contrato |
+| --- | --- |
+| `get_os()` | `"linux"`, `"windows"` o `"macos"`; funciona también fuera de `run`. |
+| `open_url(url)` | Abre la dirección en el navegador y devuelve si se pudo. Solo `http://` y `https://` con servidor; otra → `ValueError`; no texto → `TypeError`. Con `--headless` no abre nada y devuelve `False`. |
 
 ## `px.audio` (desde 0.2, D-023)
 

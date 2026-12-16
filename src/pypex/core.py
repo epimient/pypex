@@ -32,7 +32,7 @@ from typing import Any
 
 import pygame
 
-from . import _hints, audio, graphics, keyboard, mouse, scene, timer, window
+from . import _hints, audio, gamepad, graphics, keyboard, mouse, save, scene, timer, window
 from ._pygame import Media
 from ._stats import Stats
 
@@ -146,9 +146,11 @@ def run(
         graphics._open(media.open(), folder)
         window._open(media)
         timer._open()
+        save._open(title, headless=_options.fixed_step)
         audio._open(folder)
         keyboard._reset()
         mouse._open()
+        gamepad._open()
         scene._open()
         if "load" in callbacks:
             callbacks["load"]()
@@ -163,11 +165,13 @@ def run(
         _running = False
         scene._close()
         timer._close()
+        save._close()
         window._close()
         audio._close()
         graphics._close()
         keyboard._reset()
         mouse._reset()
+        gamepad._reset()
         media.close()
 
 
@@ -196,8 +200,8 @@ def _loop(media: Media, callbacks: dict[str, Callable[..., Any]]) -> None:
         if media.window_closed(events) and _confirm_quit(callbacks):
             break
         for event in events:
-            # Teclado y ratón, en el orden en que llegaron.
-            for name, args in keyboard._handle(event) + mouse._handle(event):
+            # Teclado, ratón y mandos, en el orden en que llegaron.
+            for name, args in keyboard._handle(event) + mouse._handle(event) + gamepad._handle(event):
                 if name in callbacks:
                     callbacks[name](*args)
                 scene._dispatch(name, args)

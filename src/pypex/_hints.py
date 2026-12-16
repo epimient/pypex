@@ -77,6 +77,11 @@ PARAMETERS = {
     "textinput": "text",
     "wheelmoved": "x, y",
     "quit": "",
+    # Desde 0.7 (D-059).
+    "gamepadpressed": "gamepad, button",
+    "gamepadreleased": "gamepad, button",
+    "gamepadadded": "gamepad",
+    "gamepadremoved": "gamepad",
 }
 # Una escena (desde 0.5) puede tener además estas; enter acepta lo que se le pase.
 SCENE_PARAMETERS = {**PARAMETERS, "enter": "...", "leave": "", "pause": "", "resume": ""}

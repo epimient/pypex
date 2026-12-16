@@ -26,7 +26,9 @@ __all__ = [
     "circle",
     "clear",
     "draw",
+    "get_blend_mode",
     "get_height",
+    "get_line_width",
     "get_surface",
     "get_width",
     "line",
@@ -41,8 +43,11 @@ __all__ = [
     "push",
     "rectangle",
     "set_background_color",
+    "set_blend_mode",
     "set_color",
     "set_font",
+    "set_line_width",
+    "set_scissor",
     "translate",
 ]
 
@@ -63,6 +68,12 @@ _font: Font | None = None
 # Desplazamiento de lo que se dibuja (la "cámara") y pila de push/pop.
 _offset: tuple[float, float] = (0.0, 0.0)
 _stack: list[tuple[float, float]] = []
+# Desde 0.7 (D-057): grosor de las líneas, modo de mezcla y recorte; los dos
+# últimos se anulan al empezar cada fotograma.
+_line_width = 1
+_blend = "alpha"
+_scissor: pygame.Rect | None = None
+BLEND_MODES = ("alpha", "add", "multiply", "replace")
 
 
 def _read_only(owner: str, name: str, advice: str) -> property:
@@ -299,26 +310,46 @@ def _shape(bounds: pygame.Rect, paint) -> None:
     Con color opaco pinta directamente. Con color semitransparente pinta en una
     capa del tamaño de ``bounds`` y la mezcla con lo de debajo.
     """
-    if _color[3] == 255:
+    if _color[3] == 255 and _blend == "alpha":
         paint(_canvas(), 0, 0)
         return
     if bounds.width <= 0 or bounds.height <= 0:
         return
     layer = pygame.Surface(bounds.size, pygame.SRCALPHA)
     paint(layer, -bounds.x, -bounds.y)
-    _canvas().blit(layer, bounds.topleft)
+    _blit(layer, bounds.topleft)
+
+
+def _blit(image: pygame.Surface, position: tuple[int, int]) -> None:
+    """Pone ``image`` en la pantalla con el modo de mezcla actual."""
+    canvas = _canvas()
+    if _blend == "alpha":
+        canvas.blit(image, position)
+    elif _blend == "add":
+        # Suma el color ya multiplicado por su transparencia: lo transparente no suma nada.
+        canvas.blit(image.premul_alpha(), position, special_flags=pygame.BLEND_RGB_ADD)
+    elif _blend == "multiply":
+        # Lo transparente multiplica por blanco: no cambia lo de debajo.
+        layer = pygame.Surface(image.get_size())
+        layer.fill((255, 255, 255))
+        layer.blit(image, (0, 0))
+        canvas.blit(layer, position, special_flags=pygame.BLEND_RGB_MULT)
+    else:  # replace: copia el color tal cual, sin mezclar con lo de debajo
+        layer = pygame.Surface(image.get_size())
+        layer.blit(image, (0, 0), special_flags=pygame.BLEND_RGB_ADD)
+        canvas.blit(layer, position)
 
 
 def rectangle(mode: str, x: float, y: float, width: float, height: float) -> None:
     """Rectángulo relleno (``"fill"``) o solo su contorno (``"line"``)."""
-    border = _check_mode(mode)
+    border = _check_mode(mode) and _line_width
     rect = pygame.Rect(_px(x, y), (round(width), round(height)))
     _shape(rect, lambda surface, dx, dy: pygame.draw.rect(surface, _color, rect.move(dx, dy), border))
 
 
 def circle(mode: str, x: float, y: float, radius: float) -> None:
     """Círculo relleno (``"fill"``) o su contorno (``"line"``) con centro en ``(x, y)``."""
-    border = _check_mode(mode)
+    border = _check_mode(mode) and _line_width
     if isinstance(radius, bool) or not isinstance(radius, (int, float)):
         raise TypeError(f"radius debe ser un número, no {type(radius).__name__}.")
     if radius <= 0:
@@ -330,12 +361,76 @@ def circle(mode: str, x: float, y: float, radius: float) -> None:
 
 
 def line(x1: float, y1: float, x2: float, y2: float) -> None:
-    """Línea de un píxel de grosor de ``(x1, y1)`` a ``(x2, y2)``."""
+    """Línea de ``(x1, y1)`` a ``(x2, y2)``, del grosor de ``set_line_width`` (1 por defecto)."""
     start, end = _px(x1, y1), _px(x2, y2)
-    left, top = min(start[0], end[0]), min(start[1], end[1])
-    bounds = pygame.Rect(left, top, abs(end[0] - start[0]) + 1, abs(end[1] - start[1]) + 1)
+    margin = _line_width // 2 + 1
+    left, top = min(start[0], end[0]) - margin, min(start[1], end[1]) - margin
+    bounds = pygame.Rect(left, top, abs(end[0] - start[0]) + 2 * margin + 1, abs(end[1] - start[1]) + 2 * margin + 1)
     _shape(bounds, lambda surface, dx, dy: pygame.draw.line(
-        surface, _color, (start[0] + dx, start[1] + dy), (end[0] + dx, end[1] + dy)))
+        surface, _color, (start[0] + dx, start[1] + dy), (end[0] + dx, end[1] + dy), _line_width))
+
+
+def set_line_width(width: float) -> None:
+    """Grosor en píxeles de ``line`` y de los contornos (``"line"``) de ``rectangle`` y ``circle``.
+
+    Desde 0.7. Dura hasta que lo cambies; empieza en 1.
+    """
+    global _line_width
+    value = _number("width", width)
+    if value < 1:
+        raise ValueError(f"El grosor de línea es de al menos 1 píxel; se recibió {width}.")
+    _canvas()
+    _line_width = round(value)
+
+
+def get_line_width() -> int:
+    """Grosor actual de las líneas, en píxeles (desde 0.7)."""
+    _canvas()
+    return _line_width
+
+
+def set_blend_mode(mode: str) -> None:
+    """Cómo se mezcla lo que dibujas con lo que ya hay (desde 0.7).
+
+    ``"alpha"`` (normal), ``"add"`` (suma la luz: fuego, disparos, brillos),
+    ``"multiply"`` (oscurece: sombras) o ``"replace"`` (copia sin mezclar).
+    Afecta a imágenes, formas, texto y partículas, y vuelve a ``"alpha"`` al
+    empezar cada fotograma.
+    """
+    global _blend
+    if mode not in BLEND_MODES:
+        raise ValueError(f"Modo de mezcla desconocido: {mode!r}; usa 'alpha', 'add', 'multiply' o 'replace'.")
+    _canvas()
+    _blend = mode
+
+
+def get_blend_mode() -> str:
+    """El modo de mezcla actual (desde 0.7)."""
+    _canvas()
+    return _blend
+
+
+def set_scissor(x: float | None = None, y: float | None = None,
+                width: float | None = None, height: float | None = None) -> None:
+    """Dibuja solo dentro de un rectángulo de la pantalla; sin argumentos, en toda (desde 0.7).
+
+    El rectángulo está en coordenadas de la pantalla, sin el desplazamiento de
+    ``translate``. Sirve para paneles con desplazamiento y minimapas. Se quita
+    al empezar cada fotograma.
+    """
+    global _scissor
+    canvas = _canvas()
+    values = (x, y, width, height)
+    if all(v is None for v in values):
+        _scissor = None
+    elif any(v is None for v in values):
+        raise TypeError("set_scissor espera x, y, width y height, o ningún argumento para quitar el recorte.")
+    else:
+        x, y, width, height = (_number(n, v) for n, v in zip(("x", "y", "width", "height"), values))
+        if width < 0 or height < 0:
+            raise ValueError(f"El recorte necesita ancho y alto no negativos; se recibió {width}x{height}.")
+        _scissor = pygame.Rect(round(x), round(y), round(width), round(height))
+    canvas.set_clip(_scissor)
 
 
 def new_quad(x: int, y: int, width: int, height: int) -> Quad:
@@ -389,8 +484,8 @@ def draw(
                 "quad, flip_x, angle, scale_x, scale_y, origin_x y origin_y solo sirven "
                 "para sprites, no para partículas."
             )
-        canvas = _canvas()
-        drawable._render(canvas, lambda px_, py_: _px(px_ + x, py_ + y))
+        _canvas()
+        drawable._render(_blit, lambda px_, py_: _px(px_ + x, py_ + y))
         return
     sprite = drawable
     if not isinstance(sprite, Sprite):
@@ -402,7 +497,7 @@ def draw(
         raise TypeError(f"quad debe crearse con new_quad, no ser {type(quad).__name__}.")
     image = sprite._image(quad, bool(flip_x))
     if not transform:
-        _canvas().blit(image, _px(x, y))
+        _blit(image, _px(x, y))
         return
     _draw_transformed(image, x, y, angle, scale_x, scale_y, origin_x, origin_y)
 
@@ -446,7 +541,7 @@ def _draw_transformed(
         image = pygame.transform.rotate(image, -math.degrees(angle))
     left = center[0] - image.get_width() / 2
     top = center[1] - image.get_height() / 2
-    _canvas().blit(image, _px(left, top))
+    _blit(image, _px(left, top))
 
 
 def new_particle_system(**settings) -> ParticleSystem:
@@ -466,12 +561,12 @@ def new_particle_system(**settings) -> ParticleSystem:
 
 def print(text: object, x: float, y: float) -> None:  # noqa: A001 - nombre corto a propósito
     """Escribe texto con la fuente y el color actuales."""
-    canvas = _canvas()
+    _canvas()
     font = _font if _font is not None else set_font(new_font())
     image = font._font.render(str(text), True, _color[:3])
     if _color[3] < 255:
         image.set_alpha(_color[3])
-    canvas.blit(image, _px(x, y))
+    _blit(image, _px(x, y))
 
 
 def printf(text: object, x: float, y: float, width: float, align: str = "left") -> None:
@@ -588,10 +683,11 @@ def set_font(font: Font) -> Font:
 
 
 def _open(surface: pygame.Surface, root: Path) -> None:
-    global _surface, _root, _color, _background, _font, _offset
+    global _surface, _root, _color, _background, _font, _offset, _line_width, _blend, _scissor
     _surface, _root = surface, root
     _color, _background, _font = (255, 255, 255, 255), (0, 0, 0, 255), None
     _offset = (0.0, 0.0)
+    _line_width, _blend, _scissor = 1, "alpha", None
     _stack.clear()
 
 
@@ -599,6 +695,7 @@ def _replace_surface(surface: pygame.Surface) -> None:
     """La ventana cambió de modo o de tamaño (px.window): se dibuja en la nueva."""
     global _surface
     _surface = surface
+    _surface.set_clip(_scissor)
 
 
 def _reset_transform() -> None:
@@ -608,7 +705,10 @@ def _reset_transform() -> None:
 
 
 def _begin_frame() -> None:
-    _reset_transform()  # cada fotograma empieza sin desplazamiento
+    global _blend, _scissor
+    _reset_transform()  # cada fotograma empieza sin desplazamiento, mezcla ni recorte
+    _blend, _scissor = "alpha", None
+    _canvas().set_clip(None)
     _canvas().fill(_background)
 
 

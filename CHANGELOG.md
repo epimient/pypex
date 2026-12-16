@@ -14,6 +14,13 @@ El paquete se publica en PyPI como `pypex-engine`.
   `textinput` o `wheelmoved`.
 - Instrucciones para probar PyPex desde cero (`docs/prueba-externa.md`) y
   plantilla de informe en GitHub.
+- `px.save`: guardar partidas y opciones en la carpeta del usuario (D-056).
+- `px.system`: `get_os` y `open_url` (D-056).
+- `px.gamepad` y las funciones `gamepadpressed`, `gamepadreleased`,
+  `gamepadadded` y `gamepadremoved` (D-059).
+- `px.graphics`: `set_line_width`, `set_scissor` y `set_blend_mode`, con
+  sus `get_` (D-057).
+- `px.window`: `set_icon` y `get_desktop_size` (D-058).
 
 ## [0.6.0] - 2026-12-15
 

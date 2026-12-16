@@ -2175,3 +2175,38 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Comandos:** `python web/build.py` → sin enlaces rotos; `pytest` → 334
   pasan, 2 omitidas; YAML de la plantilla y del flujo válidos.
 - **Sin cambios de API.**
+
+## 2026-12-16 · Bloque B (0.7, sin publicar) · Guardado, sistema, acabado gráfico, ventana y mandos
+
+- **Objetivo:** cubrir las carencias principales de `docs/comparacion-love.md`
+  con funciones nuevas y opcionales. Diseño en `docs/diseno-bloque-b.md`,
+  aprobado por el autor el 16/12/2026 con salida en 0.7.0 antes de la 1.0.
+- **Decisiones:** D-056 (`px.save`, `px.system`), D-057 (grosor, recorte y
+  mezcla), D-058 (icono y tamaño del escritorio), D-059 (`px.gamepad`; amplía
+  el alcance de 1.0). Contrato y referencia actualizados («desde 0.7»).
+- **Creado:** `src/pypex/save.py`, `src/pypex/system.py`,
+  `src/pypex/gamepad.py`, `tests/test_save_system.py`,
+  `tests/test_graphics_0_7.py`, `tests/test_gamepad.py`,
+  `docs/diseno-bloque-b.md`.
+- **Modificado:** `src/pypex/__init__.py` (exporta `gamepad`, `save`,
+  `system`), `core.py` (abre y cierra `save` y `gamepad`; reparte los eventos
+  del mando), `_hints.py` (parámetros de `gamepad*`), `graphics.py` (todo lo
+  que se dibuja pasa por `_blit`, que aplica la mezcla), `particles.py`
+  (`_render` recibe la función de dibujar), `window.py`;
+  `tests/test_api_1_0.py` (la lista de `px.window` ahora se comprueba como
+  subconjunto); `docs/referencia-api.md`, `docs/contrato-api.md`,
+  `docs/decisiones/README.md`, `CHANGELOG.md`.
+- **Compatibilidad:** sin cambios en lo que ya existía. Mezcla y recorte se
+  anulan cada fotograma; el grosor empieza en 1.
+- **Incidente:** Pyright señaló que, con un mando desconectado (hueco `None`
+  en la lista), un evento sin `instance_id` se tomaba por ese mando. Corregido
+  antes de las pruebas; la prueba `test_a_new_gamepad_takes_the_free_number`
+  manda una tecla después de desconectar.
+- **Comandos:** `pytest` → 354 pasan, 2 omitidas (20 pruebas nuevas). Los tres
+  juegos con `pypex run --headless --frames 120` → salida 0.
+  `python web/build.py` → sin enlaces rotos. `reuse lint` en una copia
+  limpia → compatible. Sistema: Ubuntu 24.04, Python 3.12.3, pygame-ce 2.5.8.
+- **Pendiente:** probar `px.gamepad` con un mando real (las pruebas simulan
+  los eventos de SDL), ver `"add"` y `"multiply"` en una pantalla real,
+  ponerle `set_icon` a un juego de ejemplo, Windows en integración continua
+  con este commit, y publicar 0.7.0 cuando el autor lo pida.

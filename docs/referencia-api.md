@@ -1,12 +1,18 @@
 # Referencia de la API de PyPex
 
-Todo lo que ofrece PyPex de 0.1 a 0.6, con un ejemplo por función. Para
+Todo lo que ofrece PyPex de 0.1 a 0.7, con un ejemplo por función. Para
 empezar, la [guía de inicio rápido](inicio-rapido.md); para aprender desde cero,
 el [tutorial de Invasores](tutorial/README.md)
 y sigue con los de [Brinco](tutorial/brinco.md) y
 [Fortín](tutorial/fortin.md). El comportamiento
 exacto (orden del fotograma, errores, casos límite) está en el
 [contrato de la API](contrato-api.md).
+
+**Novedades de 0.7** (sin publicar): [guardar partidas](#pxsave)
+(`px.save`), [mandos](#pxgamepad) (`px.gamepad`), [sistema](#pxsystem)
+(`px.system`), [grosor de línea, recorte y modos de mezcla](#grosor-recorte-y-mezcla) en
+`px.graphics`, y el icono y el tamaño de la pantalla en
+[`px.window`](#pxwindow).
 
 **Novedades de 0.6**: [ventana](#pxwindow) (`px.window`: pantalla completa,
 título, tamaño), [tiempo](#pxtimer) (`px.timer`), imágenes que giran y se
@@ -41,7 +47,7 @@ import pypex as px
 | --- | --- |
 | [`px.run`](#pxrun) | Abre la ventana y ejecuta el juego. |
 | [`px.quit`](#pxquit) | Cierra el juego. |
-| [Funciones del juego](#funciones-que-escribes-tú) | `load`, `update`, `draw`, `keypressed`, `keyreleased`, `mousepressed`, `mousereleased`, `textinput`, `wheelmoved`, `quit`. |
+| [Funciones del juego](#funciones-que-escribes-tú) | `load`, `update`, `draw`, `keypressed`, `keyreleased`, `mousepressed`, `mousereleased`, `textinput`, `wheelmoved`, `quit`, `gamepadpressed`… |
 | [`px.keyboard`](#pxkeyboard) | Teclado. |
 | [`px.mouse`](#pxmouse) | Ratón (desde 0.3). |
 | [`px.graphics`](#pxgraphics) | Dibujo, imágenes, fuentes y texto. |
@@ -51,6 +57,9 @@ import pypex as px
 | [`px.scene`](#pxscene) | Escenas: un archivo por pantalla (desde 0.5). |
 | [`px.window`](#pxwindow) | Pantalla completa, título y tamaño (desde 0.6). |
 | [`px.timer`](#pxtimer) | Tiempo de juego y FPS (desde 0.6). |
+| [`px.save`](#pxsave) | Guardar partidas y opciones (desde 0.7). |
+| [`px.gamepad`](#pxgamepad) | Mandos de juego (desde 0.7). |
+| [`px.system`](#pxsystem) | Sistema operativo y abrir enlaces (desde 0.7). |
 | [`pypex`](#el-comando-pypex) | El comando para crear, ejecutar y revisar juegos (desde 0.4). |
 
 ## Funciones que escribes tú
@@ -69,8 +78,11 @@ Defínelas en tu archivo con estos nombres; todas son opcionales.
 | `textinput(text)` | Desde 0.6. Al escribir: `text` es lo escrito, con mayúsculas, acentos y `ñ`. Para pedir un nombre. |
 | `wheelmoved(x, y)` | Desde 0.6. Al mover la rueda del ratón: `y` es 1 hacia arriba y -1 hacia abajo. |
 | `quit()` | Desde 0.6. Al cerrar el juego. Sirve para guardar. Si devuelve `True`, el juego **no** se cierra. |
+| `gamepadpressed(gamepad, button)` | Desde 0.7. Al pulsar un botón de un mando: `gamepad` es su número (1, 2…), `button` su nombre (`"a"`, `"start"`…; ver [`px.gamepad`](#pxgamepad)). |
+| `gamepadreleased(gamepad, button)` | Desde 0.7. Al soltarlo. |
+| `gamepadadded(gamepad)`, `gamepadremoved(gamepad)` | Desde 0.7. Al conectar o desconectar un mando. Los ya conectados al empezar también avisan con `gamepadadded`. |
 
-Orden de cada fotograma: teclas y ratón → `update(dt)` → limpiar pantalla → `draw()` →
+Orden de cada fotograma: teclas, ratón y mandos → `update(dt)` → limpiar pantalla → `draw()` →
 mostrar. El juego va a unos 60 fotogramas por segundo.
 
 ```python
@@ -213,6 +225,30 @@ px.graphics.set_color(0.2, 1, 0.4, 0.25)   # verde semitransparente
 px.graphics.circle("fill", 200, 150, 96)
 px.graphics.set_color(1, 1, 1)
 px.graphics.line(200, 150, 260, 120)
+```
+
+### Grosor, recorte y mezcla
+
+Desde 0.7.
+
+| Función | Qué hace |
+| --- | --- |
+| `set_line_width(width)`, `get_line_width()` | Grosor en píxeles de `line` y de los bordes (`"line"`) de `rectangle` y `circle`. Empieza en 1 y dura hasta que lo cambies. |
+| `set_scissor(x, y, width, height)` | Solo se dibuja dentro de ese rectángulo de la pantalla (sin contar `translate`). `set_scissor()` lo quita. Para listas que se desplazan y minimapas. |
+| `set_blend_mode(mode)`, `get_blend_mode()` | Cómo se mezcla lo que dibujas con lo que hay: `"alpha"` (normal), `"add"` (suma luz: fuego, disparos, brillos), `"multiply"` (oscurece: sombras) o `"replace"` (copia sin mezclar). Vale para imágenes, formas, texto y partículas. |
+
+El recorte y el modo de mezcla vuelven a lo normal al empezar cada fotograma.
+
+```python
+def draw():
+    px.graphics.set_blend_mode("add")      # las chispas se suman y brillan
+    px.graphics.draw(chispas)
+    px.graphics.set_blend_mode("alpha")
+
+    px.graphics.set_scissor(20, 60, 200, 300)   # la lista no se sale del panel
+    for i, linea in enumerate(lineas):
+        px.graphics.print(linea, 30, 70 + i * 20 - desplazamiento)
+    px.graphics.set_scissor()
 ```
 
 ### Imágenes
@@ -405,6 +441,8 @@ Desde 0.6. Cambia la ventana con el juego en marcha (en `load()` o después).
 | `get_fullscreen()` | `True` si está en pantalla completa. |
 | `set_title(texto)`, `get_title()` | Cambia o lee el título de la ventana. |
 | `set_size(ancho, alto)` | Cambia el tamaño del juego. |
+| `set_icon(ruta)` | Desde 0.7. Icono de la ventana y de la barra de tareas, desde una imagen del juego (un PNG de 32×32 o 64×64). |
+| `get_desktop_size()` | Desde 0.7. Ancho y alto de la pantalla, para elegir un tamaño que quepa. Con varios monitores, el primero. |
 
 ```python
 def keypressed(key):
@@ -427,6 +465,87 @@ def draw():
     px.graphics.print(f"FPS: {px.timer.get_fps()}", 10, 10)
     if int(px.timer.get_time() * 2) % 2 == 0:  # parpadea
         px.graphics.print("Pulsa Espacio", 260, 300)
+```
+
+## `px.save`
+
+Desde 0.7. Guarda datos que duran entre partidas: el récord, las opciones, la
+partida. Con el juego en marcha.
+
+| Función | Qué hace |
+| --- | --- |
+| `write(name, data)` | Guarda `data` con el nombre `name`. Vale lo que admite JSON: números, textos, `True`, `False`, `None`, listas y diccionarios con claves de texto. |
+| `read(name, default=None)` | Lo guardado en `name`, o `default` si todavía no hay nada. |
+| `exists(name)` | `True` si hay algo guardado con ese nombre. |
+| `remove(name)` | Lo borra; `True` si existía. |
+| `get_folder()` | La carpeta donde se guarda, para decírsela a quien juega. |
+
+```python
+record = 0
+
+def load():
+    global record
+    record = px.save.read("record", 0)
+
+def quit():
+    px.save.write("record", record)
+```
+
+`name` es un nombre simple, como `"record"` o `"partida1"`, sin carpetas.
+Cada juego guarda en su propia carpeta, con el título de `px.run`: en Linux,
+`~/.local/share/<título>/`; en Windows, `%APPDATA%\<título>\`. Si cambias el
+título, el juego empieza sin lo guardado. Cada guardado se escribe completo o
+no se escribe: si el juego se cierra a medias, queda el anterior.
+
+Con `pypex run --headless` se guarda en una carpeta temporal que se borra al
+terminar, para que las pruebas no toquen tus partidas. La variable de entorno
+`PYPEX_SAVE_DIR` elige otra carpeta.
+
+## `px.gamepad`
+
+Desde 0.7. Mandos de Xbox, PlayStation y la mayoría de mandos USB o Bluetooth.
+Los botones tienen el mismo nombre en todos: `"a"` es siempre el de abajo de
+los cuatro de la derecha (la A de Xbox, la X de PlayStation).
+
+| Función | Qué hace |
+| --- | --- |
+| `is_down(button, gamepad=1)` | `True` si el botón está pulsado. `False` si ese mando no está conectado. |
+| `get_axis(axis, gamepad=1)` | Posición de una palanca, de -1 a 1 (izquierda y arriba son negativos), o de un gatillo, de 0 a 1. Por debajo de 0,15 vale 0, para que el personaje no se mueva solo. |
+| `get_count()` | Cuántos mandos hay conectados. |
+
+Botones: `"a"`, `"b"`, `"x"`, `"y"`, `"start"`, `"back"`, `"leftshoulder"`,
+`"rightshoulder"`, `"leftstick"`, `"rightstick"` (pulsar la palanca),
+`"dpup"`, `"dpdown"`, `"dpleft"`, `"dpright"` (la cruceta). Ejes: `"leftx"`,
+`"lefty"`, `"rightx"`, `"righty"`, `"triggerleft"`, `"triggerright"`.
+
+Los mandos se numeran desde 1 en el orden en que se conectan. Para avisos al
+pulsar, escribe [`gamepadpressed`](#funciones-que-escribes-tú).
+
+```python
+def update(dt):
+    global x
+    x += px.gamepad.get_axis("leftx") * 200 * dt
+    if px.keyboard.is_down("right") or px.gamepad.is_down("dpright"):
+        x += 200 * dt
+
+def gamepadpressed(gamepad, button):
+    if button == "a":
+        saltar()
+```
+
+## `px.system`
+
+Desde 0.7.
+
+| Función | Qué hace |
+| --- | --- |
+| `get_os()` | `"linux"`, `"windows"` o `"macos"`. |
+| `open_url(url)` | Abre una dirección `http://` o `https://` en el navegador. Con `pypex run --headless` no abre nada. |
+
+```python
+def keypressed(key):
+    if key == "i":
+        px.system.open_url("https://tu-usuario.itch.io/tu-juego")
 ```
 
 ## `px.audio`
