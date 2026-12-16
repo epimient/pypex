@@ -2047,3 +2047,28 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Sin comprobar:** los pasos dentro de la web de itch.io (nombres de los
   campos tomados de la web de itch.io, que puede cambiar) y `butler`. Se
   comprueban cuando el autor suba Invasores en borrador, y en P10-11.
+
+## 2026-12-15 · Publicación · Versión 0.6.0 preparada
+
+- **Objetivo:** que las pruebas externas (P10-08, P10-11) y la guía «Publica
+  tu juego» usen una versión publicada con `pypex export`, y que el
+  `AVISOS.txt` de los juegos exportados enlace el código exacto.
+- **Commit `3fda7e8` («Versión 0.6.0»):** `pyproject.toml` y
+  `src/pypex/__init__.py` → `0.6.0`; `CHANGELOG.md` (sección `[0.6.0] -
+  2026-12-15`, `[Sin publicar]` vacía); `PYPI.md` (versión 0.6, ventana,
+  tiempo, giro y `pypex export` en «Qué incluye»); `docs/referencia-api.md`
+  («Novedades de 0.6») y `docs/contrato-api.md` (vigente de 0.1 a 0.6).
+  Etiqueta `v0.6.0` sobre ese commit.
+- **Comandos:**
+  - `pytest` → 334 pasan, 2 omitidas.
+  - `git archive HEAD` en una carpeta aparte y `pyproject-build -o dist` →
+    `pypex_engine-0.6.0-py3-none-any.whl` y `pypex_engine-0.6.0.tar.gz`, sin
+    archivos sin registrar del autor. `twine check` → PASSED. La rueda lleva
+    los textos de `_licencias/`, el extra `export` (`pyinstaller>=6.10`) y
+    `License-Expression: MPL-2.0 AND 0BSD AND OFL-1.1`.
+  - Entorno limpio con la rueda y `[export]`: `pypex version` → 0.6.0;
+    `pypex new juego6` y `pypex export juego6` → `AVISOS.txt` dice «PyPex
+    0.6.0» y enlaza `tree/v0.6.0`; el ejecutable sigue vivo a los 4 s con
+    `env -i` y SDL `dummy`.
+- **Pendiente:** el autor sube a PyPI con
+  `python -m twine upload dist/pypex_engine-0.6.0*`.
