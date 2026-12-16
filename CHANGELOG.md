@@ -14,6 +14,9 @@ El paquete se publica en PyPI como `pypex-engine`.
 - `px.timer`: `get_time()`, `get_delta()` y `get_fps()`.
 - `px.graphics.draw` gira y escala: `angle`, `scale_x`, `scale_y`,
   `origin_x` y `origin_y`.
+- `pypex export`: convierte el juego en una carpeta (y un `.zip`) que se
+  abre sin instalar Python, con los avisos de licencia de todo lo que lleva.
+  Se instala con `pip install "pypex-engine[export]"`.
 - Funciones del juego `textinput(text)` para escribir, `wheelmoved(x, y)`
   para la rueda del ratón y `quit()` para guardar o impedir el cierre.
 

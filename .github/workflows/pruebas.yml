@@ -36,6 +36,36 @@ jobs:
       - name: Pruebas
         run: python -m pytest -q -o addopts="" -rs
 
+  exportar:
+    # pypex export de verdad (P10-06, P10-08): arranca sin Python y lleva sus licencias.
+    name: Exportar · ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    env:
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+      PYPEX_PRUEBA_EXPORT: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar PyPex con PyInstaller
+        run: python -m pip install -e ".[dev,export]"
+      - name: Pruebas de exportación
+        run: python -m pytest -q -o addopts="" -rs tests/test_export.py
+      - name: Exportar Invasores para descargarlo
+        run: pypex export games/invaders --output exportado
+      - uses: actions/upload-artifact@v4
+        with:
+          name: invasores-${{ runner.os }}
+          path: exportado/*.zip
+          retention-days: 14
+
   paquete:
     name: Paquete y licencias
     runs-on: ubuntu-latest

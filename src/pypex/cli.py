@@ -7,6 +7,7 @@
     pypex new mi_juego          # crea una carpeta con un juego mínimo
     pypex run [carpeta]         # ejecuta main.py
     pypex doctor [carpeta]      # revisa el entorno y el proyecto
+    pypex export [carpeta]      # el juego en una carpeta que se abre sin Python (desde 0.6)
     pypex version               # versiones para pedir ayuda
 
 ``python -m pypex …`` hace lo mismo. Los comandos van en inglés y los
@@ -119,6 +120,19 @@ def _parser() -> argparse.ArgumentParser:
     doctor = commands.add_parser("doctor", help="revisa el entorno y, si se indica, un proyecto")
     doctor.add_argument("folder", nargs="?", metavar="carpeta", help="carpeta del juego")
 
+    export = commands.add_parser(
+        "export", help="convierte el juego en una carpeta que se abre sin instalar Python"
+    )
+    export.add_argument(
+        "folder", nargs="?", default=".", metavar="carpeta",
+        help="carpeta del juego, con su main.py (por defecto, la actual)",
+    )
+    export.add_argument("--name", metavar="NOMBRE", help="nombre del ejecutable (por defecto, el título de px.run)")
+    export.add_argument("--output", metavar="CARPETA", help="dónde dejarlo (por defecto, carpeta/exportado)")
+    export.add_argument(
+        "--console", action="store_true", help="en Windows, muestra la consola para ver errores"
+    )
+
     commands.add_parser("version", help="versiones de PyPex, pygame-ce, SDL y Python")
     return parser
 
@@ -139,7 +153,39 @@ def main(argv: Sequence[str] | None = None) -> int:
         from . import _doctor
 
         return _doctor.doctor(Path(args.folder) if args.folder else None)
+    if args.command == "export":
+        return _export(args)
     return _run(args)
+
+
+# --- export ------------------------------------------------------------------
+
+
+def _export(args: argparse.Namespace) -> int:
+    from . import _doctor, _export as exporter
+
+    folder = Path(args.folder)
+    print("Revisando el proyecto antes de exportar…")
+    report = _doctor.Report()
+    _doctor._project(report, folder)
+    if report.errors:
+        print("\nPyPex: corrige los errores de arriba y vuelve a exportar.", file=sys.stderr)
+        return 1
+    print(f"\nExportando para {exporter.platform_name().capitalize()} con PyInstaller "
+          "(tarda un minuto)…")
+    try:
+        target = exporter.export(
+            folder, args.name, Path(args.output) if args.output else None, args.console
+        )
+    except exporter.ExportError as error:
+        print(f"PyPex: {error}", file=sys.stderr)
+        return 1
+    executable = target / (target.name.rsplit("-", 1)[0] + (".exe" if sys.platform == "win32" else ""))
+    print(f"\nListo. En {target.parent}:")
+    print(f"  {target.name}/      la carpeta del juego, con LICENCIAS/ y AVISOS.txt")
+    print(f"  {target.name}.zip   para compartir o subir a itch.io")
+    print(f'Ábrelo con: "{executable}"')
+    return 0
 
 
 # --- version -----------------------------------------------------------------

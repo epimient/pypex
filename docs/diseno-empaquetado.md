@@ -1,8 +1,12 @@
 # Empaquetado de juegos: `pypex export` — diseño
 
-**Estado:** propuesta del 13 de diciembre de 2026 (P10-05), sobre D-046
-(PyInstaller en modo carpeta) y D-047 (Linux y Windows). Falta la aprobación
-del autor de la interfaz del comando, que pasa a ser API pública (D-045).
+**Estado:** aprobado por el autor el 15 de diciembre de 2026 (D-054) e
+implementado en `src/pypex/_export.py` (P10-06, P10-07), sobre D-046
+(PyInstaller en modo carpeta) y D-047 (Linux y Windows). Diferencias con lo
+escrito abajo: los textos de `LICENCIAS/` se llaman como en
+`src/pypex/_licencias/` sin el prefijo `LICENSE.` (`pypex-MPL-2.0.txt`,
+`sdl2.txt`…) y solo se copian los de las bibliotecas que de verdad lleva el
+juego; la comprobación previa la hace el comando, no la función `export`.
 
 ## 1. Qué debe conseguir
 

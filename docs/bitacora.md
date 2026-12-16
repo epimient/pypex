@@ -1943,3 +1943,37 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Nota:** los archivos de la 0.5.0 ya construidos en `dist/` llevan el
   `PYPI.md` anterior («al estilo de LÖVE» en la primera línea); el cambio se
   verá en PyPI desde la siguiente versión.
+
+## 2026-12-15 · P10-05, P10-06, P10-07 · `pypex export` en Linux con avisos de licencia
+
+- **Objetivo:** con el diseño aprobado por el autor (D-054), exportar un juego
+  a una carpeta que se abre sin Python y que lleva las licencias de todo.
+- **Archivos creados:** `src/pypex/_export.py` (nombre del juego, copia de
+  archivos, PyInstaller `--onedir`, tabla `COMPONENTS`/`LIBRARIES`, regla de
+  seguridad, `LICENCIAS/` y `AVISOS.txt`), `tests/test_export.py` (26 rápidas
+  y 2 de exportación real con `PYPEX_PRUEBA_EXPORT=1`), nueve textos en
+  `src/pypex/_licencias/` (PyPex MPL, Noto OFL, SDL2_ttf, OpenSSL, Expat, XZ,
+  bzip2, GPL-3.0 y excepción de ejecución de GCC; origen en su `README.md`).
+- **Archivos modificados:** `src/pypex/cli.py` (orden `export`, revisa como
+  `doctor` antes), `pyproject.toml` (extra `export = ["pyinstaller>=6.10"]`),
+  `.github/workflows/pruebas.yml` (trabajo «Exportar» en ubuntu y windows que
+  sube el `.zip` de Invasores como artefacto), `.gitignore` (`exportado/`),
+  `docs/contrato-api.md`, `docs/referencia-api.md`,
+  `docs/diseno-empaquetado.md` (aprobado; diferencias anotadas),
+  `docs/decisiones/README.md` (D-054), `CHANGELOG.md`.
+- **Evidencia (Ubuntu 24.04, Python 3.12.3 del sistema, PyInstaller 6.22.3):**
+  primera exportación de prueba: 79 bibliotecas en `_internal/`; seis sin
+  texto (SDL2_ttf y las del sistema), que se añadieron. `pypex export` de
+  Invasores, Brinco, Fortín y el ejemplo de escenas: los cuatro arrancan con
+  `env -i` (sin variables de Python) y siguen vivos a los 4 s; Fortín abre
+  su ventana en X11 real. Invasores: 38 MB, 20 MB en `.zip`, 33 textos en
+  `LICENCIAS/`. Rueda construida con `pyproject-build`: 34 textos y el extra
+  `export`. `pytest -q` → 329 pasan, 2 omitidas;
+  `PYPEX_PRUEBA_EXPORT=1 pytest tests/test_export.py -k exported` → 2 pasan.
+- **Incidentes:** un bucle de comprobación mío leía `$?` después de otras
+  órdenes y daba salida 0; repetido bien, los cuatro siguen vivos (124).
+  `reuse lint` solo falla por `course_videogame/`, del autor, sin seguimiento
+  y fuera de este trabajo.
+- **Pendientes:** que la integración continua exporte en Windows (las
+  bibliotecas de Windows no están probadas y pueden faltar textos); prueba
+  manual en un PC con Windows (P10-08); guía «Publica tu juego» (P10-10).

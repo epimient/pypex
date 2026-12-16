@@ -761,6 +761,39 @@ Proyecto mi_juego
 Termina con código 1 si hay errores y 0 si no, para usarlo en integración
 continua.
 
+### `pypex export`
+
+Desde 0.6. Convierte tu juego en una carpeta que cualquiera puede abrir **sin
+instalar Python**, y en un `.zip` listo para compartir o subir a itch.io.
+Necesita PyInstaller, que se instala aparte:
+
+```bash
+pip install "pypex-engine[export]"
+pypex export mi_juego
+```
+
+```text
+Listo. En mi_juego/exportado:
+  Mi juego-linux/      la carpeta del juego, con LICENCIAS/ y AVISOS.txt
+  Mi juego-linux.zip   para compartir o subir a itch.io
+```
+
+| Opción | Qué hace |
+| --- | --- |
+| `--name NOMBRE` | Nombre del ejecutable. Por defecto, el título de `px.run("…")`. |
+| `--output CARPETA` | Dónde dejarlo. Por defecto, `exportado` dentro del juego. |
+| `--console` | En Windows, muestra la consola para ver los errores. |
+
+- Exporta para el sistema en el que lo ejecutas: en Linux, un juego para
+  Linux; en Windows, para Windows.
+- Antes revisa el proyecto como `pypex doctor` y no exporta si hay errores.
+- Copia todos los archivos del juego (imágenes, sonidos, mapas) en su sitio,
+  así que las rutas como `"assets/nave.png"` siguen funcionando.
+- Añade `LICENCIAS/` y `AVISOS.txt` con las licencias de PyPex, Python,
+  pygame-ce y sus bibliotecas: no tienes que hacer nada más para cumplirlas.
+  Si tu carpeta tiene un archivo `LICENSE`, también lo copia.
+- Reparte la carpeta entera (o el `.zip`): el ejecutable no funciona solo.
+
 ### `pypex version`
 
 Una línea con las versiones de PyPex, pygame-ce, SDL y Python. Cópiala al pedir

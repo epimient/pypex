@@ -48,6 +48,10 @@ pypex = "pypex.cli:main"
 dev = [
     "pytest>=8,<9",
 ]
+# pypex export (desde 0.6): solo hace falta para exportar, no para jugar.
+export = [
+    "pyinstaller>=6.10",
+]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/pypex"]

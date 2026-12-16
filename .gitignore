@@ -14,6 +14,7 @@ htmlcov/
 # Empaquetado
 build/
 dist/
+exportado/
 *.egg-info/
 
 # Editores y sistema
