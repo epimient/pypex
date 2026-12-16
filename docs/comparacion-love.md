@@ -22,8 +22,8 @@ LÖVE es un marco de trabajo en marcha desde 2008, un binario que se instala
 solo y juegos en Android, iOS y web. PyPex es un motor pequeño, en Python y
 deliberadamente limitado: su plan de 1.0 deja fuera Studio, web, móviles,
 física y ejecutable de un solo archivo (D-044). Los mandos también estaban
-fuera y entraron en 0.7 (D-059); la física tiene un diseño para 1.1
-([`diseno-fisica.md`](diseno-fisica.md)). Este informe no propone
+fuera y entraron en 0.7 (D-059); la física con pymunk llega en 0.8 y
+`px.physics` en 1.1 (D-060, [`diseno-fisica.md`](diseno-fisica.md)). Este informe no propone
 convertir uno en el otro; mide la distancia para saber qué duele y cuándo.
 
 ## 2. Retrato de cada uno
@@ -61,7 +61,7 @@ Estados: **completo** (cubre lo que un juego normal necesita), **parcial**
 | `love.event` | `pypex.core` | Parcial | Eventos del sistema; sin eventos personalizados |
 | `love.thread` | — | Cubierto por Python | `threading`, sin integración con el motor |
 | `love.joystick` | `pypex.gamepad` | Parcial | Desde 0.7: botones y ejes con los nombres estándar de SDL, avisos al pulsar, soltar, conectar y desconectar; probado con un mando de Switch. Sin vibración, joysticks que no son mandos ni mapeos propios |
-| `love.physics` | — | **Falta** | Box2D. Diseño con `pymunk` para 1.1 ([`diseno-fisica.md`](diseno-fisica.md)); hoy se puede usar `pymunk` directamente, pero `pypex export` aún no lo empaqueta |
+| `love.physics` | `pymunk` (extra `[physics]`) | **Parcial** | Box2D. Desde 0.8, `pymunk` directamente, también al exportar ([`fisica.md`](fisica.md)); la capa `px.physics`, en 1.1 (D-060) |
 | `love.touch` | — | **Falta** | Táctil |
 | `love.video` | — | **Falta** | Theora |
 | `love.system` | `pypex.system` | Parcial | Desde 0.7, `get_os` y `open_url`. Sin portapapeles, vibración ni batería |
@@ -92,7 +92,7 @@ Además, PyPex incluye cosas que LÖVE deja a las librerías:
 
 | Hueco | Qué impide | Coste aproximado | Prioridad |
 | --- | --- | --- | --- |
-| Física | Cuerpos que ruedan, cuerdas, articulaciones | Fase 1 pequeña (extra opcional y exportación); fase 2, una capa `px.physics` de 300–500 líneas. Ver [`diseno-fisica.md`](diseno-fisica.md) | Media; diseñada para 1.1 |
+| Física | Cuerpos que ruedan, cuerdas, articulaciones | Fase 1 pequeña (extra opcional y exportación); fase 2, una capa `px.physics` de 300–500 líneas. Ver [`diseno-fisica.md`](diseno-fisica.md) | Fase 1 hecha para 0.8; fase 2 en 1.1 |
 | Ventana: vsync, DPI, elegir monitor | Ajustes finos y pantallas de alta densidad | Bajo, pero vsync en pygame-ce depende del sistema y no se puede garantizar (D-058) | Baja |
 | Vibración del mando y portapapeles | Detalles de acabado | Bajo: pygame-ce ya los ofrece | Baja |
 | Shaders y canvas | Luces, distorsión, post-proceso | Alto: pasar a `pygame.OPENGL` y reescribir la presentación; 1.000+ líneas | Baja hasta que exista web o un juego que lo exija |
@@ -123,7 +123,7 @@ Las de 0.7 se quedaron cerca de lo real.
 | Cualquier juego con mando | Completo desde 0.7; los tres juegos de ejemplo se juegan con mando |
 | Guardar partidas, récords u opciones | Completo desde 0.7 (`px.save`; Invasores guarda el récord) |
 | Luces que brillan, sombras, paneles con recorte | Completo desde 0.7 (modos de mezcla y recorte) |
-| Física, coches, cuerpos que ruedan | Se puede con `pymunk` directo, pero sin exportar; diseño para 1.1 |
+| Física, coches, cuerpos que ruedan | Desde 0.8, con `pymunk` directo y exportable ([guía](fisica.md)); `px.physics` en 1.1 |
 | Juego con efectos de pantalla | Bloqueado por shaders y canvas |
 | Publicar para cualquiera | Completo desde 0.6 en Linux y Windows (`pypex export`); falta jugar un exportado en un Windows real |
 | Móvil o web | Bloqueado por táctil y empaquetado |
@@ -136,9 +136,8 @@ en 0.7). Quedan:
 
 1. **Windows probado de verdad** (P10-08): las pruebas automáticas no sustituyen
    a abrir un juego en un PC.
-2. **Física con `pymunk`**, según [`diseno-fisica.md`](diseno-fisica.md):
-   primero que `pypex export` empaquete juegos que la usan; después, la capa
-   `px.physics`. Necesita la aprobación del autor y su decisión registrada.
+2. **`px.physics`** en 1.1, según [`diseno-fisica.md`](diseno-fisica.md)
+   (D-060): la fase 1, `pymunk` también al exportar, ya está hecha para 0.8.
 3. **Vibración del mando, portapapeles, vsync**: pequeños, cuando un juego
    los pida.
 4. **Shaders, canvas, vídeo y táctil**: no antes de tener web o móvil.

@@ -53,6 +53,10 @@ dev = [
 export = [
     "pyinstaller>=6.10",
 ]
+# Física con pymunk (desde 0.8): opcional; <8 porque pymunk cambió su API de 6 a 7.
+physics = [
+    "pymunk>=7.4,<8",
+]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/pypex"]

@@ -12,6 +12,9 @@ El paquete se publica en PyPI como `pypex-engine`.
 - Los tres juegos de ejemplo se juegan también con mando: palanca o cruceta
   y `A` en Invasores y Brinco; en Fortín, un cursor que se mueve con la
   palanca, `A`/`B` como clics y atajos en `X`, `Y`, `L`, `R` y `Start`.
+- Física con pymunk (D-060): extra opcional `pip install "pypex-engine[physics]"`,
+  guía «Física con pymunk» y ejemplo `examples/fisica`. `pypex export`
+  reconoce pymunk y añade los avisos de pymunk, Chipmunk2D, cffi y libffi.
 
 ## [0.7.0] - 2026-12-16
 

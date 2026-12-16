@@ -60,6 +60,8 @@ COMPONENTS = {
     "xz": ("liblzma (XZ Utils)", "dominio público", ["LICENSE.xz.txt"], ""),
     "bzip2": ("bzip2", "bzip2-1.0.6", ["LICENSE.bzip2.txt"], ""),
     "zstd": ("Zstandard", "BSD-3-Clause", ["LICENSE.zstd.txt"], ""),
+    "pymunk": ("pymunk y Chipmunk2D (física)", "MIT", ["LICENSE.pymunk.txt", "LICENSE.chipmunk2d.txt"], ""),
+    "cffi": ("cffi y libffi (los usa pymunk)", "MIT-0 y MIT", ["LICENSE.cffi.txt", "LICENSE.libffi.txt"], ""),
     "msvc": ("Bibliotecas de ejecución de Microsoft Visual C++ (Windows)",
              "código distribuible de Microsoft", ["LICENSE.msvc-runtime.txt"], ""),
     "gcc": ("Bibliotecas de ejecución de GCC", "GPL-3.0 con excepción de ejecución",
@@ -113,8 +115,10 @@ def safe_name(name: str) -> str:
 def component_of(path: Path) -> str | None:
     """Componente al que pertenece una biblioteca de ``_internal``; ``None`` si no se conoce."""
     parts = [part.lower() for part in path.parts]
-    if parts[0] == "pygame":
-        return "pygame"
+    if parts[0] in ("pygame", "pymunk"):
+        return parts[0]
+    if parts[-1].startswith("_cffi_backend"):
+        return "cffi"  # va suelto en _internal, como los módulos de Python
     loose = len(parts) == 1 and (parts[0].startswith("_") or parts[0].endswith(".pyd"))
     if "lib-dynload" in parts or loose:
         return "python"  # módulos de la biblioteca estándar (en Windows, .pyd sueltos en _internal)

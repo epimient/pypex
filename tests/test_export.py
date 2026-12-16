@@ -64,6 +64,9 @@ def test_names_are_valid_files_on_windows():
     ("ucrtbase.dll", "msvc"),
     ("numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so", None),
     ("libdesconocida.so.1", None),
+    ("pymunk/_chipmunk.abi3.so", "pymunk"),
+    ("_cffi_backend.cpython-312-x86_64-linux-gnu.so", "cffi"),
+    ("_cffi_backend.cp312-win_amd64.pyd", "cffi"),
 ])
 def test_every_library_belongs_to_a_component_or_none(path, component):
     assert export.component_of(Path(path)) == component
@@ -118,8 +121,11 @@ def test_the_command_stops_on_project_errors(tmp_path, capsys):
 @pytest.mark.skipif(os.environ.get("PYPEX_PRUEBA_EXPORT") != "1",
                     reason="exportación real: PYPEX_PRUEBA_EXPORT=1 (lenta, necesita PyInstaller)")
 @pytest.mark.parametrize("game, name", [("games/invaders", "Invasores de PyPex"),
-                                        ("examples/escenas", "Escenas")])
+                                        ("examples/escenas", "Escenas"),
+                                        ("examples/fisica", "Física con pymunk")])
 def test_exported_game_starts_without_python_and_carries_its_licenses(tmp_path, game, name):
+    if game == "examples/fisica":
+        pytest.importorskip("pymunk", reason='necesita pip install "pypex-engine[physics]"')
     assert main(["export", str(ROOT / game), "--output", str(tmp_path)]) == 0
     folder = tmp_path / f"{name}-{export.platform_name()}"
     executable = folder / (name + (".exe" if sys.platform == "win32" else ""))

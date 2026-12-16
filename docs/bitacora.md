@@ -2523,3 +2523,42 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **README:** entrada «PyPex frente a LÖVE» del autor en el índice.
 - **Pendiente:** la captura de Invasores de la web sigue siendo anterior al
   récord, por decisión del autor.
+
+## 2026-12-16 · D-060 · Física con pymunk, fase 1 (para 0.8)
+
+- **Objetivo:** el autor aprobó `docs/diseno-fisica.md`: fase 1 adelantada a
+  0.8, fase 2 (`px.physics`) en 1.1 con choques en `world.set_callbacks`.
+  Hecha la fase 1: juegos con pymunk que también se exportan. Sin API nueva.
+- **Archivos:**
+  - `pyproject.toml`: extra `physics = ["pymunk>=7.4,<8"]`.
+  - `src/pypex/_export.py`: componentes `pymunk` (pymunk y Chipmunk2D, MIT)
+    y `cffi` (cffi MIT-0 y libffi MIT); `component_of` reconoce
+    `pymunk/…` y `_cffi_backend…`, que antes se habría tomado por un módulo
+    de Python por ir suelto en `_internal`.
+  - `src/pypex/_licencias/`: `LICENSE.pymunk.txt` y `LICENSE.cffi.txt` de
+    los paquetes instalados (pymunk 7.4.0, cffi 2.1.1);
+    `LICENSE.chipmunk2d.txt` y `LICENSE.libffi.txt` de sus repositorios
+    (`gh api`). libffi va enlazada dentro de `_cffi_backend` (`nm -D`: 15
+    símbolos `ffi_`), por eso su aviso. Origen anotado en su `README.md`.
+  - Nuevos `examples/fisica/main.py` (bolas y cajas con clic), `docs/fisica.md`
+    (guía; página web «Física con pymunk» en Aprende) y `tests/test_fisica.py`.
+  - `tests/test_export.py`: casos de `component_of` y exportación real de
+    `examples/fisica`. `pruebas.yml` instala `[physics]` en las pruebas y en
+    la exportación de Linux y Windows.
+  - D-060 en `docs/decisiones/README.md`; estado en `diseno-fisica.md`,
+    `plan-1.0.md`, `comparacion-love.md`; README (índice) y CHANGELOG
+    `[Sin publicar]`.
+- **Comprobado (Ubuntu 24.04, Python 3.12.3):**
+  - `pytest`: 367 passed, 3 skipped.
+  - `PYPEX_PRUEBA_EXPORT=1 pytest tests/test_export.py -k fisica`: 1 passed.
+  - `pypex export examples/fisica`: `AVISOS.txt` con pymunk y cffi;
+    `LICENCIAS/` con `pymunk.txt`, `chipmunk2d.txt`, `cffi.txt`,
+    `libffi.txt`; el ejecutable sigue vivo a los 4 s con `env -i`.
+  - El código de la guía corre con `pypex run --headless`; los nombres de
+    pymunk que cita (`on_collision`, `apply_impulse_at_local_point`,
+    `Body.STATIC`, `constraints`) existen en 7.4.0.
+  - `pypex doctor examples/fisica`: todo bien. Web sin enlaces rotos.
+    `reuse lint`: compatible.
+- **Pendiente:** la exportación en Windows la comprueba la integración
+  continua; no se ha visto el ejemplo en una ventana real (solo sin
+  pantalla). Publicar 0.8 cuando el autor lo pida.

@@ -1,8 +1,9 @@
 # Diseño de la física: integración con pymunk (para 1.1)
 
-**Estado:** propuesta del 16/12/2026, pendiente de aprobación del autor. Para
-**después de la 1.0**: la 1.0 no cambia su alcance. Al aprobarse, se
-registrará como decisión en `decisiones/README.md`.
+**Estado:** aprobado por el autor el 16/12/2026 (D-060). La **fase 1** se
+adelanta a **0.8** y está hecha: guía en `docs/fisica.md`. La **fase 2**
+(`px.physics`) queda para **1.1**, con los choques en `world.set_callbacks`.
+La 1.0 no cambia su alcance.
 
 ## 1. Para qué
 
@@ -119,7 +120,11 @@ distintos.
 - Exportación en la integración continua (Linux y Windows) con los avisos de
   licencia de pymunk, Chipmunk2D y cffi.
 
-## 6. Para decidir
+## 6. Para decidir (resuelto el 16/12/2026)
+
+Respuestas del autor: fase 1 en 0.8 y fase 2 en 1.1; choques con
+`world.set_callbacks`. Las preguntas eran:
+
 
 1. ¿Se aprueban las dos fases, o solo la fase 1 (pymunk tal cual, también
    al exportar)?
