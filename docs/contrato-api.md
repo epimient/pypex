@@ -1,6 +1,6 @@
 # Contrato de la API de PyPex
 
-**Estado:** contrato vigente de 0.1 a 0.6 en un solo documento (D-029). Sustituye al contrato de clases (`Game`, `Scene`, `Entity`, `Input`) por decisión D-022 del 12 de diciembre de 2026. Validado por pruebas sin pantalla en Linux; Windows pendiente. Un cambio de firma debe registrarse en `decisiones/README.md` y reflejarse en ejemplos y pruebas.
+**Estado:** contrato vigente de 0.1 a 0.6 en un solo documento (D-029). Sustituye al contrato de clases (`Game`, `Scene`, `Entity`, `Input`) por decisión D-022 del 12 de diciembre de 2026. Validado por pruebas sin pantalla en Linux y Windows (integración continua, Python 3.10 a 3.14); falta jugar a mano en un Windows real (P10-08). Un cambio de firma debe registrarse en `decisiones/README.md` y reflejarse en ejemplos y pruebas.
 
 **Versiones:** lo que no lleva marca existe desde 0.1. Lo añadido después se marca con «desde 0.2» y la decisión que lo aprobó. Hasta 0.1 este documento se llamó `contratos-api-0.1.md`.
 

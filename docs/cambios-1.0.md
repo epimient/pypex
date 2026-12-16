@@ -1,0 +1,99 @@
+# Pasar un juego de 0.5 a 1.0
+
+Qué revisar en un juego hecho con PyPex 0.5 para que funcione igual con las
+versiones siguientes, y qué hay de nuevo. La mayoría de los juegos no
+necesitan ningún cambio. El detalle de cada versión está en el
+[registro de cambios](../CHANGELOG.md).
+
+> Esta guía recoge los cambios hasta **0.6.0**. Se completará al publicar la
+> 1.0; desde 0.5.0, una versión menor solo rompe algo con un aviso claro y
+> una entrada aquí ([política de versiones](contrato-api.md#política-de-versiones-desde-050-d-045)).
+
+## Comprueba tu juego en un minuto
+
+```bash
+pip install --upgrade pypex-engine
+pypex doctor mi_juego
+pypex run mi_juego
+```
+
+`pypex doctor` arranca el juego 60 fotogramas sin pantalla y avisa de los
+errores. Después, revisa los cinco puntos siguientes: solo te afectan si tu
+juego hace exactamente lo que describen.
+
+## Lo que puede cambiar en tu juego
+
+### 1. Funciones con nombres que ahora usa PyPex
+
+Desde 0.6, PyPex llama solo a tres funciones nuevas si existen en tu
+`main.py` o en una escena: `textinput(text)`, `wheelmoved(x, y)` y `quit()`.
+Si tu juego ya tenía una función propia con alguno de esos nombres, ahora se
+llamará en momentos que no esperabas.
+
+El caso delicado es `quit`: PyPex la llama al cerrar el juego y, **si
+devuelve `True`, el juego no se cierra**.
+
+```python
+# Antes (0.5): una función propia que se llamaba a mano
+def quit():
+    guardar_partida()
+    return True
+```
+
+Cámbiale el nombre (por ejemplo, `salir`) y cambia también donde la llamas.
+O, si lo que quieres es guardar al cerrar, aprovecha la nueva: deja que no
+devuelva nada.
+
+```python
+# Desde 0.6: PyPex la llama al cerrar la ventana o con px.quit()
+def quit():
+    guardar_partida()
+```
+
+### 2. `px.graphics.clear()` sin argumentos
+
+Antes limpiaba en negro; ahora limpia con el **color de fondo** del juego
+(el de `set_background_color`, negro si no lo cambiaste). Si llamabas a
+`clear()` para pintar de negro con otro fondo, pide el negro:
+
+```python
+px.graphics.clear(0, 0, 0)
+```
+
+### 3. `clear` con uno o dos números
+
+`clear(0.5)` antes pintaba de rojo oscuro, porque los canales que faltaban
+valían 0. Ahora da `TypeError`: pasa los tres canales (`clear(0.5, 0, 0)`) o
+ninguno.
+
+### 4. Cambiar el tamaño o la ruta de una imagen o una fuente
+
+`sprite.width = 64` no daba error pero tampoco cambiaba nada. Ahora da
+`AttributeError` con lo que hay que hacer. `width`, `height` y `path` de las
+imágenes, `size` y `path` de las fuentes y los campos de los recortes son de
+solo lectura. Para dibujar más grande, usa la escala de `draw`:
+
+```python
+px.graphics.draw(nave, x, y, scale_x=2)
+```
+
+### 5. Crear objetos con su clase
+
+`Sprite(...)`, `Font(...)`, `Quad(...)`, `Source(...)`, `TileMap(...)` y
+`Hit(...)` no forman parte de la API: pueden cambiar sin aviso. Créalos
+siempre con `px.graphics.new_sprite`, `new_font`, `new_quad`,
+`px.audio.new_source`, `px.tilemap.load`, etc.
+
+## Lo nuevo que puedes aprovechar
+
+Todo esto es opcional; un juego de 0.5 funciona sin usarlo.
+
+| Novedad | Para qué | Dónde |
+| --- | --- | --- |
+| `px.window` | Pantalla completa sin deformar el juego, título y tamaño con el juego en marcha. | [Referencia](referencia-api.md#pxwindow) |
+| `px.timer` | Segundos desde que empezó el juego, último `dt` y FPS. | [Referencia](referencia-api.md#pxtimer) |
+| `draw(..., angle=, scale_x=, scale_y=, origin_x=, origin_y=)` | Girar y escalar imágenes y recortes. | [Referencia](referencia-api.md#imágenes) |
+| `textinput(text)` | Escribir un nombre, con mayúsculas, tildes y `ñ`. | [Funciones que escribes tú](referencia-api.md#funciones-que-escribes-tú) |
+| `wheelmoved(x, y)` | La rueda del ratón. | [Funciones que escribes tú](referencia-api.md#funciones-que-escribes-tú) |
+| `quit()` | Guardar al cerrar o preguntar «¿Seguro?». | [Funciones que escribes tú](referencia-api.md#funciones-que-escribes-tú) |
+| `pypex export` | Repartir el juego sin que haga falta Python. | [Publica tu juego](publica-tu-juego.md) |

@@ -1,10 +1,20 @@
 # Compatibilidad verificada
 
-Registro de sistemas, versiones y comprobaciones reales de 0.1 (Invasores) y 0.2 (Brinco).
+Registro de sistemas, versiones y comprobaciones reales de cada versión; la más
+reciente, 0.6.0, en [su sección](#060-16122026).
 Una casilla solo se marca cuando existe una ejecución reproducible; el resto
 queda como pendiente explícito.
 
-## Matriz
+## 0.6.0 (16/12/2026)
+
+| Comprobación | Resultado |
+| --- | --- |
+| Pruebas automáticas | Linux (`ubuntu-latest`) y Windows (`windows-latest`) con Python 3.10 a 3.14: todas aprobadas en la integración continua de cada push a `main`. Local: Ubuntu 24.04, Python 3.12.3, 334 pasan y 2 omitidas. |
+| `pypex export` | Integración continua en Linux y Windows: Invasores y el ejemplo de escenas se exportan, llevan sus licencias y el ejecutable sigue vivo a los 3 s sin las variables de Python. Local (Ubuntu 24.04): Invasores, Brinco, Fortín y escenas arrancan en un entorno limpio (`env -i`). |
+| Instalación desde PyPI | `pip install "pypex-engine[export]==0.6.0"` en un entorno limpio de Linux: `pypex version`, `pypex new` y `pypex export` funcionan. |
+| **Pendiente** | Jugar un juego exportado en un PC con Windows real, con pantalla y sonido (P10-08). macOS no está incluido en 1.0 (D-047). |
+
+## Matriz (0.1 y 0.2)
 
 | Componente | Valor |
 | --- | --- |

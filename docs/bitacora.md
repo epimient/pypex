@@ -2148,3 +2148,30 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   error porque el resultado de `pytest` se leyó mal (salida vacía).
 - **Corrección:** claves entre comillas. `tomllib` lee el archivo;
   `pytest` → 334 pasan, 2 omitidas.
+
+## 2026-12-16 · P10-11, P10-12 · Bloque A: preparar la 1.0
+
+- **Objetivo:** dejar listo lo que no depende de las pruebas externas.
+- **Creado:**
+  - `docs/cambios-1.0.md`: pasar un juego de 0.5 a 1.0 (hasta 0.6.0). Cinco
+    puntos que pueden afectar: funciones propias `quit`, `textinput` o
+    `wheelmoved` (comprobado: una `quit` propia que devuelve `True` impide
+    cerrar el juego con 0.6), `clear()` sin argumentos usa el fondo,
+    `clear` con uno o dos números da `TypeError`, atributos de solo lectura
+    y constructores fuera de la API. Tabla de novedades con enlaces.
+  - `docs/prueba-externa.md` y `.github/ISSUE_TEMPLATE/prueba.yml`: qué
+    hace, anota y envía quien prueba (P10-08 y P10-11).
+- **Repaso de documentación desactualizada:** `README.md` (cabecera con el
+  logotipo; decía «motor 2D en planificación» y «prototipo 0.0»; ahora
+  estado de 0.6.0, web e instalación; dos guías nuevas en «Empieza aquí»),
+  `CONTRIBUTING.md` (decía que no había integración continua ni
+  distribución), `docs/contrato-api.md` y `docs/inicio-rapido.md` (Windows
+  pendiente, «PyPex 0.4»), `docs/compatibilidad.md` (sección 0.6.0).
+  `CHANGELOG.md`: web y guías en `[Sin publicar]`.
+- **Web:** las dos guías nuevas se publican; `web/build.py` comprueba los
+  enlaces internos y anclas y termina con error si hay alguno roto
+  (probado inyectando dos enlaces rotos: los detecta). La integración
+  continua genera la web en el trabajo «Paquete y licencias».
+- **Comandos:** `python web/build.py` → sin enlaces rotos; `pytest` → 334
+  pasan, 2 omitidas; YAML de la plantilla y del flujo válidos.
+- **Sin cambios de API.**

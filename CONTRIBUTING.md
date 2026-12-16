@@ -2,7 +2,7 @@
 
 ## Estado y flujo
 
-PyPex tiene un prototipo 0.0 instalable: API de funciones (`px.run` con `load`, `update` y `draw`; D-022), teclado, dibujo de formas, sprites, fuentes, texto, colisión rectangular y acceso avanzado explícito a Pygame. El juego de referencia 0.1 ya se ejecuta sin pantalla real; la revisión visual sigue pendiente. Todavía no hay editor, integración continua ni distribución pública. Los comandos siguientes están verificados en Linux; Windows sigue pendiente. No presentes una comprobación de una sola plataforma como validación de ambas.
+PyPex 0.6 está [publicado en PyPI](https://pypi.org/project/pypex-engine/) y avanza hacia la 1.0 ([plan](docs/plan-1.0.md)). Cada push a `main` ejecuta las pruebas en Linux y Windows con Python 3.10 a 3.14, revisa las licencias con REUSE, exporta un juego en los dos sistemas y publica la web (`.github/workflows/`). No hay editor visual. No presentes una comprobación de una sola plataforma como validación de ambas: si solo probaste en un sistema, dilo.
 
 ## Entorno de desarrollo
 

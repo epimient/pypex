@@ -1,7 +1,7 @@
 # Inicio rápido
 
 De cero a un juego que se mueve en unos minutos, y qué hacer cuando algo falla.
-Es el recorrido de referencia de PyPex 0.4
+Es el recorrido de referencia de PyPex
 ([diseño](diseno-herramientas.md), sección 3). Después, sigue con el
 [tutorial de Invasores](tutorial/README.md).
 

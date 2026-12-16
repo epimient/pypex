@@ -1,10 +1,15 @@
+<p align="center"><img src="assets/PYPEX_logo.svg" width="560" alt="PYPEX"></p>
+<p align="center">Python 2D Game Engine</p>
+
 # PyPex
 
-**Construye mundos con Python.** PyPex es un motor 2D en planificación, pensado para crear juegos completos en Python sobre Pygame. Su desarrollo comienza por un núcleo que funciona sin editor visual.
+**Motor 2D en Python, sencillo.** Escribes `load`, `update(dt)` y `draw`, y PyPex se encarga de la ventana, el bucle, el teclado, el ratón, las imágenes y el sonido. Funciona sobre [pygame-ce](https://pypi.org/project/pygame-ce/).
+
+**Web y documentación:** <https://epimient.github.io/pypex/> · **Instalar:** `pip install pypex-engine`
 
 ## Estado
 
-El repositorio contiene el **prototipo 0.0** del motor, con una API de funciones (D-022): el juego escribe `load()`, `update(dt)` y `draw()` y llama a `px.run()`. Incluye teclado, dibujo de formas, sprites, fuentes, texto, colisión rectangular, sonido (`px.audio`, primera pieza de 0.2) y acceso avanzado explícito a Pygame.
+Versión **0.6.0**, beta, [publicada en PyPI](https://pypi.org/project/pypex-engine/). Camino a la 1.0 ([plan](docs/plan-1.0.md)): API revisada y con política de versiones, pruebas automáticas en Linux y Windows con Python 3.10 a 3.14, `pypex export` para repartir juegos que se abren sin Python, y web pública. Faltan las pruebas con personas ajenas al proyecto y jugar un juego exportado en un Windows real. macOS no está incluido.
 
 ```python
 import pypex as px
@@ -20,11 +25,13 @@ def draw():
     px.graphics.rectangle("fill", x, 100, 40, 40)
 
 px.run("Hola, PyPex", 640, 480)
-``` El [juego de referencia 0.1](games/invaders/README.md) ya implementa el [diseño sencillo aprobado](docs/diseno-space-invaders.md) en Linux; audio y editor siguen fuera de esta versión. La evidencia de plataformas está en [compatibilidad](docs/compatibilidad.md); la prueba visual y Windows siguen pendientes.
+```
 
-## Probarlo
+Hay tres juegos completos de ejemplo, cada uno con su tutorial: [Invasores](games/invaders/README.md), [Brinco](games/platformer/README.md) (plataformas) y [Fortín](games/defense/README.md) (defensa de torres).
 
-Desde la raíz del repositorio:
+## Probarlo desde el repositorio
+
+Para hacer juegos basta con `pip install pypex-engine` y el [inicio rápido](docs/inicio-rapido.md). Para trabajar en PyPex, desde la raíz del repositorio:
 
 ```bash
 python3 -m venv .venv
@@ -51,30 +58,32 @@ Toda la documentación se lee también en la web: **<https://epimient.github.io/
 4. [Tutorial de Fortín](docs/tutorial/fortin.md): el juego de defensa de torres de 0.3 en 7 pasos (ratón, caminos, partículas, botones).
 5. [Organizar un juego en escenas](docs/tutorial/escenas.md): desde 0.5, un archivo por pantalla con `px.scene`.
 6. [Publica tu juego](docs/publica-tu-juego.md): desde 0.6, del juego terminado a una página de itch.io que se descarga sin Python, cumpliendo las licencias.
-7. [Referencia de la API](docs/referencia-api.md): cada función de `px.run`, `px.graphics`, `px.keyboard`, `px.mouse`, `px.audio`, `px.tilemap`, `px.scene`, `px.window`, `px.timer` y `px.Rect`, y el comando `pypex`, con ejemplos.
-8. [Documento maestro](PLAN_MAESTRO_PYPEX.md): visión, decisiones y hoja de ruta.
-9. [Arquitectura](docs/arquitectura.md): límites y dependencias de los sistemas.
-10. [Contrato de la API](docs/contrato-api.md): comportamiento exacto de 0.1 a 0.6 (también del comando `pypex` y de las escenas), con la versión de cada función.
-11. [Plan de trabajo 0.0 y 0.1](docs/plan-0.0-0.1.md): tareas, dependencias y criterios de aceptación.
-12. [Plan de trabajo 0.2](docs/plan-0.2.md): audio, mosaicos, cámara, animaciones, colisiones y segundo juego.
-13. [Plan de trabajo 0.3](docs/plan-0.3.md): ratón, caminos, partículas e interfaz (cerrado en Linux).
-14. [Plan de trabajo 0.4](docs/plan-0.4.md): comando `pypex`, plantilla, diagnóstico, perfilado y recarga (cerrado en Linux).
-15. [Diseño de las herramientas de 0.4](docs/diseno-herramientas.md): el recorrido de una persona haciendo su primer juego.
-16. [Plan de trabajo 0.5](docs/plan-0.5.md) y [diseño de las escenas](docs/diseno-escenas.md): estructura desde el código (escenas, varios archivos).
-17. [Plan de trabajo 1.0](docs/plan-1.0.md) y [registro de cambios](CHANGELOG.md): versión estable, empaquetado de juegos y política de versiones.
-18. [Diseño de Invasores de PyPex](docs/diseno-space-invaders.md): reglas y recursos del juego de referencia 0.1.
-19. [Diseño de Brinco](docs/diseno-plataformas.md): el juego de plataformas que guía la versión 0.2.
-20. [Diseño de Fortín](docs/diseno-defensa.md): el juego de defensa de torres de 0.3.
-21. [Jugar a Fortín](games/defense/README.md): controles, reglas y estructura del juego de defensa de torres de 0.3.
-22. [Ejecutar Invasores de PyPex](games/invaders/README.md): controles y estructura del ejemplo completo.
-23. [Jugar a Brinco](games/platformer/README.md): controles, reglas y estructura del juego de plataformas de 0.2.
-24. [Decisiones de arquitectura](docs/decisiones/README.md): acuerdos y asuntos pendientes.
-25. [Compatibilidad verificada](docs/compatibilidad.md): sistemas, versiones y pruebas reales.
-26. [Bitácora de trabajo](docs/bitacora.md): qué hizo cada agente, con evidencia y pendientes.
-27. [Licencia](docs/licencia.md): qué licencia tiene cada parte y qué puedes hacer con tu juego.
-28. [Guía de contribución](CONTRIBUTING.md) y [guía para agentes](AGENTS.md).
+7. [Pasar de 0.5 a 1.0](docs/cambios-1.0.md): qué revisar en un juego de 0.5 y qué hay de nuevo.
+8. [Prueba PyPex](docs/prueba-externa.md): instrucciones para quien prueba PyPex desde cero y cómo enviar el informe.
+9. [Referencia de la API](docs/referencia-api.md): cada función de `px.run`, `px.graphics`, `px.keyboard`, `px.mouse`, `px.audio`, `px.tilemap`, `px.scene`, `px.window`, `px.timer` y `px.Rect`, y el comando `pypex`, con ejemplos.
+10. [Documento maestro](PLAN_MAESTRO_PYPEX.md): visión, decisiones y hoja de ruta.
+11. [Arquitectura](docs/arquitectura.md): límites y dependencias de los sistemas.
+12. [Contrato de la API](docs/contrato-api.md): comportamiento exacto de 0.1 a 0.6 (también del comando `pypex` y de las escenas), con la versión de cada función.
+13. [Plan de trabajo 0.0 y 0.1](docs/plan-0.0-0.1.md): tareas, dependencias y criterios de aceptación.
+14. [Plan de trabajo 0.2](docs/plan-0.2.md): audio, mosaicos, cámara, animaciones, colisiones y segundo juego.
+15. [Plan de trabajo 0.3](docs/plan-0.3.md): ratón, caminos, partículas e interfaz (cerrado en Linux).
+16. [Plan de trabajo 0.4](docs/plan-0.4.md): comando `pypex`, plantilla, diagnóstico, perfilado y recarga (cerrado en Linux).
+17. [Diseño de las herramientas de 0.4](docs/diseno-herramientas.md): el recorrido de una persona haciendo su primer juego.
+18. [Plan de trabajo 0.5](docs/plan-0.5.md) y [diseño de las escenas](docs/diseno-escenas.md): estructura desde el código (escenas, varios archivos).
+19. [Plan de trabajo 1.0](docs/plan-1.0.md) y [registro de cambios](CHANGELOG.md): versión estable, empaquetado de juegos y política de versiones.
+20. [Diseño de Invasores de PyPex](docs/diseno-space-invaders.md): reglas y recursos del juego de referencia 0.1.
+21. [Diseño de Brinco](docs/diseno-plataformas.md): el juego de plataformas que guía la versión 0.2.
+22. [Diseño de Fortín](docs/diseno-defensa.md): el juego de defensa de torres de 0.3.
+23. [Jugar a Fortín](games/defense/README.md): controles, reglas y estructura del juego de defensa de torres de 0.3.
+24. [Ejecutar Invasores de PyPex](games/invaders/README.md): controles y estructura del ejemplo completo.
+25. [Jugar a Brinco](games/platformer/README.md): controles, reglas y estructura del juego de plataformas de 0.2.
+26. [Decisiones de arquitectura](docs/decisiones/README.md): acuerdos y asuntos pendientes.
+27. [Compatibilidad verificada](docs/compatibilidad.md): sistemas, versiones y pruebas reales.
+28. [Bitácora de trabajo](docs/bitacora.md): qué hizo cada agente, con evidencia y pendientes.
+29. [Licencia](docs/licencia.md): qué licencia tiene cada parte y qué puedes hacer con tu juego.
+30. [Guía de contribución](CONTRIBUTING.md) y [guía para agentes](AGENTS.md).
 
-El [borrador inicial](pypex.md) conserva la idea original. Ante una diferencia, rige la decisión aceptada más reciente en `docs/decisiones/` y luego el documento maestro. El contrato de 0.1 está validado por el prototipo 0.0 en Linux; Windows sigue pendiente.
+El [borrador inicial](pypex.md) conserva la idea original. Ante una diferencia, rige la decisión aceptada más reciente en `docs/decisiones/` y luego el documento maestro. El contrato se comprueba con pruebas automáticas en Linux y Windows.
 
 ## Inspiración
 

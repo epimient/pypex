@@ -17,6 +17,7 @@ import re
 import shutil
 import sys
 from pathlib import Path, PurePosixPath
+from urllib.parse import unquote
 
 from markdown_it import MarkdownIt
 from mdit_py_plugins.anchors import anchors_plugin
@@ -38,10 +39,12 @@ PAGINAS = [
     ("docs/tutorial/escenas.md", "escenas", "Escenas", "Aprende"),
     ("docs/referencia-api.md", "referencia", "Referencia de la API", "Referencia"),
     ("docs/contrato-api.md", "contrato", "Contrato de la API", "Referencia"),
+    ("docs/cambios-1.0.md", "cambios-1-0", "Pasar de 0.5 a 1.0", "Referencia"),
     ("docs/publica-tu-juego.md", "publica-tu-juego", "Publica tu juego", "Publica"),
     ("docs/licencia.md", "licencia", "Licencia", "Proyecto"),
     ("docs/licencia-preguntas.md", "licencia-preguntas", "Preguntas sobre la licencia", "Proyecto"),
     ("docs/compatibilidad.md", "compatibilidad", "Compatibilidad", "Proyecto"),
+    ("docs/prueba-externa.md", "prueba-externa", "Prueba PyPex", "Proyecto"),
     ("CHANGELOG.md", "cambios", "Registro de cambios", "Proyecto"),
 ]
 GRUPOS = ["Empieza", "Aprende", "Referencia", "Publica", "Proyecto"]
@@ -279,7 +282,37 @@ def construir(salida: Path) -> None:
     (salida / ".nojekyll").write_text("", encoding="utf-8")
 
 
+def enlaces_rotos(salida: Path) -> list[str]:
+    """Enlaces internos de la web que no llevan a una página o a un ancla que exista."""
+    ids: dict[Path, set[str]] = {}
+
+    def anclas(pagina: Path) -> set[str]:
+        if pagina not in ids:
+            ids[pagina] = set(re.findall(r'id="([^"]+)"', pagina.read_text(encoding="utf-8")))
+        return ids[pagina]
+
+    rotos = []
+    for pagina in sorted(salida.rglob("*.html")):
+        if pagina.name == "404.html":  # sus enlaces son absolutos (/pypex/), solo valen publicados
+            continue
+        for href in re.findall(r'href="([^"]+)"', pagina.read_text(encoding="utf-8")):
+            if re.match(r"^[a-z]+:", href):
+                continue
+            ruta, _, ancla = href.partition("#")
+            destino_html = (pagina.parent / ruta).resolve() if ruta else pagina
+            if destino_html.is_dir():
+                destino_html = destino_html / "index.html"
+            if not destino_html.exists():
+                rotos.append(f"{pagina.relative_to(salida)}: {href}")
+            elif ancla and destino_html.suffix == ".html" and unquote(ancla) not in anclas(destino_html):
+                rotos.append(f"{pagina.relative_to(salida)}: {href}")
+    return rotos
+
+
 if __name__ == "__main__":
-    carpeta = Path(sys.argv[1]) if len(sys.argv) > 1 else RAIZ / "_site"
-    construir(carpeta.resolve())
+    carpeta = (Path(sys.argv[1]) if len(sys.argv) > 1 else RAIZ / "_site").resolve()
+    construir(carpeta)
+    rotos = enlaces_rotos(carpeta)
+    if rotos:
+        sys.exit("Enlaces rotos en la web:\n  " + "\n  ".join(rotos))
     print(f"Web creada en {carpeta}")

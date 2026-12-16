@@ -7,6 +7,14 @@ El paquete se publica en PyPI como `pypex-engine`.
 
 ## [Sin publicar]
 
+### Añadido
+- Web con toda la documentación: <https://epimient.github.io/pypex/>.
+- Guía «Pasar de 0.5 a 1.0» (`docs/cambios-1.0.md`): qué revisar en un
+  juego de 0.5, sobre todo si tenía funciones propias llamadas `quit`,
+  `textinput` o `wheelmoved`.
+- Instrucciones para probar PyPex desde cero (`docs/prueba-externa.md`) y
+  plantilla de informe en GitHub.
+
 ## [0.6.0] - 2026-12-15
 
 Compartir el juego: `pypex export` y lo que faltaba para un juego completo.

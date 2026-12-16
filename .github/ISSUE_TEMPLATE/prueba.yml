@@ -1,0 +1,59 @@
+name: Informe de prueba
+description: Cuéntanos cómo te fue al probar PyPex desde cero (docs/prueba-externa.md).
+title: "Prueba: "
+labels: ["prueba externa"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por probar PyPex. Las notas tal cual valen: no hace falta redactarlas bien.
+        Las instrucciones están en https://epimient.github.io/pypex/docs/prueba-externa/
+  - type: dropdown
+    id: sistema
+    attributes:
+      label: Sistema
+      options:
+        - Windows
+        - Linux
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Salida de «pypex version»
+      placeholder: PyPex 0.6.0 · pygame-ce 2.5.8 · SDL 2.32.10 · Python 3.12.3 · windows
+  - type: checkboxes
+    id: pasos
+    attributes:
+      label: Hasta dónde llegaste
+      options:
+        - label: 1. Inicio rápido (instalar, pypex new, pypex run)
+        - label: 2. Tres pasos del tutorial de Invasores
+        - label: 3. Un cambio propio en un juego
+        - label: 4. pypex export y abrir el juego desde el .zip
+        - label: 5. Subirlo a itch.io en borrador (opcional)
+  - type: textarea
+    id: atascos
+    attributes:
+      label: Dónde te atascaste
+      description: El paso, qué esperabas, qué pasó y el error completo si lo hubo.
+    validations:
+      required: true
+  - type: textarea
+    id: fuera
+    attributes:
+      label: Qué tuviste que buscar fuera de la documentación
+  - type: textarea
+    id: confuso
+    attributes:
+      label: Qué te sobró o te confundió
+  - type: textarea
+    id: windows
+    attributes:
+      label: Solo en Windows, el juego exportado
+      description: ¿Avisó Windows al abrirlo? ¿Se veía bien? ¿Funcionaban teclado y ratón? ¿Se oía?
+  - type: input
+    id: tiempo
+    attributes:
+      label: Tiempo aproximado
+      placeholder: 1 h 20 min

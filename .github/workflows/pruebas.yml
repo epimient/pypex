@@ -79,6 +79,10 @@ jobs:
           python -m pip install build twine
           python -m build
           python -m twine check --strict dist/*
+      - name: La web se genera sin enlaces rotos
+        run: |
+          python -m pip install -r web/requirements.txt
+          python web/build.py _site
       - name: Licencias de cada archivo (REUSE)
         run: |
           python -m pip install reuse
