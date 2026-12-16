@@ -2,8 +2,9 @@
 
 Conecta uno o varios mandos y pulsa botones, mueve las palancas y aprieta los
 gatillos: la pantalla muestra lo que PyPex recibe de cada uno. La palanca
-izquierda (o la cruceta, o las flechas) mueve la luz; el botón A (o Espacio)
-cambia el modo de mezcla. Escape sale.
+izquierda (o la cruceta, o las flechas) mueve la luz amarilla y la derecha, la
+azul; los gatillos llenan sus barras. El botón A (o Espacio) cambia el modo de
+mezcla. Escape sale.
 
     pypex run examples/mandos
 """
@@ -13,6 +14,8 @@ import pypex as px
 MODES = ["alpha", "add", "multiply"]
 mode = 0
 x, y = 320, 300
+x2, y2 = 480, 340  # la luz de la palanca derecha
+triggers = {"triggerleft": False, "triggerright": False}  # para avisar al apretarlos
 log = []  # últimos avisos recibidos
 
 
@@ -49,7 +52,7 @@ def keypressed(key):
 
 
 def update(dt):
-    global x, y
+    global x, y, x2, y2
     dx = px.gamepad.get_axis("leftx")
     dy = px.gamepad.get_axis("lefty")
     if px.gamepad.is_down("dpleft") or px.keyboard.is_down("left"):
@@ -62,6 +65,15 @@ def update(dt):
         dy = 1
     x = min(max(x + dx * 300 * dt, 0), 640)
     y = min(max(y + dy * 300 * dt, 0), 480)
+    x2 = min(max(x2 + px.gamepad.get_axis("rightx") * 300 * dt, 0), 640)
+    y2 = min(max(y2 + px.gamepad.get_axis("righty") * 300 * dt, 0), 480)
+    # Los gatillos son ejes, no botones: no llaman a gamepadpressed. Así se
+    # usan como botón (en los mandos de Switch, ZL y ZR solo valen 0 o 1).
+    for name in triggers:
+        down = px.gamepad.get_axis(name) > 0.5
+        if down and not triggers[name]:
+            note(f"Gatillo {'izquierdo' if name == 'triggerleft' else 'derecho'} apretado")
+        triggers[name] = down
 
 
 def draw():
@@ -73,7 +85,15 @@ def draw():
     px.graphics.set_blend_mode(MODES[mode])
     px.graphics.set_color(1, 0.8, 0.3, 0.8)
     px.graphics.circle("fill", x, y, 60)
+    px.graphics.set_color(0.3, 0.8, 1, 0.8)
+    px.graphics.circle("fill", x2, y2, 40)
     px.graphics.set_blend_mode("alpha")
+
+    # Barras de los gatillos, abajo a la izquierda y a la derecha.
+    for name, left in (("triggerleft", 10), ("triggerright", 530)):
+        px.graphics.set_color(1, 1, 1)
+        px.graphics.rectangle("line", left, 455, 100, 16)
+        px.graphics.rectangle("fill", left, 455, 100 * px.gamepad.get_axis(name), 16)
 
     px.graphics.set_color(1, 1, 1)
     px.graphics.print(f"Mandos: {px.gamepad.get_count()}   Mezcla: {MODES[mode]} (A o Espacio)", 10, 10)

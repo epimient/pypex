@@ -2227,3 +2227,25 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   mezcla `"add"`); el texto cabe en 640×480. `pytest tests/test_gamepad.py`
   → 7 pasan.
 - **Pendiente:** la prueba con un mando real, que hace el autor.
+
+## 2026-12-16 · Bloque B (0.7) · Primera prueba con un mando real
+
+- **Mando:** PDP Rock Candy Wired Controller for Nintendo Switch, USB
+  (`0e6f:0187`), Ubuntu 24.04, pygame-ce 2.5.8 / SDL 2.32.10. SDL lo reconoce
+  como mando de juego con su propia tabla de botones.
+- **Resultado (el autor con `examples/mandos`):** botones correctos, incluido
+  el de abajo (B en Switch) → `"a"`; cruceta, `+`/`−`, L/R y palanca
+  izquierda bien. Sin cambiar nada de `px.gamepad`.
+- **ZL, ZR y palanca derecha «no salían»:** grabación de eventos sin traducir
+  (script temporal fuera del repositorio): SDL envía ZL/ZR como ejes 4 y 5,
+  con solo dos valores (0 o 32767), y la palanca derecha como ejes 2 y 3.
+  Grabación con `px.gamepad` en cada fotograma: `LT`/`RT` pasan de 0 a 1 y
+  vuelven a 0 al soltar. El motor funcionaba; el ejemplo solo los mostraba
+  como un número pequeño y la palanca derecha no movía nada.
+- **Cambio en `examples/mandos/main.py`:** la palanca derecha mueve una
+  segunda luz; barras para los gatillos; aviso «Gatillo … apretado» al pasar
+  de 0,5 (los gatillos son ejes, no llaman a `gamepadpressed`). Captura con
+  eventos simulados correcta; `pytest tests/test_gamepad.py` → 7 pasan.
+- **Pendiente:** que el autor vea la palanca derecha en el ejemplo (por SDL ya
+  se ve que llega por el mismo camino que la izquierda); probar un mando de
+  Xbox o PlayStation y Windows.
