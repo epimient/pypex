@@ -2764,3 +2764,33 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   fotograma); la superposición de `--stats` se dibuja en píxeles de la
   ventana, así que a escala 2 se ve a la mitad de tamaño relativo.
 - **Comprobado:** `pytest` 393 passed, 3 skipped.
+
+## 2026-12-16 · P10-04 (segunda pasada) y publicación en GitHub · Revisión de la API desde 0.6, D-063 y página de versión
+
+- **Objetivo:** a petición del autor, (3) revisar a fondo `set_scale`, (4)
+  publicar las versiones en GitHub con los juegos exportados y (2) revisar
+  la API añadida desde la revisión P10-04 del 13/12.
+- **Escala:** entrada propia más arriba (commit `bccb2f4`).
+- **Página de versión (commit `0c9d1fd`):** nuevo
+  `.github/workflows/exportar.yml`: con cada etiqueta `v*` (o a mano con una
+  etiqueta) exporta Invasores, Brinco, Fortín y Derribo en Linux y Windows
+  con el código de esa etiqueta y adjunta los `.zip` a la página de la
+  versión. `gh release create v0.8.0` con notas sacadas del CHANGELOG, el
+  wheel y el sdist (SHA-256 del wheel `817c1b65ef75b5f1…`, igual que en
+  PyPI). Ejecución manual del flujo con `v0.8.0`: success; la página tiene
+  8 `.zip` (Linux unos 32 MB, Windows 15 MB). `Derribo-linux.zip`
+  descargado de la página arranca con `env -i` y sigue vivo a los 4 s.
+  GitHub cambia los espacios del nombre por puntos
+  (`Invasores.de.PyPex-linux.zip`).
+- **Revisión de la API (`docs/revision-api-1.0.md`, sección 5):** nombres
+  nuevos coherentes con LÖVE, ninguno cambia. Un programa llamó a cada
+  función pública con un tipo malo y con un valor fuera de rango: 12 casos
+  daban `ValueError` con tipo malo y `Source.set_looping("x")` no daba
+  error. D-063: tipo malo → `TypeError` siempre; corregido en `core.py`,
+  `window.py`, `graphics.py`, `gamepad.py`, `tilemap.py`, `particles.py` y
+  `audio.py`. Regla escrita en «Reglas comunes» del contrato; nueva
+  `tests/test_errores_api.py` (13 pruebas); punto 6 en `cambios-1.0.md`;
+  CHANGELOG `[Sin publicar]`. Carencias para 1.x: `get_color`,
+  `get_background_color`, `get_font`, `get_scissor`.
+- **Pendiente:** publicar estos cambios en una 0.9 cuando el autor lo pida;
+  probar un `.zip` de Windows en un PC real (P10-08).

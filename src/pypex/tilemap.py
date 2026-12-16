@@ -282,7 +282,9 @@ def _rows(text: str, origin: str) -> list[str]:
 
 
 def _tile_size(size: int) -> int:
-    if isinstance(size, bool) or not isinstance(size, int) or size <= 0:
+    if isinstance(size, bool) or not isinstance(size, int):
+        raise TypeError(f"tile_size debe ser un entero, no {type(size).__name__}.")
+    if size <= 0:
         raise ValueError(f"tile_size debe ser un entero positivo; se recibió {size!r}.")
     return size
 

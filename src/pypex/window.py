@@ -55,7 +55,9 @@ def get_fullscreen() -> bool:
 def set_title(title: str) -> None:
     """Cambia el título de la ventana."""
     media = _require("set_title")
-    if not isinstance(title, str) or not title:
+    if not isinstance(title, str):
+        raise TypeError(f"El título debe ser texto, no {type(title).__name__}.")
+    if not title:
         raise ValueError("El título debe ser texto no vacío.")
     media.set_title(title)
 
@@ -75,7 +77,9 @@ def set_size(width: int, height: int) -> None:
     """
     media = _require("set_size")
     for name, value in (("width", width), ("height", height)):
-        if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+        if isinstance(value, bool) or not isinstance(value, int):
+            raise TypeError(f"{name} debe ser un entero, no {type(value).__name__}.")
+        if value <= 0:
             raise ValueError(f"{name} debe ser un entero positivo; se recibió {value!r}.")
     surface = media.set_size(width, height)
     scale = _fitting(media.scale, width, height)

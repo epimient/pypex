@@ -70,3 +70,28 @@ Ordenadas por lo que pesan para «publicar un juego»:
 
 Ninguna de las cinco obliga a cambiar lo que ya existe: por eso no
 bloquean congelar la API.
+
+## 5. Segunda pasada: lo añadido desde 0.6 (16/12/2026)
+
+La revisión de arriba es anterior a 0.6. Desde entonces entraron `px.window`,
+`px.timer`, `px.save`, `px.gamepad`, `px.system`, mezcla, recorte y grosor de
+línea, `set_scale`, `set_visible` y las funciones del juego `textinput`,
+`wheelmoved`, `quit` y `gamepad*`. Se pasaron por las mismas cuatro
+preguntas, y además se llamó a cada función pública con datos malos (tipo
+equivocado y valor fuera de rango, dentro y fuera de `px.run`).
+
+**Nombres:** siguen a LÖVE donde existe equivalente (`get_fps`, `get_time`,
+`get_delta`, `set_fullscreen`, `get_desktop_size`, `set_blend_mode`,
+`set_scissor`, `set_line_width`, `set_visible`, `get_os`, `open_url`). Los
+mandos usan funciones con número de mando en vez de objetos `Joystick`, por
+D-059. Ningún nombre se cambia.
+
+**Errores:** la regla de la pregunta 3 **no** se cumplía en todos los módulos,
+como decía la sección 1. Doce casos daban `ValueError` con un tipo malo y
+`Source.set_looping` aceptaba cualquier valor. Corregido en D-063, con la
+regla escrita en el contrato y `tests/test_errores_api.py`.
+
+**Carencias que se pueden añadir en 1.x sin romper nada:** `get_color`,
+`get_background_color`, `get_font` y `get_scissor` (LÖVE los tiene; hoy
+`set_font` devuelve la fuente anterior). `get_line_width` devuelve un entero
+aunque `set_line_width` acepte decimales; está documentado y se mantiene.

@@ -18,7 +18,7 @@ pypex run mi_juego
 ```
 
 `pypex doctor` arranca el juego 60 fotogramas sin pantalla y avisa de los
-errores. Después, revisa los cinco puntos siguientes: solo te afectan si tu
+errores. Después, revisa los seis puntos siguientes: solo te afectan si tu
 juego hace exactamente lo que describen.
 
 ## Lo que puede cambiar en tu juego
@@ -83,6 +83,14 @@ px.graphics.draw(nave, x, y, scale_x=2)
 `Hit(...)` no forman parte de la API: pueden cambiar sin aviso. Créalos
 siempre con `px.graphics.new_sprite`, `new_font`, `new_quad`,
 `px.audio.new_source`, `px.tilemap.load`, etc.
+
+### 6. Errores más precisos (0.9, D-063)
+
+Una llamada con un argumento del tipo equivocado produce ahora siempre
+`TypeError`; antes, en algunas funciones, `ValueError` (por ejemplo,
+`px.run("Juego", 1.5, 600)` o `rectangle(3, …)`). `Source.set_looping`
+solo acepta `True` o `False`. Solo te afecta si tu juego captura
+`ValueError` en esas llamadas.
 
 ## Lo nuevo que puedes aprovechar
 

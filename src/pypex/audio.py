@@ -103,7 +103,9 @@ class Source:
 
     def set_looping(self, looping: bool) -> None:
         """Repetir sin fin (música de fondo). Se aplica en el siguiente ``play()``."""
-        self._looping = bool(looping)
+        if not isinstance(looping, bool):
+            raise TypeError(f"set_looping espera True o False, no {looping!r}.")
+        self._looping = looping
 
     def is_looping(self) -> bool:
         return self._looping

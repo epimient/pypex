@@ -60,7 +60,9 @@ _axes: dict[int, dict[str, float]] = {}
 
 
 def _number(gamepad: object) -> int:
-    if isinstance(gamepad, bool) or not isinstance(gamepad, int) or gamepad < 1:
+    if isinstance(gamepad, bool) or not isinstance(gamepad, int):
+        raise TypeError(f"El número de mando debe ser un entero, no {type(gamepad).__name__}.")
+    if gamepad < 1:
         raise ValueError(f"Los mandos se numeran desde 1; se recibió {gamepad!r}.")
     return gamepad
 
@@ -81,6 +83,8 @@ def is_down(button: str, gamepad: int = 1) -> bool:
     ``"leftshoulder"``, ``"rightshoulder"``, ``"leftstick"``, ``"rightstick"``,
     ``"dpup"``, ``"dpdown"``, ``"dpleft"`` y ``"dpright"``.
     """
+    if not isinstance(button, str):
+        raise TypeError(f"Un botón de mando se nombra con texto, como \"a\"; se recibió {button!r}.")
     if button not in BUTTONS.values():
         raise ValueError(f"Botón de mando desconocido: {button!r}. Usa uno de: {', '.join(BUTTONS.values())}.")
     instance = _instance(_number(gamepad))
@@ -95,6 +99,8 @@ def get_axis(axis: str, gamepad: int = 1) -> float:
     personaje no se mueva solo. ``"triggerleft"`` y ``"triggerright"`` van de 0
     a 1.
     """
+    if not isinstance(axis, str):
+        raise TypeError(f"Un eje de mando se nombra con texto, como \"leftx\"; se recibió {axis!r}.")
     if axis not in AXES.values():
         raise ValueError(f"Eje de mando desconocido: {axis!r}. Usa uno de: {', '.join(AXES.values())}.")
     instance = _instance(_number(gamepad))

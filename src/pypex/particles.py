@@ -84,7 +84,9 @@ class ParticleSystem:
         if isinstance(gravity, bool) or not isinstance(gravity, (int, float)):
             raise TypeError(f"gravity debe ser un número (px/s² hacia abajo), no {gravity!r}.")
         self._gravity = float(gravity)
-        if isinstance(limit, bool) or not isinstance(limit, int) or limit <= 0:
+        if isinstance(limit, bool) or not isinstance(limit, int):
+            raise TypeError(f"limit debe ser un entero, no {type(limit).__name__}.")
+        if limit <= 0:
             raise ValueError(f"limit debe ser un entero positivo; se recibió {limit!r}.")
         self.limit = limit
         # Cada partícula: [x, y, vx, vy, edad, vida, color, tamaño].
@@ -96,7 +98,9 @@ class ParticleSystem:
 
         Si se supera ``limit``, las que no caben no se crean.
         """
-        if isinstance(count, bool) or not isinstance(count, int) or count < 0:
+        if isinstance(count, bool) or not isinstance(count, int):
+            raise TypeError(f"count debe ser un entero, no {type(count).__name__}.")
+        if count < 0:
             raise ValueError(f"count debe ser un entero no negativo; se recibió {count!r}.")
         count = min(count, self.limit - len(self._particles))
         for _ in range(count):

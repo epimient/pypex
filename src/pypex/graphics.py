@@ -327,6 +327,8 @@ def clear(r: float | None = None, g: float | None = None, b: float | None = None
 
 def _check_mode(mode: str) -> int:
     """Grosor de Pygame para un modo: 0 rellena, 1 solo contorno."""
+    if not isinstance(mode, str):
+        raise TypeError(f"El modo es texto, \"fill\" o \"line\"; se recibió {mode!r}.")
     if mode not in ("fill", "line"):
         raise ValueError(f"Modo desconocido: {mode!r}; usa 'fill' o 'line'.")
     return 0 if mode == "fill" else 1
@@ -427,6 +429,8 @@ def set_blend_mode(mode: str) -> None:
     empezar cada fotograma.
     """
     global _blend
+    if not isinstance(mode, str):
+        raise TypeError(f"El modo de mezcla es texto, como \"add\"; se recibió {mode!r}.")
     if mode not in BLEND_MODES:
         raise ValueError(f"Modo de mezcla desconocido: {mode!r}; usa 'alpha', 'add', 'multiply' o 'replace'.")
     _canvas()
@@ -610,9 +614,13 @@ def printf(text: object, x: float, y: float, width: float, align: str = "left") 
 
         px.graphics.printf("Jugar", button.x, button.y + 10, button.width, "center")
     """
+    if not isinstance(align, str):
+        raise TypeError(f"align es texto, \"left\", \"center\" o \"right\"; se recibió {align!r}.")
     if align not in ("left", "center", "right"):
         raise ValueError(f"align desconocido: {align!r}; usa 'left', 'center' o 'right'.")
-    if isinstance(width, bool) or not isinstance(width, (int, float)) or width <= 0:
+    if isinstance(width, bool) or not isinstance(width, (int, float)):
+        raise TypeError(f"width debe ser un número, no {type(width).__name__}.")
+    if width <= 0:
         raise ValueError(f"width debe ser un número positivo; se recibió {width!r}.")
     _canvas()
     font = _font if _font is not None else set_font(new_font())

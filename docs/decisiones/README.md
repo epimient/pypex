@@ -69,6 +69,13 @@ Este registro identifica acuerdos vigentes y decisiones que deben resolverse con
 | D-061 | **`px.mouse.set_visible(visible)`** e **`is_visible()`**, como `love.mouse.setVisible` e `isVisible`. Cada `run` empieza con el puntero visible. | Fortín con mando dibujaba su cursor y el del sistema seguía a la vista. Mejora pedida por el autor el 16/12/2026. | Aceptada; desde 0.8 |
 | D-062 | **`px.window.set_scale(scale)`** y **`get_scale()`**: la ventana mide el juego por un entero; las coordenadas del juego no cambian. Formas y texto se dibujan a la resolución de la ventana (fuente a `size × scale`) y las imágenes se amplían por el vecino más próximo. Si no cabe, la mayor escala que quepa. Invasores, Brinco y Fortín usan `set_scale(2)`. | Los juegos de 640×480 se veían pequeños. El escalado automático de la ventana (15/12/2026) se revirtió porque ampliaba el fotograma: con vecino más próximo el texto se pixelaba y con filtrado lineal se emborronaba. Aquí el texto y las formas no se amplían: se dibujan grandes. Elegido por el autor el 16/12/2026 frente a rediseñar cada juego a 1280×720, como Pong. | Aceptada; desde 0.8 |
 
+### D-063 · Un tipo equivocado siempre produce `TypeError`
+
+- **Fecha:** 16/12/2026. **Estado:** aceptada (revisión de la API antes de 1.0, a petición del autor).
+- **Contexto:** la revisión P10-04 dio por buena la regla «`TypeError` si el tipo es malo, `ValueError` si el valor está fuera de rango», pero al probar cada función con datos malos aparecieron excepciones: `px.run("t", 1.5, …)`, `set_size("a", …)`, `tile_size=1.5`, `limit` y `count` de las partículas y el número de mando daban `ValueError` con un tipo malo; también `rectangle(3, …)`, `printf(…, align=3)`, `set_blend_mode(3)` y los botones y ejes de mando con un número; `set_title(3)` y `run(title=3)`, `ValueError`; y `Source.set_looping("x")` no daba error.
+- **Decisión:** se separa la comprobación del tipo de la del valor en esos puntos; `set_looping` exige `True` o `False`, como `set_fullscreen` y `set_visible`. La regla queda escrita en «Reglas comunes» del contrato y la fija `tests/test_errores_api.py`.
+- **Consecuencias:** un juego correcto no cambia. Solo cambia la clase de error de una llamada que ya era errónea; quien capture `ValueError` en esos casos debe capturar también `TypeError`. Se hace antes de 1.0 porque después sería un cambio incompatible. Se publica en 0.9 y se anota en `cambios-1.0.md`.
+
 ## Decisiones bloqueantes o abiertas
 
 | ID | Pregunta | Responsable de resolver | Límite |

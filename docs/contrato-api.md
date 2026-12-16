@@ -37,6 +37,7 @@ px.run("Mi juego", 640, 480)
 - `dt` son los segundos desde el fotograma anterior. El bucle apunta a 60 FPS y limita `dt` a `0.1` s (`clamp_dt`, D-013).
 - Hay una sola ventana por proceso. `px.graphics` y `px.keyboard` son módulos con estado propio.
 - Los colores van de `0.0` a `1.0`.
+- Errores de los argumentos (regla fijada en D-063, desde 0.9): un argumento del tipo equivocado produce `TypeError` (un número donde va texto, un decimal donde va un entero, un texto donde va `True`/`False`); uno del tipo correcto pero fuera de rango o desconocido, `ValueError` (`set_scale(0)`, `rectangle("relleno", …)`); un archivo que falta, `FileNotFoundError`; una función que necesita la ventana llamada fuera de `px.run`, `RuntimeError`.
 - Una excepción del juego se propaga con su traceback; el motor cierra Pygame antes. Desde 0.4 (D-037) los mensajes señalan el archivo y la línea del juego (ver «Mensajes de error»).
 
 ## Funciones que escribe el juego

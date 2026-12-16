@@ -7,6 +7,11 @@ El paquete se publica en PyPI como `pypex-engine`.
 
 ## [Sin publicar]
 
+### Cambiado
+- Un argumento del tipo equivocado produce siempre `TypeError`; antes, en
+  algunas funciones, `ValueError` (D-063). `Source.set_looping` exige `True`
+  o `False`. Un juego correcto no cambia.
+
 ### Corregido
 - `px.window.set_size` con la ventana ampliada comprueba que la ventana nueva
   quepa en la pantalla y, si no, baja la escala como `set_scale`.

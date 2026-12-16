@@ -127,10 +127,14 @@ def run(
     global _running, _quit_requested, _runs
     if _running:
         raise RuntimeError("px.run() ya está en marcha.")
-    if not isinstance(title, str) or not title:
+    if not isinstance(title, str):
+        raise TypeError(f"title debe ser texto, no {type(title).__name__}.")
+    if not title:
         raise ValueError("title debe ser texto no vacío.")
     for name, value in (("width", width), ("height", height)):
-        if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+        if isinstance(value, bool) or not isinstance(value, int):
+            raise TypeError(f"{name} debe ser un entero, no {type(value).__name__}.")
+        if value <= 0:
             raise ValueError(f"{name} debe ser un entero positivo; se recibió {value!r}.")
 
     _runs += 1
