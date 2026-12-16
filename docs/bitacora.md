@@ -2249,3 +2249,11 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Pendiente:** que el autor vea la palanca derecha en el ejemplo (por SDL ya
   se ve que llega por el mismo camino que la izquierda); probar un mando de
   Xbox o PlayStation y Windows.
+
+## 2026-12-16 · Bloque B (0.7) · Mando real: palanca derecha confirmada
+
+- El autor confirma con `examples/mandos` (commit `c398352`) que la luz azul
+  sigue a la palanca derecha del Rock Candy de Switch. Con esto quedan
+  probados con un mando real todos los botones, las dos palancas y los dos
+  gatillos de `px.gamepad` en Linux.
+- **Pendiente:** un mando de Xbox o PlayStation y Windows.
