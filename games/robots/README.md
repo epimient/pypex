@@ -40,6 +40,15 @@ siempre el de abajo (en un mando de Switch lleva la letra B).
 | Yunque | Pesado: vuela menos (peso 1,35) y pega un 25 % más, pero corre y salta menos. | **Pisotón** (5 s): salta, cae en picado y al tocar suelo suelta una onda de 66 px, 15 %. |
 | Hélice | Ligero: corre más y tiene dos saltos en el aire, pero vuela más (peso 0,8). | **Hélice** (3,5 s): sube girando y golpea hacia arriba, 6 %. Sirve para volver. |
 
+**Presentación del poder.** Al usarlo, el juego para medio segundo y cruza
+la pantalla una franja con el titán en grande, el nombre del poder y una de
+sus frases («¡Alto voltaje!», «¡Peso pesado!»…). Se quita en el menú.
+
+**Onomatopeyas.** Cada golpe suelta una palabra de cómic que sube y se
+apaga: «¡PAF!» o «¡TOC!» en los normales, «¡CLANK!» o «¡CRASH!» en los
+fuertes, y la suya para el láser, la bomba, el pisotón, el vapor y cada
+poder.
+
 Antes de cada pelea, cada jugador elige su titán; la máquina elige otro al
 azar. La barra bajo el porcentaje es la recarga del poder: brilla cuando está
 listo. Un golpe recibido corta el poder.
@@ -68,7 +77,8 @@ cada pantalla, las teclas y botones que valen ahí.
 - **Menú principal:** 1 JUGADOR (contra la máquina), 2 JUGADORES,
   DIFICULTAD de la máquina (Fácil, Normal o Difícil), ARENA (una de las
   tres o «Al azar»; se ve de fondo al cambiarla), OBJETOS (Sí o No),
-  TEMBLOR DE PANTALLA (Sí o No, por si marea), CÓMO SE JUEGA y SALIR.
+  TEMBLOR DE PANTALLA (Sí o No, por si marea), PRESENTACIÓN DEL PODER (Sí o
+  No), CÓMO SE JUEGA y SALIR.
   La opción elegida lleva una franja y, debajo, una frase dice qué hace.
 - **Cómo se juega:** cuatro páginas (objetivo, controles con las teclas y
   botones dibujados, titanes y poderes, objetos y arenas) que se pasan con

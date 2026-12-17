@@ -75,6 +75,18 @@ ROBOTS = [
      "strength": 0.9, "air_jumps": 2, "power": "spin", "about": "Ligero: dos saltos en el aire",
      "power_name": "Hélice: sube girando y golpea hacia arriba"},
 ]
+# Lo que grita cada titán al usar su poder (una al azar).
+PHRASES = {
+    "tuerca": ["¡A toda máquina!", "¡Abran paso!", "¡Sin frenos!"],
+    "voltio": ["¡Alto voltaje!", "¡Siente la chispa!", "¡Cortocircuito!"],
+    "yunque": ["¡Peso pesado!", "¡Al suelo!", "¡Aplastado!"],
+    "helice": ["¡Despegue!", "¡A volar!", "¡Turbo hélice!"],
+}
+CUTIN = 0.9        # segundos que dura la presentación del poder
+CUTIN_STOP = 0.45  # de ellos, los que el juego se queda quieto
+# Onomatopeyas de cómic al golpear.
+WORDS = {"light": ["¡PAF!", "¡TOC!", "¡PUM!", "¡CLINK!"], "strong": ["¡CLANK!", "¡CRASH!", "¡BLAM!", "¡KRAK!"]}
+
 # Poderes: cooldown es la recarga en segundos; el resto, como los golpes.
 POWERS = {
     "dash": {"cooldown": 4.0, "time": 0.28, "speed": 560, "damage": 8, "base": 170, "growth": 4.0,
@@ -112,7 +124,8 @@ players = 1       # 1: contra la máquina; 2: dos personas
 choice = 0        # opción marcada en el menú que se ve
 page = 0          # página de «Cómo se juega»
 MENUS = {
-    "menu": ["1 JUGADOR", "2 JUGADORES", "DIFICULTAD", "ARENA", "OBJETOS", "TEMBLOR", "CÓMO SE JUEGA", "SALIR"],
+    "menu": ["1 JUGADOR", "2 JUGADORES", "DIFICULTAD", "ARENA", "OBJETOS", "TEMBLOR", "PRESENTACIÓN",
+             "CÓMO SE JUEGA", "SALIR"],
     "pause": ["SEGUIR", "REVANCHA", "ELEGIR ROBOT", "MENÚ PRINCIPAL"],
     "over": ["REVANCHA", "ELEGIR ROBOT", "MENÚ PRINCIPAL"],
 }
@@ -129,6 +142,9 @@ arena_time = 0.0  # segundos de pelea en esta arena: mueven el andamio y los cho
 vent_hits = set()  # (chorro, robot) ya lanzados, para que cada chorro golpee una vez
 items_on = True   # opción del menú: si caen objetos
 shake_on = True   # opción del menú: temblor de pantalla (se puede quitar si marea)
+cutins_on = True  # opción del menú: presentación en grande al usar un poder
+cutin = None      # la presentación que se ve ahora: {"robot", "time", "phrase"}
+popups = []       # onomatopeyas en pantalla
 picks = [0, 1]    # robot elegido por cada jugador (índice en ROBOTS)
 ready = [False, False]
 items = []        # objetos en el escenario
@@ -143,7 +159,7 @@ trauma = 0.0      # «energía» del temblor: sube con los golpes y baja sola
 
 
 def load():
-    global images, item_images, quads, sounds, sparks, metal, glints, dust, title_font, big_font, font, small_font
+    global images, item_images, quads, sounds, sparks, metal, glints, dust, title_font, big_font, font, small_font, pop_font, pop_big_font
     px.window.set_scale(2)  # 1280×720 y nítida; las coordenadas siguen siendo 640×360
     images = [px.graphics.new_sprite(f"assets/robot_{robot['id']}.png") for robot in ROBOTS]
     item_images = {kind: px.graphics.new_sprite(f"assets/{kind}.png") for kind in ITEMS}
@@ -165,6 +181,8 @@ def load():
     big_font = px.graphics.new_font(size=32)
     font = px.graphics.new_font(size=14)
     small_font = px.graphics.new_font(size=10)
+    pop_font = px.graphics.new_font(size=20)
+    pop_big_font = px.graphics.new_font(size=30)
     set_arena("Desguace")
 
 
@@ -180,7 +198,7 @@ def set_arena(name):
 
 
 def new_game():
-    global state, robots, winner, freeze, trauma, item_timer
+    global state, robots, winner, freeze, trauma, item_timer, cutin
     robots = []
     set_arena(random.choice(list(ARENAS)) if arena == "Al azar" else arena)
     items.clear()
@@ -192,7 +210,8 @@ def new_game():
                  "cpu": {"move": 0, "down": False, "wait": 0.5} if number >= players else None}
         spawn(robot)
         robots.append(robot)
-    state, winner, freeze, trauma = "fight", None, 0.0, 0.0
+    state, winner, freeze, trauma, cutin = "fight", None, 0.0, 0.0, None
+    popups.clear()
 
 
 def spawn(robot):
@@ -336,6 +355,11 @@ def change_arena(step):
         set_arena(arena)  # el menú la enseña de fondo
 
 
+def toggle_cutins():
+    global cutins_on
+    cutins_on = not cutins_on
+
+
 def toggle_shake():
     global shake_on
     shake_on = not shake_on
@@ -384,6 +408,8 @@ def confirm():
         to_select()
     elif option == "TEMBLOR":
         toggle_shake()
+    elif option == "PRESENTACIÓN":
+        toggle_cutins()
     elif option == "DIFICULTAD":
         change_difficulty(1)
     elif option == "ARENA":
@@ -437,6 +463,8 @@ def navigate(direction):
         toggle_items()
     elif MENUS[state][choice] == "TEMBLOR":
         toggle_shake()
+    elif MENUS[state][choice] == "PRESENTACIÓN":
+        toggle_cutins()
 
 
 NAVIGATION = {"up": "up", "w": "up", "down": "down", "s": "down",
@@ -610,6 +638,7 @@ def update(dt):
     if state != "fight":
         stick_menu()
         return
+    update_effects(dt)
     if freeze > 0:
         freeze -= dt
         return
@@ -653,7 +682,7 @@ def update_arena(dt):
         if (robot["stocks"] > 0 and robot["respawn"] == 0 and (cycle, robot["number"]) not in vent_hits
                 and robot["rect"].overlaps(column)):
             vent_hits.add((cycle, robot["number"]))
-            hurt(robot, VENT, 1)
+            hurt(robot, VENT, 1, word="¡FSSSH!")
 
 
 def vent_state():
@@ -665,6 +694,24 @@ def vent_state():
     left = VENT["every"] - moment
     phase = "blast" if left <= VENT["blast"] else "warn" if left <= VENT["blast"] + VENT["warn"] else None
     return int(cycle) % len(vents), phase
+
+
+def update_effects(dt):
+    """La presentación del poder y las onomatopeyas, que siguen durante el parón."""
+    global cutin
+    if cutin is not None:
+        cutin["time"] += dt
+        if cutin["time"] >= CUTIN:
+            cutin = None
+    for word in popups[:]:
+        word["time"] += dt
+        if word["time"] >= 0.7:
+            popups.remove(word)
+
+
+def pop_word(text, x, y, big):
+    """Una onomatopeya de cómic donde ha pasado algo."""
+    popups.append({"text": text, "x": x + random.uniform(-6, 6), "y": y, "time": 0.0, "big": big})
 
 
 def add_trauma(amount):
@@ -791,8 +838,12 @@ def strike(attacker, target):
     hurt(target, attack["data"], attacker["facing"], heavy=attack["kind"] == "strong")
 
 
-def hurt(target, data, direction, heavy=False):
-    """Sube el porcentaje y lanza al robot; más lejos cuanto más alto."""
+def hurt(target, data, direction, heavy=False, word=None):
+    """Sube el porcentaje y lanza al robot; más lejos cuanto más alto.
+
+    ``word`` es la onomatopeya; ``None`` elige una según el golpe y ``""``
+    no pone ninguna (cuando quien golpea ya puso la suya).
+    """
     global freeze
     target["percent"] += data["damage"]
     speed = (data["base"] + data["growth"] * target["percent"]) / stats(target)["weight"]
@@ -808,6 +859,10 @@ def hurt(target, data, direction, heavy=False):
     rect = target["rect"]
     x = rect.x + rect.width / 2 - 6 * direction  # el lado por el que llega el golpe
     metal[1 if direction >= 0 else -1].emit(14 + 3 * data["damage"], x, rect.y + 12)
+    if word is None:
+        word = random.choice(WORDS["strong" if heavy else "light"])
+    if word:
+        pop_word(word, x, rect.y - 4, heavy)
     glints.emit(2 if not heavy else 4, x, rect.y + 12)
     if heavy:
         add_trauma(0.5)
@@ -838,6 +893,16 @@ def use_power(robot):
     else:
         sounds["whoosh"].play()
     sparks.emit(8, rect.x + rect.width / 2, rect.y + 14)
+    if cutins_on:
+        start_cutin(robot)
+
+
+def start_cutin(robot):
+    """El titán sale en grande con el nombre de su poder y una frase; el juego para un momento."""
+    global cutin, freeze
+    cutin = {"robot": robot, "time": 0.0, "phrase": random.choice(PHRASES[stats(robot)["id"]])}
+    freeze = max(freeze, CUTIN_STOP)
+    add_trauma(0.25)
 
 
 def power_motion(robot, power):
@@ -883,8 +948,9 @@ def check_power(robot):
             for target in rivals_of(robot):
                 dx = target["rect"].x + target["rect"].width / 2 - center
                 if abs(dx) < data["radius"] and abs(target["rect"].bottom - rect.bottom) < 30:
-                    hurt(target, data, 1 if dx >= 0 else -1, heavy=True)
+                    hurt(target, data, 1 if dx >= 0 else -1, heavy=True, word="")
             dust.emit(24, center, rect.bottom)
+            pop_word("¡CATAPLUM!", center, rect.bottom - 40, True)
             sparks.emit(12, center, rect.bottom)
             add_trauma(0.6)
             sounds["boom"].play()
@@ -899,7 +965,8 @@ def check_power(robot):
                 power["hit"].add(target["number"])
                 dx = target["rect"].x + target["rect"].width / 2 - center
                 direction = robot["facing"] if power["name"] == "dash" else (1 if dx >= 0 else -1)
-                hurt(target, data, direction, heavy=power["name"] == "shock")
+                hurt(target, data, direction, heavy=power["name"] == "shock",
+                     word={"dash": "¡ZOOM!", "shock": "¡BZZZT!", "spin": "¡FIUUU!"}[power["name"]])
     if power["time"] >= data["time"]:
         robot["power"] = None
         if power["name"] == "dash":  # frena al acabar; si no, se pasaría del borde
@@ -938,7 +1005,7 @@ def update_items(dt):
         target = next((r for r in robots if r is not shot["owner"] and r["stocks"] > 0 and r["respawn"] == 0
                        and r["rect"].overlaps(shot["rect"])), None)
         if target is not None:
-            hurt(target, shot["data"], 1 if shot["vx"] > 0 else -1)
+            hurt(target, shot["data"], 1 if shot["vx"] > 0 else -1, word="¡ZIUM!")
         if target is not None or shot["rect"].overlaps(FLOOR) or not shot["rect"].overlaps(BLAST):
             shots.remove(shot)
     for bomb in bombs[:]:
@@ -979,8 +1046,9 @@ def explode(bomb):
         rect = robot["rect"]
         dx = rect.x + rect.width / 2 - cx
         if robot["stocks"] > 0 and robot["respawn"] == 0 and math.hypot(dx, rect.y + 14 - cy) < data["radius"]:
-            hurt(robot, data, 1 if dx >= 0 else -1, heavy=True)
+            hurt(robot, data, 1 if dx >= 0 else -1, heavy=True, word="")
     sparks.emit(60, cx, cy)
+    pop_word("¡KABOOM!", cx, cy - 20, True)
     add_trauma(0.8)
     sounds["boom"].play()
 
@@ -1031,12 +1099,16 @@ def draw():
         px.graphics.draw(system)
     px.graphics.draw(glints)
     px.graphics.set_blend_mode("alpha")
+    if fighting:
+        draw_popups()
     px.graphics.pop()
     if fighting:
         draw_hud()
         if state == "fight" and arena_time < 1.5:  # el nombre de la arena al empezar
             px.graphics.set_color(1, 0.82, 0.3, min(1.0, 3 * (1.5 - arena_time)))
             centered(arena_now.upper(), 24, big_font)
+        if cutin is not None:
+            draw_cutin()
     {"title": draw_title, "menu": draw_menu, "controls": draw_controls, "select": draw_select,
      "pause": draw_pause, "over": draw_over}.get(state, lambda: None)()
 
@@ -1167,6 +1239,62 @@ def draw_vents():
         px.graphics.set_blend_mode("alpha")
 
 
+def outlined(text, x, y, width, text_font, color, align="center", alpha=1.0):
+    """Texto de cómic: contorno oscuro de 2 píxeles y relleno de color."""
+    px.graphics.set_font(text_font)
+    px.graphics.set_color(0.12, 0.04, 0.1, alpha)
+    for dx, dy in ((-2, 0), (2, 0), (0, -2), (0, 2), (-2, -2), (2, -2), (-2, 2), (2, 2)):
+        px.graphics.printf(text, x + dx, y + dy, width, align)
+    px.graphics.set_color(*color, alpha)
+    px.graphics.printf(text, x, y, width, align)
+
+
+def draw_popups():
+    """Las onomatopeyas suben un poco y se apagan; al salir, dan un saltito."""
+    for word in popups:
+        t = word["time"]
+        alpha = 1.0 if t < 0.5 else max(0.0, (0.7 - t) / 0.2)
+        jump = -4 if t < 0.06 else 0
+        text_font = pop_big_font if word["big"] else pop_font
+        color = (1, 0.72, 0.15) if word["big"] else (1, 0.96, 0.6)
+        outlined(word["text"], word["x"] - 100, word["y"] - 22 * t + jump - 16, 200, text_font, color, alpha=alpha)
+
+
+def draw_cutin():
+    """La presentación del poder: una franja cruza la pantalla con el titán en grande."""
+    t = cutin["time"]
+    robot = cutin["robot"]
+    data = stats(robot)
+    color = data["color"]
+    side = 1 if robot["number"] == 0 else -1  # entra por el lado de su jugador
+    arrive = 1 - (1 - min(1.0, t / 0.15)) ** 3  # entra rápido y frena
+    leave = max(0.0, (t - (CUTIN - 0.15)) / 0.15) ** 2  # sale acelerando
+    offset = (arrive - 1) * WIDTH * side + leave * WIDTH * side
+    y, height = 118, 92
+    px.graphics.set_color(0, 0, 0, 0.4 * (1 - leave))
+    px.graphics.rectangle("fill", 0, 0, WIDTH, HEIGHT)
+    px.graphics.set_color(0.04, 0.03, 0.07, 0.94)
+    px.graphics.rectangle("fill", offset, y, WIDTH, height)
+    px.graphics.set_color(*color)
+    px.graphics.rectangle("fill", offset, y, WIDTH, 4)
+    px.graphics.rectangle("fill", offset, y + height - 4, WIDTH, 4)
+    px.graphics.set_blend_mode("add")
+    for k in range(10):  # líneas de velocidad
+        px.graphics.set_color(color[0] * 0.35, color[1] * 0.35, color[2] * 0.35)
+        lx = (k * 97 + t * 900 * side) % (WIDTH + 120) - 60
+        px.graphics.rectangle("fill", offset + lx, y + 9 + 8 * k, 40 + 20 * (k % 3), 1)
+    px.graphics.set_blend_mode("alpha")
+    # El titán, cuatro veces más grande y en pose de poder: la cabeza asoma por encima.
+    x = offset + (40 if side > 0 else WIDTH - 40 - 128)
+    px.graphics.set_color(1, 1, 1)
+    px.graphics.draw(images[robot["kind"]], x, y + height - 120, quad=quads[3], flip_x=side < 0,
+                     scale_x=4, scale_y=4)
+    title = "¡" + data["power_name"].split(":")[0].upper() + "!"
+    text_x, align = (offset + 190, "left") if side > 0 else (offset + 30, "right")
+    outlined(title, text_x, y + 10, WIDTH - 220, title_font, (1, 0.82, 0.3), align)
+    outlined(f"{data['name']}: «{cutin['phrase']}»", text_x, y + 60, WIDTH - 220, pop_font, color, align)
+
+
 def draw_robot(robot):
     if robot["stocks"] == 0 or (robot["respawn"] > 0 and int(robot["respawn"] * 12) % 2):
         return  # parpadea al volver
@@ -1216,7 +1344,7 @@ def draw_power(robot, power, center):
             px.graphics.rectangle("fill", rect.x - robot["facing"] * 10 * i, rect.y + 6, rect.width, rect.height - 8)
     elif power["name"] == "shock":
         data = POWERS["shock"]
-        grow = min(1.0, power["time"] / data["startup"])
+        grow = max(0.05, min(1.0, power["time"] / data["startup"]))  # nunca radio 0: aún no ha empezado
         px.graphics.set_color(0.15, 0.4, 0.6)
         px.graphics.circle("fill", center, rect.y + 14, data["radius"] * grow)
         px.graphics.set_color(0.6, 0.95, 1)
@@ -1373,6 +1501,7 @@ HELP = {
     "ARENA": "Dónde se pelea. Cada arena tiene su truco.",
     "OBJETOS": "Espadas, pistolas láser y bombas que caen del cielo.",
     "TEMBLOR": "Quítalo si el temblor de pantalla te marea.",
+    "PRESENTACIÓN": "El titán sale en grande al usar su poder (el juego para medio segundo).",
     "CÓMO SE JUEGA": "Objetivo, controles, titanes, objetos y arenas.",
     "SALIR": "Cerrar el juego.",
     "SEGUIR": "Volver a la pelea.",
@@ -1385,7 +1514,7 @@ HELP = {
 def option_value(option):
     """El valor de una opción que se cambia con izquierda y derecha, o ``None``."""
     return {"DIFICULTAD": difficulty, "ARENA": arena, "OBJETOS": "Sí" if items_on else "No",
-            "TEMBLOR": "Sí" if shake_on else "No"}.get(option)
+            "TEMBLOR": "Sí" if shake_on else "No", "PRESENTACIÓN": "Sí" if cutins_on else "No"}.get(option)
 
 
 def draw_options(screen, y, left=190, right=450):
@@ -1393,7 +1522,7 @@ def draw_options(screen, y, left=190, right=450):
     for i, option in enumerate(MENUS[screen]):
         row = y + 22 * i
         value = option_value(option)
-        label = "TEMBLOR DE PANTALLA" if option == "TEMBLOR" else option
+        label = {"TEMBLOR": "TEMBLOR DE PANTALLA", "PRESENTACIÓN": "PRESENTACIÓN DEL PODER"}.get(option, option)
         focused = i == choice
         if focused:
             px.graphics.set_color(1, 0.82, 0.3, 0.16)

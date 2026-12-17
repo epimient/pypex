@@ -3108,3 +3108,31 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   aumentaron tamaño y cantidad tras la primera captura. Pruebas abajo.
 - **Pendiente:** oír los sonidos nuevos (no se pueden escuchar aquí); el
   autor decide si el metal suena bien o hay que ajustar el tono.
+
+## 2026-12-17 · Juego de ejemplo · Noche de titanes: onomatopeyas y presentación del poder
+
+- **Objetivo:** el autor pidió onomatopeyas al golpear y una animación al
+  usar el poder especial (el robot en grande, una frase).
+- **Cambios en `games/robots/main.py`:** `WORDS`, `pop_word`, `popups` y
+  `draw_popups` (texto con contorno de 2 px, sube y se apaga en 0,7 s);
+  `hurt(..., word=None)` elige la palabra; el láser, el vapor, la bomba, el
+  pisotón y cada poder ponen la suya. `PHRASES`, `CUTIN`, `CUTIN_STOP`,
+  `start_cutin` y `draw_cutin`: franja que entra por el lado del jugador,
+  líneas de velocidad, el titán a 4× en pose de poder, el nombre del poder y
+  una frase; el juego para 0,45 s (`freeze`) y la franja dura 0,9 s.
+  `update_effects` hace avanzar la presentación y las palabras también
+  durante el parón. Opción de menú PRESENTACIÓN (`cutins_on`).
+- **Incidente:** una captura de la presentación de Voltio cerró el juego con
+  `ValueError: radius debe ser positivo`: con la pausa, la descarga se
+  dibuja antes de avanzar y su radio era 0. `draw_power` usa como mínimo un
+  5 % del radio, y `test_every_screen_and_page_draws` dibuja ahora esa
+  situación.
+- **Pruebas:** `tests/test_robots.py` (presentación que para el juego y
+  luego sigue; palabra que aparece y se va; la prueba del menú cuenta la
+  opción nueva; el arreglo de pruebas quita la presentación para que las
+  pruebas de poderes no la esperen).
+- **Comprobado:** capturas de la presentación en cuatro momentos (entra,
+  quieta, quieta, sale) y desde los dos lados, y de «¡CLANK!» tras un golpe
+  fuerte. Pruebas completas y `pypex doctor` abajo.
+- **Pendiente:** jugarlo para ver si medio segundo de pausa por poder cansa;
+  por eso se puede quitar.

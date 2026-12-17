@@ -38,6 +38,7 @@ def quiet(monkeypatch):
     monkeypatch.setattr(robots, "items_on", False)  # las pruebas de objetos los ponen ellas
     monkeypatch.setattr(robots, "difficulty", "Normal")
     monkeypatch.setattr(robots, "arena", "Desguace")
+    monkeypatch.setattr(robots, "cutins_on", False)  # las pruebas de poderes no esperan la presentación
     monkeypatch.setattr(robots, "dust", NoSparks(), raising=False)
     monkeypatch.setattr(robots, "picks", [0, 1])  # Tuerca contra Voltio
     monkeypatch.setattr(robots, "ready", [False, False])
@@ -216,6 +217,9 @@ def test_menu_difficulty_controls_and_back():
     robots.keypressed("right")
     assert robots.items_on
     robots.keypressed("down")
+    robots.keypressed("down")
+    robots.keypressed("right")
+    assert robots.cutins_on is True  # el arreglo la quita; la flecha la vuelve a poner
     robots.keypressed("down")
     robots.keypressed("return")
     assert robots.state == "controls"
@@ -569,6 +573,31 @@ def test_every_screen_and_page_draws(frames, monkeypatch):
         robots.load()
         robots.new_game()
         robots.robots[0]["item"] = {"kind": "laser", "uses": 3}
+        robots.picks[0] = 1
+        robots.robots[0]["kind"] = 1  # Voltio: su descarga se dibuja aunque aún no haya avanzado
+        robots.use_power(robots.robots[0])
 
     frames([[]] * 2, dt=DT)
     px.run(game={"load": load, "update": lambda dt: None, "draw": draw}, root="games/robots")
+
+
+def test_using_a_power_shows_the_presentation_and_stops_the_game_a_moment(monkeypatch):
+    monkeypatch.setattr(robots, "cutins_on", True)
+    orange, blue = face_off()
+    blue["rect"].x = orange["rect"].x + 120
+    robots.action(0, "power")
+    assert robots.cutin["robot"] is orange and robots.cutin["phrase"] in robots.PHRASES["tuerca"]
+    start = orange["rect"].x
+    run(robots.CUTIN_STOP - 0.05)
+    assert orange["rect"].x == start  # quieto mientras sale el titán en grande
+    run(robots.CUTIN)
+    assert robots.cutin is None and blue["percent"] > 0  # y luego la embestida sigue
+
+
+def test_hits_pop_a_comic_word_that_fades():
+    orange, blue = face_off()
+    robots.action(0, "light")
+    run(0.15)
+    assert [w["text"] for w in robots.popups] and robots.popups[0]["text"] in robots.WORDS["light"]
+    run(1)
+    assert robots.popups == []

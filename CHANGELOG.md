@@ -21,6 +21,13 @@ El paquete se publica en PyPI como `pypex-engine`.
   regenerados con un golpe de chapa que resuena) y sueltan chispas que
   saltan hacia donde va el golpe, caen en arco y brillan, con un destello
   blanco en el punto del impacto.
+- Noche de titanes: onomatopeyas de cómic en cada golpe y presentación del
+  poder (el titán en grande con el nombre del poder y una frase suya, medio
+  segundo de pausa), que se puede quitar en el menú.
+
+### Corregido
+- Noche de titanes: con la presentación, la descarga de Voltio podía
+  dibujarse con radio 0 y cerrar el juego con un error.
 
 ## [0.9.0] - 2026-12-16
 
