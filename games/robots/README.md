@@ -29,7 +29,9 @@ Para construirlo paso a paso, sigue el
 
 Contra la máquina, tu robot responde a las dos filas de teclas. Dos personas
 juegan en un teclado, con dos mandos o con uno de cada. El botón `A` es
-siempre el de abajo (en un mando de Switch lleva la letra B).
+siempre el de abajo (en un mando de Switch lleva la letra B). Si el mando
+vibra, se nota cada golpe fuerte que recibes y, más fuerte, cada vida que
+pierdes.
 
 ## Titanes
 

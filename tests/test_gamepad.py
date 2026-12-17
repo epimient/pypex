@@ -107,7 +107,46 @@ def test_callback_parameters_are_checked(frames):
 
 def test_public_names():
     assert "gamepad" in px.__all__
-    assert px.gamepad.__all__ == ["get_axis", "get_count", "is_down"]
+    assert px.gamepad.__all__ == ["get_axis", "get_count", "is_down", "vibrate"]
+
+
+class Motors:
+    def __init__(self, works=True):
+        self.works, self.calls = works, []
+
+    def rumble(self, low, high, ms):
+        self.calls.append((low, high, ms))
+        return self.works
+
+    def stop_rumble(self):
+        self.calls.append("stop")
+
+
+def test_vibrate_uses_both_motors_and_says_if_it_worked():
+    gamepad._reset()
+    motors, no_motors = Motors(), Motors(works=False)
+    gamepad._slots.extend([7, 8])
+    gamepad._devices.update({7: motors, 8: no_motors})
+    assert px.gamepad.vibrate(0.5, 0.25) is True
+    assert motors.calls == [(0.5, 0.5, 250)]
+    assert px.gamepad.vibrate(0, 1) is True and motors.calls[-1] == "stop"
+    assert px.gamepad.vibrate(1, 100) is True and motors.calls[-1] == (1, 1, 65535)  # tope de SDL
+    assert px.gamepad.vibrate(1, 0.1, 2) is False  # mando sin motores
+    assert px.gamepad.vibrate(1, 0.1, 3) is False  # no conectado
+    gamepad._reset()
+
+
+def test_vibrate_checks_its_arguments():
+    with pytest.raises(ValueError, match="de 0 a 1"):
+        px.gamepad.vibrate(1.5, 0.1)
+    with pytest.raises(ValueError, match="negativa"):
+        px.gamepad.vibrate(0.5, -1)
+    with pytest.raises(TypeError, match="strength"):
+        px.gamepad.vibrate("fuerte", 0.1)
+    with pytest.raises(TypeError, match="duration"):
+        px.gamepad.vibrate(0.5, None)
+    with pytest.raises(ValueError, match="desde 1"):
+        px.gamepad.vibrate(0.5, 0.1, 0)
 
 
 def test_gamepad_tester_example_runs():

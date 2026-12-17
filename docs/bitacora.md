@@ -3172,3 +3172,29 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   `python -m twine upload dist/pypex_engine-0.9.1*`) y comprobar después que
   los SHA-256 de PyPI coinciden; los zip de los juegos los adjunta la
   integración continua al publicar la etiqueta.
+
+## 2026-12-17 · API y documentación · Vibración del mando (D-064) e informe frente a LÖVE al día
+
+- **Objetivo:** el autor preguntó qué faltaba de su informe
+  `docs/comparacion-love.md` y pidió las dos tareas propuestas: ponerlo al
+  día y añadir la vibración del mando, que Noche de titanes usaría.
+- **API pública nueva:** `px.gamepad.vibrate(strength, duration, gamepad=1)
+  -> bool` (desde 0.10, D-064, aprobada por el autor el 17/12/2026). Los dos
+  motores con la misma fuerza mediante `Controller.rumble` de pygame-ce;
+  `False` si el mando no está o no tiene motores; 0 la para; duración con
+  tope de 65,535 s; `TypeError`/`ValueError` según D-063. Va en 0.10 y no
+  en un parche porque añade API (política de versiones, D-045).
+- **Archivos:** `src/pypex/gamepad.py`, `tests/test_gamepad.py` (2 pruebas
+  con motores simulados, `__all__` ampliado), `games/robots/main.py`
+  (`rumble`: golpe fuerte 0,6 × 0,2 s y vida perdida 1,0 × 0,45 s, solo en
+  el mando de quien juega), `tests/test_robots.py` (1 prueba: la máquina no
+  vibra y el golpe flojo tampoco), `examples/mandos/main.py` (B hace vibrar
+  y dice si el mando puede), `docs/decisiones/README.md`,
+  `docs/contrato-api.md`, `docs/referencia-api.md`, `CHANGELOG.md`,
+  `games/robots/README.md`, `docs/comparacion-love.md` (estado 0.9.1;
+  4.300 líneas y 14 nombres contados de nuevo; huecos cerrados en 0.8 y la
+  vibración; cinco juegos; prioridades y límites).
+- **Comprobado:** pruebas abajo. Sin mando real con motores en esta sesión.
+- **Pendiente:** que el autor pruebe `pypex run examples/mandos` y pulse B
+  con su mando (el Rock Candy de Switch puede no tener motores: entonces el
+  probador dirá «no puede vibrar») y después Noche de titanes.

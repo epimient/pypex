@@ -1,10 +1,11 @@
 # PyPex frente a LÖVE: qué falta
 
-**Estado:** informe del 15 de diciembre de 2026, actualizado el 16 de
-diciembre para **PyPex 0.7.0**. Sirve para decidir qué añadir y para que quien
-venga de LÖVE sepa qué encontrará y qué no. De sus prioridades salió el
-bloque B de 0.7 (D-056 a D-059): guardado, sistema, mandos, mezcla, recorte,
-grosor de línea e icono de ventana.
+**Estado:** informe del 15 de diciembre de 2026, actualizado el 17 de
+diciembre para **PyPex 0.9.1** y la vibración del mando, que llegará en 0.10.
+Sirve para decidir qué añadir y para que quien venga de LÖVE sepa qué
+encontrará y qué no. De sus prioridades salieron el bloque B de 0.7 (D-056 a
+D-059: guardado, sistema, mandos, mezcla, recorte, grosor de línea e icono de
+ventana), la física con pymunk de 0.8 (D-060) y la vibración (D-064).
 
 ## 1. Qué compara este informe
 
@@ -15,7 +16,7 @@ de este repositorio, no el rendimiento ni la calidad de cada implementación.
 | --- | --- |
 | [`love2d/love`](https://github.com/love2d/love), rama `main` | Los 21 directorios de `src/modules` |
 | Última versión estable de LÖVE | 11.5, publicada el 3 de diciembre de 2023 ([notas](https://love2d.org/wiki/11.5)) |
-| `src/pypex/` de este repositorio | Los 14 nombres públicos de `px` (en 0.6 eran 11) y el comando `pypex`; unas 4.100 líneas |
+| `src/pypex/` de este repositorio | Los 14 nombres públicos de `px` (en 0.6 eran 11) y el comando `pypex`; unas 4.300 líneas |
 | [`docs/referencia-api.md`](referencia-api.md) | Lo que el motor documenta como API |
 
 LÖVE es un marco de trabajo en marcha desde 2008, un binario que se instala
@@ -60,11 +61,11 @@ Estados: **completo** (cubre lo que un juego normal necesita), **parcial**
 | `love.filesystem` | `pypex.save` | Cubierto | Desde 0.7, `px.save` guarda en la carpeta del usuario de cada juego (JSON, escritura atómica); para lo demás, `pathlib` y `open` |
 | `love.event` | `pypex.core` | Parcial | Eventos del sistema; sin eventos personalizados |
 | `love.thread` | — | Cubierto por Python | `threading`, sin integración con el motor |
-| `love.joystick` | `pypex.gamepad` | Parcial | Desde 0.7: botones y ejes con los nombres estándar de SDL, avisos al pulsar, soltar, conectar y desconectar; probado con un mando de Switch. Sin vibración, joysticks que no son mandos ni mapeos propios |
+| `love.joystick` | `pypex.gamepad` | Parcial | Desde 0.7: botones y ejes con los nombres estándar de SDL, avisos al pulsar, soltar, conectar y desconectar; probado con un mando de Switch; desde 0.10, vibración (`vibrate`, una sola intensidad para los dos motores). Sin joysticks que no son mandos ni mapeos propios |
 | `love.physics` | `pymunk` (extra `[physics]`) | **Parcial** | Box2D. Desde 0.8, `pymunk` directamente, también al exportar ([`fisica.md`](fisica.md)); la capa `px.physics`, en 1.1 (D-060) |
 | `love.touch` | — | **Falta** | Táctil |
 | `love.video` | — | **Falta** | Theora |
-| `love.system` | `pypex.system` | Parcial | Desde 0.7, `get_os` y `open_url`. Sin portapapeles, vibración ni batería |
+| `love.system` | `pypex.system` | Parcial | Desde 0.7, `get_os` y `open_url`. Sin portapapeles ni batería (la vibración del mando está en `px.gamepad`) |
 | `love.sensor` | — | **Falta** | Acelerómetro y giroscopio |
 
 Además, PyPex incluye cosas que LÖVE deja a las librerías:
@@ -87,6 +88,9 @@ Además, PyPex incluye cosas que LÖVE deja a las librerías:
 | Mezcla, recorte y grosor de línea | 0.7.0 (D-057) | Unas 130 líneas en `graphics.py` (estimado: ~150) |
 | Carpeta de guardado y `system` básico | 0.7.0 (D-056) | `save.py` 139 y `system.py` 49 líneas (estimado: ~100) |
 | Icono y tamaño de la pantalla | 0.7.0 (D-058) | Unas 30 líneas en `window.py` |
+| Física, fase 1 (`pymunk` también al exportar) | 0.8.0 (D-060) | Sin API nueva: extra `[physics]`, avisos de licencia y guía |
+| Ocultar el puntero y ventana ampliada nítida | 0.8.0 (D-061, D-062) | `set_visible` en `mouse.py` y `set_scale` en `window.py` |
+| Vibración del mando | 0.10 (D-064), sin publicar | `vibrate` en `gamepad.py`, 25 líneas (estimado: bajo); Noche de titanes la usa |
 
 **Lo que sigue faltando:**
 
@@ -94,7 +98,7 @@ Además, PyPex incluye cosas que LÖVE deja a las librerías:
 | --- | --- | --- | --- |
 | Física | Cuerpos que ruedan, cuerdas, articulaciones | Fase 1 pequeña (extra opcional y exportación); fase 2, una capa `px.physics` de 300–500 líneas. Ver [`diseno-fisica.md`](diseno-fisica.md) | Fase 1 hecha para 0.8; fase 2 en 1.1 |
 | Ventana: vsync, DPI, elegir monitor | Ajustes finos y pantallas de alta densidad | Bajo, pero vsync en pygame-ce depende del sistema y no se puede garantizar (D-058) | Baja |
-| Vibración del mando y portapapeles | Detalles de acabado | Bajo: pygame-ce ya los ofrece | Baja |
+| Portapapeles | Copiar y pegar texto en un juego | Bajo: pygame-ce ya lo ofrece | Baja |
 | Shaders y canvas | Luces, distorsión, post-proceso | Alto: pasar a `pygame.OPENGL` y reescribir la presentación; 1.000+ líneas | Baja hasta que exista web o un juego que lo exija |
 | Táctil, vídeo, sensores | Móvil y vídeo pregrabado | Alto y sin plataforma objetivo | Baja |
 
@@ -112,7 +116,9 @@ Las de 0.7 se quedaron cerca de lo real.
 - `pypex export` pone solo los avisos de licencia de todo lo que lleva el
   juego, y se detiene si encuentra una biblioteca cuya licencia no conoce.
 - Errores en español con nombres parecidos y la línea del juego.
-- Tutoriales y documentación propios, en español, con tres juegos completos.
+- Tutoriales y documentación propios, en español, con cinco juegos completos
+  (Invasores, Brinco, Fortín, Derribo y Noche de titanes), cada uno con su
+  tutorial.
 
 ## 6. Qué se puede hacer hoy
 
@@ -120,7 +126,7 @@ Las de 0.7 se quedaron cerca de lo real.
 | --- | --- |
 | Arcade, puzzle, cartas, roguelike de rejilla, defensa de torres | Completo |
 | Plataformas e Invasores | Completo; hay ejemplos |
-| Cualquier juego con mando | Completo desde 0.7; los tres juegos de ejemplo se juegan con mando |
+| Cualquier juego con mando | Completo desde 0.7; los cinco juegos de ejemplo se juegan con mando, y desde 0.10 el mando puede vibrar |
 | Guardar partidas, récords u opciones | Completo desde 0.7 (`px.save`; Invasores guarda el récord) |
 | Luces que brillan, sombras, paneles con recorte | Completo desde 0.7 (modos de mezcla y recorte) |
 | Física, coches, cuerpos que ruedan | Desde 0.8, con `pymunk` directo y exportable ([guía](fisica.md)); `px.physics` en 1.1 |
@@ -132,14 +138,15 @@ Las de 0.7 se quedaron cerca de lo real.
 
 Las prioridades 1, 3, 4 y 5 de la primera versión ya están hechas
 (`pypex export` en 0.6; mandos, mezcla, recorte, grosor, guardado y `system`
-en 0.7). Quedan:
+en 0.7), y también la fase 1 de la física (0.8) y la vibración (0.10).
+Quedan:
 
 1. **Windows probado de verdad** (P10-08): las pruebas automáticas no sustituyen
    a abrir un juego en un PC.
 2. **`px.physics`** en 1.1, según [`diseno-fisica.md`](diseno-fisica.md)
    (D-060): la fase 1, `pymunk` también al exportar, ya está hecha para 0.8.
-3. **Vibración del mando, portapapeles, vsync**: pequeños, cuando un juego
-   los pida.
+3. **Portapapeles y vsync**: pequeños, cuando un juego los pida. La
+   vibración del mando ya está (D-064, en 0.10).
 4. **Shaders, canvas, vídeo y táctil**: no antes de tener web o móvil.
 
 ## 8. Cuándo revisar este informe
@@ -156,4 +163,5 @@ contra la rama `main` de LÖVE, así que algunas capacidades pueden no estar en 
 - No revisa función por función los 21 módulos: compara módulos y capacidades.
 - Los costes en líneas son estimaciones, no trabajo medido.
 - Solo se comprobó el lado de PyPex en Linux; los mandos, con un único mando
-  (Rock Candy de Switch por USB).
+  (Rock Candy de Switch por USB). La vibración solo se probó con un mando
+  simulado: falta sentirla en uno real.

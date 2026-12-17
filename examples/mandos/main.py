@@ -4,7 +4,8 @@ Conecta uno o varios mandos y pulsa botones, mueve las palancas y aprieta los
 gatillos: la pantalla muestra lo que PyPex recibe de cada uno. La palanca
 izquierda (o la cruceta, o las flechas) mueve la luz amarilla y la derecha, la
 azul; los gatillos llenan sus barras. El botón A (o Espacio) cambia el modo de
-mezcla. Escape sale.
+mezcla. El botón B hace vibrar el mando (desde 0.10) y dice si tiene
+motores. Escape sale.
 
     pypex run examples/mandos
 """
@@ -37,6 +38,9 @@ def gamepadpressed(gamepad, button):
     note(f"Mando {gamepad}: pulsado {button}")
     if button == "a":
         mode = (mode + 1) % len(MODES)
+    elif button == "b":
+        works = px.gamepad.vibrate(0.7, 0.4, gamepad)
+        note(f"Mando {gamepad}: {'vibra' if works else 'no puede vibrar'}")
 
 
 def gamepadreleased(gamepad, button):
@@ -96,7 +100,7 @@ def draw():
         px.graphics.rectangle("fill", left, 455, 100 * px.gamepad.get_axis(name), 16)
 
     px.graphics.set_color(1, 1, 1)
-    px.graphics.print(f"Mandos: {px.gamepad.get_count()}   Mezcla: {MODES[mode]} (A o Espacio)", 10, 10)
+    px.graphics.print(f"Mandos: {px.gamepad.get_count()}   Mezcla: {MODES[mode]} (A o Espacio)   Vibrar: B", 10, 10)
     for number in range(1, px.gamepad.get_count() + 1):
         pressed = [b for b in ("a", "b", "x", "y", "start", "back", "leftshoulder", "rightshoulder",
                                "leftstick", "rightstick", "dpup", "dpdown", "dpleft", "dpright")

@@ -714,6 +714,12 @@ def pop_word(text, x, y, big):
     popups.append({"text": text, "x": x + random.uniform(-6, 6), "y": y, "time": 0.0, "big": big})
 
 
+def rumble(robot, strength, duration):
+    """Hace vibrar el mando de quien lo maneja; la máquina no tiene mando."""
+    if robot["number"] < players:
+        px.gamepad.vibrate(strength, duration, robot["number"] + 1)
+
+
 def add_trauma(amount):
     """Temblor de pantalla: los golpes suman energía; se ve como energía²."""
     global trauma
@@ -867,6 +873,7 @@ def hurt(target, data, direction, heavy=False, word=None):
     if heavy:
         add_trauma(0.5)
         sounds["smash"].play()
+        rumble(target, 0.6, 0.2)
     else:
         add_trauma(0.2)
         sounds["punch"].play()
@@ -1058,6 +1065,7 @@ def lose_stock(robot):
     robot["stocks"] -= 1
     sounds["ko"].play()
     add_trauma(0.7)
+    rumble(robot, 1.0, 0.45)
     rect = robot["rect"]
     sparks.emit(40, max(8, min(WIDTH - 8, rect.x)), max(8, min(HEIGHT - 8, rect.y)))
     if robot["stocks"] > 0:

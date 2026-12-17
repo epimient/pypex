@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import pygame
 
-__all__ = ["get_axis", "get_count", "is_down"]
+__all__ = ["get_axis", "get_count", "is_down", "vibrate"]
 
 BUTTONS = {
     pygame.CONTROLLER_BUTTON_A: "a",
@@ -111,6 +111,30 @@ def get_axis(axis: str, gamepad: int = 1) -> float:
         return 0.0
     # Desde el borde de la zona muerta: así el movimiento empieza suave, sin salto.
     return (abs(value) - DEADZONE) / (1 - DEADZONE) * (1 if value > 0 else -1)
+
+
+def vibrate(strength: float, duration: float, gamepad: int = 1) -> bool:
+    """Hace vibrar el mando ``gamepad`` con ``strength`` (0 a 1) durante ``duration`` segundos (desde 0.10, D-064).
+
+    Devuelve ``True`` si el mando vibra; ``False`` si no está conectado o no
+    tiene motores. Una vibración nueva sustituye a la anterior y
+    ``strength`` 0 la para.
+    """
+    for name, value in (("strength", strength), ("duration", duration)):
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise TypeError(f"{name} debe ser un número, no {type(value).__name__}.")
+    if not 0 <= strength <= 1:
+        raise ValueError(f"strength va de 0 a 1; se recibió {strength!r}.")
+    if duration < 0:
+        raise ValueError(f"duration no puede ser negativa; se recibió {duration!r}.")
+    device = _devices.get(_instance(_number(gamepad)))
+    if device is None:
+        return False
+    if strength == 0 or duration == 0:
+        device.stop_rumble()
+        return True
+    # Los dos motores a la vez: el grave da el golpe y el agudo el zumbido.
+    return bool(device.rumble(strength, strength, min(65535, round(duration * 1000))))
 
 
 def _open_device(device_index: int) -> int | None:

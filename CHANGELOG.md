@@ -7,6 +7,11 @@ El paquete se publica en PyPI como `pypex-engine`.
 
 ## [Sin publicar]
 
+### Añadido
+- `px.gamepad.vibrate(strength, duration, gamepad=1)` hace vibrar el mando
+  (D-064). Noche de titanes lo usa: el mando de quien recibe un golpe fuerte
+  vibra, y más fuerte al perder una vida.
+
 ## [0.9.1] - 2026-12-17
 
 Noche de titanes, más completo: arenas, marcador y menús nuevos, y golpes

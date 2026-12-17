@@ -543,6 +543,7 @@ los cuatro de la derecha (la A de Xbox, la X de PlayStation).
 | `is_down(button, gamepad=1)` | `True` si el botón está pulsado. `False` si ese mando no está conectado. |
 | `get_axis(axis, gamepad=1)` | Posición de una palanca, de -1 a 1 (izquierda y arriba son negativos), o de un gatillo, de 0 a 1. Por debajo de 0,15 vale 0, para que el personaje no se mueva solo. |
 | `get_count()` | Cuántos mandos hay conectados. |
+| `vibrate(strength, duration, gamepad=1)` | Desde 0.10. Hace vibrar el mando con fuerza de 0 a 1 durante unos segundos: `px.gamepad.vibrate(0.6, 0.2)` para un golpe. Devuelve `False` si el mando no está conectado o no vibra; el juego no tiene que comprobarlo. Con fuerza 0 se para. |
 
 Botones: `"a"`, `"b"`, `"x"`, `"y"`, `"start"`, `"back"`, `"leftshoulder"`,
 `"rightshoulder"`, `"leftstick"`, `"rightstick"` (pulsar la palanca),

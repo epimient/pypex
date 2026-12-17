@@ -170,6 +170,7 @@ Solo funciona con el juego en marcha (desde `load()`; también en `quit()`); fue
 | `is_down(button, gamepad=1)` | `True` si el botón está pulsado en ese mando; `False` si no está conectado o fuera de `run`. |
 | `get_axis(axis, gamepad=1)` | Palancas de -1 a 1 y gatillos de 0 a 1; un valor absoluto menor que 0,15 da 0 y el resto se reescala desde ese borde. 0 si el mando no está conectado. |
 | `get_count()` | Mandos conectados. |
+| `vibrate(strength, duration, gamepad=1)` | Desde 0.10 (D-064). Los dos motores con `strength` de 0 a 1 durante `duration` segundos (como máximo 65,535); devuelve `True` si vibra, `False` si el mando no está conectado o no tiene motores. Sustituye a la vibración anterior; `strength` o `duration` 0 la paran. Fuera de rango o duración negativa → `ValueError`; no numérico → `TypeError`. |
 
 Botón o eje desconocido → `ValueError` con la lista válida; `gamepad` que no es un entero desde 1 → `ValueError`. Los mandos toman el número libre más bajo al conectarse y lo conservan hasta desconectarse. Funciones del juego: `gamepadpressed(gamepad, button)`, `gamepadreleased(gamepad, button)`, `gamepadadded(gamepad)` y `gamepadremoved(gamepad)`; llegan, como las de teclado, antes de `update` y también a la escena de arriba. Los mandos ya conectados al empezar avisan con `gamepadadded` en el primer fotograma. Al terminar `run` no queda ningún mando.
 

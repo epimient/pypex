@@ -601,3 +601,16 @@ def test_hits_pop_a_comic_word_that_fades():
     assert [w["text"] for w in robots.popups] and robots.popups[0]["text"] in robots.WORDS["light"]
     run(1)
     assert robots.popups == []
+
+
+def test_heavy_hits_and_lost_lives_shake_only_the_players_gamepad(monkeypatch):
+    calls = []
+    monkeypatch.setattr(px.gamepad, "vibrate", lambda strength, duration, gamepad=1: calls.append(gamepad))
+    monkeypatch.setattr(robots, "players", 1)  # el azul lo maneja la máquina
+    orange, blue = face_off()
+    robots.hurt(blue, robots.ATTACKS["strong"], 1, heavy=True)
+    robots.hurt(orange, robots.ATTACKS["light"], -1)
+    assert calls == []  # el golpe fuerte fue a la máquina y el flojo no vibra
+    robots.hurt(orange, robots.ATTACKS["strong"], -1, heavy=True)
+    robots.lose_stock(orange)
+    assert calls == [1, 1]
