@@ -42,6 +42,8 @@ def quiet(monkeypatch):
     monkeypatch.setattr(robots, "picks", [0, 1])  # Tuerca contra Voltio
     monkeypatch.setattr(robots, "ready", [False, False])
     monkeypatch.setattr(robots, "sparks", NoSparks(), raising=False)
+    monkeypatch.setattr(robots, "metal", {1: NoSparks(), -1: NoSparks()}, raising=False)
+    monkeypatch.setattr(robots, "glints", NoSparks(), raising=False)
     monkeypatch.setattr(robots, "axis", lambda number: 0)
     monkeypatch.setattr(robots, "holding_down", lambda number: False)
 

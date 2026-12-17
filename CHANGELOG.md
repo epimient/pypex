@@ -17,6 +17,10 @@ El paquete se publica en PyPI como `pypex-engine`.
   LISTO!»), menú con la opción marcada y una frase de ayuda, indicaciones
   con las teclas y botones dibujados en cada pantalla, y «Cómo se juega» en
   cuatro páginas en lugar de la lista de controles.
+- Noche de titanes: los golpes suenan a metal (`punch.wav` y `smash.wav`
+  regenerados con un golpe de chapa que resuena) y sueltan chispas que
+  saltan hacia donde va el golpe, caen en arco y brillan, con un destello
+  blanco en el punto del impacto.
 
 ## [0.9.0] - 2026-12-16
 

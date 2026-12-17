@@ -3090,3 +3090,21 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   revisadas a mano; pruebas abajo.
 - **Pendiente:** recorrerlo con mando real; no se muestra cuál de los dos
   dispositivos se usa (se enseñan los dos a la vez).
+
+## 2026-12-16 · Juego de ejemplo · Noche de titanes: chispas y sonido metálico
+
+- **Objetivo:** el autor preguntó si salen chispas al golpear y si suena a
+  metal. Había chispas, pocas y en todas direcciones, y el golpe era ruido
+  con un tono grave: no sonaba a metal.
+- **Cambios:** `games/robots/main.py`: dos sistemas de partículas `metal`
+  (uno hacia cada lado, con gravedad: saltan hacia donde va el golpe y caen
+  en arco), `glints` (destello blanco de 0,04 a 0,08 s en el impacto) y
+  chispas dibujadas con mezcla aditiva. `sounds/generate_sounds.py`: función
+  `clang` (cuatro parciales no armónicos con caídas exponenciales);
+  `punch.wav` y `smash.wav` regenerados. `sounds/README.md`, `CHANGELOG.md`,
+  `tests/test_robots.py` (el arreglo silencia también `metal` y `glints`).
+- **Comprobado:** capturas de cuatro instantes tras un golpe fuerte: el
+  destello y la lluvia de chispas hacia el lado del golpe se ven; se
+  aumentaron tamaño y cantidad tras la primera captura. Pruebas abajo.
+- **Pendiente:** oír los sonidos nuevos (no se pueden escuchar aquí); el
+  autor decide si el metal suena bien o hay que ajustar el tono.

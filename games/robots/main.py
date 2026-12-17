@@ -143,7 +143,7 @@ trauma = 0.0      # «energía» del temblor: sube con los golpes y baja sola
 
 
 def load():
-    global images, item_images, quads, sounds, sparks, dust, title_font, big_font, font, small_font
+    global images, item_images, quads, sounds, sparks, metal, glints, dust, title_font, big_font, font, small_font
     px.window.set_scale(2)  # 1280×720 y nítida; las coordenadas siguen siendo 640×360
     images = [px.graphics.new_sprite(f"assets/robot_{robot['id']}.png") for robot in ROBOTS]
     item_images = {kind: px.graphics.new_sprite(f"assets/{kind}.png") for kind in ITEMS}
@@ -152,6 +152,12 @@ def load():
     sounds = {name: px.audio.new_source(f"sounds/{name}.wav") for name in ("jump", "punch", "smash", "ko", "win", "pickup", "laser", "boom", "zap", "whoosh")}
     sparks = px.graphics.new_particle_system(
         colors=[(1, 0.95, 0.5), (1, 0.6, 0.15), (1, 1, 1)], speed=(60, 260), life=(0.15, 0.45), size=(2, 3))
+    # Chispas de metal: saltan hacia donde va el golpe, en arco, y caen.
+    metal = {side: px.graphics.new_particle_system(
+        colors=[(1, 1, 0.9), (1, 0.95, 0.55), (1, 0.8, 0.35)], speed=(90, 280), life=(0.25, 0.55),
+        size=(2, 3), gravity=600, direction=spread, limit=400) for side, spread in ((1, (-60, 15)), (-1, (165, 240)))}
+    glints = px.graphics.new_particle_system(  # el destello blanco en el punto del golpe
+        colors=[(1, 1, 1)], speed=(0, 8), life=(0.04, 0.08), size=(5, 8))
     dust = px.graphics.new_particle_system(
         colors=[(0.55, 0.55, 0.62), (0.4, 0.4, 0.48)], speed=(20, 70), direction=(200, 340),
         gravity=150, life=(0.2, 0.4), size=(2, 3))
@@ -597,6 +603,9 @@ def update(dt):
     global freeze, trauma
     sparks.update(dt)
     dust.update(dt)
+    glints.update(dt)
+    for system in metal.values():
+        system.update(dt)
     trauma = max(0.0, trauma - 1.6 * dt)  # baja también durante el parón
     if state != "fight":
         stick_menu()
@@ -797,7 +806,9 @@ def hurt(target, data, direction, heavy=False):
     target["flash"] = 0.1
     freeze = max(freeze, data["stop"])
     rect = target["rect"]
-    sparks.emit(6 + data["damage"], rect.x + rect.width / 2, rect.y + 12)
+    x = rect.x + rect.width / 2 - 6 * direction  # el lado por el que llega el golpe
+    metal[1 if direction >= 0 else -1].emit(14 + 3 * data["damage"], x, rect.y + 12)
+    glints.emit(2 if not heavy else 4, x, rect.y + 12)
     if heavy:
         add_trauma(0.5)
         sounds["smash"].play()
@@ -1014,7 +1025,12 @@ def draw():
             px.graphics.set_color(1, 1, 1)
             px.graphics.draw(images[i], 176 + 76 * i, FLOOR.top - 64, quad=quads[0], flip_x=i >= 2, scale_x=2)
     px.graphics.draw(dust)
+    px.graphics.set_blend_mode("add")  # chispas que brillan sobre cualquier fondo
     px.graphics.draw(sparks)
+    for system in metal.values():
+        px.graphics.draw(system)
+    px.graphics.draw(glints)
+    px.graphics.set_blend_mode("alpha")
     px.graphics.pop()
     if fighting:
         draw_hud()
