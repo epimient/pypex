@@ -2944,3 +2944,25 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   embestida). `pypex doctor` «todo bien».
 - **Pendiente:** jugarlo; ver el destello y el aplastado en movimiento;
   Voltio gana algo menos en la simulación.
+
+## 2026-12-16 · Juego de ejemplo · «Noche de titanes» probado por el autor y publicado en la web
+
+- **Objetivo:** el autor jugó la versión con cuatro titanes (`1ba0f04`) y
+  confirmó «funciona». Pidió documentarlo y que saliera en la web.
+- **Archivos:** `web/build.py` (página `docs/noche-de-titanes/` a partir de
+  `games/robots/README.md`, en el grupo «Aprende»), `web/inicio.html`
+  (quinta tarjeta, marcada «nuevo · sin tutorial», y texto de la sección),
+  `web/estilos.css` (`.juego-nuevo`), `web/capturas.py` (guion `robots`:
+  portada, 1 JUGADOR, elegir Tuerca, acercarse y golpear), `web/img/robots.png`
+  (nueva, 640×360), `games/robots/README.md` (habla de cuatro titanes),
+  `README.md` y `CHANGELOG.md`.
+- **Comandos:** `python web/capturas.py robots` → `web/img/robots.png`
+  (vista: Tuerca contra Yunque de la máquina, 15 %); `uv run --with-requirements
+  web/requirements.txt python web/build.py <tmp>` → «Web creada»; existe
+  `docs/noche-de-titanes/index.html`, la portada la enlaza y los enlaces a
+  archivos del juego van a GitHub. Captura con Chrome sin ventana de la
+  página del juego: menú, tabla de controles y de titanes bien.
+- **Pendiente:** la portada en Chrome sin ventana sale vacía por las
+  animaciones al hacer scroll, así que la tarjeta nueva se revisa en la web
+  publicada. Con cinco tarjetas, en pantallas anchas la quinta queda sola en
+  la segunda fila. Sin tutorial todavía.

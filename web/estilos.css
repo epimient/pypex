@@ -386,6 +386,7 @@ kbd {
   background: var(--px-bg-base); border: 1px solid var(--px-border-subtle); border-radius: var(--px-radius-md); overflow: hidden;
   transition: border-color var(--px-transition-fast), transform var(--px-transition-normal) var(--px-ease);
 }
+.juego-nuevo { font-size: 0.75em; font-weight: 400; color: var(--px-text-muted, inherit); }
 .juego img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; image-rendering: pixelated; border-bottom: 1px solid var(--px-border-subtle); }
 .juego:hover { border-color: var(--px-cyan); transform: translateY(-3px); color: var(--px-text-primary); }
 .juego-nombre { padding: var(--px-space-4) var(--px-space-4) 0; font: 400 1.75rem/1 var(--px-font-display); color: var(--px-ice); letter-spacing: 0.02em; }

@@ -1,8 +1,8 @@
 # Noche de titanes
 
 Juego de ejemplo de lucha en plataformas (desde 0.9), para jugar solo
-contra la máquina o entre dos en el mismo PC. Dos robots de chatarra se
-pelean de noche en un desguace: cada golpe sube el porcentaje del rival y,
+contra la máquina o entre dos en el mismo PC. Cuatro titanes de chatarra,
+cada uno con su poder, se pelean de noche en un desguace: cada golpe sube el porcentaje del rival y,
 cuanto más alto, más lejos sale volando. Quien sale de la pantalla pierde
 una vida. La carpeta se llama `robots`.
 

@@ -3,7 +3,7 @@
 Ejecuta cada juego sin pantalla, juega por la persona (teclas y clics
 simulados como eventos de verdad) y guarda el último fotograma en web/img/.
 
-    python web/capturas.py              # los cuatro juegos
+    python web/capturas.py              # los cinco juegos
     python web/capturas.py invaders     # solo uno
 """
 
@@ -63,6 +63,13 @@ GUIONES = {
         108,
         lambda f: set(),
         {5: [("clic", 480, 300)], 40: arrastre(160, 380, 65, 435)},
+    ),
+    # Portada → 1 JUGADOR → elegir Tuerca; luego se acerca a la máquina y pega.
+    "robots": (
+        330,
+        lambda f: {"d"} if 150 < f < 200 else set(),
+        {5: tecla("return"), 10: tecla("return"), 15: tecla("return"),
+         **{f: tecla("g") for f in range(200, 320, 14)}, 302: tecla("h")},
     ),
 }
 

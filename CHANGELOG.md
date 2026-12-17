@@ -17,6 +17,8 @@ El paquete se publica en PyPI como `pypex-engine`.
   controlado por la máquina para jugar solo. Golpe normal y
   fuerte, porcentaje de daño que aumenta el retroceso, plataformas finas que
   se atraviesan, doble salto y tres vidas. Imágenes y sonidos originales.
+  Tiene página en la web («Juego: Noche de titanes») y tarjeta en la
+  portada, con captura hecha por `web/capturas.py`.
 
 ### Cambiado
 - Un argumento del tipo equivocado produce siempre `TypeError`; antes, en
