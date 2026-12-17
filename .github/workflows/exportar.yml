@@ -1,6 +1,6 @@
 # Juegos de ejemplo exportados para cada versión (desde 0.8).
 # Al subir una etiqueta v*, o a mano con la etiqueta de una versión ya
-# publicada, exporta los cuatro juegos en Linux y Windows con el código de
+# publicada, exporta los juegos de ejemplo en Linux y Windows con el código de
 # esa etiqueta y los adjunta a su página de versión en GitHub.
 name: Exportar juegos de una versión
 
@@ -39,10 +39,12 @@ jobs:
           python-version: "3.12"
       - name: Instalar PyPex de la etiqueta, con exportación y física
         run: python -m pip install ".[export,physics]"
-      - name: Exportar los cuatro juegos
+      - name: Exportar los juegos de ejemplo
         shell: bash
         run: |
-          for juego in invaders platformer defense demolition; do
+          # Noche de titanes (robots) existe desde v0.9.0: se salta en etiquetas anteriores.
+          for juego in invaders platformer defense demolition robots; do
+            [ -d "games/$juego" ] || continue
             pypex export "games/$juego" --output exportado
           done
           ls exportado/*.zip

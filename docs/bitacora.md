@@ -2995,3 +2995,29 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Pendiente:** que alguien siga el tutorial desde cero; en el paso 4 la
   máquina tira al jugador quieto por el borde hacia el 44 %, lo que es
   correcto pero rápido.
+
+## 2026-12-16 · Versión 0.9.0 preparada
+
+- **Objetivo:** el autor pidió «hagamos la 0.9». Novedades desde 0.8.0:
+  Noche de titanes con su tutorial, D-063 (`TypeError` para tipos
+  equivocados) y el arreglo de `set_size` con la ventana ampliada.
+- **Archivos:** `pyproject.toml` y `src/pypex/__init__.py` (0.9.0);
+  `CHANGELOG.md` (sección `[0.9.0] - 2026-12-16`); `README.md`,
+  `CONTRIBUTING.md`, `PYPI.md` (cinco juegos con tutorial),
+  `docs/contrato-api.md` (vigente de 0.1 a 0.9), `docs/cambios-1.0.md`
+  (hasta 0.9.0), `docs/plan-1.0.md`, `docs/referencia-api.md` (novedades de
+  0.9), `docs/compatibilidad.md` (sección 0.9.0);
+  `.github/workflows/exportar.yml` exporta también `games/robots` y se lo
+  salta en etiquetas anteriores, donde no existe.
+- **Comandos:** pruebas completas → 448 pasan, 3 omitidas;
+  `uvx --from build pyproject-build` → wheel y sdist 0.9.0; `twine check` →
+  PASSED; el sdist no lleva archivos sin registrar del autor. Instalación
+  limpia del wheel con `[export]` (Python 3.14.7): `version`, `new`,
+  `run --headless`, `doctor` y `export` de Noche de titanes bien; el
+  exportado sigue vivo a los 4 s con `env -i`.
+- **Incidente:** al rehacer `dist/` lo borré entero con `rm -rf dist`;
+  contenía los archivos de 0.8.0, que siguen en PyPI y en la versión v0.8.0
+  de GitHub, así que no se perdió nada.
+- **Pendiente:** que el autor suba 0.9.0 a PyPI (`twine upload
+  dist/pypex_engine-0.9.0*`); comprobar después la instalación desde PyPI y
+  los zip de los cinco juegos en la página de la versión.

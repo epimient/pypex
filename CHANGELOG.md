@@ -7,16 +7,20 @@ El paquete se publica en PyPI como `pypex-engine`.
 
 ## [Sin publicar]
 
+## [0.9.0] - 2026-12-16
+
+Un quinto juego de ejemplo, Noche de titanes, con su tutorial, y errores de
+tipo más coherentes.
+
 ### Añadido
-- Noche de titanes (`games/robots`), primera parte, con portada, menú
-  (1 o 2 jugadores, dificultad de la máquina en tres niveles, controles),
-  pausa y menú al acabar, y objetos que caen del cielo (espada, pistola
-  láser y bomba) que la máquina también usa, y cuatro titanes con su poder
-  (Tuerca, Voltio, Yunque y Hélice) que se eligen antes de pelear: lucha en plataformas
-  para una o dos personas en el mismo PC, con teclado o mando, y un rival
-  controlado por la máquina para jugar solo. Golpe normal y
-  fuerte, porcentaje de daño que aumenta el retroceso, plataformas finas que
-  se atraviesan, doble salto y tres vidas. Imágenes y sonidos originales.
+- Noche de titanes (`games/robots`), quinto juego de ejemplo: lucha en
+  plataformas para una o dos personas en el mismo PC, con teclado o mando, y
+  un rival que maneja la máquina, en tres niveles de dificultad. Cada golpe
+  sube el porcentaje de daño y, cuanto más alto, más lejos sale volando el
+  rival; gana el último con vidas. Cuatro titanes con su poder (Tuerca,
+  Voltio, Yunque y Hélice) que se eligen antes de pelear, objetos que caen
+  del cielo (espada, pistola láser y bomba), portada, menús, pausa y opción
+  para quitar el temblor de pantalla. Imágenes y sonidos originales (CC0).
   Tiene página en la web («Juego: Noche de titanes») y tarjeta en la
   portada, con captura hecha por `web/capturas.py`.
 - Tutorial de Noche de titanes (`docs/tutorial/titanes.md`), en 8 pasos:
@@ -150,6 +154,7 @@ Primera versión publicada. Reúne todo lo construido de 0.1 a 0.5.
   licencia.
 
 [Sin publicar]: #
+[0.9.0]: https://pypi.org/project/pypex-engine/0.9.0/
 [0.8.0]: https://pypi.org/project/pypex-engine/0.8.0/
 [0.7.0]: https://pypi.org/project/pypex-engine/0.7.0/
 [0.6.0]: https://pypi.org/project/pypex-engine/0.6.0/

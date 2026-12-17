@@ -65,8 +65,8 @@ decisión del autor (D-059). La física con pymunk, sin API nueva, llega en
 ## Avance (16/12/2026)
 
 - **Hechas:** P10-01 a P10-07, P10-09 (web pública) y P10-10 (guía «Publica
-  tu juego»). Publicadas en PyPI 0.5.0, 0.6.0, 0.7.0 y 0.8.0. La guía de
-  cambios de P10-12 (`cambios-1.0.md`) está escrita hasta 0.8.0.
+  tu juego»). Publicadas en PyPI 0.5.0, 0.6.0, 0.7.0, 0.8.0 y 0.9.0. La guía
+  de cambios de P10-12 (`cambios-1.0.md`) está escrita hasta 0.9.0.
 - **Pendientes, dependen de otras personas o equipos:** P10-08 (jugar un
   juego exportado en un PC con Windows; las pruebas automáticas en Windows
   ya pasan), P10-11 (prueba con una persona ajena, con

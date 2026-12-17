@@ -9,7 +9,7 @@
 
 ## Estado
 
-Versión **0.8.0**, beta, [publicada en PyPI](https://pypi.org/project/pypex-engine/). Camino a la 1.0 ([plan](docs/plan-1.0.md)): API revisada y con política de versiones, pruebas automáticas en Linux y Windows con Python 3.10 a 3.14, `pypex export` para repartir juegos que se abren sin Python, guardado de partidas, mandos y web pública. Faltan las pruebas con personas ajenas al proyecto y jugar un juego exportado en un Windows real. macOS no está incluido.
+Versión **0.9.0**, beta, [publicada en PyPI](https://pypi.org/project/pypex-engine/). Camino a la 1.0 ([plan](docs/plan-1.0.md)): API revisada y con política de versiones, pruebas automáticas en Linux y Windows con Python 3.10 a 3.14, `pypex export` para repartir juegos que se abren sin Python, guardado de partidas, mandos y web pública. Faltan las pruebas con personas ajenas al proyecto y jugar un juego exportado en un Windows real. macOS no está incluido.
 
 ```python
 import pypex as px
@@ -66,7 +66,7 @@ Toda la documentación se lee también en la web: **<https://epimient.github.io/
 12. [Referencia de la API](docs/referencia-api.md): cada función de `px.run`, `px.graphics`, `px.keyboard`, `px.mouse`, `px.audio`, `px.tilemap`, `px.scene`, `px.window`, `px.timer` y `px.Rect`, y el comando `pypex`, con ejemplos.
 13. [Documento maestro](PLAN_MAESTRO_PYPEX.md): visión, decisiones y hoja de ruta.
 14. [Arquitectura](docs/arquitectura.md): límites y dependencias de los sistemas.
-15. [Contrato de la API](docs/contrato-api.md): comportamiento exacto de 0.1 a 0.8 (también del comando `pypex` y de las escenas), con la versión de cada función.
+15. [Contrato de la API](docs/contrato-api.md): comportamiento exacto de 0.1 a 0.9 (también del comando `pypex` y de las escenas), con la versión de cada función.
 16. [Plan de trabajo 0.0 y 0.1](docs/plan-0.0-0.1.md): tareas, dependencias y criterios de aceptación.
 17. [Plan de trabajo 0.2](docs/plan-0.2.md): audio, mosaicos, cámara, animaciones, colisiones y segundo juego.
 18. [Plan de trabajo 0.3](docs/plan-0.3.md): ratón, caminos, partículas e interfaz (cerrado en Linux).
@@ -81,7 +81,7 @@ Toda la documentación se lee también en la web: **<https://epimient.github.io/
 27. [Ejecutar Invasores de PyPex](games/invaders/README.md): controles y estructura del ejemplo completo.
 28. [Jugar a Brinco](games/platformer/README.md): controles, reglas y estructura del juego de plataformas de 0.2.
 29. [Jugar a Derribo](games/demolition/README.md): controles, reglas y niveles del juego de física de 0.8.
-30. [Noche de titanes](games/robots/README.md): controles, titanes y poderes, objetos y reglas del juego de lucha, contra la máquina o entre dos (en marcha, para 0.9). También en la web.
+30. [Noche de titanes](games/robots/README.md): controles, titanes y poderes, objetos y reglas del juego de lucha de 0.9, contra la máquina o entre dos.
 31. [Decisiones de arquitectura](docs/decisiones/README.md): acuerdos y asuntos pendientes.
 32. [Compatibilidad verificada](docs/compatibilidad.md): sistemas, versiones y pruebas reales.
 33. [Bitácora de trabajo](docs/bitacora.md): qué hizo cada agente, con evidencia y pendientes.

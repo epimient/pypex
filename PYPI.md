@@ -11,7 +11,7 @@ español, está en [epimient.github.io/pypex](https://epimient.github.io/pypex/)
 [referencia de la API](https://epimient.github.io/pypex/docs/referencia/). El código está en
 [github.com/epimient/pypex](https://github.com/epimient/pypex).
 
-> Versión 0.8, beta. Probada en Linux y Windows con Python 3.10 a 3.14
+> Versión 0.9, beta. Probada en Linux y Windows con Python 3.10 a 3.14
 > (pruebas automáticas; en Windows aún sin jugar a mano). macOS sin comprobar.
 
 ## Instalación
@@ -78,6 +78,10 @@ px.run("Mi juego", 640, 480)
 - **Física opcional con pymunk:** cosas que caen, ruedan, rebotan y se
   apilan. Se instala con `pip install "pypex-engine[physics]"`, también se
   exporta, y tiene un juego de ejemplo con tutorial (Derribo).
+- **Cinco juegos de ejemplo con tutorial,** del más sencillo al más
+  completo: Invasores, Brinco (plataformas), Fortín (defensa de torres),
+  Derribo (física) y, desde 0.9, Noche de titanes (lucha en plataformas
+  contra la máquina o entre dos, con poderes).
 - **`pypex export`:** tu juego en una carpeta y un `.zip` que se abren sin
   instalar Python, en Linux y Windows, con los avisos de licencia ya puestos.
   Se instala con `pip install "pypex-engine[export]"`; guía hasta itch.io en

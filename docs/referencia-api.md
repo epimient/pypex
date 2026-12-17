@@ -8,6 +8,10 @@ y sigue con los de [Brinco](tutorial/brinco.md) y
 exacto (orden del fotograma, errores, casos límite) está en el
 [contrato de la API](contrato-api.md).
 
+**Novedades de 0.9**: un argumento del tipo equivocado produce siempre
+`TypeError` (D-063); ver [Reglas comunes](contrato-api.md#reglas-comunes) en el contrato. Y un
+quinto juego con tutorial, [Noche de titanes](tutorial/titanes.md).
+
 **Novedades de 0.8**: [ventana ampliada y nítida](#una-ventana-más-grande-y-nítida)
 (`px.window.set_scale`), [ocultar el puntero](#pxmouse)
 (`px.mouse.set_visible`) y [física con pymunk](fisica.md), un extra opcional
