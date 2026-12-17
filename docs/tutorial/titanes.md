@@ -548,8 +548,10 @@ pies (paso 1), no flota ni se hunde:
                      scale_x=sx, scale_y=sy, origin_x=16, origin_y=32)
 ```
 
-**Polvo y chispas.** Dos sistemas de partículas: chispas al golpear y polvo
-al saltar y aterrizar.
+**Polvo y chispas.** Sistemas de partículas: chispas al golpear y polvo al
+saltar y aterrizar. El juego final reparte las chispas de metal en dos
+sistemas, uno hacia cada lado, para que salten hacia donde va el golpe, y las
+dibuja con `px.graphics.set_blend_mode("add")` para que brillen.
 
 ```python
     dust = px.graphics.new_particle_system(
@@ -563,7 +565,16 @@ El juego final añade lo que ya conoces de otros tutoriales:
 
 - **Pantallas.** `state` pasa por `"title"`, `"menu"`, `"controls"`,
   `"select"`, `"fight"`, `"pause"` y `"over"`. Los menús son listas de
-  opciones (`MENUS`) y `confirm` hace lo que dice la marcada.
+  opciones (`MENUS`) y `confirm` hace lo que dice la marcada. La opción
+  marcada lleva una franja y una frase de ayuda (`HELP`), y abajo de cada
+  pantalla se dibujan las teclas y botones que valen ahí (`prompts`).
+  «Cómo se juega» (`"controls"`) tiene cuatro páginas (`PAGES`).
+- **Marcador.** `draw_card` dibuja una tarjeta por jugador sobre fondo
+  oscuro: retrato, «J1», «J2» o «CPU», vidas, objeto, porcentaje y la barra
+  del poder, que además dice «¡PODER LISTO!» para no fiarlo todo al color.
+- **Arenas.** `ARENAS` guarda la plataforma, las finas y los colores de cada
+  una; `update_arena` mueve el andamio de la azotea y abre el vapor de la
+  fundición.
 - **Elegir robot.** En `"select"`, cada jugador mueve su marco y confirma;
   cuando están todos listos, la máquina elige otro al azar:
 
@@ -579,6 +590,12 @@ El juego final añade lo que ya conoces de otros tutoriales:
   espada alarga el brazo, la pistola dispara y la bomba se lanza.
 - **Sonido.** Diez efectos en `sounds/`, cargados con
   `px.audio.new_source` y tocados con `play()` en cada golpe, salto o poder.
+  Los golpes suenan a chapa: `generate_sounds.py` suma cuatro tonos que no
+  casan entre sí (`clang`), como suena el metal.
+- **Cómic.** Cada golpe suelta una onomatopeya («¡PAF!», «¡CLANK!») que
+  sube y se apaga (`pop_word`), y al usar el poder el titán sale en grande
+  con una frase (`start_cutin`, `draw_cutin`): el juego se para medio
+  segundo con `freeze`, el mismo parón de los golpes.
 - **Mando.** `PAD` traduce cada botón a una acción, así que un mando y el
   teclado llaman a la misma función `action`:
 
@@ -619,5 +636,7 @@ itch.io.
   un andamio que se mueve y fundición con chorros de vapor). Añade la tuya:
   su plataforma, sus finas, su cielo y, si quieres, un truco en
   `update_arena`.
+- **Tus frases.** Cambia las de `PHRASES` o las onomatopeyas de `WORDS`, o
+  dale a cada titán su propia palabra al golpear.
 - **Una máquina más lista.** Ahora mira solo al rival y a los objetos. Podría
   esquivar los rayos láser o alejarse cuando tiene mucho porcentaje.

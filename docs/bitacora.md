@@ -3136,3 +3136,18 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   fuerte. Pruebas completas y `pypex doctor` abajo.
 - **Pendiente:** jugarlo para ver si medio segundo de pausa por poder cansa;
   por eso se puede quitar.
+
+## 2026-12-17 · Documentación · Noche de titanes: puesta al día tras jugarlo
+
+- **Objetivo:** el autor jugó la versión con arenas, marcador nuevo,
+  chispas, sonido metálico, onomatopeyas y presentación del poder («lo jugué
+  y está mejor») y pidió actualizar todo.
+- **Archivos:** `README.md` (descripción del juego y del índice: arenas y
+  marcador), `docs/tutorial/titanes.md` (paso 6: chispas en dos sistemas y
+  mezcla aditiva; paso 7: menús con ayuda e indicaciones, «Cómo se juega» en
+  páginas, marcador, arenas, sonido metálico, onomatopeyas y presentación;
+  «¿Y ahora qué?»: tus frases).
+- **No se tocó:** `docs/compatibilidad.md` y `PYPI.md` describen la 0.9.0
+  publicada, que no lleva estos cambios; se actualizarán con la próxima
+  versión.
+- **Comprobado a mano por el autor:** Linux, la pelea con los efectos nuevos.

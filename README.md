@@ -27,7 +27,7 @@ def draw():
 px.run("Hola, PyPex", 640, 480)
 ```
 
-Hay cinco juegos completos de ejemplo, cada uno con su tutorial: [Invasores](games/invaders/README.md), [Brinco](games/platformer/README.md) (plataformas), [Fortín](games/defense/README.md) (defensa de torres), [Derribo](games/demolition/README.md) (física con pymunk) y [Noche de titanes](games/robots/README.md) (lucha en plataformas con cuatro robots y sus poderes, contra la máquina o entre dos, con teclado o mando).
+Hay cinco juegos completos de ejemplo, cada uno con su tutorial: [Invasores](games/invaders/README.md), [Brinco](games/platformer/README.md) (plataformas), [Fortín](games/defense/README.md) (defensa de torres), [Derribo](games/demolition/README.md) (física con pymunk) y [Noche de titanes](games/robots/README.md) (lucha en plataformas con cuatro robots y sus poderes, tres arenas y objetos, contra la máquina o entre dos, con teclado o mando).
 
 ## Probarlo desde el repositorio
 
@@ -81,7 +81,7 @@ Toda la documentación se lee también en la web: **<https://epimient.github.io/
 27. [Ejecutar Invasores de PyPex](games/invaders/README.md): controles y estructura del ejemplo completo.
 28. [Jugar a Brinco](games/platformer/README.md): controles, reglas y estructura del juego de plataformas de 0.2.
 29. [Jugar a Derribo](games/demolition/README.md): controles, reglas y niveles del juego de física de 0.8.
-30. [Noche de titanes](games/robots/README.md): controles, titanes y poderes, objetos y reglas del juego de lucha de 0.9, contra la máquina o entre dos.
+30. [Noche de titanes](games/robots/README.md): controles, titanes y poderes, arenas, objetos, marcador y reglas del juego de lucha de 0.9, contra la máquina o entre dos.
 31. [Decisiones de arquitectura](docs/decisiones/README.md): acuerdos y asuntos pendientes.
 32. [Compatibilidad verificada](docs/compatibilidad.md): sistemas, versiones y pruebas reales.
 33. [Bitácora de trabajo](docs/bitacora.md): qué hizo cada agente, con evidencia y pendientes.
