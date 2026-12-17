@@ -354,3 +354,15 @@ def test_the_machine_goes_for_an_item_and_uses_it(monkeypatch):
         item = machine["item"]
         fired = fired or (item is not None and item["uses"] < robots.ITEMS["laser"]["uses"])
     assert fired  # la cogió y disparó (de cerca, el rayo acierta en el mismo fotograma)
+
+
+def test_the_stick_moves_through_the_menu_one_step_per_tilt(frames, monkeypatch):
+    monkeypatch.setattr(gamepad, "_open_device", lambda index: 100 + index)
+    from .test_gamepad_juegos import stick
+
+    robots.go("menu")
+    robots.difficulty = "Normal"
+    down, center, right = stick("LEFTY", 32767), stick("LEFTY", 0), stick("LEFTX", 32767)
+    frames([[added()], [down], [], [center], [down], [center], [right], [], [stick("LEFTX", 0)], []], dt=DT)
+    px.run(game=vars(robots))
+    assert robots.choice == 2 and robots.difficulty == "Difícil"  # dos bajadas y una a la derecha

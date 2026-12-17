@@ -81,7 +81,7 @@ items = []        # objetos en el escenario
 shots = []        # rayos láser en vuelo
 bombs = []        # bombas lanzadas
 item_timer = 0.0
-sticks = {}       # última posición vertical de cada palanca, para moverse por el menú
+sticks = {}       # última posición de cada palanca, para moverse por el menú
 robots = []
 winner = None
 freeze = 0.0      # parón breve al golpear, para que el golpe se note
@@ -328,13 +328,14 @@ def gamepadpressed(gamepad, button):
 
 
 def stick_menu():
-    """La palanca también mueve por el menú: una opción cada vez que se inclina."""
+    """La palanca también mueve por el menú: un paso cada vez que se inclina."""
     for pad in range(1, px.gamepad.get_count() + 1):
-        value = px.gamepad.get_axis("lefty", pad)
-        before = sticks.get(pad, 0.0)
-        if abs(value) > 0.6 >= abs(before):
-            navigate("down" if value > 0 else "up")
-        sticks[pad] = value
+        for axis_name, negative, positive in (("lefty", "up", "down"), ("leftx", "left", "right")):
+            value = px.gamepad.get_axis(axis_name, pad)
+            before = sticks.get((pad, axis_name), 0.0)
+            if abs(value) > 0.6 >= abs(before):
+                navigate(positive if value > 0 else negative)
+            sticks[(pad, axis_name)] = value
 
 
 # --- La máquina --------------------------------------------------------------

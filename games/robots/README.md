@@ -17,7 +17,7 @@ python games/robots/main.py
 | Bajar de una plataforma fina | `S` | `↓` | palanca o cruceta abajo |
 | Golpe normal | `G` | `K` | `X` |
 | Golpe fuerte | `H` | `L` | `B` |
-| Moverse por los menús | flechas o `W` `S` (`A` `D` cambian la dificultad) | | cruceta o palanca |
+| Moverse por los menús | flechas o `W` `S` (`A` `D` cambian la dificultad) | | cruceta o palanca (a los lados, cambia la opción) |
 | Aceptar | `Enter` o `Espacio` | | `A` o `Start` |
 | Volver, pausa en la pelea | `Escape` | | `B` o `Back`; en la pelea, `Start` |
 | Pantalla completa | `F11` | | — |
