@@ -72,6 +72,9 @@ decisión del autor (D-059). La física con pymunk, sin API nueva, llega en
   ya pasan), P10-11 (prueba con una persona ajena, con
   [esta hoja](prueba-externa.md)) y P10-12 (publicar la 1.0 cuando las dos
   anteriores estén cerradas).
+- **Prueba a mano pendiente antes de publicar 0.10:** la vibración del mando
+  (D-064) con un mando real; qué comprobar, en
+  [compatibilidad](compatibilidad.md#sin-publicar-camino-a-010).
 - **Añadido fuera del plan inicial:** guardado (`px.save`), sistema
   (`px.system`), mandos (`px.gamepad`, probado con un mando real de Switch
   en Linux), mezcla, recorte y grosor de línea, e icono de ventana (0.7,

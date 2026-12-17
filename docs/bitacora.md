@@ -3198,3 +3198,14 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Pendiente:** que el autor pruebe `pypex run examples/mandos` y pulse B
   con su mando (el Rock Candy de Switch puede no tener motores: entonces el
   probador dirá «no puede vibrar») y después Noche de titanes.
+
+## 2026-12-17 · Seguimiento · Prueba pendiente: vibración con mando real
+
+- **Objetivo:** el autor pidió dejar marcada la prueba de la vibración
+  (D-064) con un mando de verdad.
+- **Archivos:** `docs/compatibilidad.md` (sección «Sin publicar (camino a
+  0.10)» con la comprobación hecha y la pendiente, paso a paso),
+  `docs/plan-1.0.md` (avance: prueba a mano pendiente antes de publicar
+  0.10, con enlace).
+- **Pendiente:** la prueba misma; al hacerla, se añade una entrada nueva con
+  el mando usado y el resultado, y se pasa a la sección de 0.10.

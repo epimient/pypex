@@ -5,6 +5,13 @@ reciente, 0.9.1, en [su sección](#091-17122026).
 Una casilla solo se marca cuando existe una ejecución reproducible; el resto
 queda como pendiente explícito.
 
+## Sin publicar (camino a 0.10)
+
+| Comprobación | Resultado |
+| --- | --- |
+| `px.gamepad.vibrate` (D-064) | Pruebas automáticas con un mando simulado: los dos motores reciben la fuerza y la duración, `False` sin mando o sin motores, 0 la para. |
+| **Pendiente** | **Vibración con un mando real.** Abrir `pypex run examples/mandos`, pulsar B y anotar el mando y si dice «vibra» o «no puede vibrar» (el Rock Candy de Switch puede no tener motores). Si vibra, jugar Noche de titanes con mando y comprobar que vibra al recibir un golpe fuerte o una explosión y, más fuerte, al perder una vida, y que el mando de la otra persona no vibra. Probar también, si hay, un mando de Xbox o PlayStation. |
+
 ## 0.9.1 (17/12/2026)
 
 Solo cambia Noche de titanes; el motor es el de 0.9.0.
