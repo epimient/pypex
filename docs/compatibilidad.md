@@ -13,7 +13,9 @@ queda como pendiente explícito.
 | Paquete | Wheel y sdist construidos desde `git archive` de la etiqueta `v0.9.0` con `pyproject-build`; `twine check` aprobado. |
 | Instalación limpia con `[export]` | Python 3.14.7: `pypex version` da 0.9.0; `pypex new` y `pypex run --headless` funcionan; Noche de titanes pasa `pypex doctor` (solo el aviso de no tener pantalla), corre con `--headless` y `pypex export` lo exporta; el ejecutable sigue vivo a los 4 s con `env -i`. |
 | Noche de titanes a mano | El autor lo jugó en Linux con teclado y con un mando PDP Rock Candy de Switch: menús, pelea, objetos y los cuatro titanes con sus poderes funcionan. |
-| **Pendiente** | Instalar desde PyPI cuando el autor suba la versión; Windows a mano (P10-08); Noche de titanes exportado para Windows lo hace la integración continua al subir la etiqueta. |
+| Instalación desde PyPI | `pypex-engine[export]==0.9.0` en un entorno limpio de Linux (Python 3.14.7): `pypex version` da 0.9.0; `new`, `run --headless` y `export` de Noche de titanes funcionan (el ejecutable sigue vivo a los 4 s con `env -i`). El wheel y el sdist de PyPI son idénticos a los construidos (mismo SHA-256). |
+| Versión en GitHub | `v0.9.0` con el wheel, el sdist y los cinco juegos exportados para Linux y Windows, que adjuntó la integración continua. |
+| **Pendiente** | Windows a mano (P10-08), también los zip de Windows de los juegos; monitores HiDPI. |
 
 ## 0.8.0 (16/12/2026)
 

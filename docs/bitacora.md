@@ -3021,3 +3021,19 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Pendiente:** que el autor suba 0.9.0 a PyPI (`twine upload
   dist/pypex_engine-0.9.0*`); comprobar después la instalación desde PyPI y
   los zip de los cinco juegos en la página de la versión.
+
+## 2026-12-16 · Versión 0.9.0 publicada en PyPI
+
+- **Objetivo:** el autor subió 0.9.0 a PyPI; comprobar que es el paquete
+  construido y que funciona instalado desde allí.
+- **Comprobado:** la API JSON de PyPI da para el wheel
+  `1cc93e41c638…` y para el sdist `d369692d7aac…`, los mismos SHA-256 que
+  `dist/` (construidos desde `git archive v0.9.0`). Entorno limpio en Linux,
+  Python 3.14.7, `pypex-engine[export]==0.9.0` desde PyPI: `pypex version`
+  da 0.9.0; `new`, `run --headless`, y `export` de Noche de titanes
+  funcionan; el exportado sigue vivo a los 4 s con `env -i`. La versión
+  `v0.9.0` de GitHub tiene 12 archivos: wheel, sdist y los cinco juegos para
+  Linux y Windows. La web muestra v0.9.0.
+- **Archivos:** `docs/compatibilidad.md` (filas de PyPI y de GitHub en 0.9.0).
+- **Pendiente:** P10-08 (Windows a mano), P10-11 (persona ajena) y P10-12
+  (1.0).
