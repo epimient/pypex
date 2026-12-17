@@ -48,6 +48,16 @@ PLAYERS = [
     {"name": "Azul", "image": "robot_blue.png", "color": (0.3, 0.65, 1), "start": 410,
      "keys": {"left": "left", "right": "right", "jump": "up", "down": "down", "light": "k", "strong": "l"}},
 ]
+# Objetos que caen del cielo. Se cogen al pasar por encima y cambian los golpes:
+# la espada alarga el brazo y pega más; la pistola dispara rayos; la bomba se
+# lanza y explota. Cada uno se gasta con sus usos.
+ITEMS = {
+    "sword": {"uses": 10, "reach": 18, "damage": 3},
+    "laser": {"uses": 8, "speed": 520, "damage": 5, "base": 90, "growth": 1.5, "angle": 20, "stop": 0.03},
+    "bomb": {"uses": 1, "fuse": 2.0, "radius": 52, "damage": 16, "base": 230, "growth": 5.0, "angle": 55, "stop": 0.12},
+}
+ITEM_EVERY = (6.0, 10.0)  # segundos entre un objeto y el siguiente
+ITEM_LIFE = 12.0          # lo que dura en el suelo si nadie lo coge
 PAD = {"a": "jump", "y": "jump", "x": "light", "b": "strong"}  # botón del mando → acción
 
 # Pantallas: "title" (portada), "menu", "controls", "fight", "pause" y "over".
@@ -55,7 +65,7 @@ state = "title"
 players = 1       # 1: contra la máquina; 2: dos personas
 choice = 0        # opción marcada en el menú que se ve
 MENUS = {
-    "menu": ["1 JUGADOR", "2 JUGADORES", "DIFICULTAD", "CONTROLES", "SALIR"],
+    "menu": ["1 JUGADOR", "2 JUGADORES", "DIFICULTAD", "OBJETOS", "CONTROLES", "SALIR"],
     "pause": ["SEGUIR", "REVANCHA", "MENÚ PRINCIPAL"],
     "over": ["REVANCHA", "MENÚ PRINCIPAL"],
 }
@@ -66,6 +76,11 @@ LEVELS = {
     "Difícil": {"wait": (0.08, 0.2), "heavy": 0.3},
 }
 difficulty = "Normal"
+items_on = True   # opción del menú: si caen objetos
+items = []        # objetos en el escenario
+shots = []        # rayos láser en vuelo
+bombs = []        # bombas lanzadas
+item_timer = 0.0
 sticks = {}       # última posición vertical de cada palanca, para moverse por el menú
 robots = []
 winner = None
@@ -74,11 +89,12 @@ shake = 0.0
 
 
 def load():
-    global images, quads, sounds, sparks, title_font, big_font, font
+    global images, item_images, quads, sounds, sparks, title_font, big_font, font
     px.window.set_scale(2)  # 1280×720 y nítida; las coordenadas siguen siendo 640×360
     images = [px.graphics.new_sprite(f"assets/{p['image']}") for p in PLAYERS]
+    item_images = {kind: px.graphics.new_sprite(f"assets/{kind}.png") for kind in ITEMS}
     quads = [px.graphics.new_quad(32 * i, 0, 32, 32) for i in range(3)]
-    sounds = {name: px.audio.new_source(f"sounds/{name}.wav") for name in ("jump", "punch", "smash", "ko", "win")}
+    sounds = {name: px.audio.new_source(f"sounds/{name}.wav") for name in ("jump", "punch", "smash", "ko", "win", "pickup", "laser", "boom")}
     sparks = px.graphics.new_particle_system(
         colors=[(1, 0.95, 0.5), (1, 0.6, 0.15), (1, 1, 1)], speed=(60, 260), life=(0.15, 0.45), size=(2, 3))
     title_font = px.graphics.new_font(size=44)
@@ -88,8 +104,12 @@ def load():
 
 
 def new_game():
-    global state, robots, winner, freeze, shake
+    global state, robots, winner, freeze, shake, item_timer
     robots = []
+    items.clear()
+    shots.clear()
+    bombs.clear()
+    item_timer = random.uniform(*ITEM_EVERY) / 2
     for number in range(len(PLAYERS)):
         robot = {"number": number, "stocks": STOCKS, "facing": 1 if number == 0 else -1,
                  "cpu": {"move": 0, "down": False, "wait": 0.5} if number >= players else None}
@@ -101,7 +121,8 @@ def new_game():
 def spawn(robot):
     """Coloca el robot sobre la plataforma principal, con el porcentaje a cero."""
     robot.update(rect=px.Rect(PLAYERS[robot["number"]]["start"], 40, 18, 28), vx=0.0, vy=0.0,
-                 on_ground=False, jumps=1, percent=0, attack=None, hitstun=0.0, drop=0.0, respawn=RESPAWN)
+                 on_ground=False, jumps=1, percent=0, attack=None, hitstun=0.0, drop=0.0, respawn=RESPAWN,
+                 item=None)
 
 
 # --- Entrada ---------------------------------------------------------------
@@ -138,7 +159,49 @@ def action(number, what):
     if what == "jump":
         jump(robot)
     elif robot["attack"] is None:
-        robot["attack"] = {"kind": what, "time": 0.0, "hit": set()}
+        attack(robot, what)
+
+
+def attack(robot, kind):
+    """Empieza un golpe; con un objeto, el golpe lo usa."""
+    data = dict(ATTACKS[kind])
+    item = robot["item"]
+    if item is not None and item["kind"] == "laser":
+        fire(robot, big=kind == "strong")
+        data.update(startup=0.0, active=0.0, recovery=0.25 if kind == "strong" else 0.18)
+    elif item is not None and item["kind"] == "bomb":
+        throw(robot)
+        data.update(startup=0.0, active=0.0, recovery=0.2)
+    elif item is not None:  # espada
+        data["width"] += ITEMS["sword"]["reach"]
+        data["damage"] += ITEMS["sword"]["damage"] + (2 if kind == "strong" else 0)
+        use_item(robot)
+    robot["attack"] = {"kind": kind, "time": 0.0, "hit": set(), "data": data}
+
+
+def use_item(robot):
+    robot["item"]["uses"] -= 1
+    if robot["item"]["uses"] <= 0:
+        robot["item"] = None
+
+
+def fire(robot, big):
+    rect = robot["rect"]
+    data = dict(ITEMS["laser"])
+    if big:  # el rayo grande hace más daño y empuja más
+        data.update(damage=9, base=150, growth=3.0)
+    x = rect.right if robot["facing"] > 0 else rect.left - 14
+    shots.append({"rect": px.Rect(x, rect.y + 11, 14, 4 if not big else 6), "vx": data["speed"] * robot["facing"],
+                  "owner": robot, "data": data})
+    sounds["laser"].play()
+    use_item(robot)
+
+
+def throw(robot):
+    rect = robot["rect"]
+    bombs.append({"rect": px.Rect(rect.x + 3, rect.y - 6, 12, 12), "vx": 300 * robot["facing"] + robot["vx"] / 2,
+                  "vy": -260.0, "fuse": ITEMS["bomb"]["fuse"], "owner": robot, "age": 0.0})
+    use_item(robot)
 
 
 def jump(robot):
@@ -171,6 +234,11 @@ def change_difficulty(step):
     difficulty = names[(names.index(difficulty) + step) % len(names)]
 
 
+def toggle_items():
+    global items_on
+    items_on = not items_on
+
+
 def confirm():
     """Enter, Espacio, A o Start: aceptar en la pantalla que se ve."""
     global players, state
@@ -183,6 +251,8 @@ def confirm():
         new_game()
     elif option == "DIFICULTAD":
         change_difficulty(1)
+    elif option == "OBJETOS":
+        toggle_items()
     elif option == "CONTROLES":
         go("controls")
     elif option == "SALIR":
@@ -218,6 +288,8 @@ def navigate(direction):
         move_choice(-1 if direction == "up" else 1)
     elif MENUS[state][choice] == "DIFICULTAD":
         change_difficulty(-1 if direction == "left" else 1)
+    elif MENUS[state][choice] == "OBJETOS":
+        toggle_items()
 
 
 NAVIGATION = {"up": "up", "w": "up", "down": "down", "s": "down",
@@ -294,27 +366,43 @@ def think(robot, dt):
     target = rivals[0]
     dx = target["rect"].x + target["rect"].width / 2 - center
     dy = target["rect"].y - rect.y
-    if target["respawn"] > 0:
-        dx = WIDTH / 2 - center  # espera en el centro a que pueda recibir golpes
-        if abs(dx) > 20:
-            brain["move"] = 1 if dx > 0 else -1
-        return
-    if abs(dx) > 30:
-        brain["move"] = 1 if dx > 0 else -1
+    # Va a por un objeto si no lleva ninguno y lo tiene más cerca que al rival.
+    goal_x, goal_dy = dx, dy
+    loose = [i for i in items if robot["item"] is None and i["rect"].top > 0]
+    if loose:
+        item = min(loose, key=lambda i: abs(i["rect"].x + 7 - center))
+        item_dx = item["rect"].x + 7 - center
+        if abs(item_dx) < abs(dx) or target["respawn"] > 0:
+            goal_x, goal_dy = item_dx, item["rect"].bottom - rect.bottom
+    elif target["respawn"] > 0:
+        goal_x, goal_dy = WIDTH / 2 - center, 0  # espera en el centro a que pueda recibir golpes
+    if abs(goal_x) > (6 if goal_x != dx else 30):
+        brain["move"] = 1 if goal_x > 0 else -1
         on_floor = standing_on(robot, FLOOR)
         if on_floor and ((brain["move"] < 0 and rect.left < FLOOR.left + 8)
                          or (brain["move"] > 0 and rect.right > FLOOR.right - 8)):
             brain["move"] = 0  # no se tira por el borde detrás del rival
     if brain["wait"] > 0 or robot["attack"] is not None:
         return
-    if dy < -40 and robot["on_ground"] and abs(dx) < 70:
+    if goal_dy < -40 and robot["on_ground"] and abs(goal_x) < 70:
         jump(robot)
         brain["wait"] = 0.4
-    elif dy > 40 and robot["on_ground"] and abs(dx) < 70:
+        return
+    if goal_dy > 40 and robot["on_ground"] and abs(goal_x) < 70:
         brain["down"] = True
-    elif abs(dx) <= 32 and abs(dy) < 24:
+        return
+    if target["respawn"] > 0:
+        return
+    kind = robot["item"]["kind"] if robot["item"] else None
+    level = LEVELS[difficulty]
+    if kind == "laser":
+        ready = abs(dy) < 14 and abs(dx) < 320
+    elif kind == "bomb":
+        ready = 50 < abs(dx) < 170 and abs(dy) < 40
+    else:
+        ready = abs(dx) <= 32 + (ITEMS["sword"]["reach"] if kind == "sword" else 0) and abs(dy) < 24
+    if ready:
         robot["facing"] = 1 if dx > 0 else -1
-        level = LEVELS[difficulty]
         heavy = target["percent"] >= 80 and random.random() < 0.6 or random.random() < level["heavy"]
         action(robot["number"], "strong" if heavy else "light")
         brain["wait"] = random.uniform(*level["wait"])
@@ -341,10 +429,11 @@ def update(dt):
     for robot in robots:
         if robot["stocks"] > 0:
             check_hits(robot)
+    update_items(dt)
 
 
 def attack_length(attack):
-    data = ATTACKS[attack["kind"]]
+    data = attack["data"]
     return data["startup"] + data["active"] + data["recovery"]
 
 
@@ -415,7 +504,7 @@ def hitbox(robot):
     attack = robot["attack"]
     if attack is None:
         return None
-    data = ATTACKS[attack["kind"]]
+    data = attack["data"]
     if not data["startup"] <= attack["time"] < data["startup"] + data["active"]:
         return None
     rect = robot["rect"]
@@ -436,26 +525,107 @@ def check_hits(robot):
 
 
 def strike(attacker, target):
-    """El golpe sube el porcentaje y lanza al rival; más lejos cuanto más alto."""
+    """Un golpe cuerpo a cuerpo acierta."""
+    attack = attacker["attack"]
+    attack["hit"].add(target["number"])
+    hurt(target, attack["data"], attacker["facing"], heavy=attack["kind"] == "strong")
+
+
+def hurt(target, data, direction, heavy=False):
+    """Sube el porcentaje y lanza al robot; más lejos cuanto más alto."""
     global freeze, shake
-    data = ATTACKS[attacker["attack"]["kind"]]
-    attacker["attack"]["hit"].add(target["number"])
     target["percent"] += data["damage"]
     speed = data["base"] + data["growth"] * target["percent"]
     angle = math.radians(data["angle"])
-    target["vx"] = math.cos(angle) * speed * attacker["facing"]
+    target["vx"] = math.cos(angle) * speed * direction
     target["vy"] = -math.sin(angle) * speed
     target["hitstun"] = min(speed / 1200, 1.2)
     target["attack"] = None
     target["on_ground"] = False
-    freeze = data["stop"]
+    freeze = max(freeze, data["stop"])
     rect = target["rect"]
     sparks.emit(6 + data["damage"], rect.x + rect.width / 2, rect.y + 12)
-    if attacker["attack"]["kind"] == "strong":
-        shake = 0.25
+    if heavy:
+        shake = max(shake, 0.25)
         sounds["smash"].play()
     else:
         sounds["punch"].play()
+
+
+# --- Objetos -----------------------------------------------------------------
+
+
+def update_items(dt):
+    """Caen objetos, se cogen, vuelan los rayos y explotan las bombas."""
+    global item_timer
+    if items_on:
+        item_timer -= dt
+        if item_timer <= 0 and len(items) < 2:
+            item_timer = random.uniform(*ITEM_EVERY)
+            kind = random.choice(list(ITEMS))
+            items.append({"kind": kind, "rect": px.Rect(random.uniform(FLOOR.left + 20, FLOOR.right - 34), -20, 14, 14),
+                          "vy": 0.0, "life": ITEM_LIFE})
+    for item in items[:]:
+        item["life"] -= dt
+        fall(item, dt)
+        taker = next((r for r in robots if r["stocks"] > 0 and r["item"] is None and r["hitstun"] == 0
+                      and r["rect"].overlaps(item["rect"])), None)
+        if taker is not None:
+            taker["item"] = {"kind": item["kind"], "uses": ITEMS[item["kind"]]["uses"]}
+            sounds["pickup"].play()
+        if taker is not None or item["life"] <= 0 or item["rect"].top > HEIGHT:
+            items.remove(item)
+    for shot in shots[:]:
+        shot["rect"].x += shot["vx"] * dt
+        target = next((r for r in robots if r is not shot["owner"] and r["stocks"] > 0 and r["respawn"] == 0
+                       and r["rect"].overlaps(shot["rect"])), None)
+        if target is not None:
+            hurt(target, shot["data"], 1 if shot["vx"] > 0 else -1)
+        if target is not None or shot["rect"].overlaps(FLOOR) or not shot["rect"].overlaps(BLAST):
+            shots.remove(shot)
+    for bomb in bombs[:]:
+        bomb["fuse"] -= dt
+        bomb["age"] += dt
+        bomb["vx"] *= math.exp(-0.5 * dt)
+        bomb["rect"].x += bomb["vx"] * dt
+        landed = fall(bomb, dt)
+        touched = any(r["stocks"] > 0 and r["rect"].overlaps(bomb["rect"])
+                      and (r is not bomb["owner"] or bomb["age"] > 0.3) for r in robots)
+        if bomb["fuse"] <= 0 or touched or landed:
+            explode(bomb)
+        elif bomb["rect"].top > HEIGHT:
+            bombs.remove(bomb)
+
+
+def fall(thing, dt):
+    """Gravedad para objetos y bombas; ``True`` si acaba de tocar una plataforma."""
+    rect = thing["rect"]
+    previous_bottom = rect.bottom
+    thing["vy"] = min(thing["vy"] + GRAVITY * dt, MAX_FALL)
+    rect.y += thing["vy"] * dt
+    for platform in [FLOOR, *LEDGES]:
+        if (previous_bottom <= platform.top + 0.5 and rect.bottom >= platform.top
+                and rect.right > platform.left and rect.left < platform.right):
+            rect.y = platform.top - rect.height
+            hit = thing["vy"] > 0
+            thing["vy"] = 0.0
+            return hit
+    return False
+
+
+def explode(bomb):
+    global shake
+    bombs.remove(bomb)
+    data = ITEMS["bomb"]
+    cx, cy = bomb["rect"].x + 6, bomb["rect"].y + 6
+    for robot in robots:
+        rect = robot["rect"]
+        dx = rect.x + rect.width / 2 - cx
+        if robot["stocks"] > 0 and robot["respawn"] == 0 and math.hypot(dx, rect.y + 14 - cy) < data["radius"]:
+            hurt(robot, data, 1 if dx >= 0 else -1, heavy=True)
+    sparks.emit(60, cx, cy)
+    shake = 0.4
+    sounds["boom"].play()
 
 
 def lose_stock(robot):
@@ -466,9 +636,9 @@ def lose_stock(robot):
     rect = robot["rect"]
     sparks.emit(40, max(8, min(WIDTH - 8, rect.x)), max(8, min(HEIGHT - 8, rect.y)))
     if robot["stocks"] > 0:
-        spawn(robot)
+        spawn(robot)  # el objeto que llevaba se pierde
         return
-    robot["attack"] = None
+    robot.update(attack=None, item=None)
     alive = [r for r in robots if r["stocks"] > 0]
     if len(alive) <= 1:
         go("over")  # el menú del final empieza en «REVANCHA»
@@ -488,6 +658,7 @@ def draw():
     draw_stage()
     fighting = state in ("fight", "pause", "over")
     if fighting:
+        draw_items()
         for robot in robots:
             draw_robot(robot)
     else:
@@ -543,7 +714,7 @@ def draw_robot(robot):
     attack = robot["attack"]
     frame = 0
     if attack is not None:
-        data = ATTACKS[attack["kind"]]
+        data = attack["data"]
         if attack["kind"] == "light":
             frame = 1
         elif attack["time"] >= data["startup"]:
@@ -554,9 +725,53 @@ def draw_robot(robot):
     px.graphics.set_color(1, 1, 1)
     px.graphics.draw(images[robot["number"]], rect.x - (8 if flip else 6), rect.y - 4,
                      quad=quads[frame], flip_x=flip)
+    draw_held(robot, frame)
     if attack is not None and attack["kind"] == "strong" and frame == 0:
         px.graphics.set_color(1, 1, 0.6, 0.6)  # cargando el golpe fuerte
         px.graphics.circle("line", rect.x + rect.width / 2, rect.y + 14, 18 - 40 * attack["time"])
+
+
+def draw_held(robot, frame):
+    """El objeto en la mano; la espada avanza al golpear."""
+    item = robot["item"]
+    if item is None:
+        return
+    rect = robot["rect"]
+    flip = robot["facing"] < 0
+    image = item_images[item["kind"]]
+    if item["kind"] == "bomb":
+        x, y = rect.x + 3, rect.y - 10  # sobre la cabeza
+    else:
+        reach = 8 if frame else 0
+        x = rect.right - 4 + reach if not flip else rect.left + 4 - reach - image.width
+        y = rect.y + 10
+    px.graphics.set_color(1, 1, 1)
+    px.graphics.draw(image, x, y, flip_x=flip)
+
+
+def draw_items():
+    px.graphics.set_blend_mode("add")
+    for item in items:  # un brillo para que se vean
+        px.graphics.set_color(0.35, 0.3, 0.1)
+        px.graphics.circle("fill", item["rect"].x + 7, item["rect"].y + 7, 11)
+    for bomb in bombs:
+        px.graphics.set_color(0.45, 0.18, 0.05)
+        px.graphics.circle("fill", bomb["rect"].x + 6, bomb["rect"].y + 6, 10)
+    for shot in shots:
+        px.graphics.set_color(0.3, 1, 0.35)
+        px.graphics.rectangle("fill", shot["rect"].x, shot["rect"].y, shot["rect"].width, shot["rect"].height)
+    px.graphics.set_blend_mode("alpha")
+    px.graphics.set_color(1, 1, 1)
+    for item in items:
+        if item["life"] > 2 or int(item["life"] * 10) % 2:  # parpadea antes de desaparecer
+            image = item_images[item["kind"]]
+            px.graphics.draw(image, item["rect"].x + 7 - image.width / 2, item["rect"].y + 7 - image.height / 2)
+    for bomb in bombs:
+        px.graphics.draw(item_images["bomb"], bomb["rect"].x, bomb["rect"].y)
+        if int(bomb["fuse"] * 8) % 2:
+            px.graphics.set_color(1, 0.4, 0.1)
+            px.graphics.circle("fill", bomb["rect"].x + 10, bomb["rect"].y, 2)
+            px.graphics.set_color(1, 1, 1)
 
 
 def percent_color(percent):
@@ -578,6 +793,12 @@ def draw_hud():
         px.graphics.print(name(robot["number"]), x, 306)
         for life in range(robot["stocks"]):
             px.graphics.circle("fill", x + 6 + 14 * life, 340, 5)
+        if robot["item"] is not None:
+            px.graphics.set_color(1, 1, 1)
+            px.graphics.draw(item_images[robot["item"]["kind"]], x + 52, 334)
+            if robot["item"]["uses"] > 1:
+                px.graphics.set_font(font)
+                px.graphics.print(robot["item"]["uses"], x + 78, 330)
         px.graphics.set_font(big_font)
         px.graphics.set_color(*percent_color(robot["percent"]))
         px.graphics.printf(f"{robot['percent']}%", x + 40, 310, 90, "right")
@@ -602,7 +823,8 @@ def draw_logo(y):
 
 def draw_options(screen, y):
     for i, option in enumerate(MENUS[screen]):
-        label = f"DIFICULTAD: < {difficulty} >" if option == "DIFICULTAD" else option
+        label = {"DIFICULTAD": f"DIFICULTAD: < {difficulty} >",
+                 "OBJETOS": f"OBJETOS: < {'Sí' if items_on else 'No'} >"}.get(option, option)
         if i == choice:
             px.graphics.set_color(1, 0.82, 0.3)
             label = f"> {label} <"

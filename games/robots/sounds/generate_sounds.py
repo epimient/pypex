@@ -1,4 +1,4 @@
-"""Genera los cinco efectos de sonido originales de Batalla de robots.
+"""Genera los ocho efectos de sonido originales de Batalla de robots.
 
 Solo usa la biblioteca estándar (``wave``, ``math``, ``random``); el resultado
 es siempre el mismo. Desde la raíz del repositorio::
@@ -66,4 +66,7 @@ if __name__ == "__main__":
     save("smash", mix(noise(0.22, 0.5, seed=8), sweep(0.22, 160, 50, 0.35)))
     save("ko", mix(sweep(0.5, 900, 80, 0.3), noise(0.5, 0.3, seed=13)))
     save("win", notes((392, 523, 659, 784, 1047), 0.12, 0.2))
+    save("pickup", notes((660, 990), 0.06, 0.18))
+    save("laser", sweep(0.14, 1400, 300, 0.16))
+    save("boom", mix(noise(0.6, 0.55, seed=21), sweep(0.6, 120, 30, 0.4, square=False)))
     print("Sonidos generados en", HERE)

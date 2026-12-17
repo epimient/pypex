@@ -1,7 +1,8 @@
 """Genera los PNG originales de Batalla de robots.
 
 Cada robot es una tira de tres fotogramas de 32×32, mirando a la derecha:
-quieto, golpe normal (brazo estirado) y golpe fuerte (pinza grande).
+quieto, golpe normal (brazo estirado) y golpe fuerte (pinza grande). Los
+objetos, también mirando a la derecha: espada, pistola láser y bomba.
 Desde la raíz del repositorio::
 
     python -m games.robots.assets.generate_assets
@@ -63,10 +64,42 @@ def strip(paint, shadow) -> pygame.Surface:
     return image
 
 
+def sword() -> pygame.Surface:
+    """Espada de 24×8: empuñadura, guarda y hoja de energía."""
+    image = pygame.Surface((24, 8), pygame.SRCALPHA)
+    pygame.draw.rect(image, DARK, (0, 3, 5, 3))
+    pygame.draw.rect(image, METAL, (5, 1, 2, 7))
+    pygame.draw.rect(image, (120, 230, 255), (7, 2, 16, 4), border_radius=2)
+    pygame.draw.rect(image, (230, 250, 255), (8, 3, 14, 1))
+    return image
+
+
+def laser() -> pygame.Surface:
+    """Pistola láser de 14×9 con la boca verde."""
+    image = pygame.Surface((14, 9), pygame.SRCALPHA)
+    pygame.draw.rect(image, DARK, (1, 4, 4, 5))
+    pygame.draw.rect(image, METAL, (0, 1, 11, 5), border_radius=1)
+    pygame.draw.rect(image, (110, 255, 120), (11, 2, 3, 3))
+    pygame.draw.rect(image, (60, 160, 70), (3, 2, 5, 1))
+    return image
+
+
+def bomb() -> pygame.Surface:
+    """Bomba redonda de 12×12 con mecha."""
+    image = pygame.Surface((12, 12), pygame.SRCALPHA)
+    pygame.draw.circle(image, (40, 40, 48), (6, 7), 5)
+    pygame.draw.circle(image, (110, 110, 125), (4, 5), 1)
+    pygame.draw.line(image, (200, 170, 110), (7, 2), (9, 0), 1)
+    image.set_at((10, 0), (255, 200, 60))
+    return image
+
+
 def main() -> None:
-    for name, (paint, shadow) in PAINT.items():
+    images = {name: strip(paint, shadow) for name, (paint, shadow) in PAINT.items()}
+    images.update({"sword.png": sword(), "laser.png": laser(), "bomb.png": bomb()})
+    for name, image in images.items():
         destination = HERE / name
-        pygame.image.save(strip(paint, shadow), str(destination))
+        pygame.image.save(image, str(destination))
         print(f"Escrito {destination}")
 
 

@@ -2864,3 +2864,26 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   mueve) y revancha; las de teclado y mando recorren ya el menú.
 - **Pendiente:** probar la palanca en los menús con un mando real; si las
   tres dificultades se notan distintas jugando.
+
+## 2026-12-16 · Juego de ejemplo · «Noche de titanes»: objetos
+
+- **Objetivo:** el autor notó que no caían objetos (era la parte 2).
+- **Cambios en `games/robots/`:** `ITEMS` con espada (10 usos, +18 px de
+  alcance y +3 % / +5 %), pistola láser (8 disparos, rayo de 5 % o grande de
+  9 %) y bomba (1 uso, arco, explota al contacto, al tocar suelo o a los
+  2 s, radio 52 px, 16 %, también a quien la lanza). Caen cada 6–10 s,
+  como mucho dos; se cogen al pasar; desaparecen a los 12 s; se pierden con
+  la vida. `hurt` reúne el daño y retroceso de golpes, rayos y bombas. La
+  máquina va a por objetos y los usa. Opción «OBJETOS: Sí/No» en el menú.
+  Tres PNG (`sword`, `laser`, `bomb`) y tres WAV (`pickup`, `laser`,
+  `boom`) generados por los scripts de la carpeta. Brillo aditivo bajo
+  objetos y bombas para que se vean de noche.
+- **Comprobado:** simulación máquina contra máquina, 6 peleas (514 s): 46
+  objetos cogidos, 52 rayos, 11 bombas, 143 golpes con espada, 30 vidas
+  perdidas. Captura con rayo, espada en mano, objeto en el suelo y bomba.
+  7 pruebas nuevas en `tests/test_robots.py` (caer y coger, opción,
+  espada, láser, bomba, perder el objeto, la máquina lo usa); `pytest`
+  429 passed, 3 skipped; `pypex doctor` «todo bien».
+- **Incidente:** una prueba pasaba sola y fallaba en la batería porque otra
+  dejaba la dificultad en «Fácil»; el fixture la pone en «Normal».
+- **Pendiente:** probarlo jugando; equilibrio de los objetos.

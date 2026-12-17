@@ -32,10 +32,28 @@ botón `A` es siempre el de abajo (en un mando de Switch lleva la letra B).
 
 - **Portada** «Noche de titanes»: `Enter` o `Start` abre el menú.
 - **Menú principal:** 1 JUGADOR (contra la máquina), 2 JUGADORES,
-  DIFICULTAD de la máquina (Fácil, Normal o Difícil), CONTROLES y SALIR.
+  DIFICULTAD de la máquina (Fácil, Normal o Difícil), OBJETOS (Sí o No),
+  CONTROLES y SALIR.
 - **Pausa** (`Escape` o `Start` en la pelea): SEGUIR, REVANCHA y MENÚ
   PRINCIPAL.
 - **Final de la pelea:** REVANCHA o MENÚ PRINCIPAL.
+
+## Objetos
+
+Cada 6 a 10 segundos cae un objeto del cielo (como mucho dos a la vez). Se
+coge pasando por encima, si no llevas otro, y cambia lo que hacen los dos
+botones de golpe. Si nadie lo coge, parpadea y desaparece a los 12 s; si
+pierdes una vida, pierdes el objeto.
+
+| Objeto | Qué hace | Usos |
+| --- | --- | --- |
+| Espada | Golpes con 18 px más de alcance y más daño (+3 %, +5 % el fuerte). | 10 golpes |
+| Pistola láser | Dispara un rayo verde (5 %); con golpe fuerte, uno grande (9 %) que empuja más. | 8 disparos |
+| Bomba | Se lanza en arco y explota al tocar un robot o el suelo, o a los 2 s: 16 % y un buen empujón a todos los cercanos, también a quien la lanzó. | 1 |
+
+La máquina va a por un objeto si lo tiene más cerca que a ti, dispara cuando
+estás a su altura, lanza la bomba a media distancia y con la espada golpea
+desde más lejos.
 
 ## Reglas
 
@@ -62,8 +80,10 @@ botón `A` es siempre el de abajo (en un mando de Switch lleva la letra B).
   golpes y `lose_stock` las vidas. `think` es la máquina: cada fotograma
   decide moverse, saltar, bajar o golpear, y lo guarda en `robot["cpu"]`
   para que `move` lo use como si viniera del teclado.
-- `assets/`: dos PNG originales, ver su `README.md`.
-- `sounds/`: cinco WAV originales, ver su `README.md`.
+  Los objetos están en `ITEMS`; `update_items` los hace caer y coger y mueve
+  rayos y bombas, y `hurt` aplica el daño y el retroceso de cualquier golpe.
+- `assets/`: cinco PNG originales (dos robots y tres objetos), ver su
+  `README.md`.
+- `sounds/`: ocho WAV originales, ver su `README.md`.
 
-Es la primera parte. Faltan objetos (espada, pistola láser, bomba), poderes,
-más robots y escenarios, y hasta 4 jugadores.
+Faltan poderes, más robots y escenarios, y hasta 4 jugadores.

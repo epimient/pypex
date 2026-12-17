@@ -30,7 +30,10 @@ class NoSparks:
 @pytest.fixture(autouse=True)
 def quiet(monkeypatch):
     """Sin sonido ni partículas, para las pruebas que no pasan por load()."""
-    monkeypatch.setattr(robots, "sounds", {n: Silent() for n in ("jump", "punch", "smash", "ko", "win")}, raising=False)
+    monkeypatch.setattr(robots, "sounds", {n: Silent() for n in ("jump", "punch", "smash", "ko", "win", "pickup", "laser", "boom")},
+                        raising=False)
+    monkeypatch.setattr(robots, "items_on", False)  # las pruebas de objetos los ponen ellas
+    monkeypatch.setattr(robots, "difficulty", "Normal")
     monkeypatch.setattr(robots, "sparks", NoSparks(), raising=False)
     monkeypatch.setattr(robots, "axis", lambda number: 0)
     monkeypatch.setattr(robots, "holding_down", lambda number: False)
@@ -196,6 +199,9 @@ def test_menu_difficulty_controls_and_back():
     robots.keypressed("left")
     assert robots.difficulty == "Fácil"
     robots.keypressed("down")
+    robots.keypressed("right")
+    assert robots.items_on
+    robots.keypressed("down")
     robots.keypressed("return")
     assert robots.state == "controls"
     robots.keypressed("escape")
@@ -258,3 +264,93 @@ def test_two_machines_only_lose_lives_to_hits(monkeypatch):
         if robots.state != "fight":
             break
     assert sum(robots.STOCKS - robot["stocks"] for robot in robots.robots) > 0
+
+
+# --- Objetos -----------------------------------------------------------------
+
+
+def drop_item(kind, x, y=100):
+    robots.items.append({"kind": kind, "rect": px.Rect(x, y, 14, 14), "vy": 0.0, "life": robots.ITEM_LIFE})
+
+
+def test_items_fall_onto_a_platform_and_are_taken_by_walking_over_them():
+    orange, blue = face_off()
+    drop_item("sword", 140)  # sin plataformas finas encima: cae al suelo
+    run(1)
+    item = robots.items[0]
+    assert item["rect"].bottom == robots.FLOOR.top
+    orange["rect"].x = item["rect"].x
+    run(DT * 2)
+    assert robots.items == [] and orange["item"] == {"kind": "sword", "uses": robots.ITEMS["sword"]["uses"]}
+
+
+def test_items_only_fall_with_the_option_on_and_vanish_if_nobody_takes_them(monkeypatch):
+    face_off()
+    run(20)
+    assert robots.items == []
+    monkeypatch.setattr(robots, "items_on", True)
+    run(robots.ITEM_EVERY[1])
+    assert robots.items
+    monkeypatch.setattr(robots, "items_on", False)
+    run(robots.ITEM_LIFE + 1)
+    assert robots.items == []
+
+
+def test_the_sword_reaches_further_and_hits_harder():
+    orange, blue = face_off()
+    blue["rect"].x = orange["rect"].right + 28  # fuera del alcance del brazo
+    robots.action(0, "light")
+    run(0.4)
+    assert blue["percent"] == 0
+    orange, blue = face_off()
+    blue["rect"].x = orange["rect"].right + 28
+    orange["item"] = {"kind": "sword", "uses": 2}
+    robots.action(0, "light")
+    run(0.4)
+    assert blue["percent"] == robots.ATTACKS["light"]["damage"] + robots.ITEMS["sword"]["damage"]
+    assert orange["item"]["uses"] == 1
+
+
+def test_the_laser_hits_from_afar_and_runs_out():
+    orange, blue = face_off()
+    blue["rect"].x = orange["rect"].x + 200
+    orange["item"] = {"kind": "laser", "uses": 1}
+    robots.action(0, "light")
+    assert orange["item"] is None  # era el último disparo
+    run(0.6)
+    assert blue["percent"] == robots.ITEMS["laser"]["damage"] and robots.shots == []
+
+
+def test_a_bomb_explodes_on_contact_and_throws_everyone_nearby():
+    orange, blue = face_off()
+    blue["rect"].x = orange["rect"].x + 70
+    orange["item"] = {"kind": "bomb", "uses": 1}
+    robots.action(0, "light")
+    assert orange["item"] is None and len(robots.bombs) == 1
+    run(1)
+    assert robots.bombs == [] and blue["percent"] == robots.ITEMS["bomb"]["damage"]
+
+
+def test_losing_a_life_loses_the_item():
+    orange, blue = face_off()
+    blue["item"] = {"kind": "laser", "uses": 5}
+    blue["rect"].y = robots.HEIGHT + 300
+    run(DT)
+    assert blue["item"] is None and blue["stocks"] == robots.STOCKS - 1
+
+
+def test_the_machine_goes_for_an_item_and_uses_it(monkeypatch):
+    monkeypatch.setattr(robots, "players", 1)
+    robots.random.seed(4)
+    robots.new_game()
+    orange = robots.robots[0]
+    orange["rect"].x = 140  # en el suelo, a la altura a la que dispara la máquina
+    run(2)
+    drop_item("laser", 480, y=robots.FLOOR.top - 40)
+    machine = robots.robots[1]
+    fired = False
+    for _ in range(int(10 / DT)):
+        robots.update(DT)
+        item = machine["item"]
+        fired = fired or (item is not None and item["uses"] < robots.ITEMS["laser"]["uses"])
+    assert fired  # la cogió y disparó (de cerca, el rayo acierta en el mismo fotograma)
