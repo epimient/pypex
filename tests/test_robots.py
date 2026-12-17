@@ -1,0 +1,162 @@
+# SPDX-FileCopyrightText: 2026 Eduardo Pimienta León
+# SPDX-License-Identifier: MPL-2.0
+"""Batalla de robots, el juego de ejemplo de lucha para dos (desde 0.9)."""
+
+import pytest
+
+import pypex as px
+from games.robots import main as robots
+from pypex import gamepad
+
+from .conftest import key
+from .test_gamepad_juegos import added, button
+
+DT = 1 / 60
+
+
+class Silent:
+    def play(self):
+        pass
+
+
+class NoSparks:
+    def emit(self, *args):
+        pass
+
+    def update(self, dt):
+        pass
+
+
+@pytest.fixture(autouse=True)
+def quiet(monkeypatch):
+    """Sin sonido ni partículas, para las pruebas que no pasan por load()."""
+    monkeypatch.setattr(robots, "sounds", {n: Silent() for n in ("jump", "punch", "smash", "ko", "win")}, raising=False)
+    monkeypatch.setattr(robots, "sparks", NoSparks(), raising=False)
+    monkeypatch.setattr(robots, "axis", lambda number: 0)
+    monkeypatch.setattr(robots, "holding_down", lambda number: False)
+
+
+def face_off(x=300, percent=0):
+    """Los dos robots en el suelo, juntos, el naranja mirando al azul."""
+    robots.new_game()
+    orange, blue = robots.robots
+    for robot, left in ((orange, x), (blue, x + 20)):
+        robot.update(respawn=0.0, on_ground=True)
+        robot["rect"].x, robot["rect"].y = left, robots.FLOOR.top - robot["rect"].height
+    orange["facing"] = 1
+    blue["percent"] = percent
+    return orange, blue
+
+
+def run(seconds):
+    for _ in range(int(seconds / DT)):
+        robots.update(DT)
+
+
+def test_a_hit_adds_damage_and_knocks_back_more_with_more_percent():
+    speeds = []
+    for percent in (0, 100):
+        orange, blue = face_off(percent=percent)
+        robots.action(0, "strong")
+        run(0.35)
+        assert blue["percent"] == percent + robots.ATTACKS["strong"]["damage"]
+        speeds.append(abs(blue["vx"]))
+    assert speeds[1] > 2 * speeds[0] > 0
+
+
+def test_a_light_hit_at_zero_does_not_knock_out_but_a_strong_one_at_200_does():
+    orange, blue = face_off()
+    robots.action(0, "light")
+    run(3)
+    assert blue["stocks"] == robots.STOCKS and blue["on_ground"]
+
+    orange, blue = face_off(percent=200)
+    robots.action(0, "strong")
+    run(3)
+    assert blue["stocks"] == robots.STOCKS - 1 and blue["percent"] == 0
+
+
+def test_each_swing_hits_once_and_the_respawn_protects():
+    orange, blue = face_off()
+    robots.action(0, "light")
+    run(0.3)
+    assert blue["percent"] == robots.ATTACKS["light"]["damage"]
+
+    orange, blue = face_off()
+    blue["respawn"] = 1.0
+    robots.action(0, "strong")
+    run(0.4)
+    assert blue["percent"] == 0
+
+
+def test_a_fast_hit_interrupts_a_strong_one_being_charged():
+    orange, blue = face_off()
+    blue["facing"] = -1
+    robots.action(0, "strong")
+    robots.action(1, "light")
+    run(0.4)
+    assert orange["percent"] > 0 and blue["percent"] == 0
+
+
+def test_down_drops_through_a_thin_ledge_but_not_the_floor(monkeypatch):
+    robots.new_game()
+    robot = robots.robots[0]
+    ledge = robots.LEDGES[0]
+    robot.update(respawn=0.0)
+    robot["rect"].x, robot["rect"].y = ledge.x + 20, ledge.top - robot["rect"].height - 10
+    run(0.3)
+    assert robot["on_ground"] and robot["rect"].bottom == ledge.top
+    monkeypatch.setattr(robots, "holding_down", lambda number: number == 0)
+    run(0.5)
+    assert robot["rect"].bottom == robots.FLOOR.top  # atravesó la fina; la principal es maciza
+
+
+def test_double_jump_only_once_in_the_air():
+    robots.new_game()
+    robot = robots.robots[0]
+    run(1.5)
+    assert robot["on_ground"]
+    robots.jump(robot)
+    run(0.1)
+    robots.jump(robot)
+    assert robot["vy"] < 0 and robot["jumps"] == 0
+    robot["vy"] = 100
+    robots.jump(robot)
+    assert robot["vy"] == 100
+
+
+def test_last_robot_standing_wins():
+    orange, blue = face_off()
+    blue["stocks"] = 1
+    blue["rect"].y = robots.HEIGHT + 300
+    run(DT)
+    assert robots.state == "over" and robots.winner == 0
+
+
+def test_keyboard_starts_and_both_players_attack(frames):
+    seen = {}
+
+    def update(dt):
+        robots.update(dt)
+        if robots.state == "fight":
+            seen.update({n: r["attack"]["kind"] for n, r in enumerate(robots.robots) if r["attack"]})
+
+    robots.state = "title"
+    frames([[], [key("space")], [], [key("g")], [key("l")], []], dt=DT)
+    px.run(game={**vars(robots), "update": update})
+    assert seen == {0: "light", 1: "strong"}
+
+
+def test_gamepad_one_controls_the_orange_robot(frames, monkeypatch):
+    monkeypatch.setattr(gamepad, "_open_device", lambda index: 100 + index)
+    seen = []
+
+    def update(dt):
+        robots.update(dt)
+        if robots.state == "fight":
+            seen.append(robots.robots[0]["attack"] and robots.robots[0]["attack"]["kind"])
+
+    robots.state = "title"
+    frames([[added()], [button("START")], [], [button("B")], []], dt=DT)
+    px.run(game={**vars(robots), "update": update})
+    assert "strong" in seen

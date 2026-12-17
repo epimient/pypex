@@ -1,0 +1,441 @@
+"""Batalla de robots: lucha en plataformas para dos jugadores en el mismo PC.
+
+Cada golpe sube el porcentaje del rival: cuanto más alto, más lejos sale
+volando. Quien sale de la pantalla pierde una vida; gana el último robot que
+conserve alguna. Juego de ejemplo de PyPex (desde 0.9).
+
+Ejecuta desde la raíz del repositorio::
+
+    python games/robots/main.py
+"""
+
+import math
+import random
+
+import pypex as px
+
+WIDTH, HEIGHT = 640, 360
+GRAVITY = 1500     # px/s² hacia abajo
+RUN = 190          # px/s corriendo
+AIR_CONTROL = 1200  # px/s² para cambiar de dirección en el aire
+JUMP = 470         # px/s del salto; el segundo salto, en el aire, es algo menor
+MAX_FALL = 650
+STOCKS = 3         # vidas de cada robot
+RESPAWN = 1.5      # segundos sin recibir golpes al volver
+DROP = 0.25        # segundos que se atraviesan las plataformas finas al bajar
+KNOCK_DRAG = 2.5   # cuánto frena en el aire un robot lanzado por un golpe
+
+FLOOR = px.Rect(130, 270, 380, 26)   # plataforma principal, maciza
+LEDGES = [px.Rect(180, 205, 90, 6), px.Rect(370, 205, 90, 6), px.Rect(275, 145, 90, 6)]
+BLAST = px.Rect(-70, -150, WIDTH + 140, HEIGHT + 210)  # quien sale de aquí pierde una vida
+
+# Cada golpe: tiempos (preparación, golpe activo, recuperación), daño y
+# retroceso. El retroceso es base + growth × porcentaje, en px/s. Con estos
+# valores el golpe fuerte saca de la pantalla desde un 130 % en el centro
+# (75 % junto al borde), aunque el rival intente volver con el doble salto;
+# el normal casi nunca saca a nadie: sirve para subir el porcentaje.
+ATTACKS = {
+    "light": {"startup": 0.05, "active": 0.10, "recovery": 0.12, "damage": 4,
+              "base": 100, "growth": 3.0, "width": 16, "height": 12, "angle": 35, "stop": 0.05},
+    "strong": {"startup": 0.22, "active": 0.10, "recovery": 0.30, "damage": 12,
+               "base": 180, "growth": 6.0, "width": 20, "height": 20, "angle": 40, "stop": 0.12},
+}
+PLAYERS = [
+    {"name": "Naranja", "image": "robot_orange.png", "color": (1, 0.55, 0.2), "start": 230,
+     "keys": {"left": "a", "right": "d", "jump": "w", "down": "s", "light": "g", "strong": "h"}},
+    {"name": "Azul", "image": "robot_blue.png", "color": (0.3, 0.65, 1), "start": 410,
+     "keys": {"left": "left", "right": "right", "jump": "up", "down": "down", "light": "k", "strong": "l"}},
+]
+PAD = {"a": "jump", "y": "jump", "x": "light", "b": "strong"}  # botón del mando → acción
+
+state = "title"   # "title", "fight" u "over"
+robots = []
+winner = None
+freeze = 0.0      # parón breve al golpear, para que el golpe se note
+shake = 0.0
+
+
+def load():
+    global images, quads, sounds, sparks, big_font, font
+    px.window.set_scale(2)  # 1280×720 y nítida; las coordenadas siguen siendo 640×360
+    images = [px.graphics.new_sprite(f"assets/{p['image']}") for p in PLAYERS]
+    quads = [px.graphics.new_quad(32 * i, 0, 32, 32) for i in range(3)]
+    sounds = {name: px.audio.new_source(f"sounds/{name}.wav") for name in ("jump", "punch", "smash", "ko", "win")}
+    sparks = px.graphics.new_particle_system(
+        colors=[(1, 0.95, 0.5), (1, 0.6, 0.15), (1, 1, 1)], speed=(60, 260), life=(0.15, 0.45), size=(2, 3))
+    big_font = px.graphics.new_font(size=32)
+    font = px.graphics.new_font(size=14)
+    px.graphics.set_background_color(0.08, 0.07, 0.11)
+
+
+def new_game():
+    global state, robots, winner, freeze, shake
+    robots = []
+    for number in range(len(PLAYERS)):
+        robot = {"number": number, "stocks": STOCKS, "facing": 1 if number == 0 else -1}
+        spawn(robot)
+        robots.append(robot)
+    state, winner, freeze, shake = "fight", None, 0.0, 0.0
+
+
+def spawn(robot):
+    """Coloca el robot sobre la plataforma principal, con el porcentaje a cero."""
+    robot.update(rect=px.Rect(PLAYERS[robot["number"]]["start"], 40, 18, 28), vx=0.0, vy=0.0,
+                 on_ground=False, jumps=1, percent=0, attack=None, hitstun=0.0, drop=0.0, respawn=RESPAWN)
+
+
+# --- Entrada ---------------------------------------------------------------
+
+
+def axis(number):
+    """-1, 0 o 1: dirección que pide el jugador con el teclado o su mando."""
+    keys = PLAYERS[number]["keys"]
+    pad = number + 1
+    stick = px.gamepad.get_axis("leftx", pad) if px.gamepad.get_count() >= pad else 0.0
+    right = px.keyboard.is_down(keys["right"]) or stick > 0.5 or pad_down("dpright", pad)
+    left = px.keyboard.is_down(keys["left"]) or stick < -0.5 or pad_down("dpleft", pad)
+    return right - left
+
+
+def holding_down(number):
+    pad = number + 1
+    stick = px.gamepad.get_axis("lefty", pad) if px.gamepad.get_count() >= pad else 0.0
+    return px.keyboard.is_down(PLAYERS[number]["keys"]["down"]) or stick > 0.6 or pad_down("dpdown", pad)
+
+
+def pad_down(button, pad):
+    return px.gamepad.get_count() >= pad and px.gamepad.is_down(button, pad)
+
+
+def action(number, what):
+    robot = robots[number]
+    if robot["stocks"] == 0 or robot["hitstun"] > 0:
+        return
+    if what == "jump":
+        jump(robot)
+    elif robot["attack"] is None:
+        robot["attack"] = {"kind": what, "time": 0.0, "hit": set()}
+
+
+def jump(robot):
+    if robot["attack"] is not None:
+        return
+    if robot["on_ground"]:
+        robot["vy"] = -JUMP
+    elif robot["jumps"] > 0:
+        robot["jumps"] -= 1
+        robot["vy"] = -JUMP * 0.9
+    else:
+        return
+    robot["on_ground"] = False
+    sounds["jump"].play()
+
+
+def keypressed(key):
+    if key == "escape":
+        px.quit()
+    elif key == "f11":
+        px.window.set_fullscreen(not px.window.get_fullscreen())
+    elif state != "fight":
+        if key in ("space", "return"):
+            new_game()
+    else:
+        for number, player in enumerate(PLAYERS):
+            for what in ("jump", "light", "strong"):
+                if key == player["keys"][what]:
+                    action(number, what)
+
+
+def gamepadpressed(gamepad, button):
+    if state != "fight":
+        if button in ("start", "a"):
+            new_game()
+    elif gamepad <= len(PLAYERS) and button in PAD:
+        action(gamepad - 1, PAD[button])
+
+
+# --- Simulación --------------------------------------------------------------
+
+
+def update(dt):
+    global freeze, shake
+    sparks.update(dt)
+    shake = max(0.0, shake - dt)
+    if state != "fight":
+        return
+    if freeze > 0:
+        freeze -= dt
+        return
+    for robot in robots:
+        if robot["stocks"] > 0:
+            move(robot, dt)
+    for robot in robots:
+        if robot["stocks"] > 0:
+            check_hits(robot)
+
+
+def attack_length(attack):
+    data = ATTACKS[attack["kind"]]
+    return data["startup"] + data["active"] + data["recovery"]
+
+
+def move(robot, dt):
+    number = robot["number"]
+    for timer in ("hitstun", "drop", "respawn"):
+        robot[timer] = max(0.0, robot[timer] - dt)
+    attack = robot["attack"]
+    if attack is not None:
+        attack["time"] += dt
+        if attack["time"] >= attack_length(attack):
+            robot["attack"] = attack = None
+
+    if robot["hitstun"] > 0:
+        robot["vx"] *= math.exp(-KNOCK_DRAG * dt)  # sale volando y frena poco a poco
+    else:
+        direction = axis(number)
+        if robot["on_ground"]:
+            robot["vx"] = 0.0 if attack else direction * RUN  # en el suelo, golpear te planta
+            if holding_down(number) and any(standing_on(robot, ledge) for ledge in LEDGES):
+                robot["drop"] = DROP
+        else:
+            change = direction * RUN - robot["vx"]
+            robot["vx"] += max(-AIR_CONTROL * dt, min(AIR_CONTROL * dt, change))
+        if direction and attack is None:
+            robot["facing"] = direction
+    robot["vy"] += GRAVITY * dt
+    if robot["hitstun"] == 0:
+        robot["vy"] = min(robot["vy"], MAX_FALL)
+
+    rect = robot["rect"]
+    rect.x += robot["vx"] * dt
+    if rect.overlaps(FLOOR):  # un lado de la plataforma maciza
+        rect.x = FLOOR.left - rect.width if robot["vx"] > 0 else FLOOR.right
+        robot["vx"] = 0.0
+    previous_bottom, previous_top = rect.bottom, rect.top
+    rect.y += robot["vy"] * dt
+    robot["on_ground"] = False
+    if rect.overlaps(FLOOR):
+        if previous_bottom <= FLOOR.top + 0.5:
+            land(robot, FLOOR)
+        elif previous_top >= FLOOR.bottom - 0.5:
+            rect.y = FLOOR.bottom
+            robot["vy"] = 0.0
+    elif robot["vy"] >= 0 and robot["drop"] == 0:
+        for ledge in LEDGES:  # las finas solo se pisan desde arriba
+            if previous_bottom <= ledge.top + 0.5 and rect.bottom >= ledge.top and rect.right > ledge.left and rect.left < ledge.right:
+                land(robot, ledge)
+    if not rect.overlaps(BLAST):
+        lose_stock(robot)
+
+
+def standing_on(robot, platform):
+    rect = robot["rect"]
+    return abs(rect.bottom - platform.top) < 1 and rect.right > platform.left and rect.left < platform.right
+
+
+def land(robot, platform):
+    robot["rect"].y = platform.top - robot["rect"].height
+    robot["vy"] = 0.0
+    robot["on_ground"] = True
+    robot["jumps"] = 1
+
+
+def hitbox(robot):
+    """Zona que golpea delante del robot, o ``None`` si no está golpeando."""
+    attack = robot["attack"]
+    if attack is None:
+        return None
+    data = ATTACKS[attack["kind"]]
+    if not data["startup"] <= attack["time"] < data["startup"] + data["active"]:
+        return None
+    rect = robot["rect"]
+    x = rect.right if robot["facing"] > 0 else rect.left - data["width"]
+    return px.Rect(x, rect.y + 13 - data["height"] / 2, data["width"], data["height"])
+
+
+def check_hits(robot):
+    box = hitbox(robot)
+    if box is None:
+        return
+    for target in robots:
+        if (target is robot or target["stocks"] == 0 or target["respawn"] > 0
+                or target["number"] in robot["attack"]["hit"]):
+            continue
+        if box.overlaps(target["rect"]):
+            strike(robot, target)
+
+
+def strike(attacker, target):
+    """El golpe sube el porcentaje y lanza al rival; más lejos cuanto más alto."""
+    global freeze, shake
+    data = ATTACKS[attacker["attack"]["kind"]]
+    attacker["attack"]["hit"].add(target["number"])
+    target["percent"] += data["damage"]
+    speed = data["base"] + data["growth"] * target["percent"]
+    angle = math.radians(data["angle"])
+    target["vx"] = math.cos(angle) * speed * attacker["facing"]
+    target["vy"] = -math.sin(angle) * speed
+    target["hitstun"] = min(speed / 1200, 1.2)
+    target["attack"] = None
+    target["on_ground"] = False
+    freeze = data["stop"]
+    rect = target["rect"]
+    sparks.emit(6 + data["damage"], rect.x + rect.width / 2, rect.y + 12)
+    if attacker["attack"]["kind"] == "strong":
+        shake = 0.25
+        sounds["smash"].play()
+    else:
+        sounds["punch"].play()
+
+
+def lose_stock(robot):
+    global state, winner, shake
+    robot["stocks"] -= 1
+    sounds["ko"].play()
+    shake = 0.35
+    rect = robot["rect"]
+    sparks.emit(40, max(8, min(WIDTH - 8, rect.x)), max(8, min(HEIGHT - 8, rect.y)))
+    if robot["stocks"] > 0:
+        spawn(robot)
+        return
+    robot["attack"] = None
+    alive = [r for r in robots if r["stocks"] > 0]
+    if len(alive) <= 1:
+        state = "over"
+        winner = alive[0]["number"] if alive else None
+        sounds["win"].play()
+
+
+# --- Dibujo ------------------------------------------------------------------
+
+
+def draw():
+    draw_background()
+    px.graphics.push()
+    if shake > 0:
+        strength = 6 * shake
+        px.graphics.translate(random.uniform(-strength, strength), random.uniform(-strength, strength))
+    draw_stage()
+    if state != "title":
+        for robot in robots:
+            draw_robot(robot)
+    px.graphics.draw(sparks)
+    px.graphics.pop()
+    if state == "title":
+        draw_title()
+    else:
+        draw_hud()
+    if state == "over":
+        draw_over()
+
+
+def draw_background():
+    """Un desguace de noche: pilas de chatarra al fondo."""
+    px.graphics.set_color(0.13, 0.11, 0.18)
+    for x, width, height in ((0, 120, 90), (90, 80, 140), (200, 140, 70), (330, 90, 120), (440, 130, 95), (560, 80, 150)):
+        px.graphics.rectangle("fill", x, HEIGHT - height, width, height)
+    px.graphics.set_color(0.18, 0.15, 0.24)
+    for x, y in ((40, 290), (120, 240), (250, 305), (360, 260), (480, 285), (590, 230)):
+        px.graphics.circle("fill", x, y, 14)
+
+
+def draw_stage():
+    px.graphics.set_color(0.42, 0.44, 0.5)
+    px.graphics.rectangle("fill", FLOOR.x, FLOOR.y, FLOOR.width, FLOOR.height)
+    px.graphics.set_color(0.3, 0.31, 0.36)
+    px.graphics.rectangle("fill", FLOOR.x, FLOOR.y + 8, FLOOR.width, FLOOR.height - 8)
+    for x in range(int(FLOOR.x), int(FLOOR.right) - 10, 20):  # franjas de aviso
+        px.graphics.set_color(0.95, 0.75, 0.15) if (x // 20) % 2 else px.graphics.set_color(0.15, 0.15, 0.18)
+        px.graphics.rectangle("fill", x, FLOOR.y, 20, 4)
+    px.graphics.set_color(0.2, 0.2, 0.24)
+    for x in range(int(FLOOR.x) + 10, int(FLOOR.right), 40):
+        px.graphics.circle("fill", x, FLOOR.y + 17, 2)
+    for ledge in LEDGES:
+        px.graphics.set_color(0.55, 0.57, 0.63)
+        px.graphics.rectangle("fill", ledge.x, ledge.y, ledge.width, ledge.height)
+        px.graphics.set_color(0.3, 0.31, 0.36)
+        px.graphics.rectangle("fill", ledge.x, ledge.y + ledge.height - 2, ledge.width, 2)
+
+
+def draw_robot(robot):
+    if robot["stocks"] == 0 or (robot["respawn"] > 0 and int(robot["respawn"] * 12) % 2):
+        return  # parpadea al volver
+    attack = robot["attack"]
+    frame = 0
+    if attack is not None:
+        data = ATTACKS[attack["kind"]]
+        if attack["kind"] == "light":
+            frame = 1
+        elif attack["time"] >= data["startup"]:
+            frame = 2
+    rect = robot["rect"]
+    flip = robot["facing"] < 0
+    # El dibujo mide 32×32 y el cuerpo ocupa las columnas 6 a 24 mirando a la derecha.
+    px.graphics.set_color(1, 1, 1)
+    px.graphics.draw(images[robot["number"]], rect.x - (8 if flip else 6), rect.y - 4,
+                     quad=quads[frame], flip_x=flip)
+    if attack is not None and attack["kind"] == "strong" and frame == 0:
+        px.graphics.set_color(1, 1, 0.6, 0.6)  # cargando el golpe fuerte
+        px.graphics.circle("line", rect.x + rect.width / 2, rect.y + 14, 18 - 40 * attack["time"])
+
+
+def percent_color(percent):
+    """Blanco a cero; cada vez más rojo cuanto más daño."""
+    heat = min(percent / 150, 1)
+    return 1, 1 - 0.75 * heat, 1 - 0.8 * heat
+
+
+def draw_hud():
+    for robot in robots:
+        player = PLAYERS[robot["number"]]
+        x = 150 + 230 * robot["number"]
+        px.graphics.set_color(*player["color"])
+        px.graphics.set_font(font)
+        px.graphics.print(player["name"], x, 306)
+        for life in range(robot["stocks"]):
+            px.graphics.circle("fill", x + 6 + 14 * life, 340, 5)
+        px.graphics.set_font(big_font)
+        px.graphics.set_color(*percent_color(robot["percent"]))
+        px.graphics.printf(f"{robot['percent']}%", x + 40, 310, 90, "right")
+
+
+def centered(text, y, size_font):
+    px.graphics.set_font(size_font)
+    px.graphics.printf(text, 0, y, WIDTH, "center")
+
+
+def draw_title():
+    px.graphics.set_color(0.05, 0.04, 0.08, 0.85)
+    px.graphics.rectangle("fill", 40, 25, WIDTH - 80, 160)
+    px.graphics.set_color(1, 0.8, 0.3)
+    centered("BATALLA DE ROBOTS", 40, big_font)
+    px.graphics.set_color(1, 1, 1)
+    for i in range(len(PLAYERS)):
+        px.graphics.draw(images[i], 250 + 76 * i, FLOOR.top - 64, quad=quads[0], flip_x=i == 1, scale_x=2)
+    lines = [
+        "Naranja: A D moverse, W saltar, S bajar, G golpe, H golpe fuerte",
+        "Azul: flechas, K golpe, L golpe fuerte",
+        "Con mando: palanca, A saltar, X golpe, B golpe fuerte",
+        "Saca al otro robot de la pantalla. Cuanto más % tiene, más lejos vuela.",
+    ]
+    for i, line in enumerate(lines):
+        centered(line, 90 + 20 * i, font)
+    px.graphics.set_color(1, 0.8, 0.3)
+    centered("Espacio, Enter o Start para empezar", 300, font)
+
+
+def draw_over():
+    px.graphics.set_color(0, 0, 0, 0.55)
+    px.graphics.rectangle("fill", 0, 110, WIDTH, 100)
+    if winner is None:
+        px.graphics.set_color(1, 1, 1)
+        centered("¡Empate!", 125, big_font)
+    else:
+        px.graphics.set_color(*PLAYERS[winner]["color"])
+        centered(f"¡Gana {PLAYERS[winner]['name']}!", 125, big_font)
+    px.graphics.set_color(1, 1, 1)
+    centered("Espacio, Enter o Start para la revancha", 175, font)
+
+
+if __name__ == "__main__":
+    px.run("Batalla de robots", WIDTH, HEIGHT)

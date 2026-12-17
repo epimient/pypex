@@ -2794,3 +2794,33 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   `get_background_color`, `get_font`, `get_scissor`.
 - **Pendiente:** publicar estos cambios en una 0.9 cuando el autor lo pida;
   probar un `.zip` de Windows en un PC real (P10-08).
+
+## 2026-12-16 · Juego de ejemplo · Batalla de robots, primera parte
+
+- **Objetivo:** a petición del autor, un juego de lucha en plataformas con
+  tema propio (robots de chatarra en un desguace), sin copiar nombres,
+  personajes ni aspecto de ningún juego existente. Primera de cuatro partes:
+  2 jugadores, un escenario, golpes, porcentaje, retroceso y vidas.
+- **Archivos nuevos:** `games/robots/` (`main.py`, `__init__.py`,
+  `README.md`), `assets/` (`generate_assets.py`, `robot_orange.png`,
+  `robot_blue.png`, `README.md`), `sounds/` (`generate_sounds.py`, cinco
+  WAV, `README.md`), `tests/test_robots.py` (9 pruebas). Modificados:
+  `tests/test_f11_juegos.py` (F11 en el juego nuevo), `README.md` (lista de
+  juegos e índice) y CHANGELOG `[Sin publicar]`. Sin cambios en el motor.
+- **Ajuste del retroceso:** una simulación probó varias combinaciones con el
+  rival intentando volver con el salto en el aire. Elegidas: normal
+  100 + 3·%, fuerte 180 + 6·%, frenado 2,5. El fuerte saca desde 130 % en
+  el centro y 75 % junto al borde; el normal, desde 250 % y 170 %. Los
+  primeros valores (140 + 5·% y 240 + 9·%) sacaban con el fuerte desde 40 %
+  en el borde.
+- **Incidentes:** un robot quieto sobre una plataforma fina la atravesaba
+  poco a poco (la comprobación pedía bajar medio píxel por fotograma);
+  corregido y cubierto por una prueba. En la pantalla de título, la
+  plataforma de arriba cruzaba el texto: panel oscuro detrás.
+- **Comprobado:** `pypex doctor games/robots` «todo bien»; capturas sin
+  pantalla del título y de un golpe fuerte (chispas, porcentaje en rojo,
+  robot lanzado); `pytest` completo (ver commit).
+- **Pendiente:** jugarlo de verdad con dos personas, teclado y mando (el
+  ajuste solo está simulado); objetos, poderes, más robots y escenarios,
+  4 jugadores; tutorial, captura en la web y añadirlo a
+  `.github/workflows/exportar.yml` cuando esté terminado.

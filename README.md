@@ -27,7 +27,7 @@ def draw():
 px.run("Hola, PyPex", 640, 480)
 ```
 
-Hay cuatro juegos completos de ejemplo, cada uno con su tutorial: [Invasores](games/invaders/README.md), [Brinco](games/platformer/README.md) (plataformas), [Fortín](games/defense/README.md) (defensa de torres) y [Derribo](games/demolition/README.md) (física con pymunk).
+Hay cuatro juegos completos de ejemplo, cada uno con su tutorial: [Invasores](games/invaders/README.md), [Brinco](games/platformer/README.md) (plataformas), [Fortín](games/defense/README.md) (defensa de torres) y [Derribo](games/demolition/README.md) (física con pymunk). En marcha, aún sin tutorial: [Batalla de robots](games/robots/README.md), lucha en plataformas para dos jugadores.
 
 ## Probarlo desde el repositorio
 
@@ -80,12 +80,13 @@ Toda la documentación se lee también en la web: **<https://epimient.github.io/
 26. [Ejecutar Invasores de PyPex](games/invaders/README.md): controles y estructura del ejemplo completo.
 27. [Jugar a Brinco](games/platformer/README.md): controles, reglas y estructura del juego de plataformas de 0.2.
 28. [Jugar a Derribo](games/demolition/README.md): controles, reglas y niveles del juego de física de 0.8.
-29. [Decisiones de arquitectura](docs/decisiones/README.md): acuerdos y asuntos pendientes.
-30. [Compatibilidad verificada](docs/compatibilidad.md): sistemas, versiones y pruebas reales.
-31. [Bitácora de trabajo](docs/bitacora.md): qué hizo cada agente, con evidencia y pendientes.
-32. [Licencia](docs/licencia.md): qué licencia tiene cada parte y qué puedes hacer con tu juego.
-33. [PyPex frente a LÖVE](docs/comparacion-love.md): qué módulos faltan respecto a un motor consolidado y qué prioridad tienen.
-34. [Guía de contribución](CONTRIBUTING.md) y [guía para agentes](AGENTS.md).
+29. [Batalla de robots](games/robots/README.md): controles y reglas del juego de lucha para dos (en marcha, para 0.9).
+30. [Decisiones de arquitectura](docs/decisiones/README.md): acuerdos y asuntos pendientes.
+31. [Compatibilidad verificada](docs/compatibilidad.md): sistemas, versiones y pruebas reales.
+32. [Bitácora de trabajo](docs/bitacora.md): qué hizo cada agente, con evidencia y pendientes.
+33. [Licencia](docs/licencia.md): qué licencia tiene cada parte y qué puedes hacer con tu juego.
+34. [PyPex frente a LÖVE](docs/comparacion-love.md): qué módulos faltan respecto a un motor consolidado y qué prioridad tienen.
+35. [Guía de contribución](CONTRIBUTING.md) y [guía para agentes](AGENTS.md).
 
 El [borrador inicial](pypex.md) conserva la idea original. Ante una diferencia, rige la decisión aceptada más reciente en `docs/decisiones/` y luego el documento maestro. El contrato se comprueba con pruebas automáticas en Linux y Windows.
 

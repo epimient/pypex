@@ -40,3 +40,10 @@ def test_derribo(frames):
 
     derribo.state = "start"
     assert toggles(frames, vars(derribo))[:4] == [False, True, True, False]
+
+
+def test_robots(frames):
+    from games.robots import main as robots
+
+    robots.state = "title"
+    assert toggles(frames, vars(robots))[:4] == [False, True, True, False]
