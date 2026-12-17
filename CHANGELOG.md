@@ -7,6 +7,11 @@ El paquete se publica en PyPI como `pypex-engine`.
 
 ## [Sin publicar]
 
+## [0.9.1] - 2026-12-17
+
+Noche de titanes, más completo: arenas, marcador y menús nuevos, y golpes
+de cómic. El motor no cambia.
+
 ### Añadido
 - Noche de titanes tiene tres arenas, que se eligen en el menú o al azar:
   Desguace, Azotea (con un andamio que va y viene y lleva a quien esté
@@ -176,6 +181,7 @@ Primera versión publicada. Reúne todo lo construido de 0.1 a 0.5.
   licencia.
 
 [Sin publicar]: #
+[0.9.1]: https://pypi.org/project/pypex-engine/0.9.1/
 [0.9.0]: https://pypi.org/project/pypex-engine/0.9.0/
 [0.8.0]: https://pypi.org/project/pypex-engine/0.8.0/
 [0.7.0]: https://pypi.org/project/pypex-engine/0.7.0/

@@ -6,7 +6,7 @@ build-backend = "hatchling.build"
 # En PyPI «pypex» es otro proyecto: el paquete se llama pypex-engine y se
 # importa como pypex (D-041).
 name = "pypex-engine"
-version = "0.9.0"
+version = "0.9.1"
 description = "Motor 2D en Python sobre Pygame: Build worlds with Python."
 readme = "PYPI.md"
 requires-python = ">=3.10"

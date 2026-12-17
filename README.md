@@ -9,7 +9,7 @@
 
 ## Estado
 
-Versión **0.9.0**, beta, [publicada en PyPI](https://pypi.org/project/pypex-engine/). Camino a la 1.0 ([plan](docs/plan-1.0.md)): API revisada y con política de versiones, pruebas automáticas en Linux y Windows con Python 3.10 a 3.14, `pypex export` para repartir juegos que se abren sin Python, guardado de partidas, mandos y web pública. Faltan las pruebas con personas ajenas al proyecto y jugar un juego exportado en un Windows real. macOS no está incluido.
+Versión **0.9.1**, beta, [publicada en PyPI](https://pypi.org/project/pypex-engine/). Camino a la 1.0 ([plan](docs/plan-1.0.md)): API revisada y con política de versiones, pruebas automáticas en Linux y Windows con Python 3.10 a 3.14, `pypex export` para repartir juegos que se abren sin Python, guardado de partidas, mandos y web pública. Faltan las pruebas con personas ajenas al proyecto y jugar un juego exportado en un Windows real. macOS no está incluido.
 
 ```python
 import pypex as px
