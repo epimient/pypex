@@ -1,9 +1,21 @@
 # Compatibilidad verificada
 
 Registro de sistemas, versiones y comprobaciones reales de cada versión; la más
-reciente, 0.9.0, en [su sección](#090-16122026).
+reciente, 0.9.1, en [su sección](#091-17122026).
 Una casilla solo se marca cuando existe una ejecución reproducible; el resto
 queda como pendiente explícito.
+
+## 0.9.1 (17/12/2026)
+
+Solo cambia Noche de titanes; el motor es el de 0.9.0.
+
+| Comprobación | Resultado |
+| --- | --- |
+| Pruebas automáticas | Local: Ubuntu 24.04, Python 3.12.3, 456 pasan y 3 omitidas. Integración continua en Linux y Windows con Python 3.10 a 3.14. |
+| Paquete | Wheel y sdist construidos desde `git archive` de la etiqueta `v0.9.1` con `pyproject-build`; `twine check` aprobado. SHA-256: wheel `5dd682dd…`, sdist `0b1eab34…`. |
+| Instalación limpia con `[export]` | Python 3.14.7: `pypex version` da 0.9.1; Noche de titanes pasa `pypex doctor`, sigue vivo a los 8 s con `pypex run --headless` y `pypex export` lo exporta; el ejecutable sigue vivo a los 4 s con `env -i`. |
+| Noche de titanes a mano | El autor lo jugó en Linux con las arenas, el marcador, los efectos de golpe y la presentación del poder. |
+| **Pendiente** | Subida a PyPI (la hace el autor); Windows a mano (P10-08); recorrer los menús nuevos con mando. |
 
 ## 0.9.0 (16/12/2026)
 

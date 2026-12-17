@@ -3151,3 +3151,24 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   publicada, que no lleva estos cambios; se actualizarán con la próxima
   versión.
 - **Comprobado a mano por el autor:** Linux, la pelea con los efectos nuevos.
+
+## 2026-12-17 · Versión · 0.9.1
+
+- **Objetivo:** el autor pidió preparar la 0.9.1 con las mejoras de Noche de
+  titanes (arenas, marcador, menús, chispas, sonido metálico, onomatopeyas,
+  presentación del poder). Versión de parche: el motor no cambia.
+- **Archivos:** `pyproject.toml` y `src/pypex/__init__.py` (0.9.1),
+  `README.md`, `CHANGELOG.md` (`[0.9.1] - 2026-12-17`),
+  `docs/compatibilidad.md` (sección 0.9.1).
+- **Comandos y resultados:** `pytest -q` → 456 pasan, 3 omitidas.
+  `git archive v0.9.1` + `pyproject-build` → wheel `5dd682dd9c21…` y sdist
+  `0b1eab34ef0e…`; `twine check` aprobado. Entorno limpio con Python 3.14.7 y
+  el wheel `[export]`: `pypex version` 0.9.1, `doctor` «todo bien», `run
+  --headless` vivo a los 8 s (`timeout` → 124), `export` crea la carpeta y el
+  zip, el ejecutable vivo a los 4 s con `env -i`.
+- **Incidente:** la primera prueba lanzó `pypex run --headless` sin límite y
+  se quedó corriendo; se detuvo esa tarea y se repitió con `timeout 8`.
+- **Pendiente:** subir a PyPI (el autor, con
+  `python -m twine upload dist/pypex_engine-0.9.1*`) y comprobar después que
+  los SHA-256 de PyPI coinciden; los zip de los juegos los adjunta la
+  integración continua al publicar la etiqueta.
