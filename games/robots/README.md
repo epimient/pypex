@@ -54,13 +54,25 @@ listo. Un golpe recibido corta el poder.
 
 Al empezar la pelea, su nombre sale arriba un momento.
 
+## Marcador
+
+Abajo, una tarjeta por jugador sobre fondo oscuro: retrato del titán (con
+cara de golpeado si le dan), «J1», «J2» o «CPU», nombre, vidas, objeto con
+sus usos, porcentaje grande con sombra (tiembla al recibir un golpe) y la
+barra del poder, que dice «¡PODER LISTO!» cuando se puede usar. Abajo de
+cada pantalla, las teclas y botones que valen ahí.
+
 ## Menús
 
 - **Portada** «Noche de titanes»: `Enter` o `Start` abre el menú.
 - **Menú principal:** 1 JUGADOR (contra la máquina), 2 JUGADORES,
   DIFICULTAD de la máquina (Fácil, Normal o Difícil), ARENA (una de las
   tres o «Al azar»; se ve de fondo al cambiarla), OBJETOS (Sí o No),
-  TEMBLOR DE PANTALLA (Sí o No, por si marea), CONTROLES y SALIR.
+  TEMBLOR DE PANTALLA (Sí o No, por si marea), CÓMO SE JUEGA y SALIR.
+  La opción elegida lleva una franja y, debajo, una frase dice qué hace.
+- **Cómo se juega:** cuatro páginas (objetivo, controles con las teclas y
+  botones dibujados, titanes y poderes, objetos y arenas) que se pasan con
+  izquierda y derecha, o con `Enter` o `A`.
 - **Elige tu titán:** después de 1 o 2 jugadores.
 - **Pausa** (`Escape` o `Start` en la pelea): SEGUIR, REVANCHA, ELEGIR
   ROBOT y MENÚ PRINCIPAL.

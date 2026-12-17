@@ -531,3 +531,42 @@ def test_the_machine_steps_away_from_a_vent(monkeypatch):
     blue["rect"].x, orange["rect"].x = vent + 3, 140
     run(robots.VENT["every"])
     assert blue["percent"] == 0
+
+
+# --- Pantallas ----------------------------------------------------------------
+
+
+def test_how_to_play_pages_turn_and_enter_reaches_the_menu():
+    robots.go("controls")
+    robots.keypressed("right")
+    robots.keypressed("right")
+    assert robots.page == 2
+    robots.keypressed("left")
+    assert robots.page == 1
+    for _ in range(len(robots.PAGES)):
+        robots.keypressed("right")
+    assert robots.page == len(robots.PAGES) - 1  # no pasa de la última
+    robots.keypressed("return")
+    assert robots.state == "menu" and robots.page == 0
+
+
+def test_every_screen_and_page_draws(frames, monkeypatch):
+    """La portada, el menú, cada página, la elección, la pelea, la pausa y el final se dibujan."""
+    monkeypatch.undo()  # con imágenes, sonidos y partículas de verdad
+
+    def draw():
+        for screen in ("title", "menu", "select", "fight", "pause", "over"):
+            robots.state = screen
+            robots.draw()
+        robots.state = "controls"
+        for page in range(len(robots.PAGES)):
+            robots.page = page
+            robots.draw()
+
+    def load():
+        robots.load()
+        robots.new_game()
+        robots.robots[0]["item"] = {"kind": "laser", "uses": 3}
+
+    frames([[]] * 2, dt=DT)
+    px.run(game={"load": load, "update": lambda dt: None, "draw": draw}, root="games/robots")

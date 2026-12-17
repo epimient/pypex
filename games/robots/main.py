@@ -110,8 +110,9 @@ PAD = {"a": "jump", "x": "light", "b": "strong", "y": "power"}  # botón del man
 state = "title"
 players = 1       # 1: contra la máquina; 2: dos personas
 choice = 0        # opción marcada en el menú que se ve
+page = 0          # página de «Cómo se juega»
 MENUS = {
-    "menu": ["1 JUGADOR", "2 JUGADORES", "DIFICULTAD", "ARENA", "OBJETOS", "TEMBLOR", "CONTROLES", "SALIR"],
+    "menu": ["1 JUGADOR", "2 JUGADORES", "DIFICULTAD", "ARENA", "OBJETOS", "TEMBLOR", "CÓMO SE JUEGA", "SALIR"],
     "pause": ["SEGUIR", "REVANCHA", "ELEGIR ROBOT", "MENÚ PRINCIPAL"],
     "over": ["REVANCHA", "ELEGIR ROBOT", "MENÚ PRINCIPAL"],
 }
@@ -142,7 +143,7 @@ trauma = 0.0      # «energía» del temblor: sube con los golpes y baja sola
 
 
 def load():
-    global images, item_images, quads, sounds, sparks, dust, title_font, big_font, font
+    global images, item_images, quads, sounds, sparks, dust, title_font, big_font, font, small_font
     px.window.set_scale(2)  # 1280×720 y nítida; las coordenadas siguen siendo 640×360
     images = [px.graphics.new_sprite(f"assets/robot_{robot['id']}.png") for robot in ROBOTS]
     item_images = {kind: px.graphics.new_sprite(f"assets/{kind}.png") for kind in ITEMS}
@@ -157,6 +158,7 @@ def load():
     title_font = px.graphics.new_font(size=44)
     big_font = px.graphics.new_font(size=32)
     font = px.graphics.new_font(size=14)
+    small_font = px.graphics.new_font(size=10)
     set_arena("Desguace")
 
 
@@ -300,8 +302,13 @@ def jump(robot):
 
 
 def go(screen):
-    global state, choice
-    state, choice = screen, 0
+    global state, choice, page
+    state, choice, page = screen, 0, 0
+
+
+def turn_page(step):
+    global page
+    page = max(0, min(len(PAGES) - 1, page + step))
 
 
 def move_choice(step):
@@ -357,6 +364,9 @@ def toggle_items():
 def confirm():
     """Enter, Espacio, A o Start: aceptar en la pantalla que se ve."""
     global players, state
+    if state == "controls" and page < len(PAGES) - 1:
+        turn_page(1)  # Enter o A pasan de página; en la última, vuelven al menú
+        return
     if state in ("title", "controls"):
         go("menu")
         return
@@ -374,7 +384,7 @@ def confirm():
         change_arena(1)
     elif option == "OBJETOS":
         toggle_items()
-    elif option == "CONTROLES":
+    elif option == "CÓMO SE JUEGA":
         go("controls")
     elif option == "SALIR":
         px.quit()
@@ -405,6 +415,9 @@ def navigate(direction):
     """Flechas, WASD, cruceta o palanca en un menú."""
     if state == "select" and direction in ("left", "right"):
         select_move(0, -1 if direction == "left" else 1)
+        return
+    if state == "controls" and direction in ("left", "right"):
+        turn_page(-1 if direction == "left" else 1)
         return
     if state not in MENUS:
         return
@@ -1256,29 +1269,67 @@ def name(number):
 
 
 def draw_hud():
+    """Una tarjeta por jugador abajo: retrato, nombre, vidas, objeto, % y poder."""
     for robot in robots:
-        x = 150 + 230 * robot["number"]
-        color = stats(robot)["color"]
-        px.graphics.set_color(*color)
-        px.graphics.set_font(font)
-        px.graphics.print(name(robot["number"]), x, 306)
-        for life in range(robot["stocks"]):
-            px.graphics.circle("fill", x + 6 + 14 * life, 340, 5)
-        if robot["item"] is not None:
-            px.graphics.set_color(1, 1, 1)
-            px.graphics.draw(item_images[robot["item"]["kind"]], x + 52, 334)
-            if robot["item"]["uses"] > 1:
-                px.graphics.set_font(font)
-                px.graphics.print(robot["item"]["uses"], x + 78, 330)
-        # Barra del poder: se llena al recargar y brilla cuando está listo.
-        full = 1 - robot["cool"] / POWERS[stats(robot)["power"]]["cooldown"]
-        px.graphics.set_color(0.2, 0.2, 0.26)
-        px.graphics.rectangle("fill", x + 90, 350, 40, 4)
-        px.graphics.set_color(*color) if full >= 1 else px.graphics.set_color(0.55, 0.55, 0.6)
-        px.graphics.rectangle("fill", x + 90, 350, 40 * full, 4)
-        px.graphics.set_font(big_font)
-        px.graphics.set_color(*percent_color(robot["percent"]))
-        px.graphics.printf(f"{robot['percent']}%", x + 40, 310, 90, "right")
+        draw_card(robot, WIDTH / 2 - 214 + 228 * robot["number"], 300)
+
+
+def draw_card(robot, x, y):
+    data = stats(robot)
+    color = data["color"]
+    width, height = 200, 54
+    px.graphics.set_color(0.04, 0.03, 0.07, 0.8)  # fondo oscuro: el texto se lee sobre cualquier arena
+    px.graphics.rectangle("fill", x, y, width, height)
+    px.graphics.set_color(*color)
+    px.graphics.rectangle("fill", x, y, width, 2)
+    # Retrato: el mismo dibujo del robot, también cuando le dan.
+    px.graphics.set_color(0.12, 0.11, 0.17)
+    px.graphics.rectangle("fill", x + 5, y + 7, 34, 34)
+    px.graphics.set_color(1, 1, 1)
+    px.graphics.draw(images[robot["kind"]], x + 6, y + 8, quad=quads[4 if robot["hitstun"] > 0 else 0])
+    # Quién es: «J1», «J2» o «CPU», y su nombre.
+    tag = "CPU" if robot["cpu"] is not None else f"J{robot['number'] + 1}"
+    px.graphics.set_color(*color)
+    px.graphics.set_font(small_font)
+    tag_width = small_font.measure(tag)[0] + 6
+    px.graphics.rectangle("fill", x + 44, y + 6, tag_width, 12)
+    px.graphics.set_color(0.05, 0.04, 0.08)
+    px.graphics.print(tag, x + 47, y + 6)
+    px.graphics.set_color(*color)
+    px.graphics.set_font(font)
+    px.graphics.print(data["name"], x + 48 + tag_width, y + 3)
+    # Vidas y objeto.
+    for life in range(STOCKS):
+        px.graphics.set_color(*color) if life < robot["stocks"] else px.graphics.set_color(0.25, 0.24, 0.3)
+        px.graphics.circle("fill", x + 49 + 12 * life, y + 28, 4)
+    if robot["item"] is not None:
+        px.graphics.set_color(1, 1, 1)
+        image = item_images[robot["item"]["kind"]]
+        px.graphics.draw(image, x + 86, y + 28 - image.height / 2)
+        if robot["item"]["uses"] > 1:
+            px.graphics.set_font(small_font)
+            px.graphics.print(f"x{robot['item']['uses']}", x + 88 + image.width, y + 22)
+    # Porcentaje grande, con sombra; tiembla un instante al recibir un golpe.
+    jolt = 2 * math.sin(robot["flash"] * 120) if robot["flash"] > 0 else 0
+    px.graphics.set_font(big_font)
+    px.graphics.set_color(0, 0, 0, 0.8)
+    px.graphics.printf(f"{robot['percent']}%", x + 2 + jolt, y + 4, width - 8, "right")
+    px.graphics.set_color(*percent_color(robot["percent"]))
+    px.graphics.printf(f"{robot['percent']}%", x + jolt, y + 2, width - 8, "right")
+    # Poder: barra de recarga y, cuando está listo, la palabra (no solo el color).
+    full = 1 - robot["cool"] / POWERS[data["power"]]["cooldown"]
+    ready = full >= 1
+    if ready and int(px.timer.get_time() * 4) % 2:
+        px.graphics.set_color(1, 1, 1)
+    else:
+        px.graphics.set_color(*color) if ready else px.graphics.set_color(0.6, 0.6, 0.66)
+    px.graphics.set_font(small_font)
+    px.graphics.print("¡PODER LISTO!" if ready else "PODER", x + 44, y + 38)
+    bar_x = x + 120
+    px.graphics.set_color(0.2, 0.2, 0.26)
+    px.graphics.rectangle("fill", bar_x, y + 42, width - 128, 6)
+    px.graphics.set_color(*color) if ready else px.graphics.set_color(0.55, 0.55, 0.6)
+    px.graphics.rectangle("fill", bar_x, y + 42, (width - 128) * full, 6)
 
 
 def centered(text, y, size_font):
@@ -1287,7 +1338,7 @@ def centered(text, y, size_font):
 
 
 def panel(y, height):
-    px.graphics.set_color(0.05, 0.04, 0.08, 0.85)
+    px.graphics.set_color(0.05, 0.04, 0.08, 0.92)
     px.graphics.rectangle("fill", 40, y, WIDTH - 80, height)
 
 
@@ -1298,23 +1349,94 @@ def draw_logo(y):
     centered("NOCHE DE TITANES", y, title_font)
 
 
-def draw_options(screen, y):
+# Lo que hace cada opción, debajo del menú.
+HELP = {
+    "1 JUGADOR": "Tú contra la máquina.",
+    "2 JUGADORES": "Dos personas en el mismo PC, con teclado o mando.",
+    "DIFICULTAD": "Lo rápido que reacciona la máquina.",
+    "ARENA": "Dónde se pelea. Cada arena tiene su truco.",
+    "OBJETOS": "Espadas, pistolas láser y bombas que caen del cielo.",
+    "TEMBLOR": "Quítalo si el temblor de pantalla te marea.",
+    "CÓMO SE JUEGA": "Objetivo, controles, titanes, objetos y arenas.",
+    "SALIR": "Cerrar el juego.",
+    "SEGUIR": "Volver a la pelea.",
+    "REVANCHA": "Otra pelea con los mismos titanes.",
+    "ELEGIR ROBOT": "Cambiar de titán.",
+    "MENÚ PRINCIPAL": "Volver al menú.",
+}
+
+
+def option_value(option):
+    """El valor de una opción que se cambia con izquierda y derecha, o ``None``."""
+    return {"DIFICULTAD": difficulty, "ARENA": arena, "OBJETOS": "Sí" if items_on else "No",
+            "TEMBLOR": "Sí" if shake_on else "No"}.get(option)
+
+
+def draw_options(screen, y, left=190, right=450):
+    """Una fila por opción; la elegida, con franja y flechas si su valor cambia."""
     for i, option in enumerate(MENUS[screen]):
-        label = {"DIFICULTAD": f"DIFICULTAD: < {difficulty} >",
-                 "ARENA": f"ARENA: < {arena} >",
-                 "OBJETOS": f"OBJETOS: < {'Sí' if items_on else 'No'} >",
-                 "TEMBLOR": f"TEMBLOR DE PANTALLA: < {'Sí' if shake_on else 'No'} >"}.get(option, option)
-        if i == choice:
+        row = y + 22 * i
+        value = option_value(option)
+        label = "TEMBLOR DE PANTALLA" if option == "TEMBLOR" else option
+        focused = i == choice
+        if focused:
+            px.graphics.set_color(1, 0.82, 0.3, 0.16)
+            px.graphics.rectangle("fill", left - 12, row - 2, right - left + 24, 20)
             px.graphics.set_color(1, 0.82, 0.3)
-            label = f"> {label} <"
+            px.graphics.rectangle("fill", left - 12, row - 2, 3, 20)
         else:
-            px.graphics.set_color(0.7, 0.7, 0.76)
-        centered(label, y + 22 * i, font)
+            px.graphics.set_color(0.72, 0.72, 0.78)
+        px.graphics.set_font(font)
+        if value is None:
+            px.graphics.printf(label, left, row, right - left, "center")
+        else:
+            px.graphics.print(label, left, row)
+            px.graphics.printf(f"< {value} >" if focused else value, left, row, right - left, "right")
+    px.graphics.set_color(0.8, 0.8, 0.86)
+    centered(HELP[MENUS[screen][choice]], y + 22 * len(MENUS[screen]) + 4, font)
 
 
-def hint(text):
-    px.graphics.set_color(0.7, 0.7, 0.76)
-    centered(text, 340, font)
+def keycap(label, x, y):
+    """Una tecla o botón dibujado; devuelve su ancho."""
+    width = max(14, small_font.measure(label)[0] + 8)
+    px.graphics.set_color(0.2, 0.2, 0.27)
+    px.graphics.rectangle("fill", x, y, width, 14)
+    px.graphics.set_color(0.1, 0.1, 0.14)
+    px.graphics.rectangle("fill", x, y + 12, width, 2)
+    px.graphics.set_color(0.55, 0.56, 0.64)
+    px.graphics.rectangle("line", x, y, width, 14)
+    px.graphics.set_color(1, 1, 1)
+    if label in "↑↓←→":  # la fuente no trae flechas: un triángulo de píxeles
+        cx, cy = x + width // 2, y + 6
+        for k in range(3):
+            if label in "↑↓":
+                row = cy - 1 + k if label == "↑" else cy + 1 - k
+                px.graphics.rectangle("fill", cx - k, row, 2 * k + 1, 1)
+            else:
+                column = cx - 1 + k if label == "←" else cx + 1 - k
+                px.graphics.rectangle("fill", column, cy - k, 1, 2 * k + 1)
+        return width
+    px.graphics.set_font(small_font)
+    px.graphics.printf(label, x, y + 1, width, "center")
+    return width
+
+
+def prompts(items, y):
+    """Indicaciones centradas: teclas y botones seguidos de lo que hacen."""
+    def width_of(keys, text):
+        return sum(max(14, small_font.measure(k)[0] + 8) + 3 for k in keys) + small_font.measure(text)[0] + 14
+
+    x = (WIDTH - sum(width_of(keys, text) for keys, text in items)) / 2
+    for keys, text in items:
+        for key in keys:
+            x += keycap(key, x, y) + 3
+        px.graphics.set_color(0.78, 0.78, 0.84)
+        px.graphics.set_font(small_font)
+        px.graphics.print(text, x + 1, y + 1)
+        x += small_font.measure(text)[0] + 14
+
+
+MENU_PROMPTS = [(["↑", "↓"], "elegir"), (["←", "→"], "cambiar"), (["Enter", "A"], "aceptar"), (["Esc", "B"], "volver")]
 
 
 def draw_title():
@@ -1323,33 +1445,118 @@ def draw_title():
     px.graphics.set_color(0.8, 0.8, 0.86)
     centered("Robots de chatarra se pelean en el desguace", 105, font)
     if int(px.timer.get_time() * 2) % 2 == 0:  # parpadea
-        px.graphics.set_color(1, 1, 1)
-        centered("Pulsa Enter o Start", 300, font)
+        prompts([(["Enter", "Start"], "empezar")], 306)
 
 
 def draw_menu():
-    panel(20, 240)
-    draw_logo(30)
-    draw_options("menu", 85)
-    hint("Flechas o cruceta: elegir · Enter o A: aceptar · Escape o B: volver")
+    panel(14, 268)
+    draw_logo(22)
+    draw_options("menu", 78)
+    prompts(MENU_PROMPTS, 338)
 
 
 def draw_controls():
-    panel(20, 210)
+    """«Cómo se juega», en páginas que se pasan con izquierda y derecha."""
+    panel(10, 318)
+    title, draw_page = PAGES[page]
     px.graphics.set_color(1, 0.82, 0.3)
-    centered("CONTROLES", 30, big_font)
-    lines = [
-        "Jugador 1: A D moverse, W saltar, S bajar, G golpe, H fuerte, Y poder",
-        "Jugador 2: flechas, K golpe, L fuerte, O poder",
-        "Contra la máquina, valen las dos filas de teclas",
-        "Mando: palanca o cruceta, A saltar, X golpe, B fuerte, Y poder",
-        "Escape o Start: pausa · F11: pantalla completa",
-        "Saca al rival de la pantalla. Cuanto más % tiene, más lejos vuela.",
-    ]
-    px.graphics.set_color(1, 1, 1)
+    centered(title, 16, big_font)
+    draw_page()
+    for i in range(len(PAGES)):  # puntos: en qué página estás
+        px.graphics.set_color(1, 0.82, 0.3) if i == page else px.graphics.set_color(0.35, 0.35, 0.42)
+        px.graphics.circle("fill", WIDTH / 2 - 9 * (len(PAGES) - 1) + 18 * i, 316, 3)
+    prompts([(["←", "→"], "página"), (["Enter", "A"], "siguiente" if page < len(PAGES) - 1 else "menú"),
+             (["Esc", "B"], "volver")], 338)
+
+
+def text_lines(lines, x, y, width=WIDTH - 2 * 70):
+    px.graphics.set_font(font)
     for i, line in enumerate(lines):
-        centered(line, 80 + 22 * i, font)
-    hint("Enter, Escape, A o B: volver")
+        px.graphics.printf(line, x, y + 22 * i, width, "left")
+
+
+def page_goal():
+    px.graphics.set_color(1, 1, 1)
+    text_lines(["Saca a tu rival de la pantalla. Quien sale pierde una vida;",
+                "gana el último robot con vidas."], 70, 60)
+    for i, percent in enumerate((0, 50, 100, 150)):  # el % se calienta
+        px.graphics.set_color(*percent_color(percent))
+        px.graphics.set_font(big_font)
+        px.graphics.printf(f"{percent}%", 110 + 110 * i, 116, 90, "center")
+    px.graphics.set_color(0.85, 0.85, 0.9)
+    text_lines(["Cada golpe sube su porcentaje. Cuanto más alto, más lejos vuela:",
+                "el golpe fuerte saca de la pantalla a partir de un 100 % o más.",
+                "Si te lanzan, vuelve con el doble salto o con tu poder.",
+                "Al volver parpadeas un momento: no te pueden golpear."], 70, 172)
+
+
+def page_controls():
+    rows = [("Moverse", ["A", "D"], ["←", "→"], ["Palanca"]), ("Saltar (2 veces)", ["W"], ["↑"], ["A"]),
+            ("Bajar de una fina", ["S"], ["↓"], ["↓"]), ("Golpe", ["G"], ["K"], ["X"]),
+            ("Golpe fuerte", ["H"], ["L"], ["B"]), ("Poder", ["Y"], ["O"], ["Y"]),
+            ("Pausa", ["Esc"], ["Esc"], ["Start"])]
+    columns = (250, 370, 490)
+    px.graphics.set_font(small_font)
+    px.graphics.set_color(1, 0.82, 0.3)
+    for x, head in zip(columns, ("JUGADOR 1", "JUGADOR 2", "MANDO")):
+        px.graphics.print(head, x, 56)
+    for i, (action, *keys) in enumerate(rows):
+        y = 74 + 26 * i
+        px.graphics.set_color(1, 1, 1)
+        px.graphics.set_font(font)
+        px.graphics.print(action, 80, y - 2)
+        for x, labels in zip(columns, keys):
+            for label in labels:
+                x += keycap(label, x, y) + 3
+    px.graphics.set_color(0.8, 0.8, 0.86)
+    centered("Solo contra la máquina, valen las teclas de los dos.", 260, font)
+    centered("Mando de Switch: salta con el botón de abajo (pone B). F11: pantalla completa.", 280, font)
+
+
+def page_titans():
+    for i, robot in enumerate(ROBOTS):
+        y = 54 + 62 * i
+        px.graphics.set_color(0.12, 0.11, 0.17)
+        px.graphics.rectangle("fill", 70, y, 52, 52)
+        px.graphics.set_color(1, 1, 1)
+        px.graphics.draw(images[i], 80, y + 10, quad=quads[3])  # en pose de poder
+        px.graphics.set_color(*robot["color"])
+        px.graphics.set_font(font)
+        px.graphics.print(f"{robot['name']} · {robot['about']}", 134, y + 6)
+        px.graphics.set_color(0.85, 0.85, 0.9)
+        px.graphics.print(f"{robot['power_name']} ({POWERS[robot['power']]['cooldown']:g} s)", 134, y + 26)
+
+
+def page_items_and_arenas():
+    lines = [("sword", "Espada: brazo más largo y más daño."),
+             ("laser", "Pistola láser: dispara rayos (el fuerte, más grande)."),
+             ("bomb", "Bomba: se lanza y explota al tocar algo.")]
+    for i, (kind, text) in enumerate(lines):
+        y = 58 + 26 * i
+        px.graphics.set_color(1, 1, 1)
+        image = item_images[kind]
+        px.graphics.draw(image, 92 - image.width / 2, y + 7 - image.height / 2)
+        px.graphics.set_font(font)
+        px.graphics.print(text, 120, y - 1)
+    px.graphics.set_color(0.8, 0.8, 0.86)
+    px.graphics.set_font(font)
+    px.graphics.print("Se cogen al pasar y se gastan. Si te sacan, lo pierdes.", 120, 134)
+    arenas = [("Desguace", "La clásica: una plataforma ancha y tres finas."),
+              ("Azotea", "El andamio de arriba va y viene, y te lleva."),
+              ("Fundición", "Una rejilla brilla y luego suelta vapor: apártate.")]
+    for i, (arena_name, text) in enumerate(arenas):
+        y = 168 + 30 * i
+        px.graphics.set_color(*ARENAS[arena_name]["ledge"])
+        px.graphics.rectangle("fill", 70, y + 4, 40, 8)
+        px.graphics.set_color(1, 0.82, 0.3)
+        px.graphics.set_font(font)
+        px.graphics.print(arena_name, 120, y)
+        px.graphics.set_color(1, 1, 1)
+        px.graphics.print(text, 210, y)
+
+
+PAGES = [("OBJETIVO", page_goal), ("CONTROLES", page_controls), ("TITANES", page_titans),
+         ("OBJETOS Y ARENAS", page_items_and_arenas)]
 
 
 def draw_select():
@@ -1383,20 +1590,23 @@ def draw_select():
     if players == 1:
         px.graphics.set_color(0.7, 0.7, 0.76)
         centered("La máquina elegirá otro titán", 262, font)
-    hint("J1: A D o cruceta y G, Enter o A · J2: flechas y K · Escape o B: volver")
+    prompts([(["A", "D"], "J1 elige"), (["G", "Enter"], "J1 listo"), (["←", "→"], "J2 elige"), (["K"], "J2 listo"),
+             (["Esc", "B"], "volver")], 330)
 
 
 def draw_pause():
     px.graphics.set_color(0, 0, 0, 0.6)
     px.graphics.rectangle("fill", 0, 0, WIDTH, HEIGHT)
+    panel(60, 190)
     px.graphics.set_color(1, 1, 1)
-    centered("PAUSA", 80, big_font)
-    draw_options("pause", 140)
+    centered("PAUSA", 72, big_font)
+    draw_options("pause", 124)
+    prompts([(["↑", "↓"], "elegir"), (["Enter", "A"], "aceptar"), (["Esc", "Start"], "seguir")], 228)
 
 
 def draw_over():
     px.graphics.set_color(0, 0, 0, 0.55)
-    px.graphics.rectangle("fill", 0, 95, WIDTH, 130)
+    px.graphics.rectangle("fill", 0, 95, WIDTH, 175)
     if winner is None:
         px.graphics.set_color(1, 1, 1)
         centered("¡Empate!", 105, big_font)
@@ -1404,6 +1614,7 @@ def draw_over():
         px.graphics.set_color(*ROBOTS[picks[winner]]["color"])
         centered(f"¡Gana {name(winner)}!", 105, big_font)
     draw_options("over", 160)
+    prompts([(["↑", "↓"], "elegir"), (["Enter", "A"], "aceptar")], 250)
 
 
 if __name__ == "__main__":

@@ -12,6 +12,11 @@ El paquete se publica en PyPI como `pypex-engine`.
   Desguace, Azotea (con un andamio que va y viene y lleva a quien esté
   encima) y Fundición (con chorros de vapor que avisan y lanzan hacia
   arriba). El menú enseña de fondo la arena elegida.
+- Noche de titanes: marcador nuevo (una tarjeta por jugador con retrato,
+  «J1», «J2» o «CPU», vidas, objeto, porcentaje con sombra y «¡PODER
+  LISTO!»), menú con la opción marcada y una frase de ayuda, indicaciones
+  con las teclas y botones dibujados en cada pantalla, y «Cómo se juega» en
+  cuatro páginas en lugar de la lista de controles.
 
 ## [0.9.0] - 2026-12-16
 

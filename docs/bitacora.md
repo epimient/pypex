@@ -3062,3 +3062,31 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   los robots, que tapaban las opciones. Pruebas y `pypex doctor` abajo.
 - **Pendiente:** jugarlo a mano; la vista previa del menú no muestra «Al
   azar» (deja la última arena).
+
+## 2026-12-16 · Juego de ejemplo · Noche de titanes: marcador, menús e instrucciones
+
+- **Objetivo:** el autor pidió mejorar el marcador, el menú y las
+  instrucciones con la habilidad de interfaces de juego (`game-ui-ux`).
+- **Criterios aplicados:** contraste (tarjetas oscuras y sombra en el
+  porcentaje, panel al 92 % de opacidad); no fiarlo todo al color (el poder
+  listo se escribe, «J1/J2/CPU» además del color, vidas perdidas como
+  círculos apagados); foco siempre visible (franja y barra lateral en la
+  opción elegida, flechas solo en la opción que se cambia); ayuda en
+  contexto (una frase por opción, `HELP`); indicaciones de teclado y mando a
+  la vez en cada pantalla (`prompts`, `keycap`); texto importante a 14 px
+  lógicos (28 px en la ventana al doble) y solo detalles a 10.
+- **Archivos:** `games/robots/main.py` (`draw_card`, `HELP`, `option_value`,
+  `draw_options`, `keycap`, `prompts`, `PAGES` con `page_goal`,
+  `page_controls`, `page_titans`, `page_items_and_arenas`, `turn_page`;
+  «CONTROLES» pasa a «CÓMO SE JUEGA»; panel en la pausa; indicaciones en la
+  portada, menú, elección, pausa y final), `tests/test_robots.py` (2
+  pruebas: páginas y que todas las pantallas se dibujan con `load()` real),
+  `games/robots/README.md`, `CHANGELOG.md`, `web/img/robots.png`
+  (regenerada con `web/capturas.py robots`).
+- **Incidente:** la fuente incluida no trae ↑↓←→ y salían cuadrados; las
+  flechas se dibujan como triángulos de píxeles dentro de la tecla. Los
+  textos de poderes y notas, a 10 px, se veían pequeños: pasaron a 14.
+- **Comprobado:** capturas de todas las pantallas y las cuatro páginas
+  revisadas a mano; pruebas abajo.
+- **Pendiente:** recorrerlo con mando real; no se muestra cuál de los dos
+  dispositivos se usa (se enseñan los dos a la vez).
