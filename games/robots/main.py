@@ -27,6 +27,24 @@ KNOCK_DRAG = 2.5   # cuánto frena en el aire un robot lanzado por un golpe
 
 FLOOR = px.Rect(130, 270, 380, 26)   # plataforma principal, maciza
 LEDGES = [px.Rect(180, 205, 90, 6), px.Rect(370, 205, 90, 6), px.Rect(275, 145, 90, 6)]
+# Arenas: la plataforma maciza, las finas, el cielo y los colores. Cada una
+# tiene su truco: en la azotea, la fina de arriba es un andamio que va y
+# viene; en la fundición, dos chorros de vapor salen del suelo por turnos.
+# FLOOR y LEDGES son los de la arena en juego (set_arena).
+ARENAS = {
+    "Desguace": {"floor": (130, 270, 380, 26), "ledges": [(180, 205, 90, 6), (370, 205, 90, 6), (275, 145, 90, 6)],
+                 "sky": (0.08, 0.07, 0.11), "ground": ((0.42, 0.44, 0.5), (0.3, 0.31, 0.36)),
+                 "ledge": (0.55, 0.57, 0.63)},
+    "Azotea": {"floor": (160, 262, 320, 26), "ledges": [(195, 195, 80, 6), (365, 195, 80, 6), (280, 128, 80, 6)],
+               "sky": (0.05, 0.07, 0.15), "ground": ((0.55, 0.56, 0.6), (0.33, 0.34, 0.4)),
+               "ledge": (0.75, 0.6, 0.3), "moving": {"range": 120, "period": 6.0}},
+    "Fundición": {"floor": (110, 276, 420, 26), "ledges": [(165, 205, 85, 6), (390, 205, 85, 6)],
+                  "sky": (0.13, 0.05, 0.05), "ground": ((0.36, 0.27, 0.24), (0.22, 0.16, 0.15)),
+                  "ledge": (0.5, 0.38, 0.32), "vents": [268, 348]},
+}
+# Chorro de vapor: cada «every» segundos sale uno, avisando antes; lanza hacia arriba.
+VENT = {"every": 5.0, "warn": 1.2, "blast": 0.5, "width": 24, "height": 110,
+        "damage": 8, "base": 420, "growth": 2.5, "angle": 90, "stop": 0.06}
 BLAST = px.Rect(-70, -150, WIDTH + 140, HEIGHT + 210)  # quien sale de aquí pierde una vida
 
 # Cada golpe: tiempos (preparación, golpe activo, recuperación), daño y
@@ -93,7 +111,7 @@ state = "title"
 players = 1       # 1: contra la máquina; 2: dos personas
 choice = 0        # opción marcada en el menú que se ve
 MENUS = {
-    "menu": ["1 JUGADOR", "2 JUGADORES", "DIFICULTAD", "OBJETOS", "TEMBLOR", "CONTROLES", "SALIR"],
+    "menu": ["1 JUGADOR", "2 JUGADORES", "DIFICULTAD", "ARENA", "OBJETOS", "TEMBLOR", "CONTROLES", "SALIR"],
     "pause": ["SEGUIR", "REVANCHA", "ELEGIR ROBOT", "MENÚ PRINCIPAL"],
     "over": ["REVANCHA", "ELEGIR ROBOT", "MENÚ PRINCIPAL"],
 }
@@ -104,6 +122,10 @@ LEVELS = {
     "Difícil": {"wait": (0.08, 0.2), "heavy": 0.3},
 }
 difficulty = "Normal"
+arena = "Desguace"  # opción del menú: una de ARENAS o "Al azar"
+arena_now = "Desguace"  # la arena en juego
+arena_time = 0.0  # segundos de pelea en esta arena: mueven el andamio y los chorros
+vent_hits = set()  # (chorro, robot) ya lanzados, para que cada chorro golpee una vez
 items_on = True   # opción del menú: si caen objetos
 shake_on = True   # opción del menú: temblor de pantalla (se puede quitar si marea)
 picks = [0, 1]    # robot elegido por cada jugador (índice en ROBOTS)
@@ -135,12 +157,24 @@ def load():
     title_font = px.graphics.new_font(size=44)
     big_font = px.graphics.new_font(size=32)
     font = px.graphics.new_font(size=14)
-    px.graphics.set_background_color(0.08, 0.07, 0.11)
+    set_arena("Desguace")
+
+
+def set_arena(name):
+    """Pone la plataforma maciza, las finas y el cielo de una arena."""
+    global FLOOR, LEDGES, arena_now, arena_time
+    data = ARENAS[name]
+    FLOOR = px.Rect(*data["floor"])
+    LEDGES = [px.Rect(*ledge) for ledge in data["ledges"]]
+    arena_now, arena_time = name, 0.0
+    vent_hits.clear()
+    px.graphics.set_background_color(*data["sky"])
 
 
 def new_game():
     global state, robots, winner, freeze, trauma, item_timer
     robots = []
+    set_arena(random.choice(list(ARENAS)) if arena == "Al azar" else arena)
     items.clear()
     shots.clear()
     bombs.clear()
@@ -281,6 +315,14 @@ def change_difficulty(step):
     difficulty = names[(names.index(difficulty) + step) % len(names)]
 
 
+def change_arena(step):
+    global arena
+    names = [*ARENAS, "Al azar"]
+    arena = names[(names.index(arena) + step) % len(names)]
+    if arena in ARENAS:
+        set_arena(arena)  # el menú la enseña de fondo
+
+
 def toggle_shake():
     global shake_on
     shake_on = not shake_on
@@ -328,6 +370,8 @@ def confirm():
         toggle_shake()
     elif option == "DIFICULTAD":
         change_difficulty(1)
+    elif option == "ARENA":
+        change_arena(1)
     elif option == "OBJETOS":
         toggle_items()
     elif option == "CONTROLES":
@@ -368,6 +412,8 @@ def navigate(direction):
         move_choice(-1 if direction == "up" else 1)
     elif MENUS[state][choice] == "DIFICULTAD":
         change_difficulty(-1 if direction == "left" else 1)
+    elif MENUS[state][choice] == "ARENA":
+        change_arena(-1 if direction == "left" else 1)
     elif MENUS[state][choice] == "OBJETOS":
         toggle_items()
     elif MENUS[state][choice] == "TEMBLOR":
@@ -488,6 +534,11 @@ def think(robot, dt):
         if on_floor and ((brain["move"] < 0 and rect.left < FLOOR.left + 8)
                          or (brain["move"] > 0 and rect.right > FLOOR.right - 8)):
             brain["move"] = 0  # no se tira por el borde detrás del rival
+    vent, phase = vent_state()
+    if phase is not None and robot["on_ground"]:
+        x = ARENAS[arena_now]["vents"][vent] + VENT["width"] / 2
+        if abs(center - x) < 26:
+            brain["move"] = 1 if center >= x else -1  # se aparta del chorro que va a salir
     if brain["wait"] > 0 or robot["attack"] is not None:
         return
     if goal_dy < -40 and robot["on_ground"] and abs(goal_x) < 70:
@@ -540,6 +591,7 @@ def update(dt):
     if freeze > 0:
         freeze -= dt
         return
+    update_arena(dt)
     for robot in robots:
         if robot["stocks"] > 0:
             if robot["cpu"] is not None:
@@ -550,6 +602,47 @@ def update(dt):
             check_hits(robot)
             check_power(robot)
     update_items(dt)
+
+
+def update_arena(dt):
+    """El truco de la arena: el andamio que va y viene y los chorros de vapor."""
+    global arena_time
+    before = vent_state()[1]
+    arena_time += dt
+    data = ARENAS[arena_now]
+    if "moving" in data:
+        ledge = LEDGES[-1]
+        moving = data["moving"]
+        x = data["ledges"][-1][0] + moving["range"] * math.sin(2 * math.pi * arena_time / moving["period"])
+        riders = [thing for thing in [*robots, *items, *bombs] if standing_on(thing, ledge)]
+        for thing in riders:  # lo que está encima viaja con él
+            thing["rect"].x += x - ledge.x
+        ledge.x = x
+    vent, phase = vent_state()
+    if phase != "blast":
+        return
+    if before != "blast":
+        sounds["whoosh"].play()
+        add_trauma(0.3)
+    x = data["vents"][vent]
+    column = px.Rect(x, FLOOR.top - VENT["height"], VENT["width"], VENT["height"])
+    cycle = int(arena_time // VENT["every"])
+    for robot in robots:
+        if (robot["stocks"] > 0 and robot["respawn"] == 0 and (cycle, robot["number"]) not in vent_hits
+                and robot["rect"].overlaps(column)):
+            vent_hits.add((cycle, robot["number"]))
+            hurt(robot, VENT, 1)
+
+
+def vent_state():
+    """Qué chorro toca y si avisa ("warn"), sopla ("blast") o nada (``None``)."""
+    vents = ARENAS[arena_now].get("vents", [])
+    if not vents:
+        return None, None
+    cycle, moment = divmod(arena_time, VENT["every"])
+    left = VENT["every"] - moment
+    phase = "blast" if left <= VENT["blast"] else "warn" if left <= VENT["blast"] + VENT["warn"] else None
+    return int(cycle) % len(vents), phase
 
 
 def add_trauma(amount):
@@ -903,7 +996,7 @@ def draw():
         draw_items()
         for robot in robots:
             draw_robot(robot)
-    elif state != "select":
+    elif state == "title":
         for i in range(len(ROBOTS)):  # los cuatro titanes, frente a frente
             px.graphics.set_color(1, 1, 1)
             px.graphics.draw(images[i], 176 + 76 * i, FLOOR.top - 64, quad=quads[0], flip_x=i >= 2, scale_x=2)
@@ -912,11 +1005,18 @@ def draw():
     px.graphics.pop()
     if fighting:
         draw_hud()
+        if state == "fight" and arena_time < 1.5:  # el nombre de la arena al empezar
+            px.graphics.set_color(1, 0.82, 0.3, min(1.0, 3 * (1.5 - arena_time)))
+            centered(arena_now.upper(), 24, big_font)
     {"title": draw_title, "menu": draw_menu, "controls": draw_controls, "select": draw_select,
      "pause": draw_pause, "over": draw_over}.get(state, lambda: None)()
 
 
 def draw_background():
+    {"Desguace": draw_junkyard, "Azotea": draw_rooftop, "Fundición": draw_foundry}[arena_now]()
+
+
+def draw_junkyard():
     """Un desguace de noche: luna, estrellas y pilas de chatarra al fondo."""
     px.graphics.set_color(0.9, 0.9, 0.8)
     for x, y in ((30, 30), (95, 70), (160, 22), (420, 40), (470, 95), (600, 60), (250, 100), (330, 18)):
@@ -933,22 +1033,109 @@ def draw_background():
         px.graphics.circle("fill", x, y, 14)
 
 
+def draw_rooftop():
+    """Una azotea en la ciudad: edificios con ventanas encendidas y una antena."""
+    px.graphics.set_color(0.85, 0.88, 1)
+    for x, y in ((40, 24), (130, 60), (230, 18), (330, 44), (450, 28), (520, 70), (610, 40)):
+        px.graphics.rectangle("fill", x, y, 1, 1)
+    px.graphics.set_color(0.95, 0.95, 0.88)
+    px.graphics.circle("fill", 90, 70, 16)  # luna llena
+    for i, (x, width, height) in enumerate(((0, 70, 170), (60, 60, 230), (125, 90, 140), (220, 70, 200),
+                                            (300, 100, 160), (410, 60, 250), (475, 85, 180), (565, 75, 215))):
+        px.graphics.set_color(0.09, 0.11, 0.2)
+        px.graphics.rectangle("fill", x, HEIGHT - height, width, height)
+        px.graphics.set_color(0.95, 0.8, 0.35, 0.7)
+        for wx in range(x + 6, x + width - 6, 12):
+            for wy in range(HEIGHT - height + 10, HEIGHT - 10, 16):
+                if (wx * 7 + wy * 3 + i) % 5 == 0:  # unas ventanas sí y otras no, siempre las mismas
+                    px.graphics.rectangle("fill", wx, wy, 4, 6)
+    px.graphics.set_color(0.2, 0.22, 0.3)
+    px.graphics.rectangle("fill", 437, HEIGHT - 300, 2, 50)  # antena
+    if int(px.timer.get_time() * 1.5) % 2:
+        px.graphics.set_color(1, 0.2, 0.2)
+        px.graphics.circle("fill", 438, HEIGHT - 300, 2)
+
+
+def draw_foundry():
+    """Una fundición: chimeneas, humo y el resplandor del metal fundido abajo."""
+    now = px.timer.get_time()
+    px.graphics.set_color(0.2, 0.08, 0.07)
+    for x, width, height in ((20, 30, 230), (90, 26, 190), (520, 34, 250), (590, 24, 200)):
+        px.graphics.rectangle("fill", x, HEIGHT - height, width, height)  # chimeneas
+        for k in range(2):  # humo que sube y se deshace
+            rise = (now * 10 + 60 * k) % 120
+            px.graphics.set_color(0.24, 0.13, 0.12, 1 - rise / 120)
+            px.graphics.circle("fill", x + width / 2 + 5 * math.sin(now + k), HEIGHT - height - 6 - rise, 5 + rise / 15)
+        px.graphics.set_color(0.2, 0.08, 0.07)
+    px.graphics.set_blend_mode("add")
+    for k in range(3):  # resplandor naranja desde abajo
+        px.graphics.set_color(0.07, 0.025, 0.0)
+        px.graphics.rectangle("fill", 0, HEIGHT - 20 - 20 * k, WIDTH, 20 + 20 * k)
+    px.graphics.set_color(1, 0.55, 0.15)
+    for k in range(12):  # chispas que suben
+        y = HEIGHT - (now * 40 + 53 * k) % 260
+        px.graphics.rectangle("fill", (97 * k + 13 * math.sin(now + k)) % WIDTH, y, 1, 1)
+    px.graphics.set_blend_mode("alpha")
+
+
 def draw_stage():
-    px.graphics.set_color(0.42, 0.44, 0.5)
+    data = ARENAS[arena_now]
+    top, body = data["ground"]
+    px.graphics.set_color(*top)
     px.graphics.rectangle("fill", FLOOR.x, FLOOR.y, FLOOR.width, FLOOR.height)
-    px.graphics.set_color(0.3, 0.31, 0.36)
+    px.graphics.set_color(*body)
     px.graphics.rectangle("fill", FLOOR.x, FLOOR.y + 8, FLOOR.width, FLOOR.height - 8)
-    for x in range(int(FLOOR.x), int(FLOOR.right) - 10, 20):  # franjas de aviso
-        px.graphics.set_color(0.95, 0.75, 0.15) if (x // 20) % 2 else px.graphics.set_color(0.15, 0.15, 0.18)
-        px.graphics.rectangle("fill", x, FLOOR.y, 20, 4)
-    px.graphics.set_color(0.2, 0.2, 0.24)
+    if arena_now == "Desguace":
+        for x in range(int(FLOOR.x), int(FLOOR.right) - 10, 20):  # franjas de aviso
+            px.graphics.set_color(0.95, 0.75, 0.15) if (x // 20) % 2 else px.graphics.set_color(0.15, 0.15, 0.18)
+            px.graphics.rectangle("fill", x, FLOOR.y, 20, 4)
+    elif arena_now == "Azotea":
+        px.graphics.set_color(0.7, 0.72, 0.78)
+        px.graphics.rectangle("fill", FLOOR.x, FLOOR.y, FLOOR.width, 3)  # el borde del muro
+        for x in (FLOOR.left + 4, FLOOR.right - 8):  # luces de aviso en las esquinas
+            px.graphics.set_color(1, 0.25, 0.2) if int(px.timer.get_time() * 2) % 2 else px.graphics.set_color(0.4, 0.1, 0.1)
+            px.graphics.rectangle("fill", x, FLOOR.y - 3, 4, 3)
+    else:
+        px.graphics.set_color(0.95, 0.45, 0.1)
+        px.graphics.rectangle("fill", FLOOR.x, FLOOR.y, FLOOR.width, 2)  # el borde caliente
+        draw_vents()
+    px.graphics.set_color(body[0] * 0.7, body[1] * 0.7, body[2] * 0.7)
     for x in range(int(FLOOR.x) + 10, int(FLOOR.right), 40):
         px.graphics.circle("fill", x, FLOOR.y + 17, 2)
     for ledge in LEDGES:
-        px.graphics.set_color(0.55, 0.57, 0.63)
+        if "moving" in data and ledge is LEDGES[-1]:
+            px.graphics.set_color(0.3, 0.32, 0.38)  # el andamio cuelga de dos cables
+            px.graphics.line(ledge.x + 4, 0, ledge.x + 4, ledge.y)
+            px.graphics.line(ledge.right - 4, 0, ledge.right - 4, ledge.y)
+        px.graphics.set_color(*data["ledge"])
         px.graphics.rectangle("fill", ledge.x, ledge.y, ledge.width, ledge.height)
-        px.graphics.set_color(0.3, 0.31, 0.36)
+        px.graphics.set_color(*body)
         px.graphics.rectangle("fill", ledge.x, ledge.y + ledge.height - 2, ledge.width, 2)
+
+
+def draw_vents():
+    """Las rejillas de los chorros; la que va a soplar brilla y luego echa vapor."""
+    vent, phase = vent_state()
+    for i, x in enumerate(ARENAS[arena_now]["vents"]):
+        px.graphics.set_color(0.1, 0.07, 0.07)
+        px.graphics.rectangle("fill", x, FLOOR.y, VENT["width"], 5)
+        px.graphics.set_color(0.35, 0.25, 0.22)
+        for k in range(4, VENT["width"], 5):
+            px.graphics.rectangle("fill", x + k, FLOOR.y + 1, 2, 3)
+        if i != vent or phase is None:
+            continue
+        px.graphics.set_blend_mode("add")
+        if phase == "warn":  # aviso: brilla cada vez más deprisa
+            pulse = 0.5 + 0.5 * math.sin(px.timer.get_time() * 18)
+            px.graphics.set_color(0.6 * pulse, 0.25 * pulse, 0.05)
+            px.graphics.rectangle("fill", x - 2, FLOOR.y - 6, VENT["width"] + 4, 8)
+        else:  # el chorro: nubes de vapor que suben y se abren
+            center = x + VENT["width"] / 2
+            for k in range(9):
+                rise = (arena_time * 260 + 14 * k) % VENT["height"]
+                px.graphics.set_color(0.22, 0.17, 0.14)
+                px.graphics.circle("fill", center + 3 * math.sin(rise / 9 + k), FLOOR.top - rise, 6 + rise / 14)
+        px.graphics.set_blend_mode("alpha")
 
 
 def draw_robot(robot):
@@ -1114,6 +1301,7 @@ def draw_logo(y):
 def draw_options(screen, y):
     for i, option in enumerate(MENUS[screen]):
         label = {"DIFICULTAD": f"DIFICULTAD: < {difficulty} >",
+                 "ARENA": f"ARENA: < {arena} >",
                  "OBJETOS": f"OBJETOS: < {'Sí' if items_on else 'No'} >",
                  "TEMBLOR": f"TEMBLOR DE PANTALLA: < {'Sí' if shake_on else 'No'} >"}.get(option, option)
         if i == choice:
@@ -1140,7 +1328,7 @@ def draw_title():
 
 
 def draw_menu():
-    panel(20, 196)
+    panel(20, 240)
     draw_logo(30)
     draw_options("menu", 85)
     hint("Flechas o cruceta: elegir · Enter o A: aceptar · Escape o B: volver")

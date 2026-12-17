@@ -7,6 +7,12 @@ El paquete se publica en PyPI como `pypex-engine`.
 
 ## [Sin publicar]
 
+### Añadido
+- Noche de titanes tiene tres arenas, que se eligen en el menú o al azar:
+  Desguace, Azotea (con un andamio que va y viene y lleva a quien esté
+  encima) y Fundición (con chorros de vapor que avisan y lanzan hacia
+  arriba). El menú enseña de fondo la arena elegida.
+
 ## [0.9.0] - 2026-12-16
 
 Un quinto juego de ejemplo, Noche de titanes, con su tutorial, y errores de

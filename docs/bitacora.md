@@ -3037,3 +3037,28 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Archivos:** `docs/compatibilidad.md` (filas de PyPI y de GitHub en 0.9.0).
 - **Pendiente:** P10-08 (Windows a mano), P10-11 (persona ajena) y P10-12
   (1.0).
+
+## 2026-12-16 · Juego de ejemplo · Noche de titanes: tres arenas
+
+- **Objetivo:** el autor pidió ampliar el juego con otras arenas.
+- **Archivos:** `games/robots/main.py` (`ARENAS`, `VENT`, `set_arena`,
+  `change_arena`, `update_arena`, `vent_state`, `draw_rooftop`,
+  `draw_foundry`, `draw_vents`; opción ARENA en el menú, con vista previa de
+  fondo; nombre de la arena al empezar; la máquina se aparta de un chorro que
+  va a salir), `games/robots/README.md`, `docs/tutorial/titanes.md` (idea
+  final), `CHANGELOG.md`, `tests/test_robots.py` (4 pruebas nuevas; la del
+  menú cuenta la opción nueva y el arreglo de prueba deja la arena en
+  Desguace).
+- **Diseño:** `FLOOR` y `LEDGES` siguen siendo globales y los cambia
+  `set_arena`, así que el resto del código (choques, objetos, máquina) no
+  cambia. El andamio de la Azotea es la última fina: `update_arena` la mueve
+  con un seno y mueve también a robots, objetos y bombas que estén encima.
+  Los chorros de la Fundición salen por turnos cada 5 s, avisan 1,2 s y
+  soplan 0,5 s; cada chorro golpea una sola vez a cada robot (`vent_hits`).
+- **Comprobado:** simulación de 8 peleas máquina contra máquina por arena:
+  Desguace 36 vidas y 1 caída sola; Azotea 38 y 0; Fundición 38 y 0, con 15
+  golpes de vapor. Capturas de las tres arenas, del chorro y del menú: se
+  bajaron el humo y el resplandor de la Fundición, y el menú ya no dibuja
+  los robots, que tapaban las opciones. Pruebas y `pypex doctor` abajo.
+- **Pendiente:** jugarlo a mano; la vista previa del menú no muestra «Al
+  azar» (deja la última arena).

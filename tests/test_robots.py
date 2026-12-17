@@ -37,6 +37,7 @@ def quiet(monkeypatch):
                         raising=False)
     monkeypatch.setattr(robots, "items_on", False)  # las pruebas de objetos los ponen ellas
     monkeypatch.setattr(robots, "difficulty", "Normal")
+    monkeypatch.setattr(robots, "arena", "Desguace")
     monkeypatch.setattr(robots, "dust", NoSparks(), raising=False)
     monkeypatch.setattr(robots, "picks", [0, 1])  # Tuerca contra Voltio
     monkeypatch.setattr(robots, "ready", [False, False])
@@ -205,6 +206,10 @@ def test_menu_difficulty_controls_and_back():
     robots.keypressed("left")
     robots.keypressed("left")
     assert robots.difficulty == "Fácil"
+    robots.keypressed("down")
+    robots.keypressed("right")
+    assert robots.arena == "Azotea"
+    robots.keypressed("left")
     robots.keypressed("down")
     robots.keypressed("right")
     assert robots.items_on
@@ -479,3 +484,50 @@ def test_the_dash_brakes_when_it_ends():
     robots.action(0, "power")
     run(robots.POWERS["dash"]["time"] + 0.05)
     assert orange["power"] is None and abs(orange["vx"]) <= robots.ROBOTS[0]["run"]
+
+
+# --- Arenas -------------------------------------------------------------------
+
+
+def test_every_arena_sets_its_platforms_and_random_picks_one(monkeypatch):
+    for name, data in robots.ARENAS.items():
+        monkeypatch.setattr(robots, "arena", name)
+        robots.new_game()
+        assert robots.arena_now == name and robots.FLOOR.width == data["floor"][2]
+        assert len(robots.LEDGES) == len(data["ledges"])
+    monkeypatch.setattr(robots, "arena", "Al azar")
+    robots.new_game()
+    assert robots.arena_now in robots.ARENAS
+
+
+def test_the_scaffold_moves_and_carries_who_stands_on_it(monkeypatch):
+    monkeypatch.setattr(robots, "arena", "Azotea")
+    orange, blue = face_off()
+    scaffold = robots.LEDGES[-1]
+    orange["rect"].x, orange["rect"].y = scaffold.x + 30, scaffold.top - orange["rect"].height
+    orange["on_ground"] = True
+    start = orange["rect"].x
+    run(1)
+    assert robots.standing_on(orange, scaffold)
+    assert orange["rect"].x - start == scaffold.x - robots.ARENAS["Azotea"]["ledges"][-1][0] != 0
+
+
+def test_a_steam_vent_warns_then_throws_up_once(monkeypatch):
+    monkeypatch.setattr(robots, "arena", "Fundición")
+    orange, blue = face_off(x=robots.ARENAS["Fundición"]["vents"][0])
+    blue["rect"].x = 470
+    run(robots.VENT["every"] - robots.VENT["blast"] - 0.3)
+    assert robots.vent_state() == (0, "warn") and orange["percent"] == 0
+    run(0.6)
+    assert orange["percent"] == robots.VENT["damage"]  # un solo golpe aunque el chorro dure
+    assert blue["percent"] == 0
+
+
+def test_the_machine_steps_away_from_a_vent(monkeypatch):
+    monkeypatch.setattr(robots, "arena", "Fundición")
+    orange, blue = face_off()
+    vent = robots.ARENAS["Fundición"]["vents"][0]
+    blue["cpu"] = {"move": 0, "down": False, "wait": 5.0}
+    blue["rect"].x, orange["rect"].x = vent + 3, 140
+    run(robots.VENT["every"])
+    assert blue["percent"] == 0

@@ -44,11 +44,22 @@ Antes de cada pelea, cada jugador elige su titán; la máquina elige otro al
 azar. La barra bajo el porcentaje es la recarga del poder: brilla cuando está
 listo. Un golpe recibido corta el poder.
 
+## Arenas
+
+| Arena | Cómo es | Truco |
+| --- | --- | --- |
+| Desguace | Pilas de chatarra bajo la luna. Plataforma ancha y tres finas. | Ninguno: la arena clásica. |
+| Azotea | Un tejado entre rascacielos. Plataforma más estrecha. | La fina de arriba es un andamio colgado que va y viene, y lleva consigo a quien esté encima. |
+| Fundición | Chimeneas y metal fundido. Plataforma más ancha y dos finas. | Dos rejillas en el suelo echan un chorro de vapor por turnos cada 5 s: brillan un segundo antes y lanzan hacia arriba (8 %). La máquina se aparta. |
+
+Al empezar la pelea, su nombre sale arriba un momento.
+
 ## Menús
 
 - **Portada** «Noche de titanes»: `Enter` o `Start` abre el menú.
 - **Menú principal:** 1 JUGADOR (contra la máquina), 2 JUGADORES,
-  DIFICULTAD de la máquina (Fácil, Normal o Difícil), OBJETOS (Sí o No),
+  DIFICULTAD de la máquina (Fácil, Normal o Difícil), ARENA (una de las
+  tres o «Al azar»; se ve de fondo al cambiarla), OBJETOS (Sí o No),
   TEMBLOR DE PANTALLA (Sí o No, por si marea), CONTROLES y SALIR.
 - **Elige tu titán:** después de 1 o 2 jugadores.
 - **Pausa** (`Escape` o `Start` en la pelea): SEGUIR, REVANCHA, ELEGIR
@@ -98,10 +109,12 @@ desde más lejos.
   decide moverse, saltar, bajar o golpear, y lo guarda en `robot["cpu"]`
   para que `move` lo use como si viniera del teclado.
   Los titanes están en `ROBOTS` y sus poderes en `POWERS` (`use_power`,
-  `power_motion` y `check_power`). Los objetos están en `ITEMS`; `update_items` los hace caer y coger y mueve
+  `power_motion` y `check_power`). Las arenas están en `ARENAS`:
+  `set_arena` pone su `FLOOR` y sus `LEDGES`, y `update_arena` mueve el
+  andamio y los chorros (`VENT`). Los objetos están en `ITEMS`; `update_items` los hace caer y coger y mueve
   rayos y bombas, y `hurt` aplica el daño y el retroceso de cualquier golpe.
 - `assets/`: siete PNG originales (cuatro robots y tres objetos), hechos
   con un sistema visual común; ver su `README.md`.
 - `sounds/`: diez WAV originales, ver su `README.md`.
 
-Faltan más escenarios y hasta 4 jugadores.
+Faltan hasta 4 jugadores.

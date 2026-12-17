@@ -615,7 +615,9 @@ itch.io.
 - **Tu poder.** Un poder nuevo es una entrada en `POWERS` y unas líneas en
   `use_power`, `power_motion` y `power_area`: un escudo que dura un segundo, o
   un salto que deja una bomba.
-- **Otro escenario.** Cambia `FLOOR` y `LEDGES`: dos plataformas separadas
-  por un hueco, o una fina que se mueve.
+- **Otra arena.** El juego final tiene tres en `ARENAS` (desguace, azotea con
+  un andamio que se mueve y fundición con chorros de vapor). Añade la tuya:
+  su plataforma, sus finas, su cielo y, si quieres, un truco en
+  `update_arena`.
 - **Una máquina más lista.** Ahora mira solo al rival y a los objetos. Podría
   esquivar los rayos láser o alejarse cuando tiene mucho porcentaje.
