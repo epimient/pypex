@@ -2843,3 +2843,24 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   gana a un jugador quieto, no se cae sola); `pypex doctor` «todo bien».
 - **Pendiente:** saber si es demasiado fácil o difícil contra una persona;
   solo una dificultad.
+
+## 2026-12-16 · Juego de ejemplo · «Noche de titanes»: nombre y menús
+
+- **Objetivo:** el autor pidió un menú con opciones y el nombre «Noche de
+  titanes» para el juego de robots (carpeta `games/robots`, sin cambiar).
+- **Cambios en `games/robots/main.py`:** título de ventana y portada
+  «Noche de titanes» con luna y estrellas; pantallas `title`, `menu`,
+  `controls`, `fight`, `pause` y `over`. Menú principal (1 JUGADOR,
+  2 JUGADORES, DIFICULTAD, CONTROLES, SALIR), pausa con `Escape` o `Start`
+  (SEGUIR, REVANCHA, MENÚ PRINCIPAL) y menú al acabar (REVANCHA, MENÚ
+  PRINCIPAL). Se navega con flechas, WASD, cruceta o palanca (`stick_menu`
+  detecta cada inclinación). Dificultad en `LEVELS`: espera de la máquina
+  tras golpear 0,55–0,9 s (Fácil), 0,25–0,5 (Normal), 0,08–0,2 (Difícil) y
+  más golpes fuertes al subir. `Escape` ya no cierra en mitad de la pelea:
+  la pausa.
+- **Comprobado:** capturas sin pantalla de portada, menú con «Difícil»,
+  pelea y pausa; `pypex doctor` «todo bien»; `tests/test_robots.py` con
+  pruebas nuevas de dificultad, controles, volver atrás, pausa (nada se
+  mueve) y revancha; las de teclado y mando recorren ya el menú.
+- **Pendiente:** probar la palanca en los menús con un mando real; si las
+  tres dificultades se notan distintas jugando.

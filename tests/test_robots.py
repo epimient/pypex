@@ -148,7 +148,8 @@ def test_keyboard_starts_and_both_players_attack(frames):
             seen.update({n: r["attack"]["kind"] for n, r in enumerate(robots.robots) if r["attack"]})
 
     robots.state = "title"
-    frames([[], [key("2")], [key("space")], [], [key("g")], [key("l")], []], dt=DT)
+    # Portada → menú → «2 JUGADORES».
+    frames([[], [key("return")], [key("down")], [key("space")], [], [key("g")], [key("l")], []], dt=DT)
     px.run(game={**vars(robots), "update": update})
     assert seen == {0: "light", 1: "strong"}
 
@@ -163,7 +164,7 @@ def test_gamepad_one_controls_the_orange_robot(frames, monkeypatch):
             seen.append(robots.robots[0]["attack"] and robots.robots[0]["attack"]["kind"])
 
     robots.state = "title"
-    frames([[added()], [button("START")], [], [button("B")], []], dt=DT)
+    frames([[added()], [button("START")], [button("A")], [], [button("B")], []], dt=DT)
     px.run(game={**vars(robots), "update": update})
     assert "strong" in seen
 
@@ -179,10 +180,54 @@ def test_the_menu_chooses_one_or_two_players(frames):
         if robots.state == "fight":
             seen.append([r["cpu"] is not None for r in robots.robots])
 
-    robots.state = "title"
-    frames([[], [key("1")], [key("down")], [key("up")], [key("return")], []], dt=DT)
+    robots.go("title")
+    frames([[], [key("return")], [key("down")], [key("up")], [key("return")], []], dt=DT)
     px.run(game={**vars(robots), "update": update})
     assert seen[-1] == [False, True]  # contra la máquina: el azul lo lleva ella
+
+
+def test_menu_difficulty_controls_and_back():
+    robots.go("menu")
+    robots.difficulty = "Normal"
+    for k in ("down", "down", "right"):
+        robots.keypressed(k)
+    assert robots.difficulty == "Difícil"
+    robots.keypressed("left")
+    robots.keypressed("left")
+    assert robots.difficulty == "Fácil"
+    robots.keypressed("down")
+    robots.keypressed("return")
+    assert robots.state == "controls"
+    robots.keypressed("escape")
+    assert robots.state == "menu"
+    robots.keypressed("escape")
+    assert robots.state == "title"
+
+
+def test_escape_pauses_the_fight_and_the_pause_menu_works():
+    face_off()
+    robots.keypressed("escape")
+    assert robots.state == "pause"
+    before = robots.robots[0]["rect"].y
+    run(0.5)
+    assert robots.robots[0]["rect"].y == before  # en pausa nada se mueve
+    robots.keypressed("escape")
+    assert robots.state == "fight"
+    robots.keypressed("escape")
+    robots.keypressed("down")
+    robots.keypressed("down")
+    robots.keypressed("return")
+    assert robots.state == "menu"
+
+
+def test_the_end_menu_offers_a_rematch():
+    orange, blue = face_off()
+    blue["stocks"] = 1
+    blue["rect"].y = robots.HEIGHT + 300
+    run(DT)
+    assert robots.state == "over" and robots.MENUS["over"][robots.choice] == "REVANCHA"
+    robots.keypressed("return")
+    assert robots.state == "fight" and robots.robots[1]["stocks"] == robots.STOCKS
 
 
 def test_the_machine_beats_a_player_who_does_not_move(monkeypatch):

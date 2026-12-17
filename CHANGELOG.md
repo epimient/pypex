@@ -8,7 +8,9 @@ El paquete se publica en PyPI como `pypex-engine`.
 ## [Sin publicar]
 
 ### Añadido
-- Batalla de robots (`games/robots`), primera parte: lucha en plataformas
+- Noche de titanes (`games/robots`), primera parte, con portada, menú
+  (1 o 2 jugadores, dificultad de la máquina en tres niveles, controles),
+  pausa y menú al acabar: lucha en plataformas
   para una o dos personas en el mismo PC, con teclado o mando, y un rival
   controlado por la máquina para jugar solo. Golpe normal y
   fuerte, porcentaje de daño que aumenta el retroceso, plataformas finas que

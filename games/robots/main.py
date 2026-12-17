@@ -1,4 +1,6 @@
-"""Batalla de robots: lucha en plataformas para dos jugadores en el mismo PC.
+"""Noche de titanes: robots de chatarra que luchan en plataformas.
+
+Para una persona contra la máquina o dos en el mismo PC.
 
 Cada golpe sube el porcentaje del rival: cuanto más alto, más lejos sale
 volando. Quien sale de la pantalla pierde una vida; gana el último robot que
@@ -48,8 +50,23 @@ PLAYERS = [
 ]
 PAD = {"a": "jump", "y": "jump", "x": "light", "b": "strong"}  # botón del mando → acción
 
-state = "title"   # "title", "fight" u "over"
+# Pantallas: "title" (portada), "menu", "controls", "fight", "pause" y "over".
+state = "title"
 players = 1       # 1: contra la máquina; 2: dos personas
+choice = 0        # opción marcada en el menú que se ve
+MENUS = {
+    "menu": ["1 JUGADOR", "2 JUGADORES", "DIFICULTAD", "CONTROLES", "SALIR"],
+    "pause": ["SEGUIR", "REVANCHA", "MENÚ PRINCIPAL"],
+    "over": ["REVANCHA", "MENÚ PRINCIPAL"],
+}
+# La máquina espera tras cada golpe (segundos) y a veces elige el fuerte.
+LEVELS = {
+    "Fácil": {"wait": (0.55, 0.9), "heavy": 0.05},
+    "Normal": {"wait": (0.25, 0.5), "heavy": 0.15},
+    "Difícil": {"wait": (0.08, 0.2), "heavy": 0.3},
+}
+difficulty = "Normal"
+sticks = {}       # última posición vertical de cada palanca, para moverse por el menú
 robots = []
 winner = None
 freeze = 0.0      # parón breve al golpear, para que el golpe se note
@@ -57,13 +74,14 @@ shake = 0.0
 
 
 def load():
-    global images, quads, sounds, sparks, big_font, font
+    global images, quads, sounds, sparks, title_font, big_font, font
     px.window.set_scale(2)  # 1280×720 y nítida; las coordenadas siguen siendo 640×360
     images = [px.graphics.new_sprite(f"assets/{p['image']}") for p in PLAYERS]
     quads = [px.graphics.new_quad(32 * i, 0, 32, 32) for i in range(3)]
     sounds = {name: px.audio.new_source(f"sounds/{name}.wav") for name in ("jump", "punch", "smash", "ko", "win")}
     sparks = px.graphics.new_particle_system(
         colors=[(1, 0.95, 0.5), (1, 0.6, 0.15), (1, 1, 1)], speed=(60, 260), life=(0.15, 0.45), size=(2, 3))
+    title_font = px.graphics.new_font(size=44)
     big_font = px.graphics.new_font(size=32)
     font = px.graphics.new_font(size=14)
     px.graphics.set_background_color(0.08, 0.07, 0.11)
@@ -137,48 +155,114 @@ def jump(robot):
     sounds["jump"].play()
 
 
-def choose(count):
-    global players
-    players = count
+def go(screen):
+    global state, choice
+    state, choice = screen, 0
 
 
-def back_to_menu():
+def move_choice(step):
+    global choice
+    choice = (choice + step) % len(MENUS[state])
+
+
+def change_difficulty(step):
+    global difficulty
+    names = list(LEVELS)
+    difficulty = names[(names.index(difficulty) + step) % len(names)]
+
+
+def confirm():
+    """Enter, Espacio, A o Start: aceptar en la pantalla que se ve."""
+    global players, state
+    if state in ("title", "controls"):
+        go("menu")
+        return
+    option = MENUS[state][choice]
+    if option in ("1 JUGADOR", "2 JUGADORES"):
+        players = 1 if option == "1 JUGADOR" else 2
+        new_game()
+    elif option == "DIFICULTAD":
+        change_difficulty(1)
+    elif option == "CONTROLES":
+        go("controls")
+    elif option == "SALIR":
+        px.quit()
+    elif option == "SEGUIR":
+        state = "fight"
+    elif option == "REVANCHA":
+        new_game()
+    elif option == "MENÚ PRINCIPAL":
+        go("menu")
+
+
+def back():
+    """Escape, B o Back: un paso atrás; en la pelea, pausa."""
     global state
-    state = "title"
+    if state == "fight":
+        go("pause")
+    elif state == "pause":
+        state = "fight"
+    elif state == "menu":
+        go("title")
+    elif state in ("controls", "over"):
+        go("menu")
+    else:
+        px.quit()
+
+
+def navigate(direction):
+    """Flechas, WASD, cruceta o palanca en un menú."""
+    if state not in MENUS:
+        return
+    if direction in ("up", "down"):
+        move_choice(-1 if direction == "up" else 1)
+    elif MENUS[state][choice] == "DIFICULTAD":
+        change_difficulty(-1 if direction == "left" else 1)
+
+
+NAVIGATION = {"up": "up", "w": "up", "down": "down", "s": "down",
+              "left": "left", "a": "left", "right": "right", "d": "right"}
 
 
 def keypressed(key):
-    if key == "escape":
-        px.quit()
-    elif key == "f11":
+    if key == "f11":
         px.window.set_fullscreen(not px.window.get_fullscreen())
-    elif state == "title" and key in ("1", "2"):
-        choose(int(key))
-    elif state == "title" and key in ("up", "down", "left", "right", "w", "s", "a", "d"):
-        choose(3 - players)
-    elif state == "over" and key == "m":
-        back_to_menu()
-    elif state != "fight":
-        if key in ("space", "return"):
-            new_game()
-    else:
+    elif key == "escape":
+        back()
+    elif state == "fight":
         for number in range(players):
             for keys in key_sets(number):
                 for what in ("jump", "light", "strong"):
                     if key == keys[what]:
                         action(number, what)
+    elif key in ("return", "space"):
+        confirm()
+    elif key in NAVIGATION:
+        navigate(NAVIGATION[key])
 
 
 def gamepadpressed(gamepad, button):
-    if state == "title" and button in ("dpup", "dpdown", "dpleft", "dpright"):
-        choose(3 - players)
-    elif state == "over" and button == "back":
-        back_to_menu()
-    elif state != "fight":
-        if button in ("start", "a"):
-            new_game()
-    elif gamepad <= players and button in PAD:
-        action(gamepad - 1, PAD[button])
+    if state == "fight":
+        if button == "start":
+            back()
+        elif gamepad <= players and button in PAD:
+            action(gamepad - 1, PAD[button])
+    elif button in ("a", "start"):
+        confirm()
+    elif button in ("b", "back"):
+        back()
+    elif button.startswith("dp"):
+        navigate(button[2:])
+
+
+def stick_menu():
+    """La palanca también mueve por el menú: una opción cada vez que se inclina."""
+    for pad in range(1, px.gamepad.get_count() + 1):
+        value = px.gamepad.get_axis("lefty", pad)
+        before = sticks.get(pad, 0.0)
+        if abs(value) > 0.6 >= abs(before):
+            navigate("down" if value > 0 else "up")
+        sticks[pad] = value
 
 
 # --- La máquina --------------------------------------------------------------
@@ -230,9 +314,10 @@ def think(robot, dt):
         brain["down"] = True
     elif abs(dx) <= 32 and abs(dy) < 24:
         robot["facing"] = 1 if dx > 0 else -1
-        heavy = target["percent"] >= 80 and random.random() < 0.6 or random.random() < 0.15
+        level = LEVELS[difficulty]
+        heavy = target["percent"] >= 80 and random.random() < 0.6 or random.random() < level["heavy"]
         action(robot["number"], "strong" if heavy else "light")
-        brain["wait"] = random.uniform(0.25, 0.5)
+        brain["wait"] = random.uniform(*level["wait"])
 
 
 # --- Simulación --------------------------------------------------------------
@@ -243,6 +328,7 @@ def update(dt):
     sparks.update(dt)
     shake = max(0.0, shake - dt)
     if state != "fight":
+        stick_menu()
         return
     if freeze > 0:
         freeze -= dt
@@ -373,7 +459,7 @@ def strike(attacker, target):
 
 
 def lose_stock(robot):
-    global state, winner, shake
+    global winner, shake
     robot["stocks"] -= 1
     sounds["ko"].play()
     shake = 0.35
@@ -385,7 +471,7 @@ def lose_stock(robot):
     robot["attack"] = None
     alive = [r for r in robots if r["stocks"] > 0]
     if len(alive) <= 1:
-        state = "over"
+        go("over")  # el menú del final empieza en «REVANCHA»
         winner = alive[0]["number"] if alive else None
         sounds["win"].play()
 
@@ -400,21 +486,31 @@ def draw():
         strength = 6 * shake
         px.graphics.translate(random.uniform(-strength, strength), random.uniform(-strength, strength))
     draw_stage()
-    if state != "title":
+    fighting = state in ("fight", "pause", "over")
+    if fighting:
         for robot in robots:
             draw_robot(robot)
+    else:
+        for i in range(len(PLAYERS)):  # los dos titanes, frente a frente
+            px.graphics.set_color(1, 1, 1)
+            px.graphics.draw(images[i], 250 + 76 * i, FLOOR.top - 64, quad=quads[0], flip_x=i == 1, scale_x=2)
     px.graphics.draw(sparks)
     px.graphics.pop()
-    if state == "title":
-        draw_title()
-    else:
+    if fighting:
         draw_hud()
-    if state == "over":
-        draw_over()
+    {"title": draw_title, "menu": draw_menu, "controls": draw_controls,
+     "pause": draw_pause, "over": draw_over}.get(state, lambda: None)()
 
 
 def draw_background():
-    """Un desguace de noche: pilas de chatarra al fondo."""
+    """Un desguace de noche: luna, estrellas y pilas de chatarra al fondo."""
+    px.graphics.set_color(0.9, 0.9, 0.8)
+    for x, y in ((30, 30), (95, 70), (160, 22), (420, 40), (470, 95), (600, 60), (250, 100), (330, 18)):
+        px.graphics.rectangle("fill", x, y, 1, 1)
+    px.graphics.set_color(0.92, 0.9, 0.78)
+    px.graphics.circle("fill", 560, 55, 22)
+    px.graphics.set_color(0.08, 0.07, 0.11)
+    px.graphics.circle("fill", 550, 49, 19)  # luna creciente
     px.graphics.set_color(0.13, 0.11, 0.18)
     for x, width, height in ((0, 120, 90), (90, 80, 140), (200, 140, 70), (330, 90, 120), (440, 130, 95), (560, 80, 150)):
         px.graphics.rectangle("fill", x, HEIGHT - height, width, height)
@@ -492,42 +588,88 @@ def centered(text, y, size_font):
     px.graphics.printf(text, 0, y, WIDTH, "center")
 
 
-def draw_title():
+def panel(y, height):
     px.graphics.set_color(0.05, 0.04, 0.08, 0.85)
-    px.graphics.rectangle("fill", 40, 25, WIDTH - 80, 160)
-    px.graphics.set_color(1, 0.8, 0.3)
-    centered("BATALLA DE ROBOTS", 40, big_font)
-    px.graphics.set_color(1, 1, 1)
-    for i in range(len(PLAYERS)):
-        px.graphics.draw(images[i], 250 + 76 * i, FLOOR.top - 64, quad=quads[0], flip_x=i == 1, scale_x=2)
+    px.graphics.rectangle("fill", 40, y, WIDTH - 80, height)
+
+
+def draw_logo(y):
+    px.graphics.set_color(0.95, 0.35, 0.15)
+    centered("NOCHE DE TITANES", y + 2, title_font)  # sombra
+    px.graphics.set_color(1, 0.82, 0.3)
+    centered("NOCHE DE TITANES", y, title_font)
+
+
+def draw_options(screen, y):
+    for i, option in enumerate(MENUS[screen]):
+        label = f"DIFICULTAD: < {difficulty} >" if option == "DIFICULTAD" else option
+        if i == choice:
+            px.graphics.set_color(1, 0.82, 0.3)
+            label = f"> {label} <"
+        else:
+            px.graphics.set_color(0.7, 0.7, 0.76)
+        centered(label, y + 22 * i, font)
+
+
+def hint(text):
+    px.graphics.set_color(0.7, 0.7, 0.76)
+    centered(text, 340, font)
+
+
+def draw_title():
+    panel(35, 100)
+    draw_logo(48)
+    px.graphics.set_color(0.8, 0.8, 0.86)
+    centered("Robots de chatarra se pelean en el desguace", 105, font)
+    if int(px.timer.get_time() * 2) % 2 == 0:  # parpadea
+        px.graphics.set_color(1, 1, 1)
+        centered("Pulsa Enter o Start", 300, font)
+
+
+def draw_menu():
+    panel(20, 175)
+    draw_logo(30)
+    draw_options("menu", 85)
+    hint("Flechas o cruceta: elegir · Enter o A: aceptar · Escape o B: volver")
+
+
+def draw_controls():
+    panel(20, 210)
+    px.graphics.set_color(1, 0.82, 0.3)
+    centered("CONTROLES", 30, big_font)
     lines = [
         "Naranja: A D moverse, W saltar, S bajar, G golpe, H golpe fuerte",
-        "Azul: flechas, K golpe, L golpe fuerte (solo, valen las dos)",
-        "Con mando: palanca, A saltar, X golpe, B golpe fuerte",
-        "Saca al otro robot de la pantalla. Cuanto más % tiene, más lejos vuela.",
+        "Azul: flechas, K golpe, L golpe fuerte",
+        "Contra la máquina, valen las dos filas de teclas",
+        "Mando: palanca o cruceta, A saltar, X golpe, B golpe fuerte",
+        "Escape o Start: pausa · F11: pantalla completa",
+        "Saca al rival de la pantalla. Cuanto más % tiene, más lejos vuela.",
     ]
+    px.graphics.set_color(1, 1, 1)
     for i, line in enumerate(lines):
-        centered(line, 90 + 20 * i, font)
-    for count, label, x in ((1, "1 JUGADOR (contra la máquina)", 60), (2, "2 JUGADORES", 380)):
-        px.graphics.set_color(1, 0.8, 0.3) if players == count else px.graphics.set_color(0.55, 0.55, 0.6)
-        px.graphics.set_font(font)
-        px.graphics.printf(("> " if players == count else "") + label, x, 312, 200, "center")
-    px.graphics.set_color(0.8, 0.8, 0.85)
-    centered("Elige con 1, 2 o las flechas · Espacio, Enter o Start para empezar", 336, font)
+        centered(line, 80 + 22 * i, font)
+    hint("Enter, Escape, A o B: volver")
+
+
+def draw_pause():
+    px.graphics.set_color(0, 0, 0, 0.6)
+    px.graphics.rectangle("fill", 0, 0, WIDTH, HEIGHT)
+    px.graphics.set_color(1, 1, 1)
+    centered("PAUSA", 80, big_font)
+    draw_options("pause", 140)
 
 
 def draw_over():
     px.graphics.set_color(0, 0, 0, 0.55)
-    px.graphics.rectangle("fill", 0, 110, WIDTH, 100)
+    px.graphics.rectangle("fill", 0, 95, WIDTH, 130)
     if winner is None:
         px.graphics.set_color(1, 1, 1)
-        centered("¡Empate!", 125, big_font)
+        centered("¡Empate!", 105, big_font)
     else:
         px.graphics.set_color(*PLAYERS[winner]["color"])
-        centered(f"¡Gana {name(winner)}!", 125, big_font)
-    px.graphics.set_color(1, 1, 1)
-    centered("Espacio, Enter o Start: revancha · M o Back: menú", 175, font)
+        centered(f"¡Gana {name(winner)}!", 105, big_font)
+    draw_options("over", 160)
 
 
 if __name__ == "__main__":
-    px.run("Batalla de robots", WIDTH, HEIGHT)
+    px.run("Noche de titanes", WIDTH, HEIGHT)
