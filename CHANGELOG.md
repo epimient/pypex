@@ -9,7 +9,8 @@ El paquete se publica en PyPI como `pypex-engine`.
 
 ### Añadido
 - Batalla de robots (`games/robots`), primera parte: lucha en plataformas
-  para dos jugadores en el mismo PC, con teclado o mando. Golpe normal y
+  para una o dos personas en el mismo PC, con teclado o mando, y un rival
+  controlado por la máquina para jugar solo. Golpe normal y
   fuerte, porcentaje de daño que aumenta el retroceso, plataformas finas que
   se atraviesan, doble salto y tres vidas. Imágenes y sonidos originales.
 

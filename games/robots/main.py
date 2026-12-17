@@ -49,6 +49,7 @@ PLAYERS = [
 PAD = {"a": "jump", "y": "jump", "x": "light", "b": "strong"}  # botón del mando → acción
 
 state = "title"   # "title", "fight" u "over"
+players = 1       # 1: contra la máquina; 2: dos personas
 robots = []
 winner = None
 freeze = 0.0      # parón breve al golpear, para que el golpe se note
@@ -72,7 +73,8 @@ def new_game():
     global state, robots, winner, freeze, shake
     robots = []
     for number in range(len(PLAYERS)):
-        robot = {"number": number, "stocks": STOCKS, "facing": 1 if number == 0 else -1}
+        robot = {"number": number, "stocks": STOCKS, "facing": 1 if number == 0 else -1,
+                 "cpu": {"move": 0, "down": False, "wait": 0.5} if number >= players else None}
         spawn(robot)
         robots.append(robot)
     state, winner, freeze, shake = "fight", None, 0.0, 0.0
@@ -87,20 +89,24 @@ def spawn(robot):
 # --- Entrada ---------------------------------------------------------------
 
 
+def key_sets(number):
+    """Teclas del jugador; contra la máquina, el único jugador usa las de los dos."""
+    return [p["keys"] for p in PLAYERS] if players == 1 else [PLAYERS[number]["keys"]]
+
+
 def axis(number):
     """-1, 0 o 1: dirección que pide el jugador con el teclado o su mando."""
-    keys = PLAYERS[number]["keys"]
     pad = number + 1
     stick = px.gamepad.get_axis("leftx", pad) if px.gamepad.get_count() >= pad else 0.0
-    right = px.keyboard.is_down(keys["right"]) or stick > 0.5 or pad_down("dpright", pad)
-    left = px.keyboard.is_down(keys["left"]) or stick < -0.5 or pad_down("dpleft", pad)
+    right = any(px.keyboard.is_down(k["right"]) for k in key_sets(number)) or stick > 0.5 or pad_down("dpright", pad)
+    left = any(px.keyboard.is_down(k["left"]) for k in key_sets(number)) or stick < -0.5 or pad_down("dpleft", pad)
     return right - left
 
 
 def holding_down(number):
     pad = number + 1
     stick = px.gamepad.get_axis("lefty", pad) if px.gamepad.get_count() >= pad else 0.0
-    return px.keyboard.is_down(PLAYERS[number]["keys"]["down"]) or stick > 0.6 or pad_down("dpdown", pad)
+    return any(px.keyboard.is_down(k["down"]) for k in key_sets(number)) or stick > 0.6 or pad_down("dpdown", pad)
 
 
 def pad_down(button, pad):
@@ -131,27 +137,102 @@ def jump(robot):
     sounds["jump"].play()
 
 
+def choose(count):
+    global players
+    players = count
+
+
+def back_to_menu():
+    global state
+    state = "title"
+
+
 def keypressed(key):
     if key == "escape":
         px.quit()
     elif key == "f11":
         px.window.set_fullscreen(not px.window.get_fullscreen())
+    elif state == "title" and key in ("1", "2"):
+        choose(int(key))
+    elif state == "title" and key in ("up", "down", "left", "right", "w", "s", "a", "d"):
+        choose(3 - players)
+    elif state == "over" and key == "m":
+        back_to_menu()
     elif state != "fight":
         if key in ("space", "return"):
             new_game()
     else:
-        for number, player in enumerate(PLAYERS):
-            for what in ("jump", "light", "strong"):
-                if key == player["keys"][what]:
-                    action(number, what)
+        for number in range(players):
+            for keys in key_sets(number):
+                for what in ("jump", "light", "strong"):
+                    if key == keys[what]:
+                        action(number, what)
 
 
 def gamepadpressed(gamepad, button):
-    if state != "fight":
+    if state == "title" and button in ("dpup", "dpdown", "dpleft", "dpright"):
+        choose(3 - players)
+    elif state == "over" and button == "back":
+        back_to_menu()
+    elif state != "fight":
         if button in ("start", "a"):
             new_game()
-    elif gamepad <= len(PLAYERS) and button in PAD:
+    elif gamepad <= players and button in PAD:
         action(gamepad - 1, PAD[button])
+
+
+# --- La máquina --------------------------------------------------------------
+
+
+def think(robot, dt):
+    """Decide qué haría un jugador: moverse, saltar o golpear.
+
+    Lo que decide lo guarda en ``robot["cpu"]`` y ``move`` lo usa como si
+    viniera del teclado. Tras cada golpe o salto espera un poco (``wait``),
+    para que se le pueda ganar.
+    """
+    brain = robot["cpu"]
+    brain["wait"] = max(0.0, brain["wait"] - dt)
+    brain["move"], brain["down"] = 0, False
+    if robot["hitstun"] > 0:
+        return
+    rect = robot["rect"]
+    center = rect.x + rect.width / 2
+    if rect.right < FLOOR.left or rect.left > FLOOR.right or rect.top > FLOOR.top:
+        # Fuera del escenario: volver hacia el centro y saltar antes de caer más.
+        brain["move"] = 1 if center < WIDTH / 2 else -1
+        if robot["vy"] > 0 and rect.bottom > FLOOR.top - 30:
+            jump(robot)
+        return
+    rivals = [r for r in robots if r is not robot and r["stocks"] > 0]
+    if not rivals:
+        return
+    target = rivals[0]
+    dx = target["rect"].x + target["rect"].width / 2 - center
+    dy = target["rect"].y - rect.y
+    if target["respawn"] > 0:
+        dx = WIDTH / 2 - center  # espera en el centro a que pueda recibir golpes
+        if abs(dx) > 20:
+            brain["move"] = 1 if dx > 0 else -1
+        return
+    if abs(dx) > 30:
+        brain["move"] = 1 if dx > 0 else -1
+        on_floor = standing_on(robot, FLOOR)
+        if on_floor and ((brain["move"] < 0 and rect.left < FLOOR.left + 8)
+                         or (brain["move"] > 0 and rect.right > FLOOR.right - 8)):
+            brain["move"] = 0  # no se tira por el borde detrás del rival
+    if brain["wait"] > 0 or robot["attack"] is not None:
+        return
+    if dy < -40 and robot["on_ground"] and abs(dx) < 70:
+        jump(robot)
+        brain["wait"] = 0.4
+    elif dy > 40 and robot["on_ground"] and abs(dx) < 70:
+        brain["down"] = True
+    elif abs(dx) <= 32 and abs(dy) < 24:
+        robot["facing"] = 1 if dx > 0 else -1
+        heavy = target["percent"] >= 80 and random.random() < 0.6 or random.random() < 0.15
+        action(robot["number"], "strong" if heavy else "light")
+        brain["wait"] = random.uniform(0.25, 0.5)
 
 
 # --- Simulación --------------------------------------------------------------
@@ -168,6 +249,8 @@ def update(dt):
         return
     for robot in robots:
         if robot["stocks"] > 0:
+            if robot["cpu"] is not None:
+                think(robot, dt)
             move(robot, dt)
     for robot in robots:
         if robot["stocks"] > 0:
@@ -192,10 +275,11 @@ def move(robot, dt):
     if robot["hitstun"] > 0:
         robot["vx"] *= math.exp(-KNOCK_DRAG * dt)  # sale volando y frena poco a poco
     else:
-        direction = axis(number)
+        brain = robot["cpu"]
+        direction = brain["move"] if brain else axis(number)
         if robot["on_ground"]:
             robot["vx"] = 0.0 if attack else direction * RUN  # en el suelo, golpear te planta
-            if holding_down(number) and any(standing_on(robot, ledge) for ledge in LEDGES):
+            if (brain["down"] if brain else holding_down(number)) and any(standing_on(robot, ledge) for ledge in LEDGES):
                 robot["drop"] = DROP
         else:
             change = direction * RUN - robot["vx"]
@@ -385,13 +469,17 @@ def percent_color(percent):
     return 1, 1 - 0.75 * heat, 1 - 0.8 * heat
 
 
+def name(number):
+    return "Máquina" if number >= players else PLAYERS[number]["name"]
+
+
 def draw_hud():
     for robot in robots:
         player = PLAYERS[robot["number"]]
         x = 150 + 230 * robot["number"]
         px.graphics.set_color(*player["color"])
         px.graphics.set_font(font)
-        px.graphics.print(player["name"], x, 306)
+        px.graphics.print(name(robot["number"]), x, 306)
         for life in range(robot["stocks"]):
             px.graphics.circle("fill", x + 6 + 14 * life, 340, 5)
         px.graphics.set_font(big_font)
@@ -414,14 +502,18 @@ def draw_title():
         px.graphics.draw(images[i], 250 + 76 * i, FLOOR.top - 64, quad=quads[0], flip_x=i == 1, scale_x=2)
     lines = [
         "Naranja: A D moverse, W saltar, S bajar, G golpe, H golpe fuerte",
-        "Azul: flechas, K golpe, L golpe fuerte",
+        "Azul: flechas, K golpe, L golpe fuerte (solo, valen las dos)",
         "Con mando: palanca, A saltar, X golpe, B golpe fuerte",
         "Saca al otro robot de la pantalla. Cuanto más % tiene, más lejos vuela.",
     ]
     for i, line in enumerate(lines):
         centered(line, 90 + 20 * i, font)
-    px.graphics.set_color(1, 0.8, 0.3)
-    centered("Espacio, Enter o Start para empezar", 300, font)
+    for count, label, x in ((1, "1 JUGADOR (contra la máquina)", 60), (2, "2 JUGADORES", 380)):
+        px.graphics.set_color(1, 0.8, 0.3) if players == count else px.graphics.set_color(0.55, 0.55, 0.6)
+        px.graphics.set_font(font)
+        px.graphics.printf(("> " if players == count else "") + label, x, 312, 200, "center")
+    px.graphics.set_color(0.8, 0.8, 0.85)
+    centered("Elige con 1, 2 o las flechas · Espacio, Enter o Start para empezar", 336, font)
 
 
 def draw_over():
@@ -432,9 +524,9 @@ def draw_over():
         centered("¡Empate!", 125, big_font)
     else:
         px.graphics.set_color(*PLAYERS[winner]["color"])
-        centered(f"¡Gana {PLAYERS[winner]['name']}!", 125, big_font)
+        centered(f"¡Gana {name(winner)}!", 125, big_font)
     px.graphics.set_color(1, 1, 1)
-    centered("Espacio, Enter o Start para la revancha", 175, font)
+    centered("Espacio, Enter o Start: revancha · M o Back: menú", 175, font)
 
 
 if __name__ == "__main__":

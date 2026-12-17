@@ -2824,3 +2824,22 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   ajuste solo está simulado); objetos, poderes, más robots y escenarios,
   4 jugadores; tutorial, captura en la web y añadirlo a
   `.github/workflows/exportar.yml` cuando esté terminado.
+
+## 2026-12-16 · Juego de ejemplo · Batalla de robots: rival de la máquina
+
+- **Objetivo:** el autor pidió poder jugar solo. Sin cambios en el motor.
+- **Cambios en `games/robots/main.py`:** menú de título con «1 jugador
+  (contra la máquina)» o «2 jugadores» (`1`, `2`, flechas o cruceta);
+  `M` o `Back` vuelven al menú al acabar. `think(robot, dt)` decide por el
+  robot azul en solitario: perseguir, saltar a una plataforma si el rival
+  está arriba, bajar si está abajo, golpear de cerca (golpe fuerte más a
+  menudo desde 80 %), volver al escenario si sale lanzado y esperar en el
+  centro mientras el rival parpadea. Espera 0,25–0,5 s tras cada golpe.
+  En solitario, las dos filas de teclas controlan al robot naranja.
+- **Comprobado con simulación:** contra un jugador que no se mueve, la
+  máquina gana en 5 de 5 peleas (unos 18 s); máquina contra máquina, en
+  5 peleas se perdieron 24 vidas, ninguna sin un golpe en los 3 s previos
+  (no se tira sola). Pruebas nuevas en `tests/test_robots.py` (menú,
+  gana a un jugador quieto, no se cae sola); `pypex doctor` «todo bien».
+- **Pendiente:** saber si es demasiado fácil o difícil contra una persona;
+  solo una dificultad.

@@ -27,7 +27,7 @@ def draw():
 px.run("Hola, PyPex", 640, 480)
 ```
 
-Hay cuatro juegos completos de ejemplo, cada uno con su tutorial: [Invasores](games/invaders/README.md), [Brinco](games/platformer/README.md) (plataformas), [Fortín](games/defense/README.md) (defensa de torres) y [Derribo](games/demolition/README.md) (física con pymunk). En marcha, aún sin tutorial: [Batalla de robots](games/robots/README.md), lucha en plataformas para dos jugadores.
+Hay cuatro juegos completos de ejemplo, cada uno con su tutorial: [Invasores](games/invaders/README.md), [Brinco](games/platformer/README.md) (plataformas), [Fortín](games/defense/README.md) (defensa de torres) y [Derribo](games/demolition/README.md) (física con pymunk). En marcha, aún sin tutorial: [Batalla de robots](games/robots/README.md), lucha en plataformas, solo contra la máquina o entre dos.
 
 ## Probarlo desde el repositorio
 
@@ -80,7 +80,7 @@ Toda la documentación se lee también en la web: **<https://epimient.github.io/
 26. [Ejecutar Invasores de PyPex](games/invaders/README.md): controles y estructura del ejemplo completo.
 27. [Jugar a Brinco](games/platformer/README.md): controles, reglas y estructura del juego de plataformas de 0.2.
 28. [Jugar a Derribo](games/demolition/README.md): controles, reglas y niveles del juego de física de 0.8.
-29. [Batalla de robots](games/robots/README.md): controles y reglas del juego de lucha para dos (en marcha, para 0.9).
+29. [Batalla de robots](games/robots/README.md): controles y reglas del juego de lucha, contra la máquina o entre dos (en marcha, para 0.9).
 30. [Decisiones de arquitectura](docs/decisiones/README.md): acuerdos y asuntos pendientes.
 31. [Compatibilidad verificada](docs/compatibilidad.md): sistemas, versiones y pruebas reales.
 32. [Bitácora de trabajo](docs/bitacora.md): qué hizo cada agente, con evidencia y pendientes.

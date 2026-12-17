@@ -36,6 +36,12 @@ def quiet(monkeypatch):
     monkeypatch.setattr(robots, "holding_down", lambda number: False)
 
 
+@pytest.fixture(autouse=True)
+def two_players(monkeypatch):
+    """Las pruebas de la pelea mueven a los dos robots a mano."""
+    monkeypatch.setattr(robots, "players", 2)
+
+
 def face_off(x=300, percent=0):
     """Los dos robots en el suelo, juntos, el naranja mirando al azul."""
     robots.new_game()
@@ -142,7 +148,7 @@ def test_keyboard_starts_and_both_players_attack(frames):
             seen.update({n: r["attack"]["kind"] for n, r in enumerate(robots.robots) if r["attack"]})
 
     robots.state = "title"
-    frames([[], [key("space")], [], [key("g")], [key("l")], []], dt=DT)
+    frames([[], [key("2")], [key("space")], [], [key("g")], [key("l")], []], dt=DT)
     px.run(game={**vars(robots), "update": update})
     assert seen == {0: "light", 1: "strong"}
 
@@ -160,3 +166,50 @@ def test_gamepad_one_controls_the_orange_robot(frames, monkeypatch):
     frames([[added()], [button("START")], [], [button("B")], []], dt=DT)
     px.run(game={**vars(robots), "update": update})
     assert "strong" in seen
+
+
+# --- La máquina --------------------------------------------------------------
+
+
+def test_the_menu_chooses_one_or_two_players(frames):
+    seen = []
+
+    def update(dt):
+        robots.update(dt)
+        if robots.state == "fight":
+            seen.append([r["cpu"] is not None for r in robots.robots])
+
+    robots.state = "title"
+    frames([[], [key("1")], [key("down")], [key("up")], [key("return")], []], dt=DT)
+    px.run(game={**vars(robots), "update": update})
+    assert seen[-1] == [False, True]  # contra la máquina: el azul lo lleva ella
+
+
+def test_the_machine_beats_a_player_who_does_not_move(monkeypatch):
+    monkeypatch.setattr(robots, "players", 1)
+    robots.random.seed(1)
+    robots.new_game()
+    run(60)
+    assert robots.state == "over" and robots.winner == 1
+
+
+def test_two_machines_only_lose_lives_to_hits(monkeypatch):
+    """Ninguna se tira sola de la pantalla: cada vida perdida viene de un golpe."""
+    monkeypatch.setattr(robots, "players", 0)
+    robots.random.seed(2)
+    robots.new_game()
+    last_hit = {0: -9.0, 1: -9.0}
+    elapsed = 0.0
+    for _ in range(int(40 / DT)):
+        for robot in robots.robots:
+            if robot["hitstun"] > 0:
+                last_hit[robot["number"]] = elapsed
+        before = [robot["stocks"] for robot in robots.robots]
+        robots.update(DT)
+        elapsed += DT
+        for robot in robots.robots:
+            if robot["stocks"] < before[robot["number"]]:
+                assert elapsed - last_hit[robot["number"]] < 3
+        if robots.state != "fight":
+            break
+    assert sum(robots.STOCKS - robot["stocks"] for robot in robots.robots) > 0
