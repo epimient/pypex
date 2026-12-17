@@ -18,9 +18,7 @@ import pypex as px
 
 WIDTH, HEIGHT = 640, 360
 GRAVITY = 1500     # px/s² hacia abajo
-RUN = 190          # px/s corriendo
 AIR_CONTROL = 1200  # px/s² para cambiar de dirección en el aire
-JUMP = 470         # px/s del salto; el segundo salto, en el aire, es algo menor
 MAX_FALL = 650
 STOCKS = 3         # vidas de cada robot
 RESPAWN = 1.5      # segundos sin recibir golpes al volver
@@ -42,11 +40,40 @@ ATTACKS = {
     "strong": {"startup": 0.22, "active": 0.10, "recovery": 0.30, "damage": 12,
                "base": 180, "growth": 6.0, "width": 20, "height": 20, "angle": 40, "stop": 0.12},
 }
+# Los cuatro titanes. run y jump en px/s; weight divide el retroceso que
+# reciben (más pesado, vuela menos); strength multiplica el daño de sus golpes;
+# air_jumps son los saltos en el aire.
+ROBOTS = [
+    {"id": "tuerca", "name": "Tuerca", "color": (1, 0.6, 0.25), "run": 190, "jump": 470, "weight": 1.0,
+     "strength": 1.0, "air_jumps": 1, "power": "dash", "about": "Equilibrado",
+     "power_name": "Embestida: carga hacia delante; sirve para volver"},
+    {"id": "voltio", "name": "Voltio", "color": (0.4, 0.72, 1), "run": 210, "jump": 480, "weight": 0.95,
+     "strength": 1.0, "air_jumps": 1, "power": "shock", "about": "Rápido",
+     "power_name": "Descarga: lanza hacia arriba a quien esté cerca"},
+    {"id": "yunque", "name": "Yunque", "color": (0.5, 0.88, 0.4), "run": 150, "jump": 420, "weight": 1.35,
+     "strength": 1.25, "air_jumps": 1, "power": "pound", "about": "Pesado: vuela menos y pega más",
+     "power_name": "Pisotón: cae en picado y suelta una onda"},
+    {"id": "helice", "name": "Hélice", "color": (0.88, 0.55, 0.98), "run": 225, "jump": 490, "weight": 0.8,
+     "strength": 0.9, "air_jumps": 2, "power": "spin", "about": "Ligero: dos saltos en el aire",
+     "power_name": "Hélice: sube girando y golpea hacia arriba"},
+]
+# Poderes: cooldown es la recarga en segundos; el resto, como los golpes.
+POWERS = {
+    "dash": {"cooldown": 4.0, "time": 0.28, "speed": 560, "damage": 8, "base": 170, "growth": 4.0,
+             "angle": 25, "stop": 0.08},
+    "shock": {"cooldown": 5.0, "startup": 0.12, "time": 0.38, "radius": 44, "damage": 10, "base": 180,
+              "growth": 4.5, "angle": 65, "stop": 0.1},
+    "pound": {"cooldown": 5.0, "hop": 330, "fall": 760, "radius": 66, "damage": 12, "base": 200,
+              "growth": 5.0, "angle": 70, "stop": 0.12},
+    "spin": {"cooldown": 3.5, "time": 0.35, "rise": 540, "damage": 7, "base": 160, "growth": 4.0,
+             "angle": 80, "stop": 0.06},
+}
+# Cada jugador: dónde aparece y sus teclas.
 PLAYERS = [
-    {"name": "Naranja", "image": "robot_orange.png", "color": (1, 0.55, 0.2), "start": 230,
-     "keys": {"left": "a", "right": "d", "jump": "w", "down": "s", "light": "g", "strong": "h"}},
-    {"name": "Azul", "image": "robot_blue.png", "color": (0.3, 0.65, 1), "start": 410,
-     "keys": {"left": "left", "right": "right", "jump": "up", "down": "down", "light": "k", "strong": "l"}},
+    {"start": 230, "keys": {"left": "a", "right": "d", "jump": "w", "down": "s",
+                            "light": "g", "strong": "h", "power": "y"}},
+    {"start": 410, "keys": {"left": "left", "right": "right", "jump": "up", "down": "down",
+                            "light": "k", "strong": "l", "power": "o"}},
 ]
 # Objetos que caen del cielo. Se cogen al pasar por encima y cambian los golpes:
 # la espada alarga el brazo y pega más; la pistola dispara rayos; la bomba se
@@ -58,16 +85,17 @@ ITEMS = {
 }
 ITEM_EVERY = (6.0, 10.0)  # segundos entre un objeto y el siguiente
 ITEM_LIFE = 12.0          # lo que dura en el suelo si nadie lo coge
-PAD = {"a": "jump", "y": "jump", "x": "light", "b": "strong"}  # botón del mando → acción
+PAD = {"a": "jump", "x": "light", "b": "strong", "y": "power"}  # botón del mando → acción
 
-# Pantallas: "title" (portada), "menu", "controls", "fight", "pause" y "over".
+# Pantallas: "title" (portada), "menu", "controls", "select" (elegir robot),
+# "fight", "pause" y "over".
 state = "title"
 players = 1       # 1: contra la máquina; 2: dos personas
 choice = 0        # opción marcada en el menú que se ve
 MENUS = {
-    "menu": ["1 JUGADOR", "2 JUGADORES", "DIFICULTAD", "OBJETOS", "CONTROLES", "SALIR"],
-    "pause": ["SEGUIR", "REVANCHA", "MENÚ PRINCIPAL"],
-    "over": ["REVANCHA", "MENÚ PRINCIPAL"],
+    "menu": ["1 JUGADOR", "2 JUGADORES", "DIFICULTAD", "OBJETOS", "TEMBLOR", "CONTROLES", "SALIR"],
+    "pause": ["SEGUIR", "REVANCHA", "ELEGIR ROBOT", "MENÚ PRINCIPAL"],
+    "over": ["REVANCHA", "ELEGIR ROBOT", "MENÚ PRINCIPAL"],
 }
 # La máquina espera tras cada golpe (segundos) y a veces elige el fuerte.
 LEVELS = {
@@ -77,6 +105,9 @@ LEVELS = {
 }
 difficulty = "Normal"
 items_on = True   # opción del menú: si caen objetos
+shake_on = True   # opción del menú: temblor de pantalla (se puede quitar si marea)
+picks = [0, 1]    # robot elegido por cada jugador (índice en ROBOTS)
+ready = [False, False]
 items = []        # objetos en el escenario
 shots = []        # rayos láser en vuelo
 bombs = []        # bombas lanzadas
@@ -85,18 +116,22 @@ sticks = {}       # última posición de cada palanca, para moverse por el menú
 robots = []
 winner = None
 freeze = 0.0      # parón breve al golpear, para que el golpe se note
-shake = 0.0
+trauma = 0.0      # «energía» del temblor: sube con los golpes y baja sola
 
 
 def load():
-    global images, item_images, quads, sounds, sparks, title_font, big_font, font
+    global images, item_images, quads, sounds, sparks, dust, title_font, big_font, font
     px.window.set_scale(2)  # 1280×720 y nítida; las coordenadas siguen siendo 640×360
-    images = [px.graphics.new_sprite(f"assets/{p['image']}") for p in PLAYERS]
+    images = [px.graphics.new_sprite(f"assets/robot_{robot['id']}.png") for robot in ROBOTS]
     item_images = {kind: px.graphics.new_sprite(f"assets/{kind}.png") for kind in ITEMS}
-    quads = [px.graphics.new_quad(32 * i, 0, 32, 32) for i in range(3)]
-    sounds = {name: px.audio.new_source(f"sounds/{name}.wav") for name in ("jump", "punch", "smash", "ko", "win", "pickup", "laser", "boom")}
+    # Fotogramas: quieto, golpe, golpe fuerte, poder y golpeado.
+    quads = [px.graphics.new_quad(32 * i, 0, 32, 32) for i in range(5)]
+    sounds = {name: px.audio.new_source(f"sounds/{name}.wav") for name in ("jump", "punch", "smash", "ko", "win", "pickup", "laser", "boom", "zap", "whoosh")}
     sparks = px.graphics.new_particle_system(
         colors=[(1, 0.95, 0.5), (1, 0.6, 0.15), (1, 1, 1)], speed=(60, 260), life=(0.15, 0.45), size=(2, 3))
+    dust = px.graphics.new_particle_system(
+        colors=[(0.55, 0.55, 0.62), (0.4, 0.4, 0.48)], speed=(20, 70), direction=(200, 340),
+        gravity=150, life=(0.2, 0.4), size=(2, 3))
     title_font = px.graphics.new_font(size=44)
     big_font = px.graphics.new_font(size=32)
     font = px.graphics.new_font(size=14)
@@ -104,25 +139,29 @@ def load():
 
 
 def new_game():
-    global state, robots, winner, freeze, shake, item_timer
+    global state, robots, winner, freeze, trauma, item_timer
     robots = []
     items.clear()
     shots.clear()
     bombs.clear()
     item_timer = random.uniform(*ITEM_EVERY) / 2
     for number in range(len(PLAYERS)):
-        robot = {"number": number, "stocks": STOCKS, "facing": 1 if number == 0 else -1,
+        robot = {"number": number, "kind": picks[number], "stocks": STOCKS, "facing": 1 if number == 0 else -1,
                  "cpu": {"move": 0, "down": False, "wait": 0.5} if number >= players else None}
         spawn(robot)
         robots.append(robot)
-    state, winner, freeze, shake = "fight", None, 0.0, 0.0
+    state, winner, freeze, trauma = "fight", None, 0.0, 0.0
 
 
 def spawn(robot):
     """Coloca el robot sobre la plataforma principal, con el porcentaje a cero."""
     robot.update(rect=px.Rect(PLAYERS[robot["number"]]["start"], 40, 18, 28), vx=0.0, vy=0.0,
-                 on_ground=False, jumps=1, percent=0, attack=None, hitstun=0.0, drop=0.0, respawn=RESPAWN,
-                 item=None)
+                 on_ground=False, jumps=stats(robot)["air_jumps"], percent=0, attack=None, hitstun=0.0, drop=0.0,
+                 respawn=RESPAWN, item=None, power=None, cool=0.0, flash=0.0, squash=[1.0, 1.0])
+
+
+def stats(robot):
+    return ROBOTS[robot["kind"]]
 
 
 # --- Entrada ---------------------------------------------------------------
@@ -156,8 +195,12 @@ def action(number, what):
     robot = robots[number]
     if robot["stocks"] == 0 or robot["hitstun"] > 0:
         return
+    if robot["power"] is not None:
+        return
     if what == "jump":
         jump(robot)
+    elif what == "power":
+        use_power(robot)
     elif robot["attack"] is None:
         attack(robot, what)
 
@@ -165,6 +208,7 @@ def action(number, what):
 def attack(robot, kind):
     """Empieza un golpe; con un objeto, el golpe lo usa."""
     data = dict(ATTACKS[kind])
+    data["damage"] = round(data["damage"] * stats(robot)["strength"])
     item = robot["item"]
     if item is not None and item["kind"] == "laser":
         fire(robot, big=kind == "strong")
@@ -208,13 +252,16 @@ def jump(robot):
     if robot["attack"] is not None:
         return
     if robot["on_ground"]:
-        robot["vy"] = -JUMP
+        robot["vy"] = -stats(robot)["jump"]
     elif robot["jumps"] > 0:
         robot["jumps"] -= 1
-        robot["vy"] = -JUMP * 0.9
+        robot["vy"] = -stats(robot)["jump"] * 0.9
     else:
         return
     robot["on_ground"] = False
+    robot["squash"] = [0.8, 1.22]  # se estira al saltar
+    rect = robot["rect"]
+    dust.emit(4, rect.x + rect.width / 2, rect.bottom)
     sounds["jump"].play()
 
 
@@ -234,6 +281,32 @@ def change_difficulty(step):
     difficulty = names[(names.index(difficulty) + step) % len(names)]
 
 
+def toggle_shake():
+    global shake_on
+    shake_on = not shake_on
+
+
+def to_select():
+    """Pantalla de elegir robot; la máquina elige al empezar la pelea."""
+    go("select")
+    ready[:] = [False] * len(PLAYERS)
+
+
+def select_move(slot, step):
+    if state == "select" and slot < players and not ready[slot]:
+        picks[slot] = (picks[slot] + step) % len(ROBOTS)
+
+
+def select_confirm(slot):
+    if state != "select" or slot >= players:
+        return
+    ready[slot] = True
+    if all(ready[:players]):
+        for slot in range(players, len(PLAYERS)):  # la máquina elige otro robot al azar
+            picks[slot] = random.choice([i for i in range(len(ROBOTS)) if i != picks[0]])
+        new_game()
+
+
 def toggle_items():
     global items_on
     items_on = not items_on
@@ -248,7 +321,11 @@ def confirm():
     option = MENUS[state][choice]
     if option in ("1 JUGADOR", "2 JUGADORES"):
         players = 1 if option == "1 JUGADOR" else 2
-        new_game()
+        to_select()
+    elif option == "ELEGIR ROBOT":
+        to_select()
+    elif option == "TEMBLOR":
+        toggle_shake()
     elif option == "DIFICULTAD":
         change_difficulty(1)
     elif option == "OBJETOS":
@@ -274,7 +351,7 @@ def back():
         state = "fight"
     elif state == "menu":
         go("title")
-    elif state in ("controls", "over"):
+    elif state in ("controls", "over", "select"):
         go("menu")
     else:
         px.quit()
@@ -282,6 +359,9 @@ def back():
 
 def navigate(direction):
     """Flechas, WASD, cruceta o palanca en un menú."""
+    if state == "select" and direction in ("left", "right"):
+        select_move(0, -1 if direction == "left" else 1)
+        return
     if state not in MENUS:
         return
     if direction in ("up", "down"):
@@ -290,6 +370,8 @@ def navigate(direction):
         change_difficulty(-1 if direction == "left" else 1)
     elif MENUS[state][choice] == "OBJETOS":
         toggle_items()
+    elif MENUS[state][choice] == "TEMBLOR":
+        toggle_shake()
 
 
 NAVIGATION = {"up": "up", "w": "up", "down": "down", "s": "down",
@@ -304,9 +386,16 @@ def keypressed(key):
     elif state == "fight":
         for number in range(players):
             for keys in key_sets(number):
-                for what in ("jump", "light", "strong"):
+                for what in ("jump", "light", "strong", "power"):
                     if key == keys[what]:
                         action(number, what)
+    elif state == "select" and players == 2 and key in ("left", "right", "k"):
+        if key == "k":
+            select_confirm(1)
+        else:
+            select_move(1, -1 if key == "left" else 1)
+    elif state == "select" and key in ("g", "return", "space"):
+        select_confirm(0)
     elif key in ("return", "space"):
         confirm()
     elif key in NAVIGATION:
@@ -319,6 +408,14 @@ def gamepadpressed(gamepad, button):
             back()
         elif gamepad <= players and button in PAD:
             action(gamepad - 1, PAD[button])
+    elif state == "select":
+        slot = gamepad - 1
+        if button in ("a", "start"):
+            select_confirm(slot)
+        elif button in ("b", "back"):
+            back()
+        elif button in ("dpleft", "dpright"):
+            select_move(slot, -1 if button == "dpleft" else 1)
     elif button in ("a", "start"):
         confirm()
     elif button in ("b", "back"):
@@ -334,7 +431,10 @@ def stick_menu():
             value = px.gamepad.get_axis(axis_name, pad)
             before = sticks.get((pad, axis_name), 0.0)
             if abs(value) > 0.6 >= abs(before):
-                navigate(positive if value > 0 else negative)
+                if state == "select" and axis_name == "leftx":
+                    select_move(pad - 1, 1 if value > 0 else -1)
+                else:
+                    navigate(positive if value > 0 else negative)
             sticks[(pad, axis_name)] = value
 
 
@@ -355,11 +455,16 @@ def think(robot, dt):
         return
     rect = robot["rect"]
     center = rect.x + rect.width / 2
+    power = stats(robot)["power"]
     if rect.right < FLOOR.left or rect.left > FLOOR.right or rect.top > FLOOR.top:
         # Fuera del escenario: volver hacia el centro y saltar antes de caer más.
         brain["move"] = 1 if center < WIDTH / 2 else -1
         if robot["vy"] > 0 and rect.bottom > FLOOR.top - 30:
-            jump(robot)
+            if robot["jumps"] > 0:
+                jump(robot)
+            elif power in ("dash", "spin") and robot["cool"] == 0 and robot["power"] is None:
+                robot["facing"] = brain["move"]
+                use_power(robot)  # la embestida y la hélice sirven para volver
         return
     rivals = [r for r in robots if r is not robot and r["stocks"] > 0]
     if not rivals:
@@ -402,6 +507,18 @@ def think(robot, dt):
         ready = 50 < abs(dx) < 170 and abs(dy) < 40
     else:
         ready = abs(dx) <= 32 + (ITEMS["sword"]["reach"] if kind == "sword" else 0) and abs(dy) < 24
+    if robot["cool"] == 0 and random.random() < 0.5:
+        dash = POWERS["dash"]
+        lands = center + (1 if dx > 0 else -1) * dash["speed"] * dash["time"]  # dónde acabaría
+        use = {"dash": abs(dy) < 20 and 40 < abs(dx) < 170 and FLOOR.left + 10 < lands < FLOOR.right - 10,
+               "shock": abs(dx) < 40 and abs(dy) < 40,
+               "pound": abs(dx) < 60 and abs(dy) < 30,
+               "spin": dy < -15 and abs(dx) < 30}[power]
+        if use:
+            robot["facing"] = 1 if dx > 0 else -1
+            action(robot["number"], "power")
+            brain["wait"] = random.uniform(*level["wait"])
+            return
     if ready:
         robot["facing"] = 1 if dx > 0 else -1
         heavy = target["percent"] >= 80 and random.random() < 0.6 or random.random() < level["heavy"]
@@ -413,9 +530,10 @@ def think(robot, dt):
 
 
 def update(dt):
-    global freeze, shake
+    global freeze, trauma
     sparks.update(dt)
-    shake = max(0.0, shake - dt)
+    dust.update(dt)
+    trauma = max(0.0, trauma - 1.6 * dt)  # baja también durante el parón
     if state != "fight":
         stick_menu()
         return
@@ -430,7 +548,15 @@ def update(dt):
     for robot in robots:
         if robot["stocks"] > 0:
             check_hits(robot)
+            check_power(robot)
     update_items(dt)
+
+
+def add_trauma(amount):
+    """Temblor de pantalla: los golpes suman energía; se ve como energía²."""
+    global trauma
+    if shake_on:
+        trauma = min(1.0, trauma + amount)
 
 
 def attack_length(attack):
@@ -440,31 +566,44 @@ def attack_length(attack):
 
 def move(robot, dt):
     number = robot["number"]
-    for timer in ("hitstun", "drop", "respawn"):
+    for timer in ("hitstun", "drop", "respawn", "cool", "flash"):
         robot[timer] = max(0.0, robot[timer] - dt)
+    squash = robot["squash"]
+    for i in (0, 1):  # vuelve a su forma poco a poco
+        squash[i] += (1.0 - squash[i]) * min(1.0, 14 * dt)
     attack = robot["attack"]
     if attack is not None:
         attack["time"] += dt
         if attack["time"] >= attack_length(attack):
             robot["attack"] = attack = None
+    power = robot["power"]
+    if power is not None:
+        power["time"] += dt
+    run = stats(robot)["run"]
 
     if robot["hitstun"] > 0:
         robot["vx"] *= math.exp(-KNOCK_DRAG * dt)  # sale volando y frena poco a poco
+    elif power is not None and power["name"] == "dash":
+        robot["vx"] = POWERS["dash"]["speed"] * robot["facing"]
     else:
         brain = robot["cpu"]
         direction = brain["move"] if brain else axis(number)
         if robot["on_ground"]:
-            robot["vx"] = 0.0 if attack else direction * RUN  # en el suelo, golpear te planta
+            planted = attack is not None or (power is not None and power["name"] == "shock")
+            robot["vx"] = 0.0 if planted else direction * run  # en el suelo, golpear te planta
             if (brain["down"] if brain else holding_down(number)) and any(standing_on(robot, ledge) for ledge in LEDGES):
                 robot["drop"] = DROP
         else:
-            change = direction * RUN - robot["vx"]
+            change = direction * run - robot["vx"]
             robot["vx"] += max(-AIR_CONTROL * dt, min(AIR_CONTROL * dt, change))
-        if direction and attack is None:
+        if direction and attack is None and power is None:
             robot["facing"] = direction
-    robot["vy"] += GRAVITY * dt
+    if not (power is not None and power["name"] == "dash"):  # la embestida vuela recta
+        robot["vy"] += GRAVITY * dt
     if robot["hitstun"] == 0:
         robot["vy"] = min(robot["vy"], MAX_FALL)
+    if power is not None:
+        power_motion(robot, power)
 
     rect = robot["rect"]
     rect.x += robot["vx"] * dt
@@ -472,7 +611,9 @@ def move(robot, dt):
         rect.x = FLOOR.left - rect.width if robot["vx"] > 0 else FLOOR.right
         robot["vx"] = 0.0
     previous_bottom, previous_top = rect.bottom, rect.top
+    falling = robot["vy"]
     rect.y += robot["vy"] * dt
+    was_on_ground = robot["on_ground"]
     robot["on_ground"] = False
     if rect.overlaps(FLOOR):
         if previous_bottom <= FLOOR.top + 0.5:
@@ -484,6 +625,9 @@ def move(robot, dt):
         for ledge in LEDGES:  # las finas solo se pisan desde arriba
             if previous_bottom <= ledge.top + 0.5 and rect.bottom >= ledge.top and rect.right > ledge.left and rect.left < ledge.right:
                 land(robot, ledge)
+    if robot["on_ground"] and not was_on_ground and falling > 250:
+        robot["squash"] = [1.25, 0.78]  # se aplasta al caer
+        dust.emit(6, rect.x + rect.width / 2, rect.bottom)
     if not rect.overlaps(BLAST):
         lose_stock(robot)
 
@@ -497,7 +641,7 @@ def land(robot, platform):
     robot["rect"].y = platform.top - robot["rect"].height
     robot["vy"] = 0.0
     robot["on_ground"] = True
-    robot["jumps"] = 1
+    robot["jumps"] = stats(robot)["air_jumps"]
 
 
 def hitbox(robot):
@@ -534,23 +678,119 @@ def strike(attacker, target):
 
 def hurt(target, data, direction, heavy=False):
     """Sube el porcentaje y lanza al robot; más lejos cuanto más alto."""
-    global freeze, shake
+    global freeze
     target["percent"] += data["damage"]
-    speed = data["base"] + data["growth"] * target["percent"]
+    speed = (data["base"] + data["growth"] * target["percent"]) / stats(target)["weight"]
     angle = math.radians(data["angle"])
     target["vx"] = math.cos(angle) * speed * direction
     target["vy"] = -math.sin(angle) * speed
     target["hitstun"] = min(speed / 1200, 1.2)
     target["attack"] = None
+    target["power"] = None  # un golpe corta el poder
     target["on_ground"] = False
+    target["flash"] = 0.1
     freeze = max(freeze, data["stop"])
     rect = target["rect"]
     sparks.emit(6 + data["damage"], rect.x + rect.width / 2, rect.y + 12)
     if heavy:
-        shake = max(shake, 0.25)
+        add_trauma(0.5)
         sounds["smash"].play()
     else:
+        add_trauma(0.2)
         sounds["punch"].play()
+
+
+# --- Poderes -----------------------------------------------------------------
+
+
+def use_power(robot):
+    """El botón de poder: cada robot tiene el suyo y luego tiene que recargar."""
+    if robot["cool"] > 0 or robot["attack"] is not None:
+        return
+    name = stats(robot)["power"]
+    robot["power"] = {"name": name, "time": 0.0, "hit": set()}
+    robot["cool"] = POWERS[name]["cooldown"]
+    rect = robot["rect"]
+    if name == "pound" and robot["on_ground"]:
+        robot["vy"] = -POWERS["pound"]["hop"]  # salta y luego cae en picado
+        robot["on_ground"] = False
+    elif name == "spin":
+        robot["jumps"] = 0
+    if name == "shock":
+        sounds["zap"].play()
+    else:
+        sounds["whoosh"].play()
+    sparks.emit(8, rect.x + rect.width / 2, rect.y + 14)
+
+
+def power_motion(robot, power):
+    """Lo que hace el poder con la velocidad, después de la gravedad."""
+    data = POWERS[power["name"]]
+    if power["name"] == "dash":
+        robot["vy"] = 0.0
+    elif power["name"] == "shock":
+        robot["vy"] = min(robot["vy"], 40)  # en el aire, casi flota mientras descarga
+    elif power["name"] == "spin":
+        robot["vy"] = -data["rise"] * max(0.0, 1 - power["time"] / data["time"])
+    elif power["name"] == "pound" and robot["vy"] > 0:
+        robot["vy"] = data["fall"]
+
+
+def power_area(robot):
+    """Zona que golpea el poder ahora mismo, o ``None``."""
+    power = robot["power"]
+    rect = robot["rect"]
+    data = POWERS[power["name"]]
+    if power["name"] == "dash":
+        x = rect.x + (6 if robot["facing"] > 0 else -6)
+        return px.Rect(x, rect.y, rect.width, rect.height)
+    if power["name"] == "shock" and power["time"] >= data["startup"]:
+        size = 2 * data["radius"]
+        return px.Rect(rect.x + rect.width / 2 - data["radius"], rect.y + 14 - data["radius"], size, size)
+    if power["name"] == "spin":
+        return px.Rect(rect.x - 8, rect.y - 16, rect.width + 16, 22)
+    return None
+
+
+def check_power(robot):
+    """Aplica el poder a los rivales y lo termina cuando toca."""
+    power = robot["power"]
+    if power is None:
+        return
+    data = dict(POWERS[power["name"]])
+    data["damage"] = round(data["damage"] * stats(robot)["strength"])
+    rect = robot["rect"]
+    center = rect.x + rect.width / 2
+    if power["name"] == "pound":
+        if robot["on_ground"] and power["time"] > 0.08:  # tocó suelo: la onda
+            for target in rivals_of(robot):
+                dx = target["rect"].x + target["rect"].width / 2 - center
+                if abs(dx) < data["radius"] and abs(target["rect"].bottom - rect.bottom) < 30:
+                    hurt(target, data, 1 if dx >= 0 else -1, heavy=True)
+            dust.emit(24, center, rect.bottom)
+            sparks.emit(12, center, rect.bottom)
+            add_trauma(0.6)
+            sounds["boom"].play()
+            robot["power"] = None
+        elif power["time"] > 2.0:
+            robot["power"] = None
+        return
+    area = power_area(robot)
+    if area is not None:
+        for target in rivals_of(robot):
+            if target["number"] not in power["hit"] and area.overlaps(target["rect"]):
+                power["hit"].add(target["number"])
+                dx = target["rect"].x + target["rect"].width / 2 - center
+                direction = robot["facing"] if power["name"] == "dash" else (1 if dx >= 0 else -1)
+                hurt(target, data, direction, heavy=power["name"] == "shock")
+    if power["time"] >= data["time"]:
+        robot["power"] = None
+        if power["name"] == "dash":  # frena al acabar; si no, se pasaría del borde
+            robot["vx"] = robot["facing"] * stats(robot)["run"] * 0.4
+
+
+def rivals_of(robot):
+    return [r for r in robots if r is not robot and r["stocks"] > 0 and r["respawn"] == 0]
 
 
 # --- Objetos -----------------------------------------------------------------
@@ -615,7 +855,6 @@ def fall(thing, dt):
 
 
 def explode(bomb):
-    global shake
     bombs.remove(bomb)
     data = ITEMS["bomb"]
     cx, cy = bomb["rect"].x + 6, bomb["rect"].y + 6
@@ -625,15 +864,15 @@ def explode(bomb):
         if robot["stocks"] > 0 and robot["respawn"] == 0 and math.hypot(dx, rect.y + 14 - cy) < data["radius"]:
             hurt(robot, data, 1 if dx >= 0 else -1, heavy=True)
     sparks.emit(60, cx, cy)
-    shake = 0.4
+    add_trauma(0.8)
     sounds["boom"].play()
 
 
 def lose_stock(robot):
-    global winner, shake
+    global winner
     robot["stocks"] -= 1
     sounds["ko"].play()
-    shake = 0.35
+    add_trauma(0.7)
     rect = robot["rect"]
     sparks.emit(40, max(8, min(WIDTH - 8, rect.x)), max(8, min(HEIGHT - 8, rect.y)))
     if robot["stocks"] > 0:
@@ -653,24 +892,27 @@ def lose_stock(robot):
 def draw():
     draw_background()
     px.graphics.push()
-    if shake > 0:
-        strength = 6 * shake
-        px.graphics.translate(random.uniform(-strength, strength), random.uniform(-strength, strength))
+    if trauma > 0:
+        # Senos a ritmos distintos: un vaivén suave, no un salto al azar cada fotograma.
+        strength = 10 * trauma * trauma
+        moment = px.timer.get_time() * 30
+        px.graphics.translate(strength * math.sin(moment * 1.7), strength * math.sin(moment * 2.3))
     draw_stage()
     fighting = state in ("fight", "pause", "over")
     if fighting:
         draw_items()
         for robot in robots:
             draw_robot(robot)
-    else:
-        for i in range(len(PLAYERS)):  # los dos titanes, frente a frente
+    elif state != "select":
+        for i in range(len(ROBOTS)):  # los cuatro titanes, frente a frente
             px.graphics.set_color(1, 1, 1)
-            px.graphics.draw(images[i], 250 + 76 * i, FLOOR.top - 64, quad=quads[0], flip_x=i == 1, scale_x=2)
+            px.graphics.draw(images[i], 176 + 76 * i, FLOOR.top - 64, quad=quads[0], flip_x=i >= 2, scale_x=2)
+    px.graphics.draw(dust)
     px.graphics.draw(sparks)
     px.graphics.pop()
     if fighting:
         draw_hud()
-    {"title": draw_title, "menu": draw_menu, "controls": draw_controls,
+    {"title": draw_title, "menu": draw_menu, "controls": draw_controls, "select": draw_select,
      "pause": draw_pause, "over": draw_over}.get(state, lambda: None)()
 
 
@@ -713,23 +955,63 @@ def draw_robot(robot):
     if robot["stocks"] == 0 or (robot["respawn"] > 0 and int(robot["respawn"] * 12) % 2):
         return  # parpadea al volver
     attack = robot["attack"]
+    power = robot["power"]
     frame = 0
-    if attack is not None:
-        data = attack["data"]
+    if robot["hitstun"] > 0:
+        frame = 4
+    elif power is not None:
+        frame = 3
+    elif attack is not None:
         if attack["kind"] == "light":
             frame = 1
-        elif attack["time"] >= data["startup"]:
+        elif attack["time"] >= attack["data"]["startup"]:
             frame = 2
     rect = robot["rect"]
     flip = robot["facing"] < 0
-    # El dibujo mide 32×32 y el cuerpo ocupa las columnas 6 a 24 mirando a la derecha.
+    center = rect.x + rect.width / 2
+    if power is not None:
+        draw_power(robot, power, center)
+    # El dibujo mide 32×32, con el cuerpo centrado en la columna 16 y el suelo
+    # abajo: se dibuja desde ese punto para aplastarlo y estirarlo sin que flote.
+    sx, sy = robot["squash"]
+    image = images[robot["kind"]]
     px.graphics.set_color(1, 1, 1)
-    px.graphics.draw(images[robot["number"]], rect.x - (8 if flip else 6), rect.y - 4,
-                     quad=quads[frame], flip_x=flip)
+    px.graphics.draw(image, center, rect.bottom, quad=quads[frame], flip_x=flip,
+                     scale_x=sx, scale_y=sy, origin_x=16, origin_y=32)
+    if robot["flash"] > 0:  # destello al recibir un golpe: el mismo dibujo, sumado
+        px.graphics.set_blend_mode("add")
+        px.graphics.draw(image, center, rect.bottom, quad=quads[frame], flip_x=flip,
+                         scale_x=sx, scale_y=sy, origin_x=16, origin_y=32)
+        px.graphics.set_blend_mode("alpha")
     draw_held(robot, frame)
     if attack is not None and attack["kind"] == "strong" and frame == 0:
         px.graphics.set_color(1, 1, 0.6, 0.6)  # cargando el golpe fuerte
-        px.graphics.circle("line", rect.x + rect.width / 2, rect.y + 14, 18 - 40 * attack["time"])
+        px.graphics.circle("line", center, rect.y + 14, 18 - 40 * attack["time"])
+
+
+def draw_power(robot, power, center):
+    """Lo que se ve de cada poder, con brillo aditivo."""
+    rect = robot["rect"]
+    color = stats(robot)["color"]
+    px.graphics.set_blend_mode("add")
+    if power["name"] == "dash":
+        for i in range(1, 4):  # estela
+            px.graphics.set_color(color[0] * 0.4 / i, color[1] * 0.4 / i, color[2] * 0.4 / i)
+            px.graphics.rectangle("fill", rect.x - robot["facing"] * 10 * i, rect.y + 6, rect.width, rect.height - 8)
+    elif power["name"] == "shock":
+        data = POWERS["shock"]
+        grow = min(1.0, power["time"] / data["startup"])
+        px.graphics.set_color(0.15, 0.4, 0.6)
+        px.graphics.circle("fill", center, rect.y + 14, data["radius"] * grow)
+        px.graphics.set_color(0.6, 0.95, 1)
+        px.graphics.circle("line", center, rect.y + 14, data["radius"] * grow)
+    elif power["name"] == "spin":
+        px.graphics.set_color(0.5, 0.3, 0.6)
+        px.graphics.rectangle("fill", rect.x - 8, rect.y - 16, rect.width + 16, 4)
+    elif power["name"] == "pound" and robot["vy"] > 0:
+        px.graphics.set_color(0.3, 0.5, 0.2)
+        px.graphics.rectangle("fill", rect.x + 2, rect.y - 24, rect.width - 4, 22)
+    px.graphics.set_blend_mode("alpha")
 
 
 def draw_held(robot, frame):
@@ -782,14 +1064,15 @@ def percent_color(percent):
 
 
 def name(number):
-    return "Máquina" if number >= players else PLAYERS[number]["name"]
+    robot = ROBOTS[picks[number]]["name"]
+    return f"{robot} (máquina)" if number >= players else robot
 
 
 def draw_hud():
     for robot in robots:
-        player = PLAYERS[robot["number"]]
         x = 150 + 230 * robot["number"]
-        px.graphics.set_color(*player["color"])
+        color = stats(robot)["color"]
+        px.graphics.set_color(*color)
         px.graphics.set_font(font)
         px.graphics.print(name(robot["number"]), x, 306)
         for life in range(robot["stocks"]):
@@ -800,6 +1083,12 @@ def draw_hud():
             if robot["item"]["uses"] > 1:
                 px.graphics.set_font(font)
                 px.graphics.print(robot["item"]["uses"], x + 78, 330)
+        # Barra del poder: se llena al recargar y brilla cuando está listo.
+        full = 1 - robot["cool"] / POWERS[stats(robot)["power"]]["cooldown"]
+        px.graphics.set_color(0.2, 0.2, 0.26)
+        px.graphics.rectangle("fill", x + 90, 350, 40, 4)
+        px.graphics.set_color(*color) if full >= 1 else px.graphics.set_color(0.55, 0.55, 0.6)
+        px.graphics.rectangle("fill", x + 90, 350, 40 * full, 4)
         px.graphics.set_font(big_font)
         px.graphics.set_color(*percent_color(robot["percent"]))
         px.graphics.printf(f"{robot['percent']}%", x + 40, 310, 90, "right")
@@ -825,7 +1114,8 @@ def draw_logo(y):
 def draw_options(screen, y):
     for i, option in enumerate(MENUS[screen]):
         label = {"DIFICULTAD": f"DIFICULTAD: < {difficulty} >",
-                 "OBJETOS": f"OBJETOS: < {'Sí' if items_on else 'No'} >"}.get(option, option)
+                 "OBJETOS": f"OBJETOS: < {'Sí' if items_on else 'No'} >",
+                 "TEMBLOR": f"TEMBLOR DE PANTALLA: < {'Sí' if shake_on else 'No'} >"}.get(option, option)
         if i == choice:
             px.graphics.set_color(1, 0.82, 0.3)
             label = f"> {label} <"
@@ -850,7 +1140,7 @@ def draw_title():
 
 
 def draw_menu():
-    panel(20, 175)
+    panel(20, 196)
     draw_logo(30)
     draw_options("menu", 85)
     hint("Flechas o cruceta: elegir · Enter o A: aceptar · Escape o B: volver")
@@ -861,10 +1151,10 @@ def draw_controls():
     px.graphics.set_color(1, 0.82, 0.3)
     centered("CONTROLES", 30, big_font)
     lines = [
-        "Naranja: A D moverse, W saltar, S bajar, G golpe, H golpe fuerte",
-        "Azul: flechas, K golpe, L golpe fuerte",
+        "Jugador 1: A D moverse, W saltar, S bajar, G golpe, H fuerte, Y poder",
+        "Jugador 2: flechas, K golpe, L fuerte, O poder",
         "Contra la máquina, valen las dos filas de teclas",
-        "Mando: palanca o cruceta, A saltar, X golpe, B golpe fuerte",
+        "Mando: palanca o cruceta, A saltar, X golpe, B fuerte, Y poder",
         "Escape o Start: pausa · F11: pantalla completa",
         "Saca al rival de la pantalla. Cuanto más % tiene, más lejos vuela.",
     ]
@@ -872,6 +1162,40 @@ def draw_controls():
     for i, line in enumerate(lines):
         centered(line, 80 + 22 * i, font)
     hint("Enter, Escape, A o B: volver")
+
+
+def draw_select():
+    """Elegir robot: cada jugador mueve su marco; la máquina elige al empezar."""
+    panel(12, 336)
+    px.graphics.set_color(1, 0.82, 0.3)
+    centered("ELIGE TU TITÁN", 20, big_font)
+    for i, robot in enumerate(ROBOTS):
+        x = 104 + 112 * i
+        px.graphics.set_color(0.12, 0.11, 0.17)
+        px.graphics.rectangle("fill", x, 70, 96, 100)
+        px.graphics.set_color(1, 1, 1)
+        px.graphics.draw(images[i], x + 16, 82, quad=quads[0], scale_x=2)
+        px.graphics.set_color(*robot["color"])
+        px.graphics.set_font(font)
+        px.graphics.printf(robot["name"], x, 150, 96, "center")
+    for slot in range(players):
+        x = 104 + 112 * picks[slot]
+        px.graphics.set_color(*((1, 0.82, 0.3) if slot == 0 else (0.5, 0.85, 1)))
+        px.graphics.set_line_width(2)
+        px.graphics.rectangle("line", x - 3 + 2 * slot, 67 + 2 * slot, 102 - 4 * slot, 106 - 4 * slot)
+        px.graphics.set_line_width(1)
+        px.graphics.set_font(font)
+        px.graphics.print(f"J{slot + 1}" + (" ¡LISTO!" if ready[slot] else ""), x + 2, 52 if slot == 0 else 176)
+        robot = ROBOTS[picks[slot]]
+        y = 200 + 56 * slot
+        px.graphics.set_color(*robot["color"])
+        centered(f"J{slot + 1} · {robot['name']}: {robot['about']}", y, font)
+        px.graphics.set_color(0.85, 0.85, 0.9)
+        centered(robot["power_name"], y + 20, font)
+    if players == 1:
+        px.graphics.set_color(0.7, 0.7, 0.76)
+        centered("La máquina elegirá otro titán", 262, font)
+    hint("J1: A D o cruceta y G, Enter o A · J2: flechas y K · Escape o B: volver")
 
 
 def draw_pause():
@@ -889,7 +1213,7 @@ def draw_over():
         px.graphics.set_color(1, 1, 1)
         centered("¡Empate!", 105, big_font)
     else:
-        px.graphics.set_color(*PLAYERS[winner]["color"])
+        px.graphics.set_color(*ROBOTS[picks[winner]]["color"])
         centered(f"¡Gana {name(winner)}!", 105, big_font)
     draw_options("over", 160)
 

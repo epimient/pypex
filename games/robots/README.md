@@ -10,33 +10,47 @@ una vida. La carpeta se llama `robots`.
 python games/robots/main.py
 ```
 
-| Acción | Naranja (teclado) | Azul (teclado) | Mando (1 naranja, 2 azul) |
+| Acción | Jugador 1 (teclado) | Jugador 2 (teclado) | Mando (1 y 2) |
 | --- | --- | --- | --- |
 | Moverse | `A` `D` | flechas | palanca izquierda o cruceta |
-| Saltar (y saltar otra vez en el aire) | `W` | `↑` | `A` o `Y` |
+| Saltar (y otra vez en el aire) | `W` | `↑` | `A` |
 | Bajar de una plataforma fina | `S` | `↓` | palanca o cruceta abajo |
 | Golpe normal | `G` | `K` | `X` |
 | Golpe fuerte | `H` | `L` | `B` |
-| Moverse por los menús | flechas o `W` `S` (`A` `D` cambian la dificultad) | | cruceta o palanca (a los lados, cambia la opción) |
+| Poder | `Y` | `O` | `Y` |
+| Moverse por los menús | flechas o `W` `S` (`A` `D` cambian la opción) | | cruceta o palanca |
 | Aceptar | `Enter` o `Espacio` | | `A` o `Start` |
 | Volver, pausa en la pelea | `Escape` | | `B` o `Back`; en la pelea, `Start` |
 | Pantalla completa | `F11` | | — |
 | Salir | «SALIR» en el menú, `Escape` en la portada o cerrar la ventana | | — |
 
-Contra la máquina, el robot azul lo lleva ella y tú puedes usar cualquiera
-de los dos juegos de teclas. Dos personas juegan en un teclado, con dos
-mandos o con uno de cada. El
-botón `A` es siempre el de abajo (en un mando de Switch lleva la letra B).
+Contra la máquina, tu robot responde a las dos filas de teclas. Dos personas
+juegan en un teclado, con dos mandos o con uno de cada. El botón `A` es
+siempre el de abajo (en un mando de Switch lleva la letra B).
+
+## Titanes
+
+| Robot | Estilo | Poder (botón de poder, recarga) |
+| --- | --- | --- |
+| Tuerca | Equilibrado, con orugas. | **Embestida** (4 s): carga recta hacia delante, 8 %. Sirve para volver al escenario. |
+| Voltio | Rápido, con bobina en la cabeza. | **Descarga** (5 s): campo eléctrico de 44 px que lanza hacia arriba, 10 %. Casi flota mientras descarga. |
+| Yunque | Pesado: vuela menos (peso 1,35) y pega un 25 % más, pero corre y salta menos. | **Pisotón** (5 s): salta, cae en picado y al tocar suelo suelta una onda de 66 px, 15 %. |
+| Hélice | Ligero: corre más y tiene dos saltos en el aire, pero vuela más (peso 0,8). | **Hélice** (3,5 s): sube girando y golpea hacia arriba, 6 %. Sirve para volver. |
+
+Antes de cada pelea, cada jugador elige su titán; la máquina elige otro al
+azar. La barra bajo el porcentaje es la recarga del poder: brilla cuando está
+listo. Un golpe recibido corta el poder.
 
 ## Menús
 
 - **Portada** «Noche de titanes»: `Enter` o `Start` abre el menú.
 - **Menú principal:** 1 JUGADOR (contra la máquina), 2 JUGADORES,
   DIFICULTAD de la máquina (Fácil, Normal o Difícil), OBJETOS (Sí o No),
-  CONTROLES y SALIR.
-- **Pausa** (`Escape` o `Start` en la pelea): SEGUIR, REVANCHA y MENÚ
-  PRINCIPAL.
-- **Final de la pelea:** REVANCHA o MENÚ PRINCIPAL.
+  TEMBLOR DE PANTALLA (Sí o No, por si marea), CONTROLES y SALIR.
+- **Elige tu titán:** después de 1 o 2 jugadores.
+- **Pausa** (`Escape` o `Start` en la pelea): SEGUIR, REVANCHA, ELEGIR
+  ROBOT y MENÚ PRINCIPAL.
+- **Final de la pelea:** REVANCHA, ELEGIR ROBOT o MENÚ PRINCIPAL.
 
 ## Objetos
 
@@ -80,10 +94,11 @@ desde más lejos.
   golpes y `lose_stock` las vidas. `think` es la máquina: cada fotograma
   decide moverse, saltar, bajar o golpear, y lo guarda en `robot["cpu"]`
   para que `move` lo use como si viniera del teclado.
-  Los objetos están en `ITEMS`; `update_items` los hace caer y coger y mueve
+  Los titanes están en `ROBOTS` y sus poderes en `POWERS` (`use_power`,
+  `power_motion` y `check_power`). Los objetos están en `ITEMS`; `update_items` los hace caer y coger y mueve
   rayos y bombas, y `hurt` aplica el daño y el retroceso de cualquier golpe.
-- `assets/`: cinco PNG originales (dos robots y tres objetos), ver su
-  `README.md`.
-- `sounds/`: ocho WAV originales, ver su `README.md`.
+- `assets/`: siete PNG originales (cuatro robots y tres objetos), hechos
+  con un sistema visual común; ver su `README.md`.
+- `sounds/`: diez WAV originales, ver su `README.md`.
 
-Faltan poderes, más robots y escenarios, y hasta 4 jugadores.
+Faltan más escenarios y hasta 4 jugadores.

@@ -26,14 +26,20 @@ class NoSparks:
     def update(self, dt):
         pass
 
+    def draw(self):
+        pass
+
 
 @pytest.fixture(autouse=True)
 def quiet(monkeypatch):
     """Sin sonido ni partículas, para las pruebas que no pasan por load()."""
-    monkeypatch.setattr(robots, "sounds", {n: Silent() for n in ("jump", "punch", "smash", "ko", "win", "pickup", "laser", "boom")},
+    monkeypatch.setattr(robots, "sounds", {n: Silent() for n in ("jump", "punch", "smash", "ko", "win", "pickup", "laser", "boom", "zap", "whoosh")},
                         raising=False)
     monkeypatch.setattr(robots, "items_on", False)  # las pruebas de objetos los ponen ellas
     monkeypatch.setattr(robots, "difficulty", "Normal")
+    monkeypatch.setattr(robots, "dust", NoSparks(), raising=False)
+    monkeypatch.setattr(robots, "picks", [0, 1])  # Tuerca contra Voltio
+    monkeypatch.setattr(robots, "ready", [False, False])
     monkeypatch.setattr(robots, "sparks", NoSparks(), raising=False)
     monkeypatch.setattr(robots, "axis", lambda number: 0)
     monkeypatch.setattr(robots, "holding_down", lambda number: False)
@@ -151,8 +157,9 @@ def test_keyboard_starts_and_both_players_attack(frames):
             seen.update({n: r["attack"]["kind"] for n, r in enumerate(robots.robots) if r["attack"]})
 
     robots.state = "title"
-    # Portada → menú → «2 JUGADORES».
-    frames([[], [key("return")], [key("down")], [key("space")], [], [key("g")], [key("l")], []], dt=DT)
+    # Portada → menú → «2 JUGADORES» → cada uno confirma su robot → pelea.
+    frames([[], [key("return")], [key("down")], [key("space")], [key("g")], [key("k")], [],
+            [key("g")], [key("l")], []], dt=DT)
     px.run(game={**vars(robots), "update": update})
     assert seen == {0: "light", 1: "strong"}
 
@@ -167,7 +174,7 @@ def test_gamepad_one_controls_the_orange_robot(frames, monkeypatch):
             seen.append(robots.robots[0]["attack"] and robots.robots[0]["attack"]["kind"])
 
     robots.state = "title"
-    frames([[added()], [button("START")], [button("A")], [], [button("B")], []], dt=DT)
+    frames([[added()], [button("START")], [button("A")], [button("A")], [], [button("B")], []], dt=DT)
     px.run(game={**vars(robots), "update": update})
     assert "strong" in seen
 
@@ -184,7 +191,7 @@ def test_the_menu_chooses_one_or_two_players(frames):
             seen.append([r["cpu"] is not None for r in robots.robots])
 
     robots.go("title")
-    frames([[], [key("return")], [key("down")], [key("up")], [key("return")], []], dt=DT)
+    frames([[], [key("return")], [key("down")], [key("up")], [key("return")], [key("return")], []], dt=DT)
     px.run(game={**vars(robots), "update": update})
     assert seen[-1] == [False, True]  # contra la máquina: el azul lo lleva ella
 
@@ -201,6 +208,7 @@ def test_menu_difficulty_controls_and_back():
     robots.keypressed("down")
     robots.keypressed("right")
     assert robots.items_on
+    robots.keypressed("down")
     robots.keypressed("down")
     robots.keypressed("return")
     assert robots.state == "controls"
@@ -220,8 +228,8 @@ def test_escape_pauses_the_fight_and_the_pause_menu_works():
     robots.keypressed("escape")
     assert robots.state == "fight"
     robots.keypressed("escape")
-    robots.keypressed("down")
-    robots.keypressed("down")
+    for _ in range(3):
+        robots.keypressed("down")
     robots.keypressed("return")
     assert robots.state == "menu"
 
@@ -366,3 +374,108 @@ def test_the_stick_moves_through_the_menu_one_step_per_tilt(frames, monkeypatch)
     frames([[added()], [down], [], [center], [down], [center], [right], [], [stick("LEFTX", 0)], []], dt=DT)
     px.run(game=vars(robots))
     assert robots.choice == 2 and robots.difficulty == "Difícil"  # dos bajadas y una a la derecha
+
+
+# --- Titanes y poderes -------------------------------------------------------
+
+
+def test_choosing_robots_and_the_machine_picks_another(monkeypatch):
+    monkeypatch.setattr(robots, "players", 1)
+    robots.to_select()
+    robots.keypressed("d")
+    robots.keypressed("d")
+    robots.keypressed("return")
+    assert robots.state == "fight"
+    assert [r["kind"] for r in robots.robots][0] == 2  # Yunque
+    assert robots.robots[1]["kind"] != 2
+
+
+def test_heavier_robots_fly_less():
+    distances = {}
+    for kind in (2, 3):  # Yunque pesa 1,35; Hélice, 0,8
+        robots.picks[1] = kind
+        orange, blue = face_off(percent=60)
+        robots.action(0, "strong")
+        run(0.35)
+        distances[kind] = abs(blue["vx"])
+    assert distances[2] < distances[3]
+
+
+def test_tuerca_dash_hits_from_afar_and_recharges():
+    orange, blue = face_off()
+    blue["rect"].x = orange["rect"].x + 120
+    robots.action(0, "power")
+    run(0.4)
+    assert blue["percent"] == robots.POWERS["dash"]["damage"]
+    assert orange["cool"] > 0
+    robots.action(0, "power")
+    assert orange["power"] is None  # recargando
+
+
+def test_voltio_shock_throws_upwards():
+    robots.picks[0] = 1
+    orange, blue = face_off()
+    robots.action(0, "power")
+    run(0.2)
+    assert blue["percent"] == robots.POWERS["shock"]["damage"] and blue["vy"] < 0
+
+
+def test_yunque_pound_sends_a_wave_on_landing():
+    robots.picks[0] = 2
+    orange, blue = face_off()
+    blue["rect"].x = orange["rect"].x + 50
+    robots.action(0, "power")
+    run(1)
+    expected = round(robots.POWERS["pound"]["damage"] * robots.ROBOTS[2]["strength"])
+    assert blue["percent"] == expected
+
+
+def test_helice_rises_and_has_two_air_jumps():
+    robots.picks[0] = 3
+    orange, blue = face_off()
+    assert orange["jumps"] == 2
+    start = orange["rect"].y
+    robots.action(0, "power")
+    run(0.3)
+    assert orange["rect"].y < start - 40
+
+
+def test_a_fast_hit_stops_a_power_being_charged():
+    robots.picks[0] = 1  # Voltio: la descarga tarda 0,12 s; el golpe rápido, 0,05 s
+    orange, blue = face_off()
+    blue["facing"] = -1
+    robots.action(0, "power")
+    robots.action(1, "light")
+    run(0.3)
+    assert orange["power"] is None and orange["percent"] > 0 and blue["percent"] == 0
+
+
+def test_shake_fades_out_and_can_be_turned_off(monkeypatch):
+    face_off()
+    robots.add_trauma(0.5)
+    run(0.03)
+    robots.add_trauma(0.5)
+    assert robots.trauma > 0.9
+    run(1 / 1.6 + 0.1)
+    assert robots.trauma == 0
+    monkeypatch.setattr(robots, "shake_on", False)
+    robots.add_trauma(1)
+    assert robots.trauma == 0
+
+
+def test_landing_squashes_and_the_shape_comes_back():
+    orange, blue = face_off()
+    orange["rect"].y -= 120
+    run(0.6)
+    run(0.5)
+    assert orange["on_ground"] and abs(orange["squash"][0] - 1) < 0.01 and abs(orange["squash"][1] - 1) < 0.01
+
+
+def test_the_dash_brakes_when_it_ends():
+    orange, blue = face_off()
+    blue["rect"].x = 470  # lejos: la embestida no le da
+    orange["rect"].y -= 60  # en el aire, donde no frena el suelo
+    orange["on_ground"] = False
+    robots.action(0, "power")
+    run(robots.POWERS["dash"]["time"] + 0.05)
+    assert orange["power"] is None and abs(orange["vx"]) <= robots.ROBOTS[0]["run"]

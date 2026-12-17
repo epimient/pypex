@@ -1,6 +1,6 @@
 # Sonidos de Batalla de robots
 
-Los ocho WAV de esta carpeta son originales del proyecto. Los fabrica
+Los diez WAV de esta carpeta son originales del proyecto. Los fabrica
 `generate_sounds.py` solo con la biblioteca estándar de Python (ondas y ruido
 calculados), sin muestras de terceros. El resultado es siempre el mismo.
 
@@ -13,7 +13,9 @@ calculados), sin muestras de terceros. El resultado es siempre el mismo.
 | `win.wav` | Fin de la pelea | Cinco notas que suben (sol, do, mi, sol, do). |
 | `pickup.wav` | Coger un objeto | Dos notas cortas que suben (660 y 990 Hz). |
 | `laser.wav` | Disparo láser | Tono cuadrado que baja de 1400 a 300 Hz en 0,14 s. |
-| `boom.wav` | Explosión de la bomba | Ruido (semilla 21) con un tono muy grave que baja de 120 a 30 Hz, 0,6 s. |
+| `zap.wav` | Descarga de Voltio | Ruido (semilla 34) con un tono que baja de 1800 a 900 Hz, 0,25 s. |
+| `whoosh.wav` | Embestida, pisotón y hélice al empezar | Ruido (semilla 55) con un tono suave que sube de 200 a 600 Hz, 0,3 s. |
+| `boom.wav` | Explosión de la bomba y onda del pisotón | Ruido (semilla 21) con un tono muy grave que baja de 120 a 30 Hz, 0,6 s. |
 
 Desde la raíz del repositorio:
 

@@ -2905,3 +2905,42 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   identificaron las dos pruebas.
 - **Pendiente:** que las pruebas ignoren un mando real conectado, para que
   no dependan de lo que se pulse mientras corren.
+
+## 2026-12-16 · Juego de ejemplo · «Noche de titanes»: arte nuevo, cuatro titanes con poderes y sensación
+
+- **Objetivo:** el autor pidió revisar las habilidades disponibles para
+  mejorar el diseño y hacer más robots con superpoderes. Se aplicaron las
+  habilidades `create-game-assets` (sistema visual, hoja de muestras y
+  `asset_report.py`) y `game-feel` (temblor por energía, destello,
+  aplastar y estirar, polvo, opción para quitar el temblor).
+- **Arte (`assets/generate_assets.py`, reescrito):** sistema visual común
+  (contorno `#0E0C16`, tres tonos por pintura con luz arriba a la derecha,
+  suelo en la fila 31, cuerpo centrado en la columna 16, nada de color en
+  los lados) y una silueta por robot. Cuatro tiras de cinco fotogramas
+  (`robot_tuerca`, `robot_voltio`, `robot_yunque`, `robot_helice`;
+  quieto, golpe, fuerte, poder, golpeado). Eliminados `robot_orange.png` y
+  `robot_blue.png`. `asset_report.py --expect-size 160x32 --require-alpha
+  --max-colors 24`: ok, 9–12 colores. Comprobado a escala 6× y a tamaño de
+  juego sobre el fondo. Corregidos el puño de Yunque cortado por el borde
+  y los brazos que dejaban el contorno fuera del lienzo.
+- **Juego (`main.py`):** `ROBOTS` (velocidad, salto, peso que divide el
+  retroceso, fuerza, saltos en el aire) y `POWERS` con recarga: embestida
+  (Tuerca), descarga (Voltio), pisotón con onda (Yunque) y hélice que sube
+  (Hélice). Botón de poder `Y` / `O` / `Y` del mando (el salto queda solo en
+  `A`). Pantalla «Elige tu titán»; la máquina elige otro al azar y usa su
+  poder, también para volver al escenario. Barra de recarga en el marcador.
+  Menús con ELEGIR ROBOT y TEMBLOR DE PANTALLA. Dos WAV nuevos (`zap`,
+  `whoosh`).
+- **Incidente encontrado con simulación:** la máquina con Tuerca se tiraba
+  sola de la pantalla (10 caídas en 48 peleas): al acabar la embestida
+  conservaba 560 px/s en el aire. Ahora frena al 40 % de su carrera al
+  terminar, y la máquina solo embiste si acabaría sobre el escenario.
+- **Comprobado:** simulación de todas las parejas (24 peleas máquina contra
+  máquina): victorias Tuerca 7, Voltio 4, Yunque 7, Hélice 6; 2 caídas
+  solas de 113 vidas; todos usan el poder. Capturas de portada, elección,
+  descarga y embestida. `tests/test_robots.py`: 33 pruebas (elección,
+  peso, cada poder, golpe que corta el poder, temblor que vuelve a cero y
+  se puede quitar, aplastar que vuelve a su forma, frenazo de la
+  embestida). `pypex doctor` «todo bien».
+- **Pendiente:** jugarlo; ver el destello y el aplastado en movimiento;
+  Voltio gana algo menos en la simulación.
