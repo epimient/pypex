@@ -10,6 +10,9 @@ una vida. La carpeta se llama `robots`.
 python games/robots/main.py
 ```
 
+Para construirlo paso a paso, sigue el
+[tutorial de Noche de titanes](../../docs/tutorial/titanes.md).
+
 | Acción | Jugador 1 (teclado) | Jugador 2 (teclado) | Mando (1 y 2) |
 | --- | --- | --- | --- |
 | Moverse | `A` `D` | flechas | palanca izquierda o cruceta |

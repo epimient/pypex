@@ -19,6 +19,11 @@ El paquete se publica en PyPI como `pypex-engine`.
   se atraviesan, doble salto y tres vidas. Imágenes y sonidos originales.
   Tiene página en la web («Juego: Noche de titanes») y tarjeta en la
   portada, con captura hecha por `web/capturas.py`.
+- Tutorial de Noche de titanes (`docs/tutorial/titanes.md`), en 8 pasos:
+  moverse y plataformas finas, golpes y porcentaje, vidas, la máquina,
+  titanes con poderes, sensación de golpe, menús y mando, y exportar. Los
+  pasos 1 a 5 son programas en `examples/tutorial_titanes/`, probados por
+  `tests/test_tutorial_titanes.py`.
 
 ### Cambiado
 - Un argumento del tipo equivocado produce siempre `TypeError`; antes, en

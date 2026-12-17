@@ -2966,3 +2966,32 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   animaciones al hacer scroll, así que la tarjeta nueva se revisa en la web
   publicada. Con cinco tarjetas, en pantallas anchas la quinta queda sola en
   la segunda fila. Sin tutorial todavía.
+
+## 2026-12-16 · Tutorial · Noche de titanes en 8 pasos
+
+- **Objetivo:** el autor pidió el tutorial del juego de lucha, como los de
+  Brinco, Fortín y Derribo: programas que funcionan al final de cada paso.
+- **Archivos nuevos:** `docs/tutorial/titanes.md`;
+  `examples/tutorial_titanes/` con `paso1_moverse.py` (correr, doble salto,
+  plataformas finas), `paso2_golpes.py` (tiempos del golpe, porcentaje,
+  retroceso, parón), `paso3_vidas.py` (zona de expulsión, vidas, ganador),
+  `paso4_maquina.py` (cerebro de la máquina), `paso5_poderes.py` (`ROBOTS`,
+  `POWERS`, peso, fuerza, recarga), `README.md` y `assets/` (copia de los
+  cuatro robots); `tests/test_tutorial_titanes.py` (8 pruebas).
+- **Modificados:** `web/build.py` (página `docs/tutorial-titanes/`),
+  `web/inicio.html` (la tarjeta lleva al tutorial; «Cinco juegos
+  completos»), `README.md` (índice renumerado), `games/robots/README.md`,
+  `CHANGELOG.md`.
+- **Pasos 6 a 8** muestran partes del juego final: temblor por energía,
+  destello, aplastar y estirar, polvo; menús, elegir robot, objetos, sonido y
+  mando; exportar.
+- **Comprobado:** las 8 pruebas pasan: cada paso hace lo que dice el texto
+  (aterriza en la fina, baja con S, salta; un golpe sube un 4 % y lanza;
+  perder tres vidas acaba la pelea; la máquina gana a un jugador quieto sin
+  caerse sola; los cuatro poderes aciertan), toda línea de código del
+  tutorial existe en un paso o en `games/robots/main.py`, y los enlaces
+  apuntan a archivos que existen. `pyflakes` limpio en los cinco pasos.
+  Web generada en local y página vista con Chrome sin ventana.
+- **Pendiente:** que alguien siga el tutorial desde cero; en el paso 4 la
+  máquina tira al jugador quieto por el borde hacia el 44 %, lo que es
+  correcto pero rápido.
