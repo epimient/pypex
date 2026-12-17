@@ -2887,3 +2887,21 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Incidente:** una prueba pasaba sola y fallaba en la batería porque otra
   dejaba la dificultad en «Fácil»; el fixture la pone en «Normal».
 - **Pendiente:** probarlo jugando; equilibrio de los objetos.
+
+## 2026-12-16 · Juego de ejemplo · «Noche de titanes»: palanca en los menús y prueba del autor
+
+- **Prueba del autor:** jugó con teclado y después con su mando
+  (PDP Rock Candy Wired Controller for Nintendo Switch, USB, Linux, detectado
+  por SDL con mapeo de controlador): «el control funciona».
+- **Commit `ef91228`:** la palanca también se mueve a izquierda y derecha en
+  los menús (cambia DIFICULTAD y OBJETOS), un paso por inclinación;
+  prueba nueva en `tests/test_robots.py`.
+- **Incidente:** el `pytest` lanzado justo antes de ese commit dio
+  «2 failed, 428 passed»; el comando encadenaba el commit tras `tail` y se
+  hizo igual (error del agente). Al repetirlo, sin cambiar nada: 430
+  passed, 3 skipped, dos veces, y la integración continua de `ef91228` en
+  verde. Causa probable: el mando real estaba conectado y en uso durante
+  la ejecución; las pruebas que arrancan `px.run` lo ven. No se
+  identificaron las dos pruebas.
+- **Pendiente:** que las pruebas ignoren un mando real conectado, para que
+  no dependan de lo que se pulse mientras corren.
