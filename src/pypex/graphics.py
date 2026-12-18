@@ -565,19 +565,24 @@ def _shape(bounds: pygame.Rect, paint) -> None:
     _blit(layer, bounds.topleft)
 
 
+def _premultiplied(image: pygame.Surface) -> pygame.Surface:
+    """El color ya multiplicado por su transparencia; una imagen opaca ya lo está."""
+    return image.premul_alpha() if image.get_flags() & pygame.SRCALPHA else image
+
+
 def _blit(image: pygame.Surface, position: tuple[int, int]) -> None:
     """Pone ``image`` en la pantalla con el modo de mezcla actual."""
     canvas = _canvas()
     if _blend == "alpha":
         canvas.blit(image, position)
     elif _target is not None and _blend == "add":  # un canvas guarda también la transparencia
-        canvas.blit(image.premul_alpha(), position, special_flags=pygame.BLEND_RGBA_ADD)
+        canvas.blit(_premultiplied(image), position, special_flags=pygame.BLEND_RGBA_ADD)
     elif _target is not None and _blend == "replace":
         canvas.fill((0, 0, 0, 0), (position, image.get_size()))
         canvas.blit(image, position, special_flags=pygame.BLEND_RGBA_ADD)
     elif _blend == "add":
         # Suma el color ya multiplicado por su transparencia: lo transparente no suma nada.
-        canvas.blit(image.premul_alpha(), position, special_flags=pygame.BLEND_RGB_ADD)
+        canvas.blit(_premultiplied(image), position, special_flags=pygame.BLEND_RGB_ADD)
     elif _blend == "multiply":
         # Lo transparente multiplica por blanco: no cambia lo de debajo.
         layer = pygame.Surface(image.get_size())

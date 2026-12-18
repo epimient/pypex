@@ -277,3 +277,24 @@ def test_canvas_follows_the_window_scale_and_the_camera(frames):
     px.run("canvas", 160, 120, game={"load": load, "draw": draw})  # pequeña: cabe al doble
     assert seen["size"] == (20, 20)  # nítido: a la escala de la ventana
     assert seen["inside"] == RED and seen["outside"] == BLACK
+
+
+def test_add_blend_takes_opaque_images_on_the_screen_and_on_a_canvas(canvas, tmp_path):
+    # Una imagen sin canal alfa (un degradado de luz guardado opaco) fallaba con «add»
+    # (premul_alpha exige alfa); opaca, su color ya está «premultiplicado».
+    image = pygame.Surface((4, 4))
+    image.fill((40, 50, 60))
+    pygame.image.save(image, str(tmp_path / "luz.png"))
+    light = graphics.new_sprite("luz.png")
+    canvas.fill((10, 10, 10))
+    graphics.set_blend_mode("add")
+    graphics.draw(light, 0, 0)
+    graphics.draw(light, 8, 0, scale_x=2)  # también girada o escalada
+    assert pixel(canvas, 1, 1) == (50, 60, 70) and pixel(canvas, 9, 1) == (50, 60, 70)
+    layer = graphics.new_canvas(10, 10)
+    layer.clear(0.1, 0.1, 0.1, 1)
+    graphics.set_canvas(layer)
+    graphics.draw(light, 0, 0)
+    graphics.set_canvas()
+    assert layer.get_pixel(1, 1)[:3] == pytest.approx(((26 + 40) / 255, (26 + 50) / 255, (26 + 60) / 255), abs=0.01)
+    graphics.set_blend_mode("alpha")

@@ -2,18 +2,22 @@
 
 Ejecuta cada juego sin pantalla, juega por la persona (teclas y clics
 simulados como eventos de verdad) y guarda el último fotograma en web/img/.
+Lo que los juegos guardan (ajustes, récords) va a una carpeta temporal.
 
-    python web/capturas.py              # los cinco juegos
+    python web/capturas.py              # todos los juegos
     python web/capturas.py invaders     # solo uno
 """
 
+import math
 import os
 import runpy
 import sys
+import tempfile
 from pathlib import Path
 
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
+os.environ.setdefault("PYPEX_SAVE_DIR", tempfile.mkdtemp(prefix="pypex-capturas-"))
 
 import pygame  # noqa: E402
 
@@ -37,7 +41,7 @@ def clic(columna, fila, tile=32):
     return [("clic", columna * tile + tile // 2, fila * tile + tile // 2)]
 
 
-# Juego -> (fotogramas, teclas mantenidas según el fotograma, {fotograma: acciones})
+# Juego -> (fotogramas, teclas y botones del ratón mantenidos según el fotograma, {fotograma: acciones})
 GUIONES = {
     "invaders": (
         330,
@@ -71,6 +75,15 @@ GUIONES = {
         {5: tecla("return"), 10: tecla("return"), 15: tecla("return"),
          **{f: tecla("g") for f in range(200, 320, 14)}, 302: tecla("h")},
     ),
+    # Nueva cacería → nombre → Black Hollow; da vueltas cortando y disparando
+    # hasta que la horda llena la plaza.
+    "blood": (
+        2400,
+        lambda f: {"dsaw"[(f // 90) % 4], 1 if f % 40 < 20 else 2},
+        {5: tecla("return"), 10: tecla("return"), 15: tecla("return"),
+         **{f: [("mover", int(320 + 80 * math.cos(f / 25)), int(170 + 60 * math.sin(f / 25)))]
+            + (tecla("1") if f % 100 == 0 else []) for f in range(20, 2400, 5)}},
+    ),
 }
 
 
@@ -94,10 +107,13 @@ def capturar(juego: str) -> Path:
     carpeta = RAIZ / "games" / juego
     salida = SALIDA / f"{juego}.png"
     estado = {"f": 0}
-    original_run, original_is_down = px.run, px.keyboard.is_down
+    original_run, original_is_down, original_mouse = px.run, px.keyboard.is_down, px.mouse.is_down
 
     def is_down(*teclas):
         return any(t in mantenidas(estado["f"]) for t in teclas) or original_is_down(*teclas)
+
+    def mouse_down(*botones):
+        return any(b in mantenidas(estado["f"]) for b in botones) or original_mouse(*botones)
 
     def run(*args, **kwargs):
         juego_ns = sys._getframe(1).f_globals
@@ -114,7 +130,7 @@ def capturar(juego: str) -> Path:
         return original_run(*args, game=juego_ns, root=carpeta, **kwargs)
 
     core._options = core._Options(frames=fotogramas, fixed_step=True, screenshot=salida)
-    px.run, px.keyboard.is_down = run, is_down
+    px.run, px.keyboard.is_down, px.mouse.is_down = run, is_down, mouse_down
     cwd = os.getcwd()
     sys.path.insert(0, str(carpeta))
     os.chdir(carpeta)
@@ -123,7 +139,7 @@ def capturar(juego: str) -> Path:
     finally:
         os.chdir(cwd)
         sys.path.remove(str(carpeta))
-        px.run, px.keyboard.is_down = original_run, original_is_down
+        px.run, px.keyboard.is_down, px.mouse.is_down = original_run, original_is_down, original_mouse
         core._options = core._Options()
         for nombre in list(sys.modules):  # Fortín tiene módulos propios: que no se mezclen
             modulo = getattr(sys.modules[nombre], "__file__", None) or ""

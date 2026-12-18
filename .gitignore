@@ -26,3 +26,6 @@ exportado/
 # Recursos locales de verificación
 *.log
 _site/
+
+# Fuentes de las tiras de The Blood Hunt (unos 100 MB); en el repositorio van las convertidas
+games/blood/assets/anim_src/

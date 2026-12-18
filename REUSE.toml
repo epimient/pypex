@@ -44,6 +44,13 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Eduardo Pimienta León"
 SPDX-License-Identifier = "CC-BY-4.0"
 
+# Láminas de arte de The Blood Hunt, hechas con un generador de imágenes (D-071).
+[[annotations]]
+path = "docs/blood/*.png"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Eduardo Pimienta León"
+SPDX-License-Identifier = "CC0-1.0"
+
 # Fuentes de la web: VT323 e IBM Plex, sin cambios salvo el recorte a latín (Fontsource).
 [[annotations]]
 path = "web/fuentes/vt323-*"

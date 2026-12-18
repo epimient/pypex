@@ -11,7 +11,18 @@ El paquete se publica en PyPI como `pypex-engine`.
 - `px.graphics.translate` con `nan` o `inf` da `ValueError` (antes dibujaba
   fuera de la pantalla sin avisar).
 
+### Corregido
+- Dibujar en modo `"add"` una imagen sin canal alfa (un PNG guardado opaco)
+  cerraba el juego con `ValueError` de `premul_alpha`. Ahora se suma tal cual,
+  en la ventana y en un canvas.
+
 ### Añadido
+- Juego nuevo: **The Blood Hunt** (`games/blood`), supervivencia contra hordas
+  infinitas con espada y ballesta, rachas, Luna de Sangre, mejoras y Salón de
+  los Cazadores. Usa el canvas, los modos de mezcla y `set_pitch`/`set_pan` de 0.10.
+  Las figuras se animan con 112 tiras de fotogramas en ocho direcciones
+  (cinco dibujadas y tres volteadas); se juega con teclado y ratón o entero
+  con mando, y `F11` u Opciones ponen la pantalla completa.
 - Formas nuevas: `px.graphics.polygon`, `ellipse`, `arc` y `points`
   (D-065), y el ejemplo `examples/formas`.
 - Cámara con zoom y giro: `px.graphics.rotate`, `scale`,

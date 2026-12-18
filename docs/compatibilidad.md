@@ -11,6 +11,8 @@ queda como pendiente explícito.
 | --- | --- |
 | `px.gamepad.vibrate` (D-064) | Pruebas automáticas con un mando simulado: los dos motores reciben la fuerza y la duración, `False` sin mando o sin motores, 0 la para. |
 | **Pendiente** | **Vibración con un mando real.** Abrir `pypex run examples/mandos`, pulsar B y anotar el mando y si dice «vibra» o «no puede vibrar» (el Rock Candy de Switch puede no tener motores). Si vibra, jugar Noche de titanes con mando y comprobar que vibra al recibir un golpe fuerte o una explosión y, más fuerte, al perder una vida, y que el mando de la otra persona no vibra. Probar también, si hay, un mando de Xbox o PlayStation. |
+| The Blood Hunt | 20 pruebas automáticas (reglas, Salón, cacería, pausa, muerte y guardado, mejoras, animaciones, pantalla completa y mando simulado); `pypex doctor` sin avisos; un jugador automático aguanta 120 s con 250 bajas a 0,18 ms de update y 5,2 ms de dibujo por fotograma; 150 criaturas a la vez, 7,1 ms de dibujo. Linux, Python 3.12.3, pygame-ce 2.5.8. El autor lo jugó en Linux con teclado y ratón. |
+| **Pendiente** | **The Blood Hunt con mando real y en pantalla completa real:** recorrer los menús con la cruceta y con la palanca, jugar una cacería apuntando con la palanca derecha y sin tocarla, y alternar `F11` en un monitor. También en Windows. |
 
 ## 0.9.1 (17/12/2026)
 

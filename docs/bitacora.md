@@ -3368,3 +3368,189 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   - El ejemplo de la referencia arrastra con una variable `dragging`, como `examples/cuevas`, así que funciona también sin modo relativo.
 - **Archivos:** `src/pypex/mouse.py`, `tests/test_math_mouse_0_10.py` (prueba nueva que simula el `pygame.error`; la prueba de reinicio acepta los dos resultados), `docs/contrato-api.md`, `docs/referencia-api.md`, `docs/decisiones/README.md`.
 - **Verificación:** las pruebas de ratón pasan en Linux (21 pasadas). El resultado de Windows se ve en la integración continua del commit de esta corrección.
+
+## 2026-12-17 · Juego nuevo The Blood Hunt (corte vertical) y modo «add» con imágenes opacas
+
+- **Objetivo:** construir `games/blood` a partir del documento maestro del autor (`games/blood/THE_BLOOD_HUNT_DOCUMENTO_MAESTRO.md`) y sus láminas de concepto, como un corte vertical. Incluye:
+  - Black Hollow, espada y ballesta, ocho criaturas y el barón como élite;
+  - rachas, Luna de Sangre, experiencia y mejoras, narrador;
+  - resultados, Salón de los Cazadores, bestiario, opciones y pausa.
+- **Decisiones locales (sin respuesta explícita del autor, por defecto recomendado):**
+  - se usan sus imágenes recortadas y animadas por programa;
+  - el cazador mide unos 32 px;
+  - el Salón usa `px.save` (JSON) y no SQLite;
+  - los otros dos mapas aparecen como «EN PREPARACIÓN».
+  - No hay API pública nueva del juego.
+- **Fallo del motor encontrado y corregido:** `px.graphics.draw` en modo `"add"` con una imagen sin canal alfa lanzaba `ValueError: source surface to be alpha pre-multiplied must have alpha channel`, porque `premul_alpha()` exige alfa.
+  - `src/pypex/graphics.py` tiene ahora `_premultiplied()`: una imagen opaca se suma tal cual. Cubre la ventana y el canvas.
+  - Prueba nueva en `tests/test_graphics_0_10.py`. Falla sin la corrección (comprobado con `git stash`) y pasa con ella.
+- **Archivos nuevos:**
+  - `games/blood/`: 15 módulos, `assets/make_sprites.py` con sus PNG, `sounds/generate_sounds.py` con 14 WAV, y tres README.
+  - `tests/test_blood.py`: 16 pruebas.
+- **Archivos modificados:** `src/pypex/graphics.py`, `tests/test_graphics_0_10.py`, `CHANGELOG.md`, `README.md`.
+- **Comandos y resultados:**
+  - `.venv/bin/python -m pytest -q -o addopts=""`: 516 pasadas, 3 omitidas.
+  - `tests/test_defense.py tests/test_blood.py tests/test_defense.py` sin orden aleatorio: 62 pasadas. Los módulos de nombres repetidos (`datos`, `titulo`…) no se pisan.
+  - `pypex doctor games/blood`: «todo bien».
+  - `pyflakes`: limpio.
+  - Jugador automático de 240 s (script fuera del repositorio): vivo, 396 bajas, nivel 9, racha máxima 235. Coste por fotograma: 0,15 ms de `update` y 5,2 ms de `draw`.
+  - Jugador quieto: muere a los 144 s. Se ven la pantalla de resultados, el título «Exterminador» y la partida guardada una sola vez.
+  - Carga de 150 criaturas más un barón con Luna de Sangre: 0,8 ms de `update` y 5,5 ms de `draw` por fotograma (el límite de 60 fps es 16,7 ms).
+- **Pruebas de `test_blood.py` (§22 del documento):**
+  - Puntos: 10 sin racha, ×3 con racha de 50 y ×2 con Luna; redondeo hacia abajo.
+  - Racha: cada rango se anuncia una vez y, si se cruzan varios, el más alto; se rompe a los 4 s sin perder puntos; tope ×15.
+  - Una baja doble en el mismo fotograma cuenta una vez.
+  - La horda aparece fuera de la pantalla y en casillas libres, y nunca deja de llegar.
+  - Moverse en diagonal no es más rápido.
+  - La pausa congela el reloj y la racha.
+  - Al caer: escena de resultados, la partida guardada una vez y no duplicada al cerrar de nuevo.
+  - Subir de nivel abre la mejora y la aplica.
+  - Salón: orden, desempates, abandonadas fuera de la clasificación, paginación, récords y persistencia entre ejecuciones.
+  - Recorrido completo sin pantalla: Enter, nombre, Enter, Enter y dos segundos de cacería.
+- **Incidentes:**
+  - La luz (`light.png`) era opaca y provocó el fallo del motor anterior.
+  - La escena salía demasiado oscura y las criaturas se perdían. Las figuras se dibujan ahora encima de la oscuridad, con un borde oscuro de 1 px, y se subió el brillo del mapa y del ambiente.
+  - La letra de PyPex no tiene `← → ↑ ↓ ✦ ☾ ☽` y salían cuadros vacíos. Se cambiaron por palabras y rayas.
+  - Un tamaño de letra no precargado (22) daba `KeyError`. Ahora las letras se crean al pedirlas y se vacían en cada `load()`, porque al reabrir el juego las anteriores ya no valen.
+- **Capturas revisadas:** cacería, Luna de Sangre, 150 criaturas, resultados, portada, nombre, mapa, mejora, pausa, Salón, bestiario y opciones (en el scratchpad de la sesión).
+- **Pendientes:**
+  - El autor decide la licencia y la procedencia de las láminas hechas con ChatGPT: dentro de `games/` serían CC0 según `REUSE.toml`.
+  - Decidir dónde viven las láminas de referencia (`games/blood/examples`, 8,8 MB), porque `pypex export` las empaquetaría. Mientras no se decida, el juego no entra en `exportar.yml`.
+  - Probarlo con teclado, ratón y mando reales, y con sonido.
+  - Ajustar la dificultad con partidas de personas.
+  - Windows.
+- **Commits:** ninguno todavía; el juego espera la decisión de licencia.
+
+## 2026-12-17 · The Blood Hunt: animación de las figuras
+
+- **Objetivo:** el autor jugó el corte vertical («se juega bien») y pidió sprites animados: mirar arriba y abajo, quieto, ataque y herido.
+- **Límite del arte:** las láminas solo traen una pose por figura, vista desde abajo a la derecha. Mirar arriba y abajo necesita dibujos nuevos.
+- **Lo hecho, acordado con el autor («adelante»):**
+  - `games/blood/animacion.py` (nuevo) define los estados `idle`, `walk`, `attack`, `shoot`, `hurt`, `dodge` y `dead`, y la dirección `up`, `down` o `side` según el ángulo de puntería.
+  - **Animación por partes:** el cuerpo respira, se balancea, se echa atrás y golpea, retrocede, se dobla apartándose del golpe, gira al esquivar y cae con un rebote. Las últimas 6 filas de la imagen se dibujan como dos piernas que se alternan.
+  - **Criaturas:** caminan con pasos a un ritmo proporcional a su velocidad, se doblan al ser golpeadas y se echan atrás mientras preparan un ataque. Al morir caen y se hunden en el suelo durante 1,1 s; hay como mucho 60 caídas a la vez.
+  - **Tiras de fotogramas:** `recursos.load_strips()` carga `assets/anim/<figura>_<acción>_<dirección>_<n>.png` y la animación las usa si existen. La búsqueda va de la dirección pedida a `side` y después a `down`; `hunter_sword` cae en `hunter`.
+  - `assets/make_animations.py` (nuevo) prepara las tiras de `assets/anim_src`: quita el fondo magenta si no hay transparencia, limpia con `crisp` y `outline` (de `make_sprites.py`), aplica una escala por tira a la altura de la figura, pone los pies en la misma fila y genera la versión `_flash`.
+- **Otros archivos:**
+  - `games/blood/caceria.py`: temporizadores `shot`, `hurt` y `hurt_side`; lista `corpses`; `hunter_action()`; `draw_enemy()` y `draw_corpse()`. Se quita `draw_figure`.
+  - `games/blood/recursos.py`: `strips`, `ANIM` y `load_strips()`.
+  - Documentación: `games/blood/README.md` y `games/blood/assets/README.md`.
+  - `tests/test_blood.py`: 2 pruebas nuevas.
+- **Pruebas nuevas:**
+  - Las acciones del cazador cambian según lo que hace.
+  - Las caídas aparecen y desaparecen.
+  - Las direcciones son correctas.
+  - Cada golpe termina en la pose de reposo.
+  - Una tira falsa con fondo magenta pasa por `make_animations`: queda transparente, con la altura de la figura y los pies alineados, y el juego la carga y la dibuja (y usa `side` cuando falta `up`).
+- **Comandos y resultados:**
+  - `tests/test_blood.py`: 18 pasadas.
+  - Suite completa: 518 pasadas, 3 omitidas.
+  - `pypex doctor games/blood`: «todo bien».
+  - `pyflakes`: limpio.
+  - Jugador automático, 120 s: vivo, 250 bajas.
+  - Carga de 150 criaturas: 0,8 ms de `update` y 7,1 ms de `draw` (antes 5,5 ms; cada criatura se dibuja ahora girada o escalada).
+  - Capturas revisadas: hoja de poses ampliada y partida.
+- **Pendientes:**
+  - Tiras reales del autor (no hay ninguna todavía; `assets/anim` no existe).
+  - Juzgar la animación en movimiento: aquí solo se vieron fotogramas sueltos.
+  - Rendimiento en equipos más lentos.
+  - La decisión de licencia de la entrada anterior.
+- **Commits:** ninguno; sigue esperando la decisión de licencia.
+
+## 2026-12-17 · The Blood Hunt: lista de animaciones y ocho direcciones
+
+- **Objetivo:** el autor pidió una hoja con todos los archivos que debe generar para que todo esté animado: las criaturas y el cazador mirando en todas las direcciones.
+- **Cambio de convención:** antes de que exista ninguna tira, las direcciones pasan de `down`, `up` y `side` a cinco dibujadas: `down`, `downright`, `right`, `upright` y `up`. La izquierda es la derecha volteada, así que el cazador mira hacia las 8.
+  - `animacion.direction_of()` divide el ángulo en sectores de 22,5° y 67,5°.
+  - `NEAREST` elige la dirección más parecida cuando falta una tira.
+  - Las criaturas miran hacia el cazador.
+- **Acciones nuevas para las criaturas:**
+  - `windup`: el desollado y el barón se preparan para golpear. Avanza según su temporizador (`enemy["windup"]`); por partes, se agachan, tiemblan y se echan atrás.
+  - `dash`: la embestida del barón.
+  - `make_animations.py` acepta las dos y las cinco direcciones.
+- **Archivos:**
+  - `games/blood/assets/ANIMACIONES.md` (nuevo): 112 archivos con casilla, fotogramas, dirección, prioridad y qué muestra cada fotograma. También las reglas de las tiras, el texto para el generador y la nota de licencia. Se generó con un script para no tener erratas.
+  - Modificados: `games/blood/animacion.py`, `caceria.py`, `assets/make_animations.py`, `assets/README.md` y `tests/test_blood.py` (diagonales, preparación y embestida dibujadas, nombres nuevos).
+- **Verificación:**
+  - Los 112 nombres de `ANIMACIONES.md` pasan `make_animations.parse` sin errores y son distintos.
+  - Las acciones usadas (`attack`, `dash`, `dead`, `dodge`, `hurt`, `idle`, `shoot`, `walk`, `windup`) son las que el juego pide.
+  - Recuento por prioridad: 37, 39 y 36.
+  - `tests/test_blood.py`: 18 pasadas. `pypex doctor games/blood`: «todo bien». `pyflakes`: limpio.
+- **Pendientes:** las tiras reales, verlas en movimiento y la decisión de licencia. **Commits:** ninguno.
+
+## 2026-12-17 · BLOOD-ANIM-P1: primeras tiras del cazador
+
+- **Objetivo y alcance:** iniciar la generación de las tiras de prioridad 1 de `games/blood/assets/ANIMACIONES.md`, usando las láminas actuales como referencia. Entrega parcial: 15 de 112 tiras.
+- **Archivos:** creadas 15 fuentes PNG en `games/blood/assets/anim_src/` y sus 30 archivos de juego y destello en `games/blood/assets/anim/`; marcadas sus casillas en `games/blood/assets/ANIMACIONES.md`. No se cambió código ni API pública.
+- **Comandos y resultados:** `SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=dummy .venv/bin/python -u games/blood/assets/make_animations.py` convirtió las 15 tiras; `SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=dummy .venv/bin/python -m pytest tests/test_blood.py -q` pasó 18 pruebas; `git diff --check` pasó.
+- **Contrato y decisión:** se siguió el formato `<figura>_<acción>_<dirección>_<n>.png`, celdas iguales y fondo transparente de la guía. El juego carga las tiras sin cambio de API y usa `NEAREST` cuando falten. Las imágenes de `games/` quedan sujetas a la decisión de licencia CC0 descrita en la guía antes de publicarlas.
+- **Incidentes:** `pygame.init()` se detuvo con el audio del entorno; la conversión terminó con el controlador SDL de audio y vídeo ficticio. La generación fue interrumpida una vez por reinicio del servidor; se comprobaron los archivos antes de retomarla.
+- **Verificación y pendientes:** inspeccionadas las fuentes del cazador con espada; Linux, conversión y pruebas automatizadas. Faltan 97 tiras, inspección en movimiento y prueba en Windows. No hay commit.
+
+## 2026-12-17 · BLOOD-ANIM-P1: ampliación de tiras del cazador
+
+- **Objetivo y alcance:** completar las cinco direcciones de caminar del cazador con ballesta, después de la entrada parcial anterior.
+- **Archivos:** añadidas cinco fuentes `hunter_crossbow_walk_*.png` en `games/blood/assets/anim_src/`, diez archivos convertidos y de destello en `games/blood/assets/anim/`; marcadas cinco casillas más en `games/blood/assets/ANIMACIONES.md`. Total acumulado: 20 de 112. Sin cambio de API pública.
+- **Comandos y resultados:** `SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=dummy .venv/bin/python -u games/blood/assets/make_animations.py` convirtió las 20 fuentes sin errores. Aplica el formato y las prioridades de `ANIMACIONES.md`.
+- **Incidentes y pendientes:** ninguno nuevo. Siguen pendientes 92 tiras, verlas en movimiento, Windows y la decisión de publicación bajo CC0. Sin commit.
+
+## 2026-12-17 · BLOOD-ANIM-P1: revisión de candidatos de criaturas
+
+- **Objetivo:** revisar ocho tiras candidatas de criaturas de perfil antes de integrarlas.
+- **Archivos:** sin cambios adicionales; las ocho imágenes candidatas quedaron fuera de `games/blood/assets/`.
+- **Verificación e incidente:** inspección visual de `villager_walk_right_4` mostró fondo blanco texturizado y sombra, contrarios a `ANIMACIONES.md`. Se descartó la tanda para evitar rectángulos visibles en el juego. Se verificó con pygame que las 20 fuentes instaladas sí tienen alfa transparente en la esquina. No hubo cambio de API ni commit.
+- **Pendientes:** rehacer las tiras de criaturas con transparencia real; siguen 92 tiras de la lista, revisión en movimiento y Windows.
+
+## 2026-12-18 · BLOOD-ANIM: completar las 112 tiras
+
+- **Objetivo:** completar las 112 animaciones enumeradas en `games/blood/assets/ANIMACIONES.md` para el cazador y las ocho criaturas.
+- **Archivos:** añadidas las 92 fuentes restantes en `games/blood/assets/anim_src/` y diez recortes de referencia en `games/blood/assets/anim_refs/`; `games/blood/assets/anim/` contiene ahora 112 tiras de juego y 112 de destello. Marcadas las 112 casillas en `ANIMACIONES.md`. Modificados `games/blood/assets/make_animations.py` y `tests/test_blood.py`.
+- **Contrato y decisión:** se conservaron nombres, acciones, cinco direcciones y cantidad de fotogramas de la guía; el juego usa las tres direcciones izquierdas volteando las derechas. No hay cambio de API pública. El conversor mide el área con alfa desde 160, como ya hace `crisp`, para que los píxeles casi transparentes no reduzcan la figura.
+- **Incidentes y solución:** una tanda inicial de criaturas con referencia de lámina completa produjo fondo blanco; se descartó. Las referencias individuales transparentes permitieron generar las tiras finales. La medición anterior incluía ruido de alfa casi invisible y encogía algunas acciones; se corrigió y se volvieron a convertir las 112.
+- **Comandos y resultados:** `SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=dummy .venv/bin/python -u games/blood/assets/make_animations.py`: 112 conversiones, salida 0. `SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=dummy .venv/bin/python -m pytest tests/test_blood.py -q`: 18 pasadas. `SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=dummy .venv/bin/python -m pypex run games/blood --headless --frames 120 --screenshot /tmp/blood-animations.png`: salida 0. `SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=dummy .venv/bin/python -m pypex doctor games/blood`: sin errores; un aviso esperado por pantalla ficticia, dibujó 60 fotogramas. Comprobación de inventario: 112 fuentes, 224 salidas, ninguna tira sin destello ni fotograma vacío.
+- **Sistemas y pendientes:** Linux con Python 3.12.3 y pygame-ce 2.5.8. Se inspeccionaron visualmente muestras del cazador y criaturas; quedan la revisión de todas las animaciones en movimiento y Windows. Las fuentes ocupan aproximadamente 100 MB. Las imágenes generadas necesitan la decisión del autor antes de publicarse bajo CC0, como indica `ANIMACIONES.md`. Sin commit.
+
+## 2026-12-18 · BLOOD-ANIM: revisión en cacería
+
+- **Objetivo:** revisar las animaciones dentro del juego tras completar las 112 tiras.
+- **Archivos modificados:** `games/blood/caceria.py` y `tests/test_blood.py`. No se cambió la API pública ni los recursos.
+- **Incidente y corrección:** al acercarse el desollado o el barón, `update_enemy` intentaba asignar tres valores a dos destinos y lanzaba `ValueError`. Se asignan `state`, `timer` y `windup` a sus tres destinos; la prueba ahora activa las dos ramas reales antes de dibujar.
+- **Comandos y resultados:** ejecución temporal sin pantalla de la cacería con las ocho criaturas durante 15, 30, 45, 60 y 180 fotogramas: salida 0; se inspeccionó un mosaico de las cuatro primeras capturas y la última. `SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=dummy .venv/bin/python -m pytest tests/test_blood.py -q`: 19 pasadas. Comprobación de los 112 archivos convertidos: todos los fotogramas de cada tira son distintos; el juego cargó 112 tiras y recorrió 180 actualizaciones con las ocho criaturas.
+- **Contrato y pendientes:** se mantiene la preparación y embestida descrita en `ANIMACIONES.md`. Comprobado en Linux, Python 3.12.3, pygame-ce 2.5.8. Falta prueba en Windows y revisión manual de cada acción a escala real con un control humano. Sin commit; sigue pendiente la decisión de publicación CC0.
+
+## 2026-12-18 · BLOOD-ANIM: corrección visual de vistas traseras
+
+- **Objetivo:** revisar las 112 tiras a escala de juego y corregir incoherencias visibles de dirección y anatomía.
+- **Archivos modificados:** 16 fuentes `hunter*_(up|upright)_*.png` y dos fuentes `crawler_walk_(up|upright)_4.png` en `games/blood/assets/anim_src/`, con sus 36 salidas de color y destello regeneradas en `games/blood/assets/anim/`. No se cambiaron código, contrato ni API pública.
+- **Incidentes y solución:** el cazador enseñaba el colgante del pecho en vistas de espalda; se editaron las 16 tiras para mostrar la parte posterior del abrigo. El rastrero aparecía bípedo en las dos vistas traseras; se regeneraron a cuatro patas, con la espalda hacia la cámara.
+- **Verificación:** se construyeron e inspeccionaron 11 láminas temporales con todas las acciones convertidas, además de fuentes ampliadas de las correcciones. Las 112 tiras conservan fondo transparente, todos sus fotogramas distintos y destello correspondiente. Cacería automatizada con ocho criaturas durante 180 fotogramas: salida 0. `SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=dummy .venv/bin/python -m pytest -q`: salida 0, tres pruebas omitidas. `git diff --check`: sin problemas.
+- **Sistema y pendientes:** Linux, Python 3.12.3, pygame-ce 2.5.8. Falta Windows y una prueba de juego manual con controles físicos. No se hizo commit ni publicación; sigue pendiente la decisión de distribuir estas imágenes generadas bajo CC0.
+
+## 2026-12-18 · BLOOD-ANIM: reconversión y revisión de las 112 tiras
+
+- **Objetivo:** usar en el juego las tiras generadas por el autor y señalar las defectuosas para su corrección.
+- **Archivos:** regenerados los 224 archivos de `games/blood/assets/anim/` a partir de `anim_src/`, porque nueve fuentes del cazador eran más nuevas que su conversión. Sin cambios de código ni de API pública.
+- **Comandos y resultados:** `.venv/bin/python games/blood/assets/make_animations.py`: 112 conversiones sin error. `.venv/bin/python -m pytest -q -o addopts=""`: 519 pasadas, 3 omitidas. Jugador automático de 120 s: vivo, 250 bajas, update 0,18 ms y draw 5,17 ms por fotograma. Se inspeccionaron hojas de contacto de las 112 tiras a escala ×3 y capturas de la cacería a 60 s y 100 s.
+- **Defectos vistos (para corregir en las fuentes):** restos del fotograma vecino dentro de la celda en `baron_dash_downright_3`, `baron_dash_right_3`, `baron_dash_up_3`, `baron_dead_right_4`, `hunter_dead_right_5`, `villager_dead_right_4`, `villager_woman_dead_right_4` y un punto suelto en `hunter_sword_attack_up_4` y `hunter_sword_attack_upright_4`. Varias tiras `*_down_*` (cazador con ballesta y espada, aldeano) se ven de perfil o 3/4 en lugar de frente. `crawler_walk_up_4` tiene otra escala y postura que las demás direcciones del rastrero.
+- **Pendientes:** revisión humana en movimiento, Windows, y la decisión de licencia de las imágenes generadas; las fuentes ocupan 100 MB y no deberían entrar en el repositorio tal cual. Sin commit.
+
+## 2026-12-18 · BLOOD: pantalla completa y juego completo con mando
+
+- **Objetivo:** poder jugar The Blood Hunt en pantalla completa y entero con mando.
+- **Archivos modificados:** `games/blood/estado.py` (ajuste `fullscreen` y `set_fullscreen`, que lo aplica y lo guarda), `games/blood/opciones.py` (primera opción «Pantalla completa»), `games/blood/main.py` (aplica el ajuste al arrancar; `F11` la alterna; la palanca izquierda recorre los menús como la cruceta, un paso por empujón, fuera de la cacería), `games/blood/caceria.py` (con mando se apunta con la palanca derecha; si está quieta, hacia donde se camina con la izquierda; si tampoco, se conserva el último apuntado; mover el ratón devuelve el apuntado al ratón), `games/blood/titulo.py`, `games/blood/README.md` y `tests/test_blood.py` (prueba nueva). Sin cambios en el motor ni en la API pública: usa `px.window.set_fullscreen`, `px.gamepad.get_axis` y `px.scene.current`.
+- **Comandos y resultados:** `.venv/bin/python -m pytest -q -o addopts=""`: 520 pasadas, 3 omitidas. `tests/test_blood.py`: 20 pasadas. `uvx -q pyflakes games/blood/*.py tests/test_blood.py`: limpio. `.venv/bin/pypex doctor games/blood`: «todo bien». `px.window.set_fullscreen(True)` y `False` con el controlador ficticio de SDL: sin error, el juego sigue en 640×360. Captura de Opciones revisada.
+- **Pendientes:** probar con un mando real y en un monitor real (Linux y Windows); la entrada del nombre sigue sin teclado en pantalla (con mando se usa el último nombre o «Cazador»). Sin commit.
+
+## 2026-12-18 · BLOOD-DOCS: documentación y web con The Blood Hunt
+
+- **Objetivo:** que la documentación y la web presenten el juego nuevo.
+- **Archivos modificados:** `README.md` (entrada 31 de la lista de documentos y renumeración de 32 a 37), `CHANGELOG.md` (animación en ocho direcciones, mando y pantalla completa en la entrada del juego), `PYPI.md` y `docs/comparacion-love.md` (el juego más grande, sin tutorial, desde 0.10), `docs/compatibilidad.md` (fila de lo verificado y pendiente de mando real, pantalla completa real y Windows), `games/blood/README.md` (pantalla completa, mando y animación con las 112 tiras), `games/blood/assets/README.md` (estado de las tiras y tamaño de las fuentes), `web/build.py` (página «Juego: The Blood Hunt» en `docs/the-blood-hunt/`), `web/inicio.html` (sexta ficha en la sección de juegos; «nuevo» pasa de Noche de titanes a The Blood Hunt) y `web/capturas.py` (guion de `blood`, botones del ratón mantenidos y guardado en una carpeta temporal para no tocar los ajustes ni los récords del usuario). Creado `web/img/blood.png`. Sin cambios de API pública.
+- **Comandos y resultados:** `.venv/bin/python web/capturas.py blood`: captura de 640×360 a los 39 s de cacería, revisada (horda, racha, tajo y HUD). `uv run --with-requirements web/requirements.txt python web/build.py <temporal>`: «Web creada»; existe `docs/the-blood-hunt/index.html` y sus enlaces a `ANIMACIONES.md` y al documento maestro apuntan a GitHub. `uvx -q pyflakes web/capturas.py web/build.py`: limpio. `.venv/bin/python -m pytest -q -o addopts=""`: 520 pasadas, 3 omitidas. Se borró el `uv.lock` que creó `uv run`.
+- **Pendientes:** los enlaces de la página a GitHub fallan hasta que el juego esté en `main`; la web no se ha visto en un navegador; `exportar.yml` sigue sin exportar `blood` hasta decidir la licencia del arte y sacar las láminas de referencia. Sin commit.
+
+## 2026-12-18 · BLOOD-PUB: licencia del arte, láminas fuera del juego y publicación
+
+- **Objetivo:** publicar The Blood Hunt en el repositorio con la licencia de sus imágenes decidida (D-071).
+- **Archivos:** movidas las cinco láminas de `games/blood/examples/` a `docs/blood/`; `games/blood/assets/make_sprites.py` las lee de allí. `.gitignore` excluye `games/blood/assets/anim_src/`. `REUSE.toml` declara `docs/blood/*.png` como CC0 (la regla va detrás de la de documentación porque en REUSE gana la última que coincide). `docs/decisiones/README.md` añade D-071. `.github/workflows/exportar.yml` exporta también `blood`. Actualizados `games/blood/assets/README.md` y `ANIMACIONES.md`.
+- **Comandos y resultados:** `make_sprites.py` con la ruta nueva: las 30 imágenes salen idénticas (sha1). `uvx -q reuse spdx`: `docs/blood/bestiario.png` es CC0-1.0. `uvx -q reuse lint`: solo faltan los 9 archivos de `course_videogame/`, que no se suben. `.venv/bin/python -m pytest -q -o addopts=""`: 520 pasadas, 3 omitidas. `pypex doctor games/blood`: «todo bien». `pypex export games/blood`: exporta y el ejecutable sigue vivo a los 5 s con `env -i`; en local pesa 141 MB porque incluye `anim_src` (sin ella, como en la integración continua, no).
+- **Pendientes:** mando real, pantalla completa real y Windows. Commit y push en esta misma tarea.

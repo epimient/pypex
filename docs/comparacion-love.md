@@ -121,7 +121,7 @@ Las de 0.7 se quedaron cerca de lo real.
 - Errores en español con nombres parecidos y la línea del juego.
 - Tutoriales y documentación propios, en español, con cinco juegos completos
   (Invasores, Brinco, Fortín, Derribo y Noche de titanes), cada uno con su
-  tutorial.
+  tutorial, y uno más grande sin tutorial (The Blood Hunt, desde 0.10).
 
 ## 6. Qué se puede hacer hoy
 

@@ -27,7 +27,7 @@ def draw():
 px.run("Hola, PyPex", 640, 480)
 ```
 
-Hay cinco juegos completos de ejemplo, cada uno con su tutorial: [Invasores](games/invaders/README.md), [Brinco](games/platformer/README.md) (plataformas), [Fortín](games/defense/README.md) (defensa de torres), [Derribo](games/demolition/README.md) (física con pymunk) y [Noche de titanes](games/robots/README.md) (lucha en plataformas con cuatro robots y sus poderes, tres arenas y objetos, contra la máquina o entre dos, con teclado o mando).
+Hay cinco juegos completos de ejemplo, cada uno con su tutorial: [Invasores](games/invaders/README.md), [Brinco](games/platformer/README.md) (plataformas), [Fortín](games/defense/README.md) (defensa de torres), [Derribo](games/demolition/README.md) (física con pymunk) y [Noche de titanes](games/robots/README.md) (lucha en plataformas con cuatro robots y sus poderes, tres arenas y objetos, contra la máquina o entre dos, con teclado o mando). Desde 0.10 hay además un juego más grande, sin tutorial: [The Blood Hunt](games/blood/README.md), supervivencia contra hordas infinitas con rachas, Luna de Sangre, mejoras y un salón de puntuaciones.
 
 ## Probarlo desde el repositorio
 
@@ -82,12 +82,13 @@ Toda la documentación se lee también en la web: **<https://epimient.github.io/
 28. [Jugar a Brinco](games/platformer/README.md): controles, reglas y estructura del juego de plataformas de 0.2.
 29. [Jugar a Derribo](games/demolition/README.md): controles, reglas y niveles del juego de física de 0.8.
 30. [Noche de titanes](games/robots/README.md): controles, titanes y poderes, arenas, objetos, marcador y reglas del juego de lucha de 0.9, contra la máquina o entre dos.
-31. [Decisiones de arquitectura](docs/decisiones/README.md): acuerdos y asuntos pendientes.
-32. [Compatibilidad verificada](docs/compatibilidad.md): sistemas, versiones y pruebas reales.
-33. [Bitácora de trabajo](docs/bitacora.md): qué hizo cada agente, con evidencia y pendientes.
-34. [Licencia](docs/licencia.md): qué licencia tiene cada parte y qué puedes hacer con tu juego.
-35. [PyPex frente a LÖVE](docs/comparacion-love.md): qué módulos faltan respecto a un motor consolidado y qué prioridad tienen.
-36. [Guía de contribución](CONTRIBUTING.md) y [guía para agentes](AGENTS.md).
+31. [The Blood Hunt](games/blood/README.md): desde 0.10, controles (teclado y ratón o mando, pantalla completa con `F11`), reglas, criaturas, animaciones y estructura del juego de hordas, sin tutorial.
+32. [Decisiones de arquitectura](docs/decisiones/README.md): acuerdos y asuntos pendientes.
+33. [Compatibilidad verificada](docs/compatibilidad.md): sistemas, versiones y pruebas reales.
+34. [Bitácora de trabajo](docs/bitacora.md): qué hizo cada agente, con evidencia y pendientes.
+35. [Licencia](docs/licencia.md): qué licencia tiene cada parte y qué puedes hacer con tu juego.
+36. [PyPex frente a LÖVE](docs/comparacion-love.md): qué módulos faltan respecto a un motor consolidado y qué prioridad tienen.
+37. [Guía de contribución](CONTRIBUTING.md) y [guía para agentes](AGENTS.md).
 
 El [borrador inicial](pypex.md) conserva la idea original. Ante una diferencia, rige la decisión aceptada más reciente en `docs/decisiones/` y luego el documento maestro. El contrato se comprueba con pruebas automáticas en Linux y Windows.
 
