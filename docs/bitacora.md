@@ -3322,3 +3322,35 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   arreglo `quiet`.
 - **Pendiente:** oír la música, el paneo y los tonos a mano (aquí el audio es
   el controlador ficticio de SDL); C5.
+
+## 2026-12-17 · Bloque C, fase C5 · Ruido, ratón atrapado y relativo, portapapeles (D-070)
+
+- **API nueva (desde 0.10):**
+  - `px.math.noise(x, y=None, z=None)`, en el módulo nuevo `px.math`.
+  - `px.mouse.set_grabbed`/`is_grabbed` y `set_relative_mode`/`get_relative_mode`.
+  - La función del juego `mousemoved(x, y, dx, dy)`, añadida a `_hints.PARAMETERS`, que valida sus parámetros como las demás.
+  - `px.system.get_clipboard_text`/`set_clipboard_text`.
+- **Cómo:**
+  - El ruido es Perlin clásico sin dependencias, con una permutación fija barajada con un generador congruencial propio.
+  - En 1D se usa la línea `y = 0,5`, porque en una `y` entera el ruido 2D pierde la mitad de sus gradientes.
+  - El 2D se escala por 0,66: medido con 200 000 puntos, el rango crudo es ±0,755.
+  - Velocidad: 3,9 µs por llamada en 2D y 5,8 µs en 3D.
+  - `mousemoved` divide `event.rel` por la escala de la ventana.
+  - Cada `run` empieza sin atrapar el ratón y sin modo relativo.
+  - El portapapeles usa `pygame.scrap`, que necesita la ventana abierta (fuera de `run` da `RuntimeError`).
+- **Ejemplo nuevo:** `examples/cuevas` (0BSD), cuevas de 240×135 casillas dibujadas una vez en un canvas, en unos 0,3 s.
+  - Teclas: N mapa nuevo, C copia su código `cueva-N`, V lo carga desde el portapapeles, G atrapa el ratón.
+  - Se arrastra con el botón derecho en modo relativo.
+  - Captura revisada: `/tmp/claude-1000/s/182403924064/scratchpad/cuevas.png`, con roca y túneles legibles, y «Cargado: cueva-42» tras copiar y pegar.
+- **Archivos:**
+  - Nuevos: `src/pypex/math.py`, `tests/test_math_mouse_0_10.py` (9 pruebas), `examples/cuevas/main.py`.
+  - Modificados en el motor: `src/pypex/__init__.py`, `_hints.py`, `mouse.py`, `system.py`.
+  - Modificadas en las pruebas: `tests/test_save_system.py` (lista pública de `px.system`) y `tests/test_graphics_0_10.py` (el ejemplo `cuevas` también se ejecuta sin pantalla).
+  - Documentos: `docs/contrato-api.md`, `docs/referencia-api.md`, `docs/decisiones/README.md`, `CHANGELOG.md`, `docs/diseno-bloque-c.md` (completo) y `docs/comparacion-love.md` (huecos cerrados en 0.10).
+- **Incidentes:**
+  - En la primera versión del ejemplo, el tono de la roca salía negativo en el borde y `set_color` lo rechazó con su mensaje en español. Se limitó a 0.
+  - Roca y túneles estaban al revés: el umbral se invirtió tras ver la captura.
+  - Una edición del módulo del ratón falló a medias porque buscaba texto que no coincidía. Se repitió entera; `pyflakes` detectó los nombres que faltaban.
+- **Pendientes:**
+  - Probar el ratón atrapado y relativo, y el portapapeles con otro programa, en un escritorio real: aquí SDL usa el controlador ficticio.
+  - Windows.

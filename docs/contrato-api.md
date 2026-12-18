@@ -53,6 +53,7 @@ Todas son opcionales. `px.run()` las busca por nombre.
 | `keyreleased(key)` | Al soltarla. |
 | `mousepressed(x, y, button)` | Desde 0.3 (D-032). Al pulsar un botón del ratón; `(x, y)` en píxeles de la ventana y `button` como en `px.mouse`. |
 | `mousereleased(x, y, button)` | Desde 0.3. Al soltarlo. Una suelta sin pulsación previa en la ventana no se avisa. |
+| `mousemoved(x, y, dx, dy)` | Desde 0.10 (D-070). Al mover el ratón: `(x, y)` enteros como `get_position()` y `(dx, dy)` el movimiento desde el aviso anterior, en píxeles del juego (divididos por la escala de `px.window.set_scale`, así que pueden tener decimales). En modo relativo, `dx` y `dy` siguen llegando aunque el puntero no se mueva por la pantalla. |
 | `textinput(text)` | Desde 0.6 (D-053). Texto escrito, ya compuesto por el sistema (mayúsculas, acentos, `ñ`): sirve para escribir un nombre. Llega además de `keypressed`, que sigue avisando de cada tecla. |
 | `wheelmoved(x, y)` | Desde 0.6 (D-053). La rueda del ratón: `y` positivo hacia arriba, `x` positivo hacia la derecha. |
 | `quit()` | Desde 0.6 (D-053). Al pedir cerrar, con la ventana o con `px.quit()`. Si devuelve `True`, el juego no se cierra (sirve para preguntar «¿Seguro?»); cualquier otro valor deja cerrar. Sirve también para guardar la partida. No se llama si el juego termina por un error ni al agotarse `pypex run --frames`. |
@@ -85,6 +86,8 @@ Nombres válidos: letras, dígitos, `f1`–`f12`, flechas (`left`, `right`, `up`
 | `is_down(*buttons)` | `True` si alguno está pulsado. Sin argumentos o con un valor que no es entero → `TypeError`; un entero fuera de 1–5 → `ValueError`. |
 | `set_visible(visible)` | Desde 0.8 (D-061). Muestra u oculta el puntero del sistema sobre la ventana. Un valor que no es `bool` → `TypeError`. Cada `run` empieza con el puntero visible. |
 | `is_visible()` | Desde 0.8 (D-061). `True` si el puntero del sistema se ve. |
+| `set_grabbed(grabbed)`, `is_grabbed()` | Desde 0.10 (D-070). `True` impide que el puntero salga de la ventana. Un valor que no es `bool` → `TypeError`. Cada `run` empieza sin atrapar. |
+| `set_relative_mode(enabled)`, `get_relative_mode()` | Desde 0.10 (D-070). `True` oculta el puntero y lo deja sin límites: el movimiento llega solo en `dx`, `dy` de `mousemoved`. Un valor que no es `bool` → `TypeError`. Cada `run` empieza sin él. |
 
 Botones: 1 izquierdo, 2 derecho, 3 central, 4 y 5 laterales. La rueda no es un botón: desde 0.6 se avisa con `wheelmoved(x, y)`. Si la ventana pierde el foco, el motor suelta los botones pulsados y llama a `mousereleased` por cada uno, como con el teclado. Al terminar `run`, la posición vuelve a `(0, 0)` y no hay botones pulsados.
 
@@ -186,11 +189,20 @@ Solo funciona con el juego en marcha (desde `load()`; también en `quit()`); fue
 
 Botón o eje desconocido → `ValueError` con la lista válida; `gamepad` que no es un entero desde 1 → `ValueError`. Los mandos toman el número libre más bajo al conectarse y lo conservan hasta desconectarse. Funciones del juego: `gamepadpressed(gamepad, button)`, `gamepadreleased(gamepad, button)`, `gamepadadded(gamepad)` y `gamepadremoved(gamepad)`; llegan, como las de teclado, antes de `update` y también a la escena de arriba. Los mandos ya conectados al empezar avisan con `gamepadadded` en el primer fotograma. Al terminar `run` no queda ningún mando.
 
+## `px.math` (desde 0.10, D-070)
+
+| Miembro | Contrato |
+| --- | --- |
+| `noise(x, y=None, z=None)` | Ruido de Perlin en 1, 2 o 3 dimensiones, de 0 a 1, como `love.math.noise`: puntos cercanos dan valores parecidos y el mismo punto da siempre el mismo valor, en cualquier equipo y versión de Python (permutación fija). Sin semilla: otro mundo se consigue sumando un número a las coordenadas. `z` sin `y` → `TypeError`; no numérico → `TypeError`; `nan` o infinito → `ValueError`. Funciona fuera de `run`. |
+
+Para lo demás (raíces, ángulos, azar), el `math` y el `random` de Python.
+
 ## `px.system` (desde 0.7, D-056)
 
 | Miembro | Contrato |
 | --- | --- |
 | `get_os()` | `"linux"`, `"windows"` o `"macos"`; funciona también fuera de `run`. |
+| `get_clipboard_text()`, `set_clipboard_text(text)` | Desde 0.10 (D-070). Lee y escribe texto en el portapapeles del sistema (`pygame.scrap`); vacío → `""`. Solo con el juego en marcha (desde `load`): fuera → `RuntimeError`. `text` que no es `str` → `TypeError`. |
 | `open_url(url)` | Abre la dirección en el navegador y devuelve si se pudo. Solo `http://` y `https://` con servidor; otra → `ValueError`; no texto → `TypeError`. Con `--headless` no abre nada y devuelve `False`. |
 
 ## `px.audio` (desde 0.2, D-023)

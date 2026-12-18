@@ -174,7 +174,7 @@ def test_every_frame_starts_without_rotation_or_zoom(canvas):
     assert graphics.transform_point(3, 4) == (3, 4)
 
 
-@pytest.mark.parametrize("name", ["formas", "terreno"])
+@pytest.mark.parametrize("name", ["formas", "terreno", "cuevas"])
 def test_the_new_examples_run_without_a_screen(name):
     import os
     import subprocess

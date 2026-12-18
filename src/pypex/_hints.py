@@ -73,6 +73,8 @@ PARAMETERS = {
     "keyreleased": "key",
     "mousepressed": "x, y, button",
     "mousereleased": "x, y, button",
+    # Desde 0.10 (D-070).
+    "mousemoved": "x, y, dx, dy",
     # Desde 0.6 (D-053).
     "textinput": "text",
     "wheelmoved": "x, y",

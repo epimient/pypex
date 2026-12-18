@@ -17,7 +17,8 @@ import pygame
 
 from . import graphics
 
-__all__ = ["get_position", "get_x", "get_y", "is_down", "is_visible", "set_visible"]
+__all__ = ["get_position", "get_relative_mode", "get_x", "get_y", "is_down", "is_grabbed", "is_visible",
+           "set_grabbed", "set_relative_mode", "set_visible"]
 
 # Pygame numera 1 izquierdo, 2 central, 3 derecho, 4 y 5 la rueda y 6 y 7 los
 # laterales; PyPex usa 1 izquierdo, 2 derecho, 3 central.
@@ -27,6 +28,8 @@ BUTTONS = (1, 2, 3, 4, 5)
 _down: set[int] = set()
 _position: tuple[int, int] = (0, 0)
 _visible = True
+_grabbed = False
+_relative = False
 
 
 def get_position() -> tuple[int, int]:
@@ -73,6 +76,44 @@ def is_visible() -> bool:
     return _visible
 
 
+def set_grabbed(grabbed: bool) -> None:
+    """Con ``True``, el puntero no puede salir de la ventana (desde 0.10, D-070).
+
+    Útil en pantalla completa con varios monitores, o para apuntar sin que el
+    ratón se escape. Cada partida empieza sin atrapar.
+    """
+    global _grabbed
+    if not isinstance(grabbed, bool):
+        raise TypeError(f"set_grabbed espera True o False, no {grabbed!r}.")
+    _grabbed = grabbed
+    if pygame.display.get_init():
+        pygame.event.set_grab(grabbed)
+
+
+def is_grabbed() -> bool:
+    """``True`` si el puntero está atrapado en la ventana (desde 0.10)."""
+    return _grabbed
+
+
+def set_relative_mode(enabled: bool) -> None:
+    """Con ``True``, el puntero se oculta y no tiene límites: solo cuenta cuánto se mueve (desde 0.10, D-070).
+
+    El movimiento llega a ``mousemoved(x, y, dx, dy)`` en ``dx`` y ``dy``:
+    sirve para girar una cámara o apuntar. Cada partida empieza sin él.
+    """
+    global _relative
+    if not isinstance(enabled, bool):
+        raise TypeError(f"set_relative_mode espera True o False, no {enabled!r}.")
+    _relative = enabled
+    if pygame.display.get_init():
+        pygame.mouse.set_relative_mode(enabled)
+
+
+def get_relative_mode() -> bool:
+    """``True`` si el ratón está en modo relativo (desde 0.10)."""
+    return _relative
+
+
 def _game(position) -> tuple[int, int]:
     """Del píxel de la ventana al del juego (con ``px.window.set_scale``, D-062)."""
     return position[0] // graphics._window_scale, position[1] // graphics._window_scale
@@ -83,7 +124,9 @@ def _handle(event: pygame.event.Event) -> list[tuple[str, tuple[int, int, int]]]
     global _position
     if event.type == pygame.MOUSEMOTION:
         _position = _game(event.pos)
-        return []
+        scale = graphics._window_scale
+        # Desde 0.10 (D-070), como love.mousemoved; dx y dy en píxeles del juego.
+        return [("mousemoved", (*_position, event.rel[0] / scale, event.rel[1] / scale))]
     if event.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP):
         _position = _game(event.pos)
         button = _FROM_PYGAME.get(event.button)
@@ -110,15 +153,17 @@ def _handle(event: pygame.event.Event) -> list[tuple[str, tuple[int, int, int]]]
 
 def _open() -> None:
     """Posición inicial: donde esté el puntero al abrir la ventana."""
-    global _position, _visible
+    global _position, _visible, _grabbed, _relative
     _down.clear()
     _position = tuple(pygame.mouse.get_pos())
-    _visible = True
+    _visible, _grabbed, _relative = True, False, False
     pygame.mouse.set_visible(True)
+    pygame.event.set_grab(False)
+    pygame.mouse.set_relative_mode(False)
 
 
 def _reset() -> None:
-    global _position, _visible
+    global _position, _visible, _grabbed, _relative
     _down.clear()
     _position = (0, 0)
-    _visible = True
+    _visible, _grabbed, _relative = True, False, False

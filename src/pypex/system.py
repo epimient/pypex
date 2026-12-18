@@ -19,7 +19,7 @@ import sys
 import webbrowser
 from urllib.parse import urlparse
 
-__all__ = ["get_os", "open_url"]
+__all__ = ["get_clipboard_text", "get_os", "open_url", "set_clipboard_text"]
 
 
 def get_os() -> str:
@@ -47,3 +47,25 @@ def open_url(url: str) -> bool:
     if core._options.fixed_step:
         return False
     return bool(webbrowser.open(url))
+
+
+def _clipboard():
+    import pygame
+
+    if not pygame.display.get_init():
+        raise RuntimeError("El portapapeles solo funciona con el juego en marcha (desde load()).")
+    import pygame.scrap
+
+    return pygame.scrap
+
+
+def get_clipboard_text() -> str:
+    """El texto copiado en el portapapeles del sistema; ``""`` si no hay (desde 0.10, D-070)."""
+    return _clipboard().get_text() or ""
+
+
+def set_clipboard_text(text: str) -> None:
+    """Copia ``text`` al portapapeles del sistema, para pegarlo en otro programa (desde 0.10, D-070)."""
+    if not isinstance(text, str):
+        raise TypeError(f"set_clipboard_text espera texto, no {type(text).__name__}.")
+    _clipboard().put_text(text)

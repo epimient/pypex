@@ -126,4 +126,4 @@ def test_system_os_and_urls(monkeypatch):
 def test_public_names():
     assert {"save", "system"} <= set(px.__all__)
     assert px.save.__all__ == ["exists", "get_folder", "read", "remove", "write"]
-    assert px.system.__all__ == ["get_os", "open_url"]
+    assert px.system.__all__ == ["get_clipboard_text", "get_os", "open_url", "set_clipboard_text"]  # portapapeles desde 0.10

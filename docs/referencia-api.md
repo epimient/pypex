@@ -68,7 +68,8 @@ import pypex as px
 | [`px.timer`](#pxtimer) | Tiempo de juego y FPS (desde 0.6). |
 | [`px.save`](#pxsave) | Guardar partidas y opciones (desde 0.7). |
 | [`px.gamepad`](#pxgamepad) | Mandos de juego (desde 0.7). |
-| [`px.system`](#pxsystem) | Sistema operativo y abrir enlaces (desde 0.7). |
+| [`px.system`](#pxsystem) | Sistema operativo, abrir enlaces (desde 0.7) y portapapeles (desde 0.10). |
+| [`px.math`](#pxmath) | Ruido suave para generar mundos (desde 0.10). |
 | [`pypex`](#el-comando-pypex) | El comando para crear, ejecutar y revisar juegos (desde 0.4). |
 
 ## Funciones que escribes tú
@@ -84,6 +85,7 @@ Defínelas en tu archivo con estos nombres; todas son opcionales.
 | `keyreleased(key)` | Al soltarla. También se llama si la ventana pierde el foco. |
 | `mousepressed(x, y, button)` | Al pulsar un botón del ratón en `(x, y)`. `button`: 1 izquierdo, 2 derecho, 3 central. |
 | `mousereleased(x, y, button)` | Al soltarlo. |
+| `mousemoved(x, y, dx, dy)` | Desde 0.10. Al mover el ratón: `(x, y)` es dónde está y `(dx, dy)` cuánto se movió. |
 | `textinput(text)` | Desde 0.6. Al escribir: `text` es lo escrito, con mayúsculas, acentos y `ñ`. Para pedir un nombre. |
 | `wheelmoved(x, y)` | Desde 0.6. Al mover la rueda del ratón: `y` es 1 hacia arriba y -1 hacia abajo. |
 | `quit()` | Desde 0.6. Al cerrar el juego. Sirve para guardar. Si devuelve `True`, el juego **no** se cierra. |
@@ -177,6 +179,8 @@ Desde 0.3. Los botones se numeran así: **1 izquierdo, 2 derecho,
 | `is_down(*buttons)` | `True` si alguno de esos botones está pulsado. |
 | `set_visible(visible)` | Desde 0.8. `False` oculta el puntero del sistema: para dibujar un cursor propio o mientras se juega con mando. Cada partida empieza con él a la vista. |
 | `is_visible()` | Desde 0.8. `True` si el puntero del sistema se ve. |
+| `set_grabbed(grabbed)`, `is_grabbed()` | Desde 0.10. `True` no deja que el puntero salga de la ventana. |
+| `set_relative_mode(enabled)`, `get_relative_mode()` | Desde 0.10. `True` oculta el puntero y lo deja sin bordes: solo cuenta cuánto se mueve, en `mousemoved`. Para girar o arrastrar sin chocar con el borde de la ventana. |
 
 Para reaccionar a **un clic**, usa `mousepressed`; para algo que dura
 **mientras se mantiene** el botón, `is_down`:
@@ -195,6 +199,24 @@ def draw():
 
 Si usas cámara, la posición es de la ventana: suma el desplazamiento de la
 cámara para saber qué hay debajo en el nivel (`x + camera_x`).
+
+Para **arrastrar el mapa** con el botón derecho (como en
+`examples/cuevas`):
+
+```python
+def mousepressed(x, y, button):
+    if button == 2:
+        px.mouse.set_relative_mode(True)
+
+def mousereleased(x, y, button):
+    if button == 2:
+        px.mouse.set_relative_mode(False)
+
+def mousemoved(x, y, dx, dy):
+    if px.mouse.get_relative_mode():
+        camera_x -= dx                         # el mapa va al revés que el ratón
+        camera_y -= dy
+```
 
 ## `px.graphics`
 
@@ -666,12 +688,43 @@ Desde 0.7.
 | --- | --- |
 | `get_os()` | `"linux"`, `"windows"` o `"macos"`. |
 | `open_url(url)` | Abre una dirección `http://` o `https://` en el navegador. Con `pypex run --headless` no abre nada. |
+| `set_clipboard_text(text)` | Desde 0.10. Copia el texto al portapapeles, para pegarlo en otro programa. |
+| `get_clipboard_text()` | Desde 0.10. El texto copiado; `""` si no hay. |
 
 ```python
 def keypressed(key):
     if key == "i":
         px.system.open_url("https://tu-usuario.itch.io/tu-juego")
+    elif key == "c":
+        px.system.set_clipboard_text(f"cueva-{seed}")   # para compartir el mapa
 ```
+
+## `px.math`
+
+Desde 0.10. `px.math.noise(x, y=None, z=None)` da un número de 0 a 1 que
+cambia **poco a poco**: dos puntos cercanos dan valores parecidos, y el
+mismo punto da siempre lo mismo. Sirve para cuevas, montañas, nubes o un
+temblor suave, que con `random` saldrían a saltos.
+
+```python
+for row in range(rows):
+    for column in range(columns):
+        if px.math.noise(column * 0.05, row * 0.05) > 0.55:
+            walls.add((column, row))           # roca
+```
+
+- **Tamaño de las formas:** multiplica las coordenadas por un número
+  pequeño (`0.02`) para formas grandes y suaves, y por uno mayor (`0.3`)
+  para detalle. Sumar dos capas, una grande y otra pequeña, da bordes
+  más naturales.
+- **Otro mundo:** suma un número a las coordenadas
+  (`noise(x * 0.05 + seed, y * 0.05)`): no hay semilla.
+- **Algo que se mueve:** usa el tiempo como tercera coordenada,
+  `noise(x * 0.05, y * 0.05, px.timer.get_time() * 0.5)`.
+- Cada llamada tarda unos microsegundos: para un mapa grande, calcúlalo
+  una vez en `load()` (y dibújalo en un [canvas](#canvas-dibujar-en-una-imagen)).
+
+Para lo demás, el `math` y el `random` de Python.
 
 ## `px.audio`
 

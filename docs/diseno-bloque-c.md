@@ -1,8 +1,8 @@
 # Diseño del bloque C: dibujo completo, canvas, audio, ruido y ratón
 
 **Estado:** aprobado por el autor el 17/12/2026 («cumplamos con todo»), con
-las propuestas de este documento como respuesta a las cuatro preguntas. En
-curso: C1 a C4 hechas (D-065 a D-069). Sale
+las propuestas de este documento como respuesta a las cuatro preguntas.
+Completo: C1 a C5 hechas (D-065 a D-070), para 0.10. Sale
 de [`comparacion-love.md`](comparacion-love.md): lo que falta para hacer casi
 cualquier juego 2D **sin pasar a OpenGL**. Todo es **nuevo y opcional**: un
 juego que no lo use no cambia. Iría en **0.10**, junto a la vibración del

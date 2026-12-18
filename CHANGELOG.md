@@ -21,6 +21,12 @@ El paquete se publica en PyPI como `pypex-engine`.
 - Canvas: `px.graphics.new_canvas`, `set_canvas` y `get_canvas` (D-067)
   para dibujar en una imagen; `get_pixel` en sprites y canvas (D-068). El
   ejemplo `examples/terreno` abre agujeros en el suelo.
+- Ruido, ratón y portapapeles (D-070): `px.math.noise(x, y, z)`,
+  `px.mouse.set_grabbed`, `px.mouse.set_relative_mode`, la función
+  `mousemoved(x, y, dx, dy)` y `px.system.get_clipboard_text` /
+  `set_clipboard_text`. Ejemplo nuevo `examples/cuevas`: cuevas generadas
+  con ruido, que se arrastran con el botón derecho y se comparten copiando
+  su código.
 - Audio (D-069): música larga en streaming con
   `px.audio.new_source(path, "stream")`, y `set_pan`/`set_pitch` en cada
   sonido. Brinco tiene música de fondo original (`sounds/music.wav`, 16 s
