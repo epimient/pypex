@@ -41,6 +41,7 @@ PAGINAS = [
     ("docs/fisica.md", "fisica", "Física con pymunk", "Aprende"),
     ("docs/tutorial/titanes.md", "tutorial-titanes", "Tutorial: Noche de titanes", "Aprende"),
     ("games/robots/README.md", "noche-de-titanes", "Juego: Noche de titanes", "Aprende"),
+    ("docs/tutorial/blood.md", "tutorial-blood", "Tutorial: The Blood Hunt", "Aprende"),
     ("games/blood/README.md", "the-blood-hunt", "Juego: The Blood Hunt", "Aprende"),
     ("docs/referencia-api.md", "referencia", "Referencia de la API", "Referencia"),
     ("docs/contrato-api.md", "contrato", "Contrato de la API", "Referencia"),

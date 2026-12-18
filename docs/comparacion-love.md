@@ -119,9 +119,9 @@ Las de 0.7 se quedaron cerca de lo real.
 - `pypex export` pone solo los avisos de licencia de todo lo que lleva el
   juego, y se detiene si encuentra una biblioteca cuya licencia no conoce.
 - Errores en español con nombres parecidos y la línea del juego.
-- Tutoriales y documentación propios, en español, con cinco juegos completos
-  (Invasores, Brinco, Fortín, Derribo y Noche de titanes), cada uno con su
-  tutorial, y uno más grande sin tutorial (The Blood Hunt, desde 0.10).
+- Tutoriales y documentación propios, en español, con seis juegos completos
+  (Invasores, Brinco, Fortín, Derribo, Noche de titanes y The Blood Hunt),
+  cada uno con su tutorial.
 
 ## 6. Qué se puede hacer hoy
 

@@ -7,6 +7,11 @@ El paquete se publica en PyPI como `pypex-engine`.
 
 ## [Sin publicar]
 
+### Añadido
+- Tutorial de The Blood Hunt (`docs/tutorial/blood.md`) en 8 pasos, con
+  seis programas en `examples/tutorial_blood/`: cámara, horda sin fin,
+  espada y ballesta, rachas, mejoras y la noche con canvas y luces.
+
 ## [0.10.0] - 2026-12-18
 
 Bloque C: formas, cámara con zoom y giro, canvas, audio en streaming con

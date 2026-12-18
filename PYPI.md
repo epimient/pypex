@@ -78,11 +78,11 @@ px.run("Mi juego", 640, 480)
 - **Física opcional con pymunk:** cosas que caen, ruedan, rebotan y se
   apilan. Se instala con `pip install "pypex-engine[physics]"`, también se
   exporta, y tiene un juego de ejemplo con tutorial (Derribo).
-- **Cinco juegos de ejemplo con tutorial,** del más sencillo al más
+- **Seis juegos de ejemplo con tutorial,** del más sencillo al más
   completo: Invasores, Brinco (plataformas), Fortín (defensa de torres),
   Derribo (física) y, desde 0.9, Noche de titanes (lucha en plataformas
-  contra la máquina o entre dos, con poderes). Desde 0.10, además, The Blood
-  Hunt: un juego más grande, sin tutorial, de supervivencia contra hordas.
+  contra la máquina o entre dos, con poderes) y, desde 0.10, The Blood Hunt
+  (supervivencia contra hordas).
 - **`pypex export`:** tu juego en una carpeta y un `.zip` que se abren sin
   instalar Python, en Linux y Windows, con los avisos de licencia ya puestos.
   Se instala con `pip install "pypex-engine[export]"`; guía hasta itch.io en

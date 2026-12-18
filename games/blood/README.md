@@ -10,7 +10,8 @@ abatiste y tu puntuación en el Salón de los Cazadores.
 python games/blood/main.py
 ```
 
-Se juega con teclado y ratón o entero con mando. `F11` pone y quita la
+Hay un [tutorial](../../docs/tutorial/blood.md) que construye su núcleo en seis
+pasos. Se juega con teclado y ratón o entero con mando. `F11` pone y quita la
 pantalla completa; también está en Opciones, y el juego la recuerda.
 
 El diseño completo está en
