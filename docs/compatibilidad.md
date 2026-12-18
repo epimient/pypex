@@ -9,6 +9,8 @@ queda como pendiente explícito.
 
 | Comprobación | Resultado |
 | --- | --- |
+| Instalación limpia con `[export]` | Python 3.14.7, wheel construido desde la etiqueta `v0.10.0` (`twine check` aprobado): `pypex version` da 0.10.0; The Blood Hunt pasa `pypex doctor` (solo el aviso de no tener pantalla), sigue vivo a los 8 s con `pypex run --headless` y `pypex export` lo exporta (58 MB); el ejecutable sigue vivo a los 4 s con `env -i`. |
+| Pruebas automáticas | 520 pasan y 3 se omiten en Linux (Python 3.12.3); la integración continua repite en Linux y Windows con Python 3.10 a 3.14. |
 | `px.gamepad.vibrate` (D-064) | Pruebas automáticas con un mando simulado: los dos motores reciben la fuerza y la duración, `False` sin mando o sin motores, 0 la para. |
 | **Pendiente** | **Vibración con un mando real.** Abrir `pypex run examples/mandos`, pulsar B y anotar el mando y si dice «vibra» o «no puede vibrar» (el Rock Candy de Switch puede no tener motores). Si vibra, jugar Noche de titanes con mando y comprobar que vibra al recibir un golpe fuerte o una explosión y, más fuerte, al perder una vida, y que el mando de la otra persona no vibra. Probar también, si hay, un mando de Xbox o PlayStation. |
 | The Blood Hunt | 20 pruebas automáticas (reglas, Salón, cacería, pausa, muerte y guardado, mejoras, animaciones, pantalla completa y mando simulado); `pypex doctor` sin avisos; un jugador automático aguanta 120 s con 250 bajas a 0,18 ms de update y 5,2 ms de dibujo por fotograma; 150 criaturas a la vez, 7,1 ms de dibujo. Linux, Python 3.12.3, pygame-ce 2.5.8. El autor lo jugó en Linux con teclado y ratón. |
