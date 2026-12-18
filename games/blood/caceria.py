@@ -14,8 +14,8 @@ multiplicador nuevo, se suelta la experiencia y se anuncia.
 """
 
 import math
+import os
 import random
-import uuid
 from datetime import datetime, timezone
 
 import pypex as px
@@ -83,7 +83,7 @@ def enter(scenario="black_hollow", name="Cazador", seed=None):
     combo, announcer = reglas.new_combo(), reglas.new_announcer()
     camera[:] = [hunter["x"] - WIDTH / 2, hunter["y"] - HEIGHT / 2]
     run.clear()
-    run.update(id=uuid.uuid4().hex, scenario=scenario, name=name, seed=seed, time=0.0, score=0, kills=0,
+    run.update(id=os.urandom(16).hex(), scenario=scenario, name=name, seed=seed, time=0.0, score=0, kills=0,
                elites=0, spawn_debt=0.0, next_id=0, minute=0, moon=0.0, next_moon=BLOOD_MOON["first"] * 60,
                next_elite=SPAWN["elite_first"] * 60, shake=0.0, stop=0.0, red=0.0, finished=False,
                first_blood=False, last_kill_sound=-1.0, saved=None)
