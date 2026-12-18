@@ -1,8 +1,8 @@
 # PyPex frente a LÖVE: qué falta
 
-**Estado:** informe del 15 de diciembre de 2026, actualizado el 17 de
-diciembre para **PyPex 0.9.1**, la vibración del mando y el bloque C
-(dibujo, canvas, audio, ruido y ratón), que llegarán en 0.10.
+**Estado:** informe del 15 de diciembre de 2026, actualizado el 18 de
+diciembre para **PyPex 0.10.0**, que trae la vibración del mando y el bloque C
+(dibujo, canvas, audio, ruido y ratón).
 Sirve para decidir qué añadir y para que quien venga de LÖVE sepa qué
 encontrará y qué no. De sus prioridades salieron el bloque B de 0.7 (D-056 a
 D-059: guardado, sistema, mandos, mezcla, recorte, grosor de línea e icono de
@@ -91,10 +91,10 @@ Además, PyPex incluye cosas que LÖVE deja a las librerías:
 | Icono y tamaño de la pantalla | 0.7.0 (D-058) | Unas 30 líneas en `window.py` |
 | Física, fase 1 (`pymunk` también al exportar) | 0.8.0 (D-060) | Sin API nueva: extra `[physics]`, avisos de licencia y guía |
 | Ocultar el puntero y ventana ampliada nítida | 0.8.0 (D-061, D-062) | `set_visible` en `mouse.py` y `set_scale` en `window.py` |
-| Vibración del mando | 0.10 (D-064), sin publicar | `vibrate` en `gamepad.py`, 25 líneas (estimado: bajo); Noche de titanes la usa |
-| Formas, `rotate`/`scale`, canvas y leer píxeles | 0.10 (D-065 a D-068), sin publicar | Sin OpenGL, en `graphics.py`; Noche de titanes acerca la cámara y `examples/terreno` destruye el suelo con un canvas |
-| Audio: streaming, paneo y tono | 0.10 (D-069), sin publicar | En `audio.py`, sin numpy; Brinco tiene música y los golpes de Noche de titanes cambian de tono y de lado |
-| Ruido, ratón atrapado y relativo, portapapeles | 0.10 (D-070), sin publicar | `math.py` de unas 110 líneas y pocas más en `mouse.py` y `system.py`; `examples/cuevas` lo usa todo |
+| Vibración del mando | 0.10 (D-064) | `vibrate` en `gamepad.py`, 25 líneas (estimado: bajo); Noche de titanes la usa |
+| Formas, `rotate`/`scale`, canvas y leer píxeles | 0.10 (D-065 a D-068) | Sin OpenGL, en `graphics.py`; Noche de titanes acerca la cámara y `examples/terreno` destruye el suelo con un canvas |
+| Audio: streaming, paneo y tono | 0.10 (D-069) | En `audio.py`, sin numpy; Brinco tiene música y los golpes de Noche de titanes cambian de tono y de lado |
+| Ruido, ratón atrapado y relativo, portapapeles | 0.10 (D-070) | `math.py` de unas 110 líneas y pocas más en `mouse.py` y `system.py`; `examples/cuevas` lo usa todo |
 
 **Lo que sigue faltando:**
 
@@ -151,7 +151,7 @@ Quedan:
 3. **Vsync**: pequeño, cuando un juego lo pida.
 4. **Shaders, vídeo y táctil**: no antes de tener web o móvil.
 
-El bloque C ([`diseno-bloque-c.md`](diseno-bloque-c.md)) está hecho para
+El bloque C ([`diseno-bloque-c.md`](diseno-bloque-c.md)) está publicado en
 0.10: formas (`polygon`, `ellipse`, `arc`, `points`), `rotate` y `scale`,
 canvas, `get_pixel`, música en streaming, paneo y tono, ruido, ratón
 atrapado y relativo, y portapapeles. Lo que queda sin OpenGL son ajustes

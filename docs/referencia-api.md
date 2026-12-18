@@ -8,6 +8,13 @@ y sigue con los de [Brinco](tutorial/brinco.md) y
 exacto (orden del fotograma, errores, casos límite) está en el
 [contrato de la API](contrato-api.md).
 
+**Novedades de 0.10**: [formas](#formas) nuevas (`polygon`, `ellipse`, `arc`,
+`points`), [cámara](#cámara) con zoom y giro (`rotate`, `scale`), [canvas](#canvas-dibujar-en-una-imagen)
+y `get_pixel`, [audio](#pxaudio) en streaming con paneo y tono, [`px.math`](#pxmath)
+con ruido, ratón atrapado y relativo y `mousemoved` en [`px.mouse`](#pxmouse),
+portapapeles en [`px.system`](#pxsystem) y vibración en [`px.gamepad`](#pxgamepad).
+Y un juego más grande, sin tutorial, [The Blood Hunt](https://github.com/epimient/pypex/blob/main/games/blood/README.md).
+
 **Novedades de 0.9**: un argumento del tipo equivocado produce siempre
 `TypeError` (D-063); ver [Reglas comunes](contrato-api.md#reglas-comunes) en el contrato. Y un
 quinto juego con tutorial, [Noche de titanes](tutorial/titanes.md).

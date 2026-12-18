@@ -5,7 +5,7 @@ versiones siguientes, y qué hay de nuevo. La mayoría de los juegos no
 necesitan ningún cambio. El detalle de cada versión está en el
 [registro de cambios](../CHANGELOG.md).
 
-> Esta guía recoge los cambios hasta **0.9.0**. Se completará al publicar la
+> Esta guía recoge los cambios hasta **0.10.0**. Se completará al publicar la
 > 1.0; desde 0.5.0, una versión menor solo rompe algo con un aviso claro y
 > una entrada aquí ([política de versiones](contrato-api.md#política-de-versiones-desde-050-d-045)).
 
@@ -92,6 +92,12 @@ Una llamada con un argumento del tipo equivocado produce ahora siempre
 solo acepta `True` o `False`. Solo te afecta si tu juego captura
 `ValueError` en esas llamadas.
 
+### 7. `translate` con `nan` o `inf` (0.10)
+
+`px.graphics.translate` con un valor que no es un número finito produce
+`ValueError`; antes dibujaba fuera de la pantalla sin avisar. Si te pasa,
+busca la división por cero o la cuenta que da `nan` antes de esa llamada.
+
 ## Lo nuevo que puedes aprovechar
 
 Todo esto es opcional; un juego de 0.5 funciona sin usarlo.
@@ -112,3 +118,11 @@ Todo esto es opcional; un juego de 0.5 funciona sin usarlo.
 | `px.window.set_scale` (0.8) | Una ventana al doble, nítida, sin tocar las coordenadas del juego. | [Referencia](referencia-api.md#una-ventana-más-grande-y-nítida) |
 | `px.mouse.set_visible` (0.8) | Ocultar el puntero para dibujar uno propio o jugar con mando. | [Referencia](referencia-api.md#pxmouse) |
 | `pypex-engine[physics]` (0.8) | Física con pymunk: cosas que caen, ruedan y se apilan, también al exportar. | [Física con pymunk](fisica.md) |
+| `polygon`, `ellipse`, `arc`, `points` (0.10) | Más formas sin imágenes. | [Referencia](referencia-api.md#formas) |
+| `rotate`, `scale` (0.10) | Cámara con zoom y giro. | [Referencia](referencia-api.md#cámara) |
+| `new_canvas`, `set_canvas`, `get_pixel` (0.10) | Dibujar en una imagen: luces, terreno que se rompe, mapas dibujados una vez. | [Referencia](referencia-api.md#canvas-dibujar-en-una-imagen) |
+| `new_source(path, "stream")`, `set_pan`, `set_pitch` (0.10) | Música larga, sonidos a un lado y con otro tono. | [Referencia](referencia-api.md#pxaudio) |
+| `px.math.noise` (0.10) | Ruido para cuevas, nubes o temblores suaves. | [Referencia](referencia-api.md#pxmath) |
+| `set_grabbed`, `set_relative_mode`, `mousemoved` (0.10) | Ratón atrapado en la ventana o relativo, para apuntar. | [Referencia](referencia-api.md#pxmouse) |
+| `px.system.get_clipboard_text`, `set_clipboard_text` (0.10) | Copiar y pegar texto, como un código de partida. | [Referencia](referencia-api.md#pxsystem) |
+| `px.gamepad.vibrate` (0.10) | Que el mando vibre con los golpes. | [Referencia](referencia-api.md#pxgamepad) |

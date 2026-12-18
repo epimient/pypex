@@ -65,16 +65,16 @@ decisión del autor (D-059). La física con pymunk, sin API nueva, llega en
 ## Avance (16/12/2026)
 
 - **Hechas:** P10-01 a P10-07, P10-09 (web pública) y P10-10 (guía «Publica
-  tu juego»). Publicadas en PyPI 0.5.0, 0.6.0, 0.7.0, 0.8.0 y 0.9.0. La guía
-  de cambios de P10-12 (`cambios-1.0.md`) está escrita hasta 0.9.0.
+  tu juego»). Publicadas en PyPI 0.5.0, 0.6.0, 0.7.0, 0.8.0, 0.9.0, 0.9.1 y 0.10.0. La
+  guía de cambios de P10-12 (`cambios-1.0.md`) está escrita hasta 0.10.0.
 - **Pendientes, dependen de otras personas o equipos:** P10-08 (jugar un
   juego exportado en un PC con Windows; las pruebas automáticas en Windows
   ya pasan), P10-11 (prueba con una persona ajena, con
   [esta hoja](prueba-externa.md)) y P10-12 (publicar la 1.0 cuando las dos
   anteriores estén cerradas).
-- **Prueba a mano pendiente antes de publicar 0.10:** la vibración del mando
-  (D-064) con un mando real; qué comprobar, en
-  [compatibilidad](compatibilidad.md#sin-publicar-camino-a-010).
+- **Prueba a mano pendiente de 0.10:** la vibración del mando (D-064) con un
+  mando real, y The Blood Hunt con mando y en pantalla completa; qué
+  comprobar, en [compatibilidad](compatibilidad.md#0100-18122026).
 - **Añadido fuera del plan inicial:** guardado (`px.save`), sistema
   (`px.system`), mandos (`px.gamepad`, probado con un mando real de Switch
   en Linux), mezcla, recorte y grosor de línea, e icono de ventana (0.7,

@@ -11,7 +11,7 @@ español, está en [epimient.github.io/pypex](https://epimient.github.io/pypex/)
 [referencia de la API](https://epimient.github.io/pypex/docs/referencia/). El código está en
 [github.com/epimient/pypex](https://github.com/epimient/pypex).
 
-> Versión 0.9, beta. Probada en Linux y Windows con Python 3.10 a 3.14
+> Versión 0.10, beta. Probada en Linux y Windows con Python 3.10 a 3.14
 > (pruebas automáticas; en Windows aún sin jugar a mano). macOS sin comprobar.
 
 ## Instalación

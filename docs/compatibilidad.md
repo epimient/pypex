@@ -1,11 +1,11 @@
 # Compatibilidad verificada
 
 Registro de sistemas, versiones y comprobaciones reales de cada versión; la más
-reciente, 0.9.1, en [su sección](#091-17122026).
+reciente, 0.10.0, en [su sección](#0100-18122026).
 Una casilla solo se marca cuando existe una ejecución reproducible; el resto
 queda como pendiente explícito.
 
-## Sin publicar (camino a 0.10)
+## 0.10.0 (18/12/2026)
 
 | Comprobación | Resultado |
 | --- | --- |

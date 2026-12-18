@@ -7,6 +7,12 @@ El paquete se publica en PyPI como `pypex-engine`.
 
 ## [Sin publicar]
 
+## [0.10.0] - 2026-12-18
+
+Bloque C: formas, cámara con zoom y giro, canvas, audio en streaming con
+paneo y tono, ruido, ratón atrapado y relativo, portapapeles y vibración del
+mando. Y un juego más grande, sin tutorial: The Blood Hunt.
+
 ### Cambiado
 - `px.graphics.translate` con `nan` o `inf` da `ValueError` (antes dibujaba
   fuera de la pantalla sin avisar).
@@ -221,6 +227,7 @@ Primera versión publicada. Reúne todo lo construido de 0.1 a 0.5.
   licencia.
 
 [Sin publicar]: #
+[0.10.0]: https://pypi.org/project/pypex-engine/0.10.0/
 [0.9.1]: https://pypi.org/project/pypex-engine/0.9.1/
 [0.9.0]: https://pypi.org/project/pypex-engine/0.9.0/
 [0.8.0]: https://pypi.org/project/pypex-engine/0.8.0/
