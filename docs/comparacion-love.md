@@ -98,8 +98,11 @@ Además, PyPex incluye cosas que LÖVE deja a las librerías:
 | --- | --- | --- | --- |
 | Física | Cuerpos que ruedan, cuerdas, articulaciones | Fase 1 pequeña (extra opcional y exportación); fase 2, una capa `px.physics` de 300–500 líneas. Ver [`diseno-fisica.md`](diseno-fisica.md) | Fase 1 hecha para 0.8; fase 2 en 1.1 |
 | Ventana: vsync, DPI, elegir monitor | Ajustes finos y pantallas de alta densidad | Bajo, pero vsync en pygame-ce depende del sistema y no se puede garantizar (D-058) | Baja |
-| Portapapeles | Copiar y pegar texto en un juego | Bajo: pygame-ce ya lo ofrece | Baja |
-| Shaders y canvas | Luces, distorsión, post-proceso | Alto: pasar a `pygame.OPENGL` y reescribir la presentación; 1.000+ líneas | Baja hasta que exista web o un juego que lo exija |
+| Portapapeles | Copiar y pegar texto en un juego | Bajo: pygame-ce ya lo ofrece | Baja; incluido en el bloque C |
+| Shaders | Distorsión, brillos, post-proceso | Alto: pasar a `pygame.OPENGL` y reescribir la presentación; 1.000+ líneas | Baja hasta que exista web o un juego que lo exija |
+| Canvas, formas (`polygon`, `ellipse`, `arc`), `rotate`/`scale`, leer píxeles | Minimapas, luces con mezcla, pantalla partida, cámara con zoom, terreno destructible | Bajo y medio: superficies de pygame-ce, sin OpenGL; unas 500 líneas ([bloque C](diseno-bloque-c.md)) | Alta: propuesta para 0.10 |
+| Audio: música en streaming, paneo, tono | Música larga sin llenar la memoria, sonido que viene de un lado, golpes que no suenan iguales | Medio: unas 150 líneas; el tono, sin numpy, cuesta 10–50 ms por sonido y se calcula una vez | Media: propuesta para 0.10 |
+| Ruido y ratón relativo | Mundos generados; apuntar o girar la cámara con el ratón | Bajo: unas 180 líneas | Media: propuesta para 0.10 |
 | Táctil, vídeo, sensores | Móvil y vídeo pregrabado | Alto y sin plataforma objetivo | Baja |
 
 Los costes de lo que falta son estimaciones, no medidas de un trabajo hecho.
@@ -147,7 +150,14 @@ Quedan:
    (D-060): la fase 1, `pymunk` también al exportar, ya está hecha para 0.8.
 3. **Portapapeles y vsync**: pequeños, cuando un juego los pida. La
    vibración del mando ya está (D-064, en 0.10).
-4. **Shaders, canvas, vídeo y táctil**: no antes de tener web o móvil.
+4. **Shaders, vídeo y táctil**: no antes de tener web o móvil. El
+   **canvas** no necesita OpenGL: se puede hacer con superficies de
+   pygame-ce, a coste bajo.
+
+La propuesta para 0.10, [`diseno-bloque-c.md`](diseno-bloque-c.md), reúne lo
+que falta para casi cualquier juego 2D sin OpenGL: formas (`polygon`,
+`ellipse`, `arc`, `points`), `rotate` y `scale`, canvas, `get_pixel`, música
+en streaming, paneo y tono, ruido, ratón atrapado y relativo, y portapapeles.
 
 ## 8. Cuándo revisar este informe
 

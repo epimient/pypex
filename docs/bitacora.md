@@ -3209,3 +3209,24 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   0.10, con enlace).
 - **Pendiente:** la prueba misma; al hacerla, se añade una entrada nueva con
   el mando usado y el resultado, y se pasa a la sección de 0.10.
+
+## 2026-12-17 · Diseño · Propuesta del bloque C (0.10)
+
+- **Objetivo:** el autor preguntó qué falta, según su informe frente a
+  LÖVE, para hacer toda clase de juegos 2D, y pidió escribir el diseño.
+- **Archivos:** `docs/diseno-bloque-c.md` (nuevo, propuesta pendiente de
+  aprobar: formas, `rotate`/`scale`/puntos transformados, canvas,
+  `get_pixel`, audio en streaming con paneo y tono, `px.math.noise`, ratón
+  atrapado y relativo con `mousemoved`, portapapeles; qué queda fuera y por
+  qué; fases C1 a C5; pruebas; cuatro preguntas), `docs/comparacion-love.md`
+  (el canvas sale de «shaders y canvas»: no necesita OpenGL; huecos nuevos
+  con su coste y enlace al diseño).
+- **Prototipo:** pygame-ce 2.5.8, SDL 2.32.10, Python 3.12.3, mezclador
+  44 100 Hz estéreo con `SDL_AUDIODRIVER=dummy`: cambiar el tono con `array`
+  (sin numpy) tarda 16,6 ms (factor 0,8) y 10,6 ms (1,25) con `smash.wav`
+  (0,7 s) y 50 ms con 3 s estéreo; `Channel.set_volume(izq, der)`,
+  `pygame.mixer.music`, `pygame.draw.polygon/ellipse/arc` y
+  `pygame.transform.rotozoom` existen.
+- **Sin código del motor ni API nueva todavía:** las decisiones D-065 a
+  D-069 se registran cuando el autor apruebe.
+- **Pendiente:** respuestas del autor a las cuatro preguntas del diseño.
