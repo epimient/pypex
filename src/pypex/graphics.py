@@ -23,31 +23,39 @@ __all__ = [
     "Font",
     "Quad",
     "Sprite",
+    "arc",
     "circle",
     "clear",
     "draw",
+    "ellipse",
     "get_blend_mode",
     "get_height",
     "get_line_width",
     "get_surface",
     "get_width",
+    "inverse_transform_point",
     "line",
     "new_font",
     "new_particle_system",
     "new_quad",
     "new_sprite",
     "origin",
+    "points",
+    "polygon",
     "pop",
     "print",
     "printf",
     "push",
     "rectangle",
+    "rotate",
+    "scale",
     "set_background_color",
     "set_blend_mode",
     "set_color",
     "set_font",
     "set_line_width",
     "set_scissor",
+    "transform_point",
     "translate",
 ]
 
@@ -65,9 +73,12 @@ _root: Path = Path.cwd()
 _color: tuple[int, int, int, int] = (255, 255, 255, 255)
 _background: tuple[int, int, int, int] = (0, 0, 0, 255)
 _font: Font | None = None
-# Desplazamiento de lo que se dibuja (la "cámara") y pila de push/pop.
-_offset: tuple[float, float] = (0.0, 0.0)
-_stack: list[tuple[float, float]] = []
+# Transformación de lo que se dibuja (la "cámara") y pila de push/pop: un punto
+# (x, y) va a (a·x + c·y + e, b·x + d·y + f) en píxeles del juego. Hasta 0.9
+# solo desplazaba; desde 0.10 (D-066) también gira y escala.
+_IDENTITY = (1.0, 0.0, 0.0, 1.0, 0.0, 0.0)
+_tf: tuple[float, float, float, float, float, float] = _IDENTITY
+_stack: list[tuple[float, float, float, float, float, float]] = []
 # Desde 0.7 (D-057): grosor de las líneas, modo de mezcla y recorte; los dos
 # últimos se anulan al empezar cada fotograma.
 _line_width = 1
@@ -257,47 +268,124 @@ def translate(dx: float, dy: float) -> None:
     Para una cámara que sigue al jugador: ``translate(-camera_x, 0)``. El
     desplazamiento se acumula y vuelve a cero al empezar cada fotograma.
     """
-    global _offset
-    for name, value in (("dx", dx), ("dy", dy)):
-        if isinstance(value, bool) or not isinstance(value, (int, float)):
-            raise TypeError(f"{name} debe ser un número, no {type(value).__name__}.")
+    global _tf
+    dx, dy = _number("dx", dx), _number("dy", dy)
     _canvas()
-    _offset = (_offset[0] + dx, _offset[1] + dy)
+    a, b, c, d, e, f = _tf
+    _tf = (a, b, c, d, e + a * dx + c * dy, f + b * dx + d * dy)
+
+
+def rotate(angle: float) -> None:
+    """Gira todo lo que se dibuje después alrededor del punto (0, 0) actual (desde 0.10, D-066).
+
+    En radianes, en el sentido de las agujas del reloj, como ``draw``. Para
+    girar alrededor de un punto, ``translate`` hasta él, ``rotate`` y
+    ``translate`` de vuelta. Se acumula y se anula al empezar cada fotograma.
+    """
+    global _tf
+    angle = _number("angle", angle)
+    _canvas()
+    cos, sin = math.cos(angle), math.sin(angle)
+    a, b, c, d, e, f = _tf
+    _tf = (a * cos + c * sin, b * cos + d * sin, c * cos - a * sin, d * cos - b * sin, e, f)
+
+
+def scale(sx: float, sy: float | None = None) -> None:
+    """Amplía (o reduce, con menos de 1) todo lo que se dibuje después (desde 0.10, D-066).
+
+    ``sy`` vale ``sx`` si no se da; un valor negativo voltea. Sirve para una
+    cámara con zoom. Se acumula y se anula al empezar cada fotograma.
+    """
+    global _tf
+    sx = _number("sx", sx)
+    sy = sx if sy is None else _number("sy", sy)
+    if sx == 0 or sy == 0:
+        raise ValueError(f"La escala no puede ser 0 (lo dibujado desaparecería); se recibió {sx}, {sy}.")
+    _canvas()
+    a, b, c, d, e, f = _tf
+    _tf = (a * sx, b * sx, c * sy, d * sy, e, f)
 
 
 def push() -> None:
-    """Guarda el desplazamiento actual; ``pop()`` lo recupera."""
+    """Guarda la transformación actual (desplazamiento, giro y escala); ``pop()`` la recupera."""
     _canvas()
-    _stack.append(_offset)
+    _stack.append(_tf)
 
 
 def pop() -> None:
-    """Recupera el desplazamiento guardado por el último ``push()``."""
-    global _offset
+    """Recupera la transformación guardada por el último ``push()``."""
+    global _tf
     _canvas()
     if not _stack:
         raise RuntimeError("pop() sin un push() antes: cada pop necesita su push.")
-    _offset = _stack.pop()
+    _tf = _stack.pop()
 
 
 def origin() -> None:
-    """Quita todo desplazamiento: se vuelve a dibujar en coordenadas de pantalla."""
-    global _offset
+    """Quita toda transformación: se vuelve a dibujar en coordenadas de pantalla."""
+    global _tf
     _canvas()
-    _offset = (0.0, 0.0)
+    _tf = _IDENTITY
+
+
+def transform_point(x: float, y: float) -> tuple[float, float]:
+    """Dónde cae en la pantalla del juego el punto ``(x, y)`` del dibujo (desde 0.10, D-066)."""
+    x, y = _number("x", x), _number("y", y)
+    _canvas()
+    return _apply(x, y)
+
+
+def inverse_transform_point(x: float, y: float) -> tuple[float, float]:
+    """El punto del dibujo que se ve en ``(x, y)`` de la pantalla (desde 0.10, D-066).
+
+    Sirve para saber qué hay bajo el ratón con una cámara que se desplaza,
+    gira o hace zoom::
+
+        world_x, world_y = px.graphics.inverse_transform_point(*px.mouse.get_position())
+    """
+    x, y = _number("x", x), _number("y", y)
+    _canvas()
+    a, b, c, d, e, f = _tf
+    det = a * d - b * c
+    x, y = x - e, y - f
+    return (d * x - c * y) / det, (a * y - b * x) / det
+
+
+def _apply(x: float, y: float) -> tuple[float, float]:
+    """``(x, y)`` del dibujo en píxeles del juego, con la transformación actual."""
+    a, b, c, d, e, f = _tf
+    return a * x + c * y + e, b * x + d * y + f
 
 
 def _px(x: float, y: float) -> tuple[int, int]:
-    """Posición en la ventana, ya desplazada, ampliada y redondeada al píxel."""
-    return round((x + _offset[0]) * _scale), round((y + _offset[1]) * _scale)
+    """Posición en la ventana, ya transformada, ampliada y redondeada al píxel."""
+    gx, gy = _apply(x, y)
+    return round(gx * _scale), round(gy * _scale)
+
+
+def _plain() -> bool:
+    """``True`` si la transformación solo desplaza: se dibuja como hasta 0.9."""
+    return _tf[:4] == (1.0, 0.0, 0.0, 1.0)
+
+
+def _zoom() -> float:
+    """Cuánto amplía la transformación (media geométrica): grosor de línea y tamaños."""
+    a, b, c, d = _tf[:4]
+    return math.sqrt(abs(a * d - b * c))
 
 
 def _visible_area() -> tuple[float, float, float, float]:
     """Zona visible ``(x, y, ancho, alto)`` en coordenadas de dibujo.
 
-    Tiene en cuenta ``translate``; sirve para no dibujar lo que queda fuera.
+    Tiene en cuenta la transformación; con giro, la caja que contiene lo
+    visible. Sirve para no dibujar lo que queda fuera.
     """
-    return (-_offset[0], -_offset[1], float(get_width()), float(get_height()))
+    width, height = float(get_width()), float(get_height())
+    if _plain():
+        return (-_tf[4], -_tf[5], width, height)
+    corners = [inverse_transform_point(x, y) for x, y in ((0, 0), (width, 0), (0, height), (width, height))]
+    xs, ys = [p[0] for p in corners], [p[1] for p in corners]
+    return (min(xs), min(ys), max(xs) - min(xs), max(ys) - min(ys))
 
 
 def get_surface() -> pygame.Surface:
@@ -370,30 +458,156 @@ def _blit(image: pygame.Surface, position: tuple[int, int]) -> None:
         canvas.blit(layer, position)
 
 
+def _border(mode: str) -> int:
+    """Grosor de Pygame para un modo: 0 rellena; si no, el de la línea en la ventana."""
+    if not _check_mode(mode):
+        return 0
+    return max(1, round(_line_width * _scale * _zoom()))
+
+
+def _positive(name: str, value: object) -> float:
+    number = _number(name, value)
+    if number <= 0:
+        raise ValueError(f"{name} debe ser positivo; se recibió {value}.")
+    return number
+
+
+def _polygon_shape(points: list[tuple[int, int]], border: int, closed: bool = True) -> None:
+    """Polígono (o línea abierta) ya en píxeles de la ventana."""
+    margin = border // 2 + 1
+    xs, ys = [p[0] for p in points], [p[1] for p in points]
+    bounds = pygame.Rect(min(xs) - margin, min(ys) - margin,
+                         max(xs) - min(xs) + 2 * margin + 1, max(ys) - min(ys) + 2 * margin + 1)
+
+    def paint(surface, dx, dy):
+        moved = [(x + dx, y + dy) for x, y in points]
+        if closed:
+            pygame.draw.polygon(surface, _color, moved, border)
+        else:
+            pygame.draw.lines(surface, _color, False, moved, border)
+
+    _shape(bounds, paint)
+
+
+def _ellipse_points(x: float, y: float, rx: float, ry: float) -> list[tuple[int, int]]:
+    """Contorno de una elipse como polígono, para dibujarla girada o deformada."""
+    steps = max(16, min(256, round(max(rx, ry) * _zoom() * _scale)))
+    return [_px(x + rx * math.cos(t), y + ry * math.sin(t))
+            for t in (2 * math.pi * i / steps for i in range(steps))]
+
+
 def rectangle(mode: str, x: float, y: float, width: float, height: float) -> None:
     """Rectángulo relleno (``"fill"``) o solo su contorno (``"line"``)."""
-    border = _check_mode(mode) and _line_width * _scale
-    rect = pygame.Rect(_px(x, y), (round(width * _scale), round(height * _scale)))
+    border = _border(mode)
+    if _plain():
+        rect = pygame.Rect(_px(x, y), (round(width * _scale), round(height * _scale)))
+    elif _tf[1] == 0 and _tf[2] == 0:  # escala sin giro: sigue siendo un rectángulo
+        (x1, y1), (x2, y2) = _px(x, y), _px(x + width, y + height)
+        rect = pygame.Rect(min(x1, x2), min(y1, y2), abs(x2 - x1), abs(y2 - y1))
+    else:
+        corners = [(x, y), (x + width, y), (x + width, y + height), (x, y + height)]
+        _polygon_shape([_px(*corner) for corner in corners], border)
+        return
     _shape(rect, lambda surface, dx, dy: pygame.draw.rect(surface, _color, rect.move(dx, dy), border))
 
 
 def circle(mode: str, x: float, y: float, radius: float) -> None:
     """Círculo relleno (``"fill"``) o su contorno (``"line"``) con centro en ``(x, y)``."""
-    border = _check_mode(mode) and _line_width * _scale
-    if isinstance(radius, bool) or not isinstance(radius, (int, float)):
-        raise TypeError(f"radius debe ser un número, no {type(radius).__name__}.")
-    if radius <= 0:
-        raise ValueError(f"radius debe ser positivo; se recibió {radius}.")
+    border = _border(mode)
+    radius = _positive("radius", radius)
+    a, b, c, d = _tf[:4]
+    if not (math.isclose(a, d) and math.isclose(b, -c)):  # escala desigual: se ve como elipse
+        _polygon_shape(_ellipse_points(x, y, radius, radius), border)
+        return
     cx, cy = _px(x, y)
-    r = round(radius * _scale)
+    r = round(radius * _scale * _zoom())
     bounds = pygame.Rect(cx - r, cy - r, 2 * r + 1, 2 * r + 1)
     _shape(bounds, lambda surface, dx, dy: pygame.draw.circle(surface, _color, (cx + dx, cy + dy), r, border))
+
+
+def ellipse(mode: str, x: float, y: float, radius_x: float, radius_y: float) -> None:
+    """Elipse rellena o su contorno, con centro en ``(x, y)`` (desde 0.10, D-065)."""
+    border = _border(mode)
+    rx, ry = _positive("radius_x", radius_x), _positive("radius_y", radius_y)
+    if _tf[1] != 0 or _tf[2] != 0:  # girada: como polígono
+        _polygon_shape(_ellipse_points(x, y, rx, ry), border)
+        return
+    (x1, y1), (x2, y2) = _px(x - rx, y - ry), _px(x + rx, y + ry)
+    rect = pygame.Rect(min(x1, x2), min(y1, y2), abs(x2 - x1), abs(y2 - y1))
+    _shape(rect.inflate(2, 2), lambda surface, dx, dy: pygame.draw.ellipse(surface, _color, rect.move(dx, dy), border))
+
+
+def arc(mode: str, x: float, y: float, radius: float, start: float, end: float) -> None:
+    """Trozo de círculo de ``start`` a ``end``, en radianes y en el sentido de las agujas del reloj (desde 0.10, D-065).
+
+    Con ``"fill"`` es un quesito (barras de carga circulares, conos de
+    visión); con ``"line"``, solo la curva. 0 es a la derecha y ``math.pi / 2``,
+    abajo.
+    """
+    border = _border(mode)
+    radius = _positive("radius", radius)
+    start, end = _number("start", start), _number("end", end)
+    if start == end:
+        return
+    steps = max(4, min(256, round(abs(end - start) * radius * _zoom() * _scale / 4)))
+    curve = [_px(x + radius * math.cos(t), y + radius * math.sin(t))
+             for t in (start + (end - start) * i / steps for i in range(steps + 1))]
+    if border == 0:
+        _polygon_shape([_px(x, y), *curve], 0)
+    else:
+        _polygon_shape(curve, border, closed=False)
+
+
+def _vertices(name: str, vertices: object, minimum: int) -> list[tuple[float, float]]:
+    """Puntos de una lista plana ``[x1, y1, x2, y2…]`` o de pares ``[(x1, y1)…]``."""
+    if isinstance(vertices, (str, bytes)) or not isinstance(vertices, (list, tuple)):
+        raise TypeError(f"{name} espera una lista de coordenadas, como [x1, y1, x2, y2, …]; se recibió {vertices!r}.")
+    if vertices and all(isinstance(v, (list, tuple)) for v in vertices):
+        if any(len(v) != 2 for v in vertices):
+            raise ValueError(f"Cada punto de {name} es un par (x, y).")
+        flat = [coordinate for point in vertices for coordinate in point]
+    else:
+        flat = list(vertices)
+        if len(flat) % 2:
+            raise ValueError(f"{name} necesita un número par de coordenadas (x e y de cada punto); se recibieron {len(flat)}.")
+    points = [(_number("x", flat[i]), _number("y", flat[i + 1])) for i in range(0, len(flat), 2)]
+    if len(points) < minimum:
+        raise ValueError(f"{name} necesita al menos {minimum} punto{'s' if minimum > 1 else ''}; se recibieron {len(points)}.")
+    return points
+
+
+def polygon(mode: str, vertices: list) -> None:
+    """Polígono relleno o su contorno (desde 0.10, D-065).
+
+    ``vertices`` es una lista plana ``[x1, y1, x2, y2, x3, y3, …]`` o de pares
+    ``[(x1, y1), (x2, y2), …]``, con al menos tres puntos.
+    """
+    border = _border(mode)
+    _polygon_shape([_px(x, y) for x, y in _vertices("polygon", vertices, 3)], border)
+
+
+def points(vertices: list) -> None:
+    """Un píxel del color actual en cada punto (desde 0.10, D-065).
+
+    Misma lista que ``polygon``; sirve para estrellas o lluvia. Cada punto
+    mide un píxel del juego aunque haya ``scale``.
+    """
+    spots = [_px(x, y) for x, y in _vertices("points", vertices, 1)]
+    size = _scale
+    xs, ys = [p[0] for p in spots], [p[1] for p in spots]
+    bounds = pygame.Rect(min(xs), min(ys), max(xs) - min(xs) + size, max(ys) - min(ys) + size)
+
+    def paint(surface, dx, dy):
+        for x, y in spots:
+            surface.fill(_color, (x + dx, y + dy, size, size))
+
+    _shape(bounds, paint)
 
 
 def line(x1: float, y1: float, x2: float, y2: float) -> None:
     """Línea de ``(x1, y1)`` a ``(x2, y2)``, del grosor de ``set_line_width`` (1 por defecto)."""
     start, end = _px(x1, y1), _px(x2, y2)
-    thickness = _line_width * _scale
+    thickness = max(1, round(_line_width * _scale * _zoom()))
     margin = thickness // 2 + 1
     left, top = min(start[0], end[0]) - margin, min(start[1], end[1]) - margin
     bounds = pygame.Rect(left, top, abs(end[0] - start[0]) + 2 * margin + 1, abs(end[1] - start[1]) + 2 * margin + 1)
@@ -518,7 +732,8 @@ def draw(
                 "para sprites, no para partículas."
             )
         _canvas()
-        drawable._render(_blit, lambda px_, py_: _px(px_ + x, py_ + y), _scale)
+        size = _scale if _plain() else max(1, round(_scale * _zoom()))
+        drawable._render(_blit, lambda px_, py_: _px(px_ + x, py_ + y), size)
         return
     sprite = drawable
     if not isinstance(sprite, Sprite):
@@ -528,11 +743,23 @@ def draw(
         )
     if quad is not None and not isinstance(quad, Quad):
         raise TypeError(f"quad debe crearse con new_quad, no ser {type(quad).__name__}.")
-    if not transform:
+    if not transform and _plain():
         _blit(sprite._scaled(quad, bool(flip_x), _scale), _px(x, y))
         return
     image = sprite._image(quad, bool(flip_x))
-    _draw_transformed(image, x, y, angle, scale_x, scale_y, origin_x, origin_y)
+    if _plain():
+        _draw_transformed(image, x, y, angle, scale_x, scale_y, origin_x, origin_y)
+        return
+    angle = _number("angle", angle)
+    sx = _number("scale_x", scale_x)
+    sy = sx if scale_y is None else _number("scale_y", scale_y)
+    ox, oy = _number("origin_x", origin_x), _number("origin_y", origin_y)
+    # La imagen: girada y escalada alrededor de su origen y puesta en (x, y)…
+    cos, sin = math.cos(angle), math.sin(angle)
+    la, lb, lc, ld = cos * sx, sin * sx, -sin * sy, cos * sy
+    local = (la, lb, lc, ld, x - la * ox - lc * oy, y - lb * ox - ld * oy)
+    # …y después, la transformación de la cámara.
+    _blit_affine(image, image.get_width(), image.get_height(), _compose(_tf, local))
 
 
 def _number(name: str, value: object) -> float:
@@ -541,6 +768,40 @@ def _number(name: str, value: object) -> float:
     if not math.isfinite(value):
         raise ValueError(f"{name} debe ser un número finito; se recibió {value}.")
     return float(value)
+
+
+def _compose(outer: tuple, inner: tuple) -> tuple:
+    """La transformación que aplica ``inner`` y después ``outer``."""
+    a, b, c, d, e, f = outer
+    ia, ib, ic, id_, ie, if_ = inner
+    return (a * ia + c * ib, b * ia + d * ib, a * ic + c * id_, b * ic + d * id_,
+            a * ie + c * if_ + e, b * ie + d * if_ + f)
+
+
+def _blit_affine(image: pygame.Surface, width: float, height: float, transform: tuple) -> None:
+    """Dibuja ``image`` (de ``width`` × ``height`` píxeles del juego) con ``transform``.
+
+    Se descompone en escala, reflejo y giro; una inclinación (escala desigual
+    seguida de giro) no se puede dibujar con Pygame y se pierde.
+    """
+    a, b, c, d, e, f = transform
+    k = _scale
+    sx = math.hypot(a, b)
+    if sx == 0:
+        return
+    sy = (a * d - b * c) / sx
+    if sy < 0:  # reflejo: se voltea en vertical antes de girar
+        image = pygame.transform.flip(image, False, True)
+    size = (round(sx * width * k), round(abs(sy) * height * k))
+    if size[0] == 0 or size[1] == 0:
+        return
+    image = pygame.transform.scale(image, size)
+    angle = math.atan2(b, a)
+    if angle:
+        image = pygame.transform.rotate(image, -math.degrees(angle))
+    cx, cy = width / 2, height / 2
+    center = ((a * cx + c * cy + e) * k, (b * cx + d * cy + f) * k)
+    _blit(image, (round(center[0] - image.get_width() / 2), round(center[1] - image.get_height() / 2)))
 
 
 def _draw_transformed(
@@ -571,7 +832,7 @@ def _draw_transformed(
     # un ángulo positivo gira en el sentido de las agujas del reloj).
     cx, cy = size[0] / 2 - origin[0], size[1] / 2 - origin[1]
     cos, sin = math.cos(angle), math.sin(angle)
-    wx, wy = (x + _offset[0]) * k, (y + _offset[1]) * k  # (x, y) en la ventana
+    wx, wy = (x + _tf[4]) * k, (y + _tf[5]) * k  # (x, y) en la ventana
     center = (wx + cx * cos - cy * sin, wy + cx * sin + cy * cos)
     if angle:
         image = pygame.transform.rotate(image, -math.degrees(angle))
@@ -602,7 +863,12 @@ def print(text: object, x: float, y: float) -> None:  # noqa: A001 - nombre cort
     image = font._at(_scale).render(str(text), True, _color[:3])
     if _color[3] < 255:
         image.set_alpha(_color[3])
-    _blit(image, _px(x, y))
+    if _plain():
+        _blit(image, _px(x, y))
+        return
+    x, y = _number("x", x), _number("y", y)
+    width, height = image.get_width() / _scale, image.get_height() / _scale
+    _blit_affine(image, width, height, _compose(_tf, (1.0, 0.0, 0.0, 1.0, x, y)))
 
 
 def printf(text: object, x: float, y: float, width: float, align: str = "left") -> None:
@@ -723,10 +989,10 @@ def set_font(font: Font) -> Font:
 
 
 def _open(surface: pygame.Surface, root: Path) -> None:
-    global _surface, _root, _color, _background, _font, _offset, _line_width, _blend, _scissor, _scale
+    global _surface, _root, _color, _background, _font, _tf, _line_width, _blend, _scissor, _scale
     _surface, _root, _scale = surface, root, 1
     _color, _background, _font = (255, 255, 255, 255), (0, 0, 0, 255), None
-    _offset = (0.0, 0.0)
+    _tf = _IDENTITY
     _line_width, _blend, _scissor = 1, "alpha", None
     _stack.clear()
 
@@ -748,8 +1014,8 @@ def _set_scale(scale: int, surface: pygame.Surface) -> None:
 
 
 def _reset_transform() -> None:
-    global _offset
-    _offset = (0.0, 0.0)
+    global _tf
+    _tf = _IDENTITY
     _stack.clear()
 
 
@@ -762,6 +1028,6 @@ def _begin_frame() -> None:
 
 
 def _close() -> None:
-    global _surface, _font, _offset, _scale
-    _surface, _font, _offset, _scale = None, None, (0.0, 0.0), 1
+    global _surface, _font, _tf, _scale
+    _surface, _font, _tf, _scale = None, None, _IDENTITY, 1
     _stack.clear()

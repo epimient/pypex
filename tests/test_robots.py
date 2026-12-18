@@ -614,3 +614,20 @@ def test_heavy_hits_and_lost_lives_shake_only_the_players_gamepad(monkeypatch):
     robots.hurt(orange, robots.ATTACKS["strong"], -1, heavy=True)
     robots.lose_stock(orange)
     assert calls == [1, 1]
+
+
+def test_the_camera_zooms_in_when_robots_are_close_and_not_without_shake(monkeypatch):
+    orange, blue = face_off()
+    robots.state = "fight"
+    for _ in range(240):
+        robots.follow(DT)
+    assert robots.view["zoom"] == pytest.approx(robots.ZOOM_MAX, abs=0.01)
+    blue["rect"].x = orange["rect"].x + 300  # lejos: se ve todo el escenario
+    for _ in range(240):
+        robots.follow(DT)
+    assert robots.view["zoom"] == pytest.approx(1.0, abs=0.01)
+    monkeypatch.setattr(robots, "shake_on", False)
+    blue["rect"].x = orange["rect"].x + 20
+    for _ in range(240):
+        robots.follow(DT)
+    assert robots.view["zoom"] == pytest.approx(1.0, abs=0.01)

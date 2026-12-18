@@ -238,6 +238,22 @@ px.graphics.set_color(1, 1, 1)
 px.graphics.line(200, 150, 260, 120)
 ```
 
+Desde 0.10, cuatro formas más:
+
+| Función | Qué dibuja |
+| --- | --- |
+| `polygon(mode, vertices)` | Un polígono: `[x1, y1, x2, y2, x3, y3, …]` o `[(x1, y1), (x2, y2), …]`, al menos tres puntos. Naves, rocas, formas de física. |
+| `ellipse(mode, x, y, radius_x, radius_y)` | Una elipse con centro en `(x, y)`. |
+| `arc(mode, x, y, radius, start, end)` | Un trozo de círculo, de `start` a `end` en radianes (0 a la derecha, `math.pi / 2` abajo). Con `"fill"`, un quesito: barras de carga circulares, conos de visión. Con `"line"`, solo la curva. |
+| `points(vertices)` | Un píxel en cada punto: estrellas, lluvia. |
+
+```python
+px.graphics.polygon("fill", [(18, 0), (-12, -10), (-6, 0), (-12, 10)])   # una nave
+px.graphics.arc("fill", 40, 40, 16, -math.pi / 2, -math.pi / 2 + progress * 2 * math.pi)
+```
+
+`pypex run examples/formas` las enseña todas.
+
 ### Grosor, recorte y mezcla
 
 Desde 0.7.
@@ -402,9 +418,13 @@ Para niveles más grandes que la ventana, se desplaza todo el dibujo:
 | Función | Qué hace |
 | --- | --- |
 | `translate(dx, dy)` | Desplaza todo lo que se dibuje después. |
-| `push()` | Guarda el desplazamiento actual. |
-| `pop()` | Recupera el último guardado. |
-| `origin()` | Quita todo desplazamiento. |
+| `rotate(angle)` | Desde 0.10. Lo gira, en radianes, alrededor del punto (0, 0) actual. |
+| `scale(sx, sy=None)` | Desde 0.10. Lo amplía (zoom) o, con menos de 1, lo reduce. |
+| `push()` | Guarda la transformación actual. |
+| `pop()` | Recupera la última guardada. |
+| `origin()` | Quita toda transformación. |
+| `inverse_transform_point(x, y)` | Desde 0.10. Qué punto del mundo se ve en `(x, y)` de la pantalla: para saber qué hay bajo el ratón. |
+| `transform_point(x, y)` | Desde 0.10. Al revés: dónde se ve en pantalla un punto del mundo. |
 
 ```python
 def draw():
@@ -423,6 +443,34 @@ camera_x = min(max(player_x - 640 / 2, 0), level.pixel_width - 640)
 ```
 
 Cada fotograma empieza sin desplazamiento. `clear()` no se desplaza.
+
+Una cámara con zoom y giro (desde 0.10) mira al punto `(camera_x,
+camera_y)` desde el centro de la pantalla:
+
+```python
+def draw():
+    px.graphics.push()
+    px.graphics.translate(320, 180)          # el centro de la pantalla
+    px.graphics.scale(zoom)                  # 2 = el doble de cerca
+    px.graphics.rotate(-camera_angle)
+    px.graphics.translate(-camera_x, -camera_y)
+    draw_world()
+    px.graphics.pop()
+    draw_hud()                               # sin zoom ni giro
+
+
+def mousepressed(x, y, button):
+    # La misma cámara, para saber qué punto del mundo hay bajo el ratón.
+    px.graphics.translate(320, 180)
+    px.graphics.scale(zoom)
+    px.graphics.rotate(-camera_angle)
+    px.graphics.translate(-camera_x, -camera_y)
+    world_x, world_y = px.graphics.inverse_transform_point(x, y)
+    px.graphics.origin()
+```
+
+Con zoom, las imágenes se amplían píxel a píxel; con zooms que no son
+enteros (1,25) el pixel art puede verse algo irregular.
 
 ### Ventana
 

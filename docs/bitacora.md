@@ -3230,3 +3230,38 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Sin código del motor ni API nueva todavía:** las decisiones D-065 a
   D-069 se registran cuando el autor apruebe.
 - **Pendiente:** respuestas del autor a las cuatro preguntas del diseño.
+
+## 2026-12-17 · Bloque C, fases C1 y C2 · Formas nuevas y cámara con zoom y giro (D-065, D-066)
+
+- **Objetivo:** el autor aprobó `docs/diseno-bloque-c.md` entero («vamos a
+  trabajar con ese documento, cumplamos con todo»); las cuatro preguntas se
+  resuelven con las propuestas del documento (canvas nítido, `set_pitch`,
+  `px.math`, todo el bloque para 0.10).
+- **API nueva (desde 0.10):** `polygon`, `ellipse`, `arc`, `points`
+  (D-065); `rotate`, `scale`, `transform_point`, `inverse_transform_point`
+  (D-066). Cambio de comportamiento: `translate` con `nan`/`inf` →
+  `ValueError` (CHANGELOG, «Cambiado»).
+- **Cómo:** `src/pypex/graphics.py` cambia `_offset` por una matriz afín
+  `_tf`; `_plain()` conserva el camino de 0.9 cuando solo hay
+  desplazamiento (las 459 pruebas previas pasan sin tocarlas). Con giro:
+  rectángulos y elipses como polígonos; imágenes y texto con
+  `_blit_affine` (escala por vecino más próximo, reflejo y giro);
+  `_visible_area` con giro devuelve la caja de lo visible (la usa
+  `TileMap.draw`).
+- **Archivos:** `src/pypex/graphics.py`, `tests/test_graphics_0_10.py` (16
+  pruebas), `examples/formas/main.py` (nuevo), `games/robots/main.py`
+  (`view`, `follow`, `ZOOM_MAX` 1,25; TEMBLOR quita también el zoom),
+  `tests/test_robots.py` (1 prueba), `docs/contrato-api.md`,
+  `docs/referencia-api.md`, `docs/decisiones/README.md`, `CHANGELOG.md`,
+  `games/robots/README.md`, `docs/diseno-bloque-c.md` (estado).
+- **Incidentes:** el ejemplo usaba las teclas `+` y `kp+`, que PyPex no
+  nombra (`ValueError`); el zoom del ejemplo va con Z, X y la rueda. Dos
+  pruebas mías tenían coordenadas mal calculadas (partícula girada; robot
+  en el borde que la cámara descarta) y se corrigieron.
+- **Medido:** Noche de titanes a `set_scale(2)`, 120 fotogramas por arena:
+  sin zoom 0,86/1,62/1,07 ms, con zoom 1,25 0,99/1,69/1,35 ms por
+  fotograma.
+- **Comprobado:** capturas del ejemplo (zoom 1 y 1,8 con giro de 29°; marca
+  del clic en su sitio) y de Noche de titanes (zoom 1,25 con los robots
+  juntos, 1 separados). Pruebas abajo.
+- **Pendiente:** C3 a C5; jugar el ejemplo y el zoom a mano.

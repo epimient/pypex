@@ -7,7 +7,17 @@ El paquete se publica en PyPI como `pypex-engine`.
 
 ## [Sin publicar]
 
+### Cambiado
+- `px.graphics.translate` con `nan` o `inf` da `ValueError` (antes dibujaba
+  fuera de la pantalla sin avisar).
+
 ### Añadido
+- Formas nuevas: `px.graphics.polygon`, `ellipse`, `arc` y `points`
+  (D-065), y el ejemplo `examples/formas`.
+- Cámara con zoom y giro: `px.graphics.rotate`, `scale`,
+  `transform_point` e `inverse_transform_point` (D-066); `push`, `pop` y
+  `origin` guardan también el giro y la escala. Noche de titanes acerca la
+  cámara cuando los robots están juntos (se quita con TEMBLOR).
 - `px.gamepad.vibrate(strength, duration, gamepad=1)` hace vibrar el mando
   (D-064). Noche de titanes lo usa: el mando de quien recibe un golpe fuerte
   vibra, y más fuerte al perder una vida.

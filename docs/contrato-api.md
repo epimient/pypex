@@ -110,18 +110,26 @@ Solo funciona mientras `px.run()` está en marcha; fuera produce `RuntimeError` 
 | `font.measure(text)` | `(ancho, alto)` del texto en píxeles. |
 | `get_width()`, `get_height()` | Resolución del juego: la de `px.run` o la última de `px.window.set_size`; no cambia en pantalla completa ni con `px.window.set_scale`. |
 | `get_surface()` | Superficie de Pygame de la ventana, para casos avanzados (sustituye a `game.surface`, D-018). No aplica `translate`. |
-| `translate(dx, dy)` | Desde 0.2 (D-026). Suma un desplazamiento a todo lo que se dibuje después: `rectangle`, `draw`, `print` y `TileMap.draw`; `clear` no se desplaza. Valores no numéricos → `TypeError`. |
-| `push()`, `pop()` | Desde 0.2 (D-026). Guardan y recuperan el desplazamiento. `pop()` sin `push()` previo → `RuntimeError`. Solo se apila el desplazamiento, no el color ni la fuente. |
-| `origin()` | Desde 0.2 (D-026). Vuelve a desplazamiento cero. |
+| `translate(dx, dy)` | Desde 0.2 (D-026). Suma un desplazamiento a todo lo que se dibuje después: `rectangle`, `draw`, `print` y `TileMap.draw`; `clear` no se desplaza. Valores no numéricos → `TypeError`; desde 0.10, no finitos (`nan`, `inf`) → `ValueError`, como el resto de coordenadas de la cámara. |
+| `rotate(angle)` | Desde 0.10 (D-066). Gira lo que se dibuje después alrededor del (0, 0) actual, en radianes y en el sentido de las agujas del reloj; se acumula con `translate` y `scale` en el orden de las llamadas, como en LÖVE. No numérico → `TypeError`; no finito → `ValueError`. |
+| `scale(sx, sy=None)` | Desde 0.10 (D-066). Amplía lo que se dibuje después; `sy` vale `sx` si no se da; negativo voltea; 0 → `ValueError`. Escala también el grosor de línea y el tamaño de las partículas (media geométrica de la escala), no el de `points`. |
+| `transform_point(x, y)`, `inverse_transform_point(x, y)` | Desde 0.10 (D-066). Pasan un punto del dibujo a la pantalla del juego y al revés, con la transformación actual; `inverse_transform_point(*px.mouse.get_position())` da el punto del mundo bajo el ratón. |
+| `push()`, `pop()` | Desde 0.2 (D-026). Guardan y recuperan la transformación (desde 0.10 incluye giro y escala). `pop()` sin `push()` previo → `RuntimeError`. No se apilan el color ni la fuente. |
+| `origin()` | Desde 0.2 (D-026). Quita toda transformación. |
 | `set_line_width(width)`, `get_line_width()` | Desde 0.7 (D-057). Grosor entero en píxeles (se redondea) de `line` y de los bordes `"line"` de `rectangle` y `circle`; empieza en 1 y se conserva entre fotogramas. Menor que 1 → `ValueError`; no numérico → `TypeError`. |
 | `set_scissor(x, y, width, height)`, `set_scissor()` | Desde 0.7 (D-057). Solo se dibuja dentro del rectángulo, en coordenadas de la ventana sin `translate`; incluye `clear`. Sin argumentos lo quita. Algunos argumentos pero no los cuatro → `TypeError`; tamaño negativo → `ValueError`. Se quita al empezar cada fotograma y se conserva al cambiar de modo de ventana. |
 | `set_blend_mode(mode)`, `get_blend_mode()` | Desde 0.7 (D-057). `"alpha"` mezcla según la transparencia (el de siempre); `"add"` suma al color de debajo el color multiplicado por su transparencia; `"multiply"` multiplica, y lo transparente cuenta como blanco (no cambia nada); `"replace"` copia el color sin mezclar ni transparencia. Afecta a formas, `draw` (imágenes y partículas) y `print`; no a `clear` ni a `TileMap.draw`. Otro modo → `ValueError`. Vuelve a `"alpha"` al empezar cada fotograma. |
 
-Las tres formas usan el color actual con su transparencia y se desplazan con `translate`.
+| `polygon(mode, vertices)` | Desde 0.10 (D-065). `vertices`: lista plana `[x1, y1, x2, y2, …]` o de pares `[(x1, y1), …]`, al menos tres puntos; número impar de coordenadas, menos de tres puntos o par que no es de dos → `ValueError`; algo que no es lista ni tupla, o coordenada no numérica → `TypeError`. |
+| `ellipse(mode, x, y, radius_x, radius_y)` | Desde 0.10 (D-065). Centro en `(x, y)`; radios positivos (`ValueError` si no). |
+| `arc(mode, x, y, radius, start, end)` | Desde 0.10 (D-065). De `start` a `end` en radianes, en el sentido de las agujas del reloj, 0 a la derecha. `"fill"`: quesito con el centro; `"line"`: solo la curva, abierta. `start == end` no dibuja nada. |
+| `points(vertices)` | Desde 0.10 (D-065). Un píxel del juego por punto (la misma lista que `polygon`, al menos uno); su tamaño no cambia con `scale`. |
+
+Las formas usan el color actual con su transparencia, el grosor de línea, la mezcla y el recorte, y siguen la transformación (`translate`, `rotate`, `scale`). Con giro, un rectángulo se dibuja como polígono; con escala desigual, un círculo se dibuja como elipse. Las imágenes y el texto se escalan por el vecino más próximo y se giran con Pygame; una inclinación (escala desigual seguida de giro) no se puede representar y se pierde. Sin giro ni escala, el resultado es el mismo que hasta 0.9.
 
 **Clases:** `Sprite`, `Font`, `Quad`, `ParticleSystem`, `Source`, `TileMap` y `Hit` se pueden usar en `isinstance` y en anotaciones de tipo, pero sus constructores no son API (D-049): se crean con `new_sprite`, `new_font`, `new_quad`, `new_particle_system`, `new_source`, `load` y `from_text`. `px.Rect` sí se crea directamente.
 
-Cada fotograma empieza con desplazamiento cero y la pila vacía, aunque el fotograma anterior terminara con un `push()` sin `pop()`. El redondeo al píxel se aplica después de desplazar. No hay caché implícita: cada `new_sprite` o `new_font` carga de nuevo. Los recursos se cargan en `load()`, no en `draw()`.
+Cada fotograma empieza sin transformación y con la pila vacía, aunque el fotograma anterior terminara con un `push()` sin `pop()`. El redondeo al píxel se aplica después de desplazar. No hay caché implícita: cada `new_sprite` o `new_font` carga de nuevo. Los recursos se cargan en `load()`, no en `draw()`.
 
 **Acceso avanzado:** con `get_surface()` y `import pygame` se puede dibujar lo que PyPex aún no cubre, desde `draw()`. Está prohibido presentar el fotograma, leer la cola de eventos, sustituir la ventana o cerrar Pygame mientras corre `px.run()`.
 

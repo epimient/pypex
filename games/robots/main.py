@@ -144,6 +144,8 @@ items_on = True   # opción del menú: si caen objetos
 shake_on = True   # opción del menú: temblor de pantalla (se puede quitar si marea)
 cutins_on = True  # opción del menú: presentación en grande al usar un poder
 cutin = None      # la presentación que se ve ahora: {"robot", "time", "phrase"}
+view = {"x": WIDTH / 2, "y": HEIGHT / 2, "zoom": 1.0}  # la cámara: se acerca si los robots están juntos
+ZOOM_MAX = 1.25
 popups = []       # onomatopeyas en pantalla
 picks = [0, 1]    # robot elegido por cada jugador (índice en ROBOTS)
 ready = [False, False]
@@ -211,6 +213,7 @@ def new_game():
         spawn(robot)
         robots.append(robot)
     state, winner, freeze, trauma, cutin = "fight", None, 0.0, 0.0, None
+    view.update(x=WIDTH / 2, y=HEIGHT / 2, zoom=1.0)
     popups.clear()
 
 
@@ -635,6 +638,7 @@ def update(dt):
     for system in metal.values():
         system.update(dt)
     trauma = max(0.0, trauma - 1.6 * dt)  # baja también durante el parón
+    follow(dt)
     if state != "fight":
         stick_menu()
         return
@@ -694,6 +698,25 @@ def vent_state():
     left = VENT["every"] - moment
     phase = "blast" if left <= VENT["blast"] else "warn" if left <= VENT["blast"] + VENT["warn"] else None
     return int(cycle) % len(vents), phase
+
+
+def follow(dt):
+    """La cámara mira al punto medio de los robots y se acerca si están juntos."""
+    target = (WIDTH / 2, HEIGHT / 2, 1.0)
+    alive = [r["rect"] for r in robots if r["stocks"] > 0 and r["respawn"] == 0
+             and -40 < r["rect"].x < WIDTH + 40 and -40 < r["rect"].y < HEIGHT + 40]
+    if state in ("fight", "pause") and alive and shake_on:  # sin temblor, tampoco zoom
+        left, right = min(r.x for r in alive), max(r.x + r.width for r in alive)
+        top, bottom = min(r.y for r in alive), max(r.y + r.height for r in alive)
+        zoom = min(ZOOM_MAX, WIDTH / (right - left + 360), HEIGHT / (bottom - top + 220))
+        zoom = max(1.0, zoom)
+        # Sin enseñar nada fuera de la pantalla: el centro no se acerca al borde.
+        half_w, half_h = WIDTH / 2 / zoom, HEIGHT / 2 / zoom
+        target = (min(WIDTH - half_w, max(half_w, (left + right) / 2)),
+                  min(HEIGHT - half_h, max(half_h, (top + bottom) / 2 + 20)), zoom)
+    ease = min(1.0, 3 * dt)  # se mueve con suavidad, sin tirones
+    for key, value in zip(("x", "y", "zoom"), target):
+        view[key] += (value - view[key]) * ease
 
 
 def update_effects(dt):
@@ -1083,8 +1106,12 @@ def lose_stock(robot):
 
 
 def draw():
-    draw_background()
     px.graphics.push()
+    if view["zoom"] > 1.001:  # la cámara (desde PyPex 0.10): todo el escenario se acerca
+        px.graphics.translate(WIDTH / 2, HEIGHT / 2)
+        px.graphics.scale(view["zoom"])
+        px.graphics.translate(-view["x"], -view["y"])
+    draw_background()
     if trauma > 0:
         # Senos a ritmos distintos: un vaivén suave, no un salto al azar cada fotograma.
         strength = 10 * trauma * trauma
@@ -1508,7 +1535,7 @@ HELP = {
     "DIFICULTAD": "Lo rápido que reacciona la máquina.",
     "ARENA": "Dónde se pelea. Cada arena tiene su truco.",
     "OBJETOS": "Espadas, pistolas láser y bombas que caen del cielo.",
-    "TEMBLOR": "Quítalo si el temblor de pantalla te marea.",
+    "TEMBLOR": "Quita el temblor y el zoom de la cámara si te marean.",
     "PRESENTACIÓN": "El titán sale en grande al usar su poder (el juego para medio segundo).",
     "CÓMO SE JUEGA": "Objetivo, controles, titanes, objetos y arenas.",
     "SALIR": "Cerrar el juego.",
