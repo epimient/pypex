@@ -21,6 +21,11 @@ El paquete se publica en PyPI como `pypex-engine`.
 - Canvas: `px.graphics.new_canvas`, `set_canvas` y `get_canvas` (D-067)
   para dibujar en una imagen; `get_pixel` en sprites y canvas (D-068). El
   ejemplo `examples/terreno` abre agujeros en el suelo.
+- Audio (D-069): música larga en streaming con
+  `px.audio.new_source(path, "stream")`, y `set_pan`/`set_pitch` en cada
+  sonido. Brinco tiene música de fondo original (`sounds/music.wav`, 16 s
+  que se repiten); en Noche de titanes los golpes cambian de tono y suenan
+  del lado donde ocurren.
 - `px.gamepad.vibrate(strength, duration, gamepad=1)` hace vibrar el mando
   (D-064). Noche de titanes lo usa: el mando de quien recibe un golpe fuerte
   vibra, y más fuerte al perder una vida.

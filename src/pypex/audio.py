@@ -19,8 +19,10 @@ juego sigue funcionando. ``px.audio.is_available()`` dice si hay sonido.
 
 from __future__ import annotations
 
+import array
 import os
 import weakref
+from collections import OrderedDict
 from pathlib import Path
 
 import pygame
@@ -43,6 +45,12 @@ _running = False
 _root: Path = Path.cwd()
 _master = 1.0
 _sources: weakref.WeakSet[Source] = weakref.WeakSet()
+_music: Source | None = None  # la fuente "stream" que ocupa pygame.mixer.music (solo hay una)
+KINDS = ("static", "stream")
+PITCH_RANGE = (0.25, 4.0)
+PITCH_CACHE = 8  # tonos ya calculados que guarda cada sonido
+# Formato de muestra de Pygame → tipo de array de la biblioteca estándar.
+_SAMPLE_TYPES = {-8: "b", 8: "B", -16: "h", 16: "H", -32: "i", 32: "f"}
 
 
 def _volume(name: str, value: float) -> float:
@@ -61,16 +69,47 @@ class Source:
     varias copias con ``new_source``.
     """
 
-    def __init__(self, sound: pygame.mixer.Sound | None, path: Path) -> None:
-        self._sound = sound
+    def __init__(self, sound: pygame.mixer.Sound | None, path: Path, kind: str = "static",
+                 audible: bool = True) -> None:
+        self._original = sound  # el sonido con su tono de verdad
+        self._sound = sound  # el que suena: el original o uno con otro tono
         self._channel: pygame.mixer.Channel | None = None
         self._volume = 1.0
         self._looping = False
         self._paused = False
+        self._kind = kind
+        self._audible = audible  # una fuente "stream" no tiene Sound, pero suena si hay mezclador
+        self._pan = 0.0
+        self._pitch = 1.0
+        self._pitched: OrderedDict[float, pygame.mixer.Sound] = OrderedDict()
+        self._duration: float | None = None
         self.path = path
+
+    @property
+    def kind(self) -> str:
+        """``"static"`` (todo en memoria) o ``"stream"`` (se lee a trozos: música) (desde 0.10)."""
+        return self._kind
 
     def play(self) -> None:
         """Reproduce el sonido desde el principio (o lo reanuda si estaba en pausa)."""
+        global _music
+        if self._kind == "stream":
+            if not self._audible:
+                return
+            if self._paused and _music is self:
+                pygame.mixer.music.unpause()
+                self._paused = False
+                return
+            if _music is not None and _music is not self:
+                _music.stop()  # solo hay una música a la vez
+            try:
+                pygame.mixer.music.load(str(self.path))
+            except pygame.error as error:
+                raise ValueError(f"No se pudo leer la música '{self.path.name}': {error}") from error
+            pygame.mixer.music.play(loops=-1 if self._looping else 0)
+            _music, self._paused = self, False
+            self._apply_volume()
+            return
         if self._sound is None:
             return
         if self._paused and self._channel is not None:
@@ -83,23 +122,95 @@ class Source:
 
     def stop(self) -> None:
         """Detiene el sonido."""
-        if self._sound is not None:
-            self._sound.stop()
+        global _music
+        if self._kind == "stream":
+            if _music is self:
+                pygame.mixer.music.stop()
+                _music = None
+            self._paused = False
+            return
+        for sound in {id(s): s for s in (self._original, *self._pitched.values()) if s is not None}.values():
+            sound.stop()
         self._channel = None
         self._paused = False
 
     def pause(self) -> None:
         """Pausa el sonido; ``play()`` lo reanuda donde se quedó."""
         if self.is_playing():
-            assert self._channel is not None
-            self._channel.pause()
+            if self._kind == "stream":
+                pygame.mixer.music.pause()
+            else:
+                assert self._channel is not None
+                self._channel.pause()
             self._paused = True
 
     def is_playing(self) -> bool:
         """``True`` mientras suena (no en pausa ni terminado)."""
+        if self._kind == "stream":
+            return _music is self and not self._paused and bool(pygame.mixer.music.get_busy())
         if self._paused or self._channel is None:
             return False
         return bool(self._channel.get_busy()) and self._channel.get_sound() is self._sound
+
+    def set_pan(self, pan: float) -> None:
+        """De dónde viene el sonido: -1 izquierda, 0 centro, 1 derecha (desde 0.10, D-069).
+
+        Se aplica ya si está sonando y en cada ``play()``. Las fuentes
+        ``"stream"`` no tienen paneo.
+        """
+        if isinstance(pan, bool) or not isinstance(pan, (int, float)):
+            raise TypeError(f"set_pan espera un número entre -1 y 1, no {type(pan).__name__}.")
+        if not -1.0 <= pan <= 1.0:
+            raise ValueError(f"set_pan espera un valor entre -1 (izquierda) y 1 (derecha); se recibió {pan}.")
+        self._only_static("set_pan")
+        self._pan = float(pan)
+        self._apply_pan()
+
+    def get_pan(self) -> float:
+        return self._pan
+
+    def set_pitch(self, pitch: float) -> None:
+        """Tono: 1 normal, 2 una octava más agudo (y la mitad de largo), 0,5 más grave (desde 0.10, D-069).
+
+        De 0,25 a 4. Se aplica en el siguiente ``play()``. Cambiar el tono
+        prepara una copia del sonido (unos milisegundos con un efecto corto):
+        hazlo en ``load()`` o guarda varias fuentes con tonos distintos, no
+        en cada fotograma. Se guardan los 8 últimos tonos usados. Las fuentes
+        ``"stream"`` no cambian de tono.
+        """
+        if isinstance(pitch, bool) or not isinstance(pitch, (int, float)):
+            raise TypeError(f"set_pitch espera un número, no {type(pitch).__name__}.")
+        low, high = PITCH_RANGE
+        if not low <= pitch <= high:
+            raise ValueError(f"set_pitch espera un valor entre {low} y {high}; se recibió {pitch}.")
+        self._only_static("set_pitch")
+        self._pitch = float(pitch)
+        if self._original is None:
+            return
+        if self._pitch == 1.0:
+            self._sound = self._original
+            return
+        key = round(self._pitch, 3)
+        sound = self._pitched.get(key)
+        if sound is None:
+            sound = self._pitched[key] = _resample(self._original, key)
+            while len(self._pitched) > PITCH_CACHE:
+                self._pitched.popitem(last=False)
+        else:
+            self._pitched.move_to_end(key)
+        self._sound = sound
+
+    def get_pitch(self) -> float:
+        return self._pitch
+
+    def _only_static(self, name: str) -> None:
+        if self._kind == "stream":
+            raise ValueError(f"{name} no sirve en una fuente \"stream\" (la música); cárgala con kind=\"static\".")
+
+    def _apply_pan(self) -> None:
+        if self._channel is not None and self._kind == "static":
+            # Al centro, los dos lados a tope; hacia un lado, el otro se apaga.
+            self._channel.set_volume(min(1.0, 1.0 - self._pan), min(1.0, 1.0 + self._pan))
 
     def set_looping(self, looping: bool) -> None:
         """Repetir sin fin (música de fondo). Se aplica en el siguiente ``play()``."""
@@ -119,12 +230,26 @@ class Source:
         return self._volume
 
     def get_duration(self) -> float:
-        """Duración en segundos; 0.0 en modo silencioso."""
+        """Duración en segundos (con el tono actual); 0.0 en modo silencioso.
+
+        En una fuente ``"stream"`` lee el archivo entero la primera vez.
+        """
+        if self._kind == "stream":
+            if not self._audible:
+                return 0.0
+            if self._duration is None:
+                self._duration = pygame.mixer.Sound(str(self.path)).get_length()
+            return self._duration
         return self._sound.get_length() if self._sound is not None else 0.0
 
     def _apply_volume(self) -> None:
+        if self._kind == "stream":
+            if _music is self:
+                pygame.mixer.music.set_volume(self._volume * _master)
+            return
         if self._sound is not None:
             self._sound.set_volume(self._volume * _master)
+        self._apply_pan()
 
     def __repr__(self) -> str:
         mode = "" if self._sound is not None else ", silencioso"
@@ -136,12 +261,36 @@ def is_available() -> bool:
     return _running and pygame.mixer.get_init() is not None
 
 
-def new_source(path: PathLike) -> Source:
+def _resample(sound: pygame.mixer.Sound, pitch: float) -> pygame.mixer.Sound:
+    """Copia de ``sound`` con otro tono: se leen sus muestras a otra velocidad, como una cinta."""
+    _, size, channels = pygame.mixer.get_init()
+    kind = _SAMPLE_TYPES.get(size)
+    if kind is None:  # formato raro del mezclador: se queda con su tono
+        return sound
+    samples = array.array(kind, sound.get_raw())
+    frames = len(samples) // channels
+    picks = [int(i * pitch) * channels for i in range(int(frames / pitch))]
+    if channels == 1:
+        out = array.array(kind, [samples[j] for j in picks])
+    else:
+        out = array.array(kind, [samples[j + c] for j in picks for c in range(channels)])
+    return pygame.mixer.Sound(buffer=out.tobytes())
+
+
+def new_source(path: PathLike, kind: str = "static") -> Source:
     """Carga un sonido (WAV u OGG) relativo a la carpeta del juego.
+
+    ``kind`` (desde 0.10, D-069): ``"static"`` lo carga entero en memoria
+    (efectos); ``"stream"`` lo va leyendo mientras suena (música larga). Solo
+    suena una fuente ``"stream"`` a la vez: tocar otra para la anterior.
 
     Si el archivo no existe, el error
     muestra la ruta pedida y la carpeta del juego.
     """
+    if not isinstance(kind, str):
+        raise TypeError(f"kind es texto, \"static\" o \"stream\"; se recibió {kind!r}.")
+    if kind not in KINDS:
+        raise ValueError(f"kind desconocido: {kind!r}; usa \"static\" (efectos) o \"stream\" (música).")
     if not _running:
         raise RuntimeError(
             "px.audio solo funciona con el juego en marcha: carga sonidos en load()."
@@ -157,6 +306,10 @@ def new_source(path: PathLike) -> Source:
             + _hints.did_you_mean(_root, path)
         )
     sound = None
+    if kind == "stream":
+        source = Source(None, resolved, "stream", audible=is_available())
+        _sources.add(source)
+        return source
     if is_available():
         try:
             sound = pygame.mixer.Sound(str(resolved))
@@ -190,17 +343,20 @@ def stop() -> None:
 
 
 def _open(root: Path) -> None:
-    global _running, _root, _master
-    _running, _root, _master = True, root, 1.0
+    global _running, _root, _master, _music
+    _running, _root, _master, _music = True, root, 1.0, None
     _sources.clear()
 
 
 def _close() -> None:
-    global _running
+    global _running, _music
     stop()
+    _music = None
     # El mezclador se cierra con la ventana: los sonidos que el juego aún
     # guarde pasan a ser silenciosos en lugar de fallar si se vuelven a usar.
     for source in list(_sources):
-        source._sound = source._channel = None
+        source._sound = source._original = source._channel = None
+        source._pitched.clear()
+        source._audible = False
     _sources.clear()
     _running = False

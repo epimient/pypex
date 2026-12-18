@@ -18,6 +18,9 @@ class Silent:
     def play(self):
         pass
 
+    def set_pan(self, pan):
+        pass
+
 
 class NoSparks:
     def emit(self, *args):
@@ -35,6 +38,7 @@ def quiet(monkeypatch):
     """Sin sonido ni partículas, para las pruebas que no pasan por load()."""
     monkeypatch.setattr(robots, "sounds", {n: Silent() for n in ("jump", "punch", "smash", "ko", "win", "pickup", "laser", "boom", "zap", "whoosh")},
                         raising=False)
+    monkeypatch.setattr(robots, "blows", {"punch": [Silent()], "smash": [Silent()]}, raising=False)
     monkeypatch.setattr(robots, "items_on", False)  # las pruebas de objetos los ponen ellas
     monkeypatch.setattr(robots, "difficulty", "Normal")
     monkeypatch.setattr(robots, "arena", "Desguace")

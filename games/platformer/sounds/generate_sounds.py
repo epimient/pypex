@@ -60,10 +60,37 @@ def mix(*parts):
     return [max(-1.0, min(1.0, sum(p[i] for p in parts if i < len(p)))) for i in range(length)]
 
 
+def tone(seconds, hz, volume, wave_shape="square"):
+    """Una nota con un ataque y un final cortos, para la música."""
+    total = int(seconds * RATE)
+    for i in range(total):
+        phase = (i * hz / RATE) % 1.0
+        if wave_shape == "square":
+            value = 1.0 if phase < 0.5 else -1.0
+        else:  # triangle: más suave, para el bajo
+            value = 4 * abs(phase - 0.5) - 1
+        envelope = min(1.0, i / (0.005 * RATE), (total - i) / (0.03 * RATE))
+        yield value * volume * envelope
+
+
+def music():
+    """Ocho compases alegres en do mayor (do, la menor, fa, sol), 8 s, que se repiten sin corte."""
+    beat = 0.25  # corcheas a 120 pulsos por minuto
+    note = {"-": 0, "C4": 262, "D4": 294, "E4": 330, "G4": 392, "A4": 440, "C5": 523, "D5": 587,
+            "E5": 659, "G5": 784, "A5": 880, "C3": 131, "F3": 175, "G3": 196, "A2": 110}
+    melody = ("E5 G5 A5 G5 E5 D5 C5 D5  E5 E5 G5 E5 D5 - C5 -  A4 C5 D5 C5 A4 G4 A4 C5  D5 E5 D5 C5 A4 - G4 -"
+              "  E5 G5 A5 G5 E5 D5 C5 D5  E5 G5 A5 C5 D5 - E5 -  D5 C5 A4 C5 D5 E5 D5 C5  C5 - G4 - C5 - - -").split()
+    bass = "C3 C3 A2 A2 F3 F3 G3 G3 C3 C3 A2 A2 F3 F3 G3 C3".split()  # una nota cada dos pulsos
+    lead = [s for name in melody for s in (tone(beat, note[name], 0.09) if note[name] else [0.0] * int(beat * RATE))]
+    low = [s for name in bass for s in tone(4 * beat, note[name], 0.16, "triangle")]
+    return mix(lead, low)
+
+
 if __name__ == "__main__":
     save("jump", sweep(0.16, 330, 760, 0.2))
     save("coin", notes((990, 1480), 0.07, 0.18))
     save("stomp", mix(sweep(0.14, 420, 110, 0.25), noise(0.1, 0.3, seed=3)))
     save("hit", sweep(0.45, 520, 70, 0.3))
     save("flag", notes((523, 659, 784, 1047), 0.11, 0.2))
+    save("music", music())
     print("Sonidos generados en", HERE)

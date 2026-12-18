@@ -161,13 +161,16 @@ trauma = 0.0      # «energía» del temblor: sube con los golpes y baja sola
 
 
 def load():
-    global images, item_images, quads, sounds, sparks, metal, glints, dust, title_font, big_font, font, small_font, pop_font, pop_big_font
+    global images, item_images, quads, sounds, blows, sparks, metal, glints, dust, title_font, big_font, font, small_font, pop_font, pop_big_font
     px.window.set_scale(2)  # 1280×720 y nítida; las coordenadas siguen siendo 640×360
     images = [px.graphics.new_sprite(f"assets/robot_{robot['id']}.png") for robot in ROBOTS]
     item_images = {kind: px.graphics.new_sprite(f"assets/{kind}.png") for kind in ITEMS}
     # Fotogramas: quieto, golpe, golpe fuerte, poder y golpeado.
     quads = [px.graphics.new_quad(32 * i, 0, 32, 32) for i in range(5)]
     sounds = {name: px.audio.new_source(f"sounds/{name}.wav") for name in ("jump", "punch", "smash", "ko", "win", "pickup", "laser", "boom", "zap", "whoosh")}
+    # Golpes con tres tonos y del lado de la pantalla donde ocurren (PyPex 0.10):
+    # así no suenan siempre iguales.
+    blows = {name: [pitched(f"sounds/{name}.wav", pitch) for pitch in (0.88, 1.0, 1.15)] for name in ("punch", "smash")}
     sparks = px.graphics.new_particle_system(
         colors=[(1, 0.95, 0.5), (1, 0.6, 0.15), (1, 1, 1)], speed=(60, 260), life=(0.15, 0.45), size=(2, 3))
     # Chispas de metal: saltan hacia donde va el golpe, en arco, y caen.
@@ -737,6 +740,19 @@ def pop_word(text, x, y, big):
     popups.append({"text": text, "x": x + random.uniform(-6, 6), "y": y, "time": 0.0, "big": big})
 
 
+def pitched(path, pitch):
+    source = px.audio.new_source(path)
+    source.set_pitch(pitch)
+    return source
+
+
+def play_at(name, x):
+    """Un golpe con uno de sus tonos, que suena más del lado de la pantalla donde ocurre."""
+    source = random.choice(blows[name])
+    source.set_pan(max(-0.8, min(0.8, x / WIDTH * 2 - 1)))
+    source.play()
+
+
 def rumble(robot, strength, duration):
     """Hace vibrar el mando de quien lo maneja; la máquina no tiene mando."""
     if robot["number"] < players:
@@ -895,11 +911,11 @@ def hurt(target, data, direction, heavy=False, word=None):
     glints.emit(2 if not heavy else 4, x, rect.y + 12)
     if heavy:
         add_trauma(0.5)
-        sounds["smash"].play()
+        play_at("smash", x)
         rumble(target, 0.6, 0.2)
     else:
         add_trauma(0.2)
-        sounds["punch"].play()
+        play_at("punch", x)
 
 
 # --- Poderes -----------------------------------------------------------------

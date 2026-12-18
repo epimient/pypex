@@ -695,12 +695,40 @@ Cada sonido tiene:
 | `set_looping(True)` | Repetir sin fin, para música de fondo. |
 | `set_volume(v)`, `get_volume()` | Su volumen, de 0 a 1. |
 | `get_duration()` | Duración en segundos. |
+| `set_pan(pan)`, `get_pan()` | Desde 0.10. De dónde viene: -1 izquierda, 0 centro, 1 derecha. |
+| `set_pitch(pitch)`, `get_pitch()` | Desde 0.10. Tono: 1 normal, 2 más agudo (y más corto), 0,5 más grave (y más largo). De 0,25 a 4. |
+
+**Música larga:** desde 0.10, `new_source(path, "stream")` no carga la
+canción entera en memoria: la va leyendo mientras suena. Solo suena una
+música `"stream"` a la vez; las fuentes `"stream"` no admiten `set_pan` ni
+`set_pitch`.
+
+**Que un golpe no suene siempre igual:** prepara en `load()` dos o tres
+copias con tonos distintos y elige una al azar. `set_pitch` tarda unos
+milisegundos (prepara una copia del sonido): no la llames en cada
+fotograma.
+
+```python
+def load():
+    global golpes
+    golpes = []
+    for tono in (0.9, 1.0, 1.12):
+        golpe = px.audio.new_source("sounds/hit.wav")
+        golpe.set_pitch(tono)
+        golpes.append(golpe)
+
+
+def golpear(x):
+    golpe = random.choice(golpes)
+    golpe.set_pan(x / 640 * 2 - 1)   # suena del lado de la pantalla donde ocurre
+    golpe.play()
+```
 
 ```python
 def load():
     global disparo, musica
     disparo = px.audio.new_source("sounds/shoot.wav")
-    musica = px.audio.new_source("sounds/musica.ogg")
+    musica = px.audio.new_source("sounds/musica.ogg", "stream")
     musica.set_looping(True)
     musica.play()
 

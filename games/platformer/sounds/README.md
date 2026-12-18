@@ -16,3 +16,4 @@ python games/platformer/sounds/generate_sounds.py
 | `stomp.wav` | Al pisar un escarabajo | Tono que baja con un poco de ruido. |
 | `hit.wav` | Al perder una vida | Tono largo que baja de 520 a 70 Hz. |
 | `flag.wav` | Al llegar a la bandera | Cuatro notas que suben (do, mi, sol, do). |
+| `music.wav` | De fondo, en bucle (desde PyPex 0.10, en streaming) | Melodía original de ocho compases en do mayor (do, la menor, fa, sol) con onda cuadrada y un bajo de onda triangular, a 120 pulsos por minuto; 16 s que se repiten sin corte. |

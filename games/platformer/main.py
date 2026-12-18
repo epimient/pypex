@@ -74,6 +74,11 @@ def load():
         "flag": strip(sheets["flag"], 32, 64),
     }
     sounds = {name: px.audio.new_source(f"sounds/{name}.wav") for name in ("jump", "coin", "stomp", "hit", "flag")}
+    # La música se lee a trozos mientras suena ("stream", desde PyPex 0.10).
+    music = px.audio.new_source("sounds/music.wav", "stream")
+    music.set_looping(True)
+    music.set_volume(0.5)
+    music.play()
     font = px.graphics.new_font(size=22)
     big_font = px.graphics.new_font(size=64)
     px.graphics.set_background_color(0.45, 0.7, 0.95)

@@ -205,7 +205,10 @@ Solo carga sonidos mientras `px.run()` está en marcha; fuera produce `RuntimeEr
 | `source.is_playing()` | `True` mientras suena; `False` en pausa, detenido o terminado. |
 | `source.set_looping(bool)`, `is_looping()` | Repetición sin fin; se aplica en el siguiente `play()`. |
 | `source.set_volume(v)`, `get_volume()` | Volumen propio de `0.0` a `1.0`; fuera de rango → `ValueError`, otro tipo → `TypeError`. El volumen real es el propio por el general. |
-| `source.get_duration()`, `source.path` | Duración en segundos y ruta resuelta. |
+| `source.get_duration()`, `source.path` | Duración en segundos (con el tono actual) y ruta resuelta. En una fuente `"stream"`, la duración lee el archivo entero la primera vez. |
+| `new_source(path, kind="static")` | Desde 0.10 (D-069). `"static"` carga el sonido entero en memoria (lo de siempre); `"stream"` lo lee a trozos mientras suena, con `pygame.mixer.music`: solo suena una fuente `"stream"` a la vez y tocar otra para la anterior; un archivo que no se puede leer da `ValueError` al tocarlo. Otro `kind` → `ValueError`; no texto → `TypeError`. `source.kind` dice cuál es. |
+| `source.set_pan(pan)`, `get_pan()` | Desde 0.10 (D-069). De -1 (izquierda) a 1 (derecha), 0 al centro: el lado contrario baja de forma lineal y el propio queda a tope. Se aplica ya si suena y en cada `play()`. Fuera de rango → `ValueError`; no numérico → `TypeError`; en `"stream"` → `ValueError`. |
+| `source.set_pitch(pitch)`, `get_pitch()` | Desde 0.10 (D-069). De 0,25 a 4; 1 normal. Remuestrea el sonido (más agudo y más corto, o más grave y más largo, como una cinta) y se aplica en el siguiente `play()`. Se calcula al llamarla, no al tocar, y se guardan los 8 últimos tonos de cada fuente. Fuera de rango → `ValueError`; no numérico → `TypeError`; en `"stream"` → `ValueError`. En modo silencioso solo se guarda el valor. |
 | `set_volume(v)`, `get_volume()` | Volumen general de todos los sonidos. Vuelve a `1.0` en cada `run`. |
 | `stop()` | Detiene todos los sonidos. |
 | `is_available()` | `True` si hay salida de audio. |

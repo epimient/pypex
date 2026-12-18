@@ -38,11 +38,11 @@ así que la lógica del juego no cambia. El botón `A` es siempre el de abajo
 | `main.py` | Todo el juego en funciones `load`, `update`, `draw`, como Invasores. Las pantallas se distinguen con la variable `state`. |
 | `levels/` | Tres niveles como texto (formato en la sección 7 del diseño). |
 | `assets/` | Imágenes originales y `generate_assets.py`, que las crea. |
-| `sounds/` | Cinco efectos originales y `generate_sounds.py`, que los crea. |
+| `sounds/` | Cinco efectos originales, la música de fondo (desde PyPex 0.10) y `generate_sounds.py`, que los crea. |
 
 Solo usa la API pública de `pypex`: mapas (`px.tilemap`), cámara
 (`translate`, `push`, `pop`), animaciones (`new_quad`, `flip_x`), choques
-(`TileMap.move`) y sonido (`px.audio`).
+(`TileMap.move`) y sonido (`px.audio`, con la música en streaming desde 0.10).
 
 ## Cómo se comprueba
 

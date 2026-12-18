@@ -3291,3 +3291,34 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Comprobado:** captura del ejemplo: cráter donde cae la bala y el tanque
   que cae por el agujero abierto bajo él. Pruebas abajo.
 - **Pendiente:** C4 y C5; probar el ejemplo a mano.
+
+## 2026-12-17 · Bloque C, fase C4 · Música en streaming, paneo y tono (D-069)
+
+- **API nueva (desde 0.10):** `px.audio.new_source(path, kind="static")`
+  con `"stream"`; `Source.kind`, `set_pan`/`get_pan`,
+  `set_pitch`/`get_pitch`.
+- **Cómo:** `src/pypex/audio.py`. `"stream"` usa `pygame.mixer.music`
+  (`_music` guarda cuál suena; tocar otra la para). El paneo va con
+  `Channel.set_volume(izq, der)` en cada `play` y al cambiarlo. El tono
+  remuestrea las muestras crudas (`Sound.get_raw`) con `array`, según el
+  formato del mezclador, y guarda hasta 8 tonos por fuente (`OrderedDict`).
+  Sin mezclador, todo sigue en silencio.
+- **Juegos:** Brinco toca `sounds/music.wav` (melodía original generada por
+  `generate_sounds.py`: 16 s, 706 KB, CC0 por `REUSE.toml`; los otros cinco
+  efectos salen idénticos al regenerar) en streaming y en bucle. Noche de
+  titanes prepara tres tonos de `punch` y `smash` (`blows`, `pitched`,
+  `play_at`) y los panea según `x`; carga en 48 ms en total.
+- **Archivos:** `src/pypex/audio.py`, `tests/test_audio_0_10.py` (6
+  pruebas), `games/platformer/main.py`,
+  `games/platformer/sounds/generate_sounds.py`,
+  `games/platformer/sounds/music.wav` (nuevo),
+  `games/platformer/sounds/README.md`, `games/platformer/README.md`,
+  `games/robots/main.py`, `games/robots/sounds/README.md`,
+  `tests/test_robots.py` (el arreglo silencia `blows`),
+  `docs/contrato-api.md`, `docs/referencia-api.md`,
+  `docs/decisiones/README.md`, `CHANGELOG.md`, `docs/diseno-bloque-c.md`.
+- **Incidente:** la primera edición del arreglo de pruebas buscaba una línea
+  que aparece dos veces en `tests/test_robots.py`; se aplicó a la del
+  arreglo `quiet`.
+- **Pendiente:** oír la música, el paneo y los tonos a mano (aquí el audio es
+  el controlador ficticio de SDL); C5.

@@ -6,6 +6,8 @@ calculados), sin muestras de terceros. El resultado es siempre el mismo.
 
 `clang` suma cuatro tonos que no son armónicos entre sí (×1; ×2,76; ×5,4; ×8,93), cada uno apagándose a su ritmo: así suena una chapa o una campana, no una nota.
 
+Desde PyPex 0.10, el juego carga `punch.wav` y `smash.wav` con tres tonos (0,88, 1 y 1,15, con `set_pitch`) y elige uno al azar en cada golpe, que además suena del lado de la pantalla donde ocurre (`set_pan`).
+
 | Archivo | Uso | Cómo se genera |
 | --- | --- | --- |
 | `jump.wav` | Salto | Tono cuadrado que sube de 300 a 700 Hz en 0,12 s. |
