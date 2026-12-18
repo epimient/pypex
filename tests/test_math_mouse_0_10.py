@@ -55,6 +55,20 @@ def test_mousemoved_gets_position_and_movement(frames):
     assert seen == [(30, 40, 5, -2), (31, 40, 1, 0)]
 
 
+def test_relative_mode_that_the_system_lacks_returns_false(frames, monkeypatch):
+    def missing(enabled):
+        raise pygame.error("No relative mode implementation available")
+
+    seen = []
+    frames([])
+    px.run(game={"load": lambda: seen.append(px.mouse.set_relative_mode(True))})
+    monkeypatch.setattr(pygame.mouse, "set_relative_mode", missing)
+    frames([])
+    px.run(game={"load": lambda: seen.extend([px.mouse.set_relative_mode(True), px.mouse.get_relative_mode(),
+                                              px.mouse.set_relative_mode(False)])})
+    assert seen[1:] == [False, False, True]
+
+
 def test_mousemoved_is_in_game_pixels_with_a_bigger_window(frames):
     seen = []
     frames([[motion(60, 80, 10, -4)]])
@@ -74,8 +88,8 @@ def test_grab_and_relative_mode_and_each_run_starts_without_them(frames):
 
     def load():
         px.mouse.set_grabbed(True)
-        px.mouse.set_relative_mode(True)
-        seen["on"] = (px.mouse.is_grabbed(), px.mouse.get_relative_mode())
+        works = px.mouse.set_relative_mode(True)  # False donde SDL no lo tiene (el ficticio de Windows)
+        seen["on"] = (px.mouse.is_grabbed(), px.mouse.get_relative_mode() == works)
 
     frames([])
     px.run(game={"load": load})

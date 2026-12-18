@@ -180,7 +180,7 @@ Desde 0.3. Los botones se numeran así: **1 izquierdo, 2 derecho,
 | `set_visible(visible)` | Desde 0.8. `False` oculta el puntero del sistema: para dibujar un cursor propio o mientras se juega con mando. Cada partida empieza con él a la vista. |
 | `is_visible()` | Desde 0.8. `True` si el puntero del sistema se ve. |
 | `set_grabbed(grabbed)`, `is_grabbed()` | Desde 0.10. `True` no deja que el puntero salga de la ventana. |
-| `set_relative_mode(enabled)`, `get_relative_mode()` | Desde 0.10. `True` oculta el puntero y lo deja sin bordes: solo cuenta cuánto se mueve, en `mousemoved`. Para girar o arrastrar sin chocar con el borde de la ventana. |
+| `set_relative_mode(enabled)`, `get_relative_mode()` | Desde 0.10. `True` oculta el puntero y lo deja sin bordes: solo cuenta cuánto se mueve, en `mousemoved`. Para girar o arrastrar sin chocar con el borde de la ventana. Devuelve `False` si el equipo no lo admite. |
 
 Para reaccionar a **un clic**, usa `mousepressed`; para algo que dura
 **mientras se mantiene** el botón, `is_down`:
@@ -205,15 +205,20 @@ Para **arrastrar el mapa** con el botón derecho (como en
 
 ```python
 def mousepressed(x, y, button):
+    global dragging
     if button == 2:
-        px.mouse.set_relative_mode(True)
+        dragging = True
+        px.mouse.set_relative_mode(True)       # si el equipo no puede, arrastra igual
 
 def mousereleased(x, y, button):
+    global dragging
     if button == 2:
+        dragging = False
         px.mouse.set_relative_mode(False)
 
 def mousemoved(x, y, dx, dy):
-    if px.mouse.get_relative_mode():
+    global camera_x, camera_y
+    if dragging:
         camera_x -= dx                         # el mapa va al revés que el ratón
         camera_y -= dy
 ```

@@ -87,7 +87,7 @@ Nombres válidos: letras, dígitos, `f1`–`f12`, flechas (`left`, `right`, `up`
 | `set_visible(visible)` | Desde 0.8 (D-061). Muestra u oculta el puntero del sistema sobre la ventana. Un valor que no es `bool` → `TypeError`. Cada `run` empieza con el puntero visible. |
 | `is_visible()` | Desde 0.8 (D-061). `True` si el puntero del sistema se ve. |
 | `set_grabbed(grabbed)`, `is_grabbed()` | Desde 0.10 (D-070). `True` impide que el puntero salga de la ventana. Un valor que no es `bool` → `TypeError`. Cada `run` empieza sin atrapar. |
-| `set_relative_mode(enabled)`, `get_relative_mode()` | Desde 0.10 (D-070). `True` oculta el puntero y lo deja sin límites: el movimiento llega solo en `dx`, `dy` de `mousemoved`. Un valor que no es `bool` → `TypeError`. Cada `run` empieza sin él. |
+| `set_relative_mode(enabled)`, `get_relative_mode()` | Desde 0.10 (D-070). `True` oculta el puntero y lo deja sin límites: el movimiento llega solo en `dx`, `dy` de `mousemoved`. Devuelve `True` si se aplicó y `False` si el sistema no tiene modo relativo (entonces `get_relative_mode()` es `False` y el ratón sigue como siempre; pasa, por ejemplo, con el vídeo ficticio de SDL en Windows). Un valor que no es `bool` → `TypeError`. Cada `run` empieza sin él. |
 
 Botones: 1 izquierdo, 2 derecho, 3 central, 4 y 5 laterales. La rueda no es un botón: desde 0.6 se avisa con `wheelmoved(x, y)`. Si la ventana pierde el foco, el motor suelta los botones pulsados y llama a `mousereleased` por cada uno, como con el teclado. Al terminar `run`, la posición vuelve a `(0, 0)` y no hay botones pulsados.
 

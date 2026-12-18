@@ -3354,3 +3354,17 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Pendientes:**
   - Probar el ratón atrapado y relativo, y el portapapeles con otro programa, en un escritorio real: aquí SDL usa el controlador ficticio.
   - Windows.
+
+## 2026-12-17 · Bloque C, fase C5, corrección · Modo relativo que el sistema no tiene (D-070)
+
+- **Fallo:** la integración continua de `2b687c0` falló en Windows (Python 3.10, 3.11, 3.13 y 3.14), con 1 prueba fallida y 497 pasadas. Linux pasó.
+  - En el vídeo ficticio de SDL en Windows, `pygame.mouse.set_relative_mode(True)` lanza `pygame.error: No relative mode implementation available`.
+  - Un equipo real sin esa capacidad habría cerrado el juego.
+- **Corrección (cambio de firma antes de publicar 0.10):**
+  - `px.mouse.set_relative_mode(enabled)` ahora devuelve `bool`, como `px.gamepad.vibrate`: `True` si se aplicó y `False` si el sistema no lo admite.
+  - Si no lo admite, `get_relative_mode()` queda en `False`, y apagarlo siempre devuelve `True`.
+  - `_open` lo apaga con la misma función.
+  - D-070, el contrato y la referencia lo dicen.
+  - El ejemplo de la referencia arrastra con una variable `dragging`, como `examples/cuevas`, así que funciona también sin modo relativo.
+- **Archivos:** `src/pypex/mouse.py`, `tests/test_math_mouse_0_10.py` (prueba nueva que simula el `pygame.error`; la prueba de reinicio acepta los dos resultados), `docs/contrato-api.md`, `docs/referencia-api.md`, `docs/decisiones/README.md`.
+- **Verificación:** las pruebas de ratón pasan en Linux (21 pasadas). El resultado de Windows se ve en la integración continua del commit de esta corrección.

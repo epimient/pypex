@@ -95,18 +95,25 @@ def is_grabbed() -> bool:
     return _grabbed
 
 
-def set_relative_mode(enabled: bool) -> None:
+def set_relative_mode(enabled: bool) -> bool:
     """Con ``True``, el puntero se oculta y no tiene límites: solo cuenta cuánto se mueve (desde 0.10, D-070).
 
     El movimiento llega a ``mousemoved(x, y, dx, dy)`` en ``dx`` y ``dy``:
     sirve para girar una cámara o apuntar. Cada partida empieza sin él.
+    Devuelve ``False`` si el sistema no tiene modo relativo; el ratón sigue
+    entonces como siempre.
     """
     global _relative
     if not isinstance(enabled, bool):
         raise TypeError(f"set_relative_mode espera True o False, no {enabled!r}.")
-    _relative = enabled
     if pygame.display.get_init():
-        pygame.mouse.set_relative_mode(enabled)
+        try:
+            pygame.mouse.set_relative_mode(enabled)
+        except pygame.error:
+            _relative = False
+            return not enabled  # sin modo relativo, apagarlo siempre funciona
+    _relative = enabled
+    return True
 
 
 def get_relative_mode() -> bool:
@@ -159,7 +166,7 @@ def _open() -> None:
     _visible, _grabbed, _relative = True, False, False
     pygame.mouse.set_visible(True)
     pygame.event.set_grab(False)
-    pygame.mouse.set_relative_mode(False)
+    set_relative_mode(False)
 
 
 def _reset() -> None:
