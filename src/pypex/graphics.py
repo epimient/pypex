@@ -20,6 +20,7 @@ from . import _hints
 from .particles import ParticleSystem
 
 __all__ = [
+    "Canvas",
     "Font",
     "Quad",
     "Sprite",
@@ -29,12 +30,14 @@ __all__ = [
     "draw",
     "ellipse",
     "get_blend_mode",
+    "get_canvas",
     "get_height",
     "get_line_width",
     "get_surface",
     "get_width",
     "inverse_transform_point",
     "line",
+    "new_canvas",
     "new_font",
     "new_particle_system",
     "new_quad",
@@ -51,6 +54,7 @@ __all__ = [
     "scale",
     "set_background_color",
     "set_blend_mode",
+    "set_canvas",
     "set_color",
     "set_font",
     "set_line_width",
@@ -84,9 +88,13 @@ _stack: list[tuple[float, float, float, float, float, float]] = []
 _line_width = 1
 _blend = "alpha"
 _scissor: pygame.Rect | None = None
-# Desde 0.8 (D-062): la ventana mide el juego por _scale (px.window.set_scale).
-# Las coordenadas del juego no cambian; aquí se multiplican al dibujar.
+# Desde 0.8 (D-062): la ventana mide el juego por _window_scale
+# (px.window.set_scale). Las coordenadas del juego no cambian; al dibujar se
+# multiplican por _scale, la escala de donde se dibuja: la ventana o, desde
+# 0.10 (D-067), el canvas de set_canvas, que guarda la suya.
 _scale = 1
+_window_scale = 1
+_target: Canvas | None = None
 BLEND_MODES = ("alpha", "add", "multiply", "replace")
 
 
@@ -152,8 +160,73 @@ class Sprite:
             self._cache[key] = scaled
         return scaled
 
+    def get_pixel(self, x: int, y: int) -> tuple[float, float, float, float]:
+        """Color ``(r, g, b, a)``, de 0 a 1, del píxel ``(x, y)`` de la imagen (desde 0.10, D-068)."""
+        for name, value in (("x", x), ("y", y)):
+            if isinstance(value, bool) or not isinstance(value, int):
+                raise TypeError(f"{name} debe ser un entero, no {type(value).__name__}.")
+        if not (0 <= x < self.width and 0 <= y < self.height):
+            raise ValueError(f"El píxel ({x}, {y}) está fuera de la imagen de {self.width}x{self.height}.")
+        k = self._density()
+        color = self._surface.get_at((x * k, y * k))
+        return tuple(channel / 255 for channel in color)
+
+    def _density(self) -> int:
+        """Píxeles de la superficie por píxel del juego: 1 en una imagen cargada."""
+        return 1
+
     def __repr__(self) -> str:
         return f"Sprite({str(self.path)!r}, {self.width}x{self.height})"
+
+
+class Canvas(Sprite):
+    """Imagen en la que se dibuja, creada con ``new_canvas`` (desde 0.10, D-067).
+
+    Se dibuja como un sprite con ``px.graphics.draw``. Tiene ``width`` y
+    ``height`` en píxeles del juego, ``clear`` y ``get_pixel``.
+    """
+
+    def __init__(self, surface: pygame.Surface, width: int, height: int, density: int) -> None:
+        super().__init__(surface, Path())
+        self._width, self._height, self._k = width, height, density
+
+    @property
+    def path(self) -> None:
+        return None
+
+    def _density(self) -> int:
+        return self._k
+
+    def _image(self, quad: Quad | None, flip_x: bool) -> pygame.Surface:
+        # Sin caché: lo que hay dibujado cambia.
+        area = (0, 0, self.width, self.height) if quad is None else quad._area
+        x, y, width, height = area
+        if x + width > self.width or y + height > self.height:
+            raise ValueError(f"El recorte {quad!r} se sale del canvas de {self.width}x{self.height}.")
+        k = self._k
+        image = self._surface.subsurface((x * k, y * k, width * k, height * k))
+        return pygame.transform.flip(image, True, False) if flip_x else image
+
+    def _scaled(self, quad: Quad | None, flip_x: bool, scale: int) -> pygame.Surface:
+        image = self._image(quad, flip_x)
+        if scale == self._k:
+            return image
+        return pygame.transform.scale_by(image, scale / self._k)
+
+    def get_width(self) -> int:
+        """Ancho en píxeles del juego."""
+        return self.width
+
+    def get_height(self) -> int:
+        """Alto en píxeles del juego."""
+        return self.height
+
+    def clear(self, r: float = 0.0, g: float = 0.0, b: float = 0.0, a: float = 0.0) -> None:
+        """Rellena todo el canvas de un color; sin argumentos, lo deja transparente."""
+        self._surface.fill(_rgba(r, g, b, a))
+
+    def __repr__(self) -> str:
+        return f"Canvas({self.width}x{self.height})"
 
 
 class Quad:
@@ -241,22 +314,70 @@ def set_background_color(r: float, g: float, b: float) -> None:
 
 
 def _canvas() -> pygame.Surface:
+    """Donde se dibuja ahora: la ventana o el canvas de ``set_canvas``."""
     if _surface is None:
         raise RuntimeError(
             "px.graphics solo funciona con el juego en marcha: "
             "carga recursos en load() y dibuja en draw()."
         )
+    return _surface if _target is None else _target._surface
+
+
+def _window() -> pygame.Surface:
+    _canvas()
     return _surface
 
 
 def get_width() -> int:
     """Ancho del juego en píxeles (el de la ventana sin ``px.window.set_scale``)."""
-    return _canvas().get_width() // _scale
+    return _window().get_width() // _window_scale
 
 
 def get_height() -> int:
     """Alto del juego en píxeles (el de la ventana sin ``px.window.set_scale``)."""
-    return _canvas().get_height() // _scale
+    return _window().get_height() // _window_scale
+
+
+def new_canvas(width: int, height: int) -> Canvas:
+    """Una imagen transparente de ``width`` × ``height`` píxeles del juego para dibujar en ella (desde 0.10, D-067).
+
+    Con ``set_canvas(canvas)`` lo que se dibuja va al canvas; después se
+    dibuja como un sprite. Sirve para minimapas, luces, pantalla partida o
+    para dibujar una vez algo que no cambia. Con ``px.window.set_scale`` se
+    crea a la escala de la ventana de ese momento, para que el texto y las
+    formas se vean nítidos.
+    """
+    for name, value in (("width", width), ("height", height)):
+        if isinstance(value, bool) or not isinstance(value, int):
+            raise TypeError(f"{name} debe ser un entero, no {type(value).__name__}.")
+        if value <= 0:
+            raise ValueError(f"{name} debe ser positivo; se recibió {value}.")
+    _canvas()
+    k = _window_scale
+    return Canvas(pygame.Surface((width * k, height * k), pygame.SRCALPHA), width, height, k)
+
+
+def set_canvas(canvas: Canvas | None = None) -> None:
+    """Dibuja en ``canvas`` a partir de ahora; sin argumento, otra vez en la pantalla (desde 0.10, D-067).
+
+    La transformación (``translate``, ``rotate``, ``scale``) se conserva; el
+    recorte de ``set_scissor`` se quita. Cada fotograma empieza dibujando en
+    la pantalla.
+    """
+    global _target, _scale, _scissor
+    if canvas is not None and not isinstance(canvas, Canvas):
+        raise TypeError(f"set_canvas espera un Canvas creado con new_canvas, o nada; recibió {type(canvas).__name__}.")
+    _canvas().set_clip(None)
+    _target = canvas
+    _scale = _window_scale if canvas is None else canvas._k
+    _scissor = None
+    _canvas().set_clip(None)
+
+
+def get_canvas() -> Canvas | None:
+    """El canvas donde se dibuja, o ``None`` si es la pantalla (desde 0.10, D-067)."""
+    _canvas()
+    return _target
 
 
 # --- Cámara: translate, push, pop y origin ----------------------
@@ -394,8 +515,9 @@ def get_surface() -> pygame.Surface:
     Dibuja en ella desde ``draw()``. No presentes el fotograma, no leas la cola
     de eventos ni cierres Pygame: eso es tarea del motor. Con
     ``px.window.set_scale`` mide lo que la ventana, no lo que el juego.
+    Es siempre la ventana, aunque se esté dibujando en un canvas.
     """
-    return _canvas()
+    return _window()
 
 
 def clear(r: float | None = None, g: float | None = None, b: float | None = None) -> None:
@@ -431,6 +553,11 @@ def _shape(bounds: pygame.Rect, paint) -> None:
     if _color[3] == 255 and _blend == "alpha":
         paint(_canvas(), 0, 0)
         return
+    if _blend == "replace" and _target is not None:
+        # En un canvas, Pygame ya copia el color con su transparencia: así se
+        # abren agujeros (color con a = 0).
+        paint(_canvas(), 0, 0)
+        return
     if bounds.width <= 0 or bounds.height <= 0:
         return
     layer = pygame.Surface(bounds.size, pygame.SRCALPHA)
@@ -443,6 +570,11 @@ def _blit(image: pygame.Surface, position: tuple[int, int]) -> None:
     canvas = _canvas()
     if _blend == "alpha":
         canvas.blit(image, position)
+    elif _target is not None and _blend == "add":  # un canvas guarda también la transparencia
+        canvas.blit(image.premul_alpha(), position, special_flags=pygame.BLEND_RGBA_ADD)
+    elif _target is not None and _blend == "replace":
+        canvas.fill((0, 0, 0, 0), (position, image.get_size()))
+        canvas.blit(image, position, special_flags=pygame.BLEND_RGBA_ADD)
     elif _blend == "add":
         # Suma el color ya multiplicado por su transparencia: lo transparente no suma nada.
         canvas.blit(image.premul_alpha(), position, special_flags=pygame.BLEND_RGB_ADD)
@@ -743,12 +875,15 @@ def draw(
         )
     if quad is not None and not isinstance(quad, Quad):
         raise TypeError(f"quad debe crearse con new_quad, no ser {type(quad).__name__}.")
+    if sprite is _target:
+        raise ValueError("Un canvas no se puede dibujar dentro de sí mismo: vuelve antes a la pantalla con set_canvas().")
+    width, height = (sprite.width, sprite.height) if quad is None else (quad.width, quad.height)
     if not transform and _plain():
         _blit(sprite._scaled(quad, bool(flip_x), _scale), _px(x, y))
         return
     image = sprite._image(quad, bool(flip_x))
     if _plain():
-        _draw_transformed(image, x, y, angle, scale_x, scale_y, origin_x, origin_y)
+        _draw_transformed(image, (width, height), x, y, angle, scale_x, scale_y, origin_x, origin_y)
         return
     angle = _number("angle", angle)
     sx = _number("scale_x", scale_x)
@@ -759,7 +894,7 @@ def draw(
     la, lb, lc, ld = cos * sx, sin * sx, -sin * sy, cos * sy
     local = (la, lb, lc, ld, x - la * ox - lc * oy, y - lb * ox - ld * oy)
     # …y después, la transformación de la cámara.
-    _blit_affine(image, image.get_width(), image.get_height(), _compose(_tf, local))
+    _blit_affine(image, width, height, _compose(_tf, local))
 
 
 def _number(name: str, value: object) -> float:
@@ -805,15 +940,15 @@ def _blit_affine(image: pygame.Surface, width: float, height: float, transform: 
 
 
 def _draw_transformed(
-    image: pygame.Surface, x: float, y: float, angle: object, scale_x: object,
+    image: pygame.Surface, size: tuple[int, int], x: float, y: float, angle: object, scale_x: object,
     scale_y: object, origin_x: object, origin_y: object,
 ) -> None:
-    """Dibuja ``image`` girada y escalada de modo que su origen quede en ``(x, y)``."""
+    """Dibuja ``image`` (de ``size`` píxeles del juego) girada y escalada con su origen en ``(x, y)``."""
     angle = _number("angle", angle)
     sx = _number("scale_x", scale_x)
     sy = sx if scale_y is None else _number("scale_y", scale_y)
     ox, oy = _number("origin_x", origin_x), _number("origin_y", origin_y)
-    width, height = image.get_size()
+    width, height = size
     # Todo en píxeles de la ventana: la escala del juego se suma a la del dibujo.
     k = _scale
     size = (round(abs(sx) * width * k), round(abs(sy) * height * k))
@@ -990,7 +1125,8 @@ def set_font(font: Font) -> Font:
 
 def _open(surface: pygame.Surface, root: Path) -> None:
     global _surface, _root, _color, _background, _font, _tf, _line_width, _blend, _scissor, _scale
-    _surface, _root, _scale = surface, root, 1
+    global _window_scale, _target
+    _surface, _root, _scale, _window_scale, _target = surface, root, 1, 1, None
     _color, _background, _font = (255, 255, 255, 255), (0, 0, 0, 255), None
     _tf = _IDENTITY
     _line_width, _blend, _scissor = 1, "alpha", None
@@ -1001,15 +1137,18 @@ def _replace_surface(surface: pygame.Surface) -> None:
     """La ventana cambió de modo o de tamaño (px.window): se dibuja en la nueva."""
     global _surface
     _surface = surface
-    _surface.set_clip(_scissor)
+    if _target is None:
+        _surface.set_clip(_scissor)
 
 
 def _set_scale(scale: int, surface: pygame.Surface) -> None:
     """px.window.set_scale cambió la ventana: se dibuja ampliado en la nueva."""
-    global _scale
-    _scale = scale
+    global _scale, _window_scale
+    _window_scale = scale
+    if _target is None:
+        _scale = scale
     _replace_surface(surface)
-    if _scissor is not None:  # el recorte estaba en píxeles de la escala anterior
+    if _scissor is not None and _target is None:  # el recorte estaba en píxeles de la escala anterior
         set_scissor()
 
 
@@ -1020,7 +1159,10 @@ def _reset_transform() -> None:
 
 
 def _begin_frame() -> None:
-    global _blend, _scissor
+    global _blend, _scissor, _target, _scale
+    if _target is not None:  # cada fotograma empieza dibujando en la pantalla
+        _target._surface.set_clip(None)
+        _target, _scale = None, _window_scale
     _reset_transform()  # cada fotograma empieza sin desplazamiento, mezcla ni recorte
     _blend, _scissor = "alpha", None
     _canvas().set_clip(None)
@@ -1028,6 +1170,6 @@ def _begin_frame() -> None:
 
 
 def _close() -> None:
-    global _surface, _font, _tf, _scale
-    _surface, _font, _tf, _scale = None, None, _IDENTITY, 1
+    global _surface, _font, _tf, _scale, _window_scale, _target
+    _surface, _font, _tf, _scale, _window_scale, _target = None, None, _IDENTITY, 1, 1, None
     _stack.clear()

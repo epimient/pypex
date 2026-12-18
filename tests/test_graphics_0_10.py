@@ -174,16 +174,106 @@ def test_every_frame_starts_without_rotation_or_zoom(canvas):
     assert graphics.transform_point(3, 4) == (3, 4)
 
 
-def test_shapes_example_runs_without_a_screen():
+@pytest.mark.parametrize("name", ["formas", "terreno"])
+def test_the_new_examples_run_without_a_screen(name):
     import os
     import subprocess
     import sys
     from pathlib import Path
 
-    example = Path(__file__).resolve().parents[1] / "examples" / "formas"
+    example = Path(__file__).resolve().parents[1] / "examples" / name
     result = subprocess.run(
         [sys.executable, "-m", "pypex", "run", "--headless", "--frames", "120", str(example)],
         capture_output=True, text=True, timeout=60,
         env={**os.environ, "SDL_VIDEODRIVER": "dummy", "SDL_AUDIODRIVER": "dummy"},
     )
     assert result.returncode == 0, result.stderr
+
+
+# --- Canvas (D-067) y get_pixel (D-068) -------------------------------------------
+
+
+def test_what_is_drawn_on_a_canvas_appears_when_the_canvas_is_drawn(canvas):
+    layer = graphics.new_canvas(20, 10)
+    graphics.set_canvas(layer)
+    assert graphics.get_canvas() is layer
+    red(canvas)
+    graphics.rectangle("fill", 0, 0, 5, 5)
+    graphics.set_canvas()
+    assert pixel(canvas, 2, 2) == BLACK  # aún no se ha dibujado en pantalla
+    graphics.draw(layer, 50, 30)
+    assert pixel(canvas, 52, 32) == RED
+    assert pixel(canvas, 60, 32) == BLACK  # el resto del canvas es transparente
+    assert graphics.get_canvas() is None and graphics.get_surface() is canvas
+
+
+def test_replace_opens_holes_and_get_pixel_reads_them(canvas):
+    ground = graphics.new_canvas(40, 20)
+    ground.clear(0, 1, 0, 1)
+    graphics.set_canvas(ground)
+    graphics.set_blend_mode("replace")
+    graphics.set_color(0, 0, 0, 0)
+    graphics.circle("fill", 20, 10, 5)  # un agujero
+    graphics.set_canvas()
+    assert ground.get_pixel(20, 10) == (0, 0, 0, 0)
+    assert ground.get_pixel(2, 2) == (0, 1, 0, 1)
+    graphics.set_blend_mode("alpha")
+    graphics.draw(ground, 0, 0)
+    assert pixel(canvas, 20, 10) == BLACK and pixel(canvas, 2, 2) == (0, 255, 0)
+
+
+def test_sprites_have_get_pixel_too(canvas, tmp_path):
+    image = pygame.Surface((3, 2), pygame.SRCALPHA)
+    image.fill((255, 0, 0, 255))
+    image.set_at((2, 1), (0, 0, 255, 0))
+    pygame.image.save(image, str(tmp_path / "p.png"))
+    sprite = graphics.new_sprite("p.png")
+    assert sprite.get_pixel(0, 0) == (1, 0, 0, 1)
+    assert sprite.get_pixel(2, 1)[3] == 0
+    with pytest.raises(ValueError, match="fuera de la imagen"):
+        sprite.get_pixel(3, 0)
+    with pytest.raises(TypeError, match="x debe ser un entero"):
+        sprite.get_pixel(1.5, 0)
+
+
+def test_canvas_errors_and_frames_start_on_the_screen(canvas):
+    layer = graphics.new_canvas(4, 4)
+    graphics.set_canvas(layer)
+    with pytest.raises(ValueError, match="dentro de sí mismo"):
+        graphics.draw(layer, 0, 0)
+    graphics._begin_frame()
+    assert graphics.get_canvas() is None
+    with pytest.raises(TypeError, match="new_canvas"):
+        graphics.set_canvas(canvas)
+    with pytest.raises(ValueError, match="width debe ser positivo"):
+        graphics.new_canvas(0, 5)
+    with pytest.raises(TypeError, match="height debe ser un entero"):
+        graphics.new_canvas(5, 2.5)
+
+
+def test_canvas_follows_the_window_scale_and_the_camera(frames):
+    import pypex as px
+
+    seen = {}
+
+    def load():
+        px.window.set_scale(2)
+        layer = px.graphics.new_canvas(10, 10)
+        seen["size"] = layer._surface.get_size()
+        px.graphics.set_canvas(layer)
+        px.graphics.set_color(1, 0, 0)
+        px.graphics.rectangle("fill", 0, 0, 10, 10)
+        px.graphics.set_canvas()
+        seen["layer"] = layer
+
+    def draw():
+        px.graphics.scale(2)
+        px.graphics.draw(seen["layer"], 5, 5)  # 10×10 del juego, al doble: de 10 a 30
+        surface = px.graphics.get_surface()
+        seen["inside"] = tuple(surface.get_at((50, 50)))[:3]  # (25, 25) del juego
+        seen["outside"] = tuple(surface.get_at((70, 70)))[:3]
+
+    frames([[]], dt=1 / 60)
+    px.run("canvas", 160, 120, game={"load": load, "draw": draw})  # pequeña: cabe al doble
+    assert seen["size"] == (20, 20)  # nítido: a la escala de la ventana
+    assert seen["inside"] == RED and seen["outside"] == BLACK

@@ -3265,3 +3265,29 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   del clic en su sitio) y de Noche de titanes (zoom 1,25 con los robots
   juntos, 1 separados). Pruebas abajo.
 - **Pendiente:** C3 a C5; jugar el ejemplo y el zoom a mano.
+
+## 2026-12-17 · Bloque C, fase C3 · Canvas y get_pixel (D-067, D-068)
+
+- **API nueva (desde 0.10):** `new_canvas`, `set_canvas`, `get_canvas`,
+  clase `Canvas` (subclase de `Sprite`: `clear`, `get_width`,
+  `get_height`, `get_pixel`) y `Sprite.get_pixel`.
+- **Cómo:** `src/pypex/graphics.py` separa `_window_scale` (la ventana) de
+  `_scale` (donde se dibuja); `_canvas()` devuelve el destino actual y
+  `_window()` la ventana (`get_width`, `get_height`, `get_surface`). El
+  canvas guarda su densidad (`_k`) y no usa caché de recortes porque su
+  contenido cambia. `draw` pasa a `_draw_transformed`/`_blit_affine` el
+  tamaño en píxeles del juego, no el de la superficie. En un canvas,
+  `"replace"` pinta directo con Pygame (copia la transparencia) y `"add"`
+  usa `BLEND_RGBA_ADD`. `src/pypex/mouse.py` pasa a `_window_scale`.
+  `_begin_frame` vuelve a la pantalla.
+- **Archivos:** `src/pypex/graphics.py`, `src/pypex/mouse.py`,
+  `tests/test_graphics_0_10.py` (5 pruebas más y la del ejemplo
+  parametrizada), `examples/terreno/main.py` (nuevo),
+  `docs/contrato-api.md`, `docs/referencia-api.md`,
+  `docs/decisiones/README.md`, `CHANGELOG.md`, `docs/diseno-bloque-c.md`.
+- **Incidente:** la prueba de escala 2 abría la ventana por defecto
+  (640×480), que no cabe al doble en el monitor ficticio y se quedaba en
+  escala 1; usa una ventana de 160×120.
+- **Comprobado:** captura del ejemplo: cráter donde cae la bala y el tanque
+  que cae por el agujero abierto bajo él. Pruebas abajo.
+- **Pendiente:** C4 y C5; probar el ejemplo a mano.

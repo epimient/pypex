@@ -387,6 +387,48 @@ Cada ajuste admite un número o un par `(mínimo, máximo)`. `count()` dice
 cuántas quedan vivas y `clear()` las quita todas. Para efectos distintos, crea
 un sistema para cada uno.
 
+### Canvas: dibujar en una imagen
+
+Desde 0.10. Un canvas es una imagen transparente en la que se dibuja con las
+funciones de siempre; después se dibuja en pantalla como un sprite. Sirve para
+minimapas, luces, pantalla partida, rastros que no se borran o para dibujar
+una sola vez algo grande que no cambia.
+
+| Función | Qué hace |
+| --- | --- |
+| `new_canvas(width, height)` | Crea un canvas transparente de ese tamaño. Cárgalo en `load()`. |
+| `set_canvas(canvas)` | Lo que dibujes después va al canvas. |
+| `set_canvas()` | Vuelve a dibujar en la pantalla. |
+| `get_canvas()` | Dónde se dibuja: el canvas, o `None` si es la pantalla. |
+| `canvas.clear()` | Lo deja transparente; `canvas.clear(r, g, b, a)` lo rellena de un color. |
+| `canvas.get_pixel(x, y)`, `sprite.get_pixel(x, y)` | El color `(r, g, b, a)` de un píxel, de 0 a 1. |
+
+```python
+def load():
+    global minimap
+    minimap = px.graphics.new_canvas(160, 90)
+
+
+def draw():
+    px.graphics.set_canvas(minimap)
+    minimap.clear(0, 0, 0, 0.6)
+    px.graphics.scale(0.25)        # el mundo, a un cuarto
+    draw_world()
+    px.graphics.origin()
+    px.graphics.set_canvas()       # otra vez a la pantalla
+    draw_world()
+    px.graphics.draw(minimap, 470, 10)
+```
+
+**Agujeros:** en un canvas, con `set_blend_mode("replace")` y un color
+transparente (`set_color(0, 0, 0, 0)`), lo que dibujes borra. Así se hace un
+terreno destructible: el suelo es un canvas y `get_pixel(x, y)[3] > 0` dice
+si en ese punto hay suelo. `pypex run examples/terreno` lo enseña.
+
+Cada fotograma empieza dibujando en la pantalla, aunque se te olvide
+`set_canvas()`. Con `px.window.set_scale`, el canvas se crea nítido, a la
+escala de la ventana.
+
 ### Texto
 
 | Función | Qué hace |

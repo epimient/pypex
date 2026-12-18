@@ -75,7 +75,7 @@ def is_visible() -> bool:
 
 def _game(position) -> tuple[int, int]:
     """Del píxel de la ventana al del juego (con ``px.window.set_scale``, D-062)."""
-    return position[0] // graphics._scale, position[1] // graphics._scale
+    return position[0] // graphics._window_scale, position[1] // graphics._window_scale
 
 
 def _handle(event: pygame.event.Event) -> list[tuple[str, tuple[int, int, int]]]:

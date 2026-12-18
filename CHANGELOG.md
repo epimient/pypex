@@ -18,6 +18,9 @@ El paquete se publica en PyPI como `pypex-engine`.
   `transform_point` e `inverse_transform_point` (D-066); `push`, `pop` y
   `origin` guardan también el giro y la escala. Noche de titanes acerca la
   cámara cuando los robots están juntos (se quita con TEMBLOR).
+- Canvas: `px.graphics.new_canvas`, `set_canvas` y `get_canvas` (D-067)
+  para dibujar en una imagen; `get_pixel` en sprites y canvas (D-068). El
+  ejemplo `examples/terreno` abre agujeros en el suelo.
 - `px.gamepad.vibrate(strength, duration, gamepad=1)` hace vibrar el mando
   (D-064). Noche de titanes lo usa: el mando de quien recibe un golpe fuerte
   vibra, y más fuerte al perder una vida.
