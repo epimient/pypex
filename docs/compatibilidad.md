@@ -9,6 +9,9 @@ queda como pendiente explícito.
 
 | Comprobación | Resultado |
 | --- | --- |
+| Instalación limpia con `[export,physics]` | Python 3.14.7, wheel construido desde el commit de la etiqueta `v0.12.0` (`twine check` aprobado): `pypex version` da 0.12.0; Polvareda pasa `pypex doctor` sin errores y corre 300 fotogramas con `--headless`, como el paso 4 de su tutorial; `pypex export` la exporta (58 MB) y el ejecutable sigue vivo a los 5 s con `env -i`. |
+| Instalación limpia sin extras | Python 3.10.21: `pypex new` y `pypex run --headless` funcionan; `px.physics` dice cómo instalar pymunk. |
+| Versión en GitHub | [`v0.12.0`](https://github.com/epimient/pypex/releases/tag/v0.12.0) con los ocho juegos exportados para Linux y Windows (16 zip), que adjuntó la integración continua. |
 | Pruebas automáticas | 673 pasan y 4 se omiten en Linux (Python 3.12.3); la integración continua repite en Linux y Windows con Python 3.10 a 3.14. |
 | Muelles y motores (D-075) | Pruebas con pymunk 7.4.0: un muelle oscila a su frecuencia con masas de 0,1 a 50 por píxel², cede lo calculado y no se pasa con `damping=1`; el motor alcanza su velocidad y respeta su fuerza máxima. |
 | Polvareda | 32 pruebas; pilotos automáticos terminan los tres circuitos con fotogramas de 1/30, 1/60 y 1/144 s. Con cuatro motos, 0,53 ms de `update` y 2,05 ms de dibujo por fotograma. |

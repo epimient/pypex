@@ -3711,3 +3711,11 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Archivos modificados:** versión en `pyproject.toml` y `src/pypex/__init__.py`; `CHANGELOG.md`, `README.md`, `PYPI.md`, `CONTRIBUTING.md`, referencia, contrato, compatibilidad, plan y guía de cambios de 1.0, comparación con LÖVE, el tutorial de Polvareda (ya instala la 0.12 desde PyPI) y la web.
 - **Orden:** `main` y su integración continua, después la etiqueta. La construcción y sus pruebas van en la entrada siguiente.
 - **Sin hacer:** pasar juegos y tutoriales a `centered=True` (D-074). Los que usan `origin_x` siguen funcionando igual.
+
+## 2026-12-20 · Publicación · 0.12.0 construida, probada y etiquetada
+
+- **Commit y etiqueta:** `18b9275`, `v0.12.0`. La integración continua de `main` pasó (Pruebas y Web) antes de la etiqueta.
+- **Paquetes en `dist/`**, construidos con `git archive` de ese commit y `pyproject-build`; `twine check` aprobado. SHA-256: wheel `586b3267b781280f4617649ad7ff332ddbc817750f5f44ecc1829f1a04a5e68e`; sdist `8fa167bdaccb7674e3ad6819fe3f968acd904cacebdb21e735a089bb5eef60bc`.
+- **Entornos limpios (Linux):** Python 3.14.7 con `[export,physics]`: versión, `doctor`, Polvareda y el paso 4 de su tutorial con `--headless`, y exportación que arranca sin las variables del sistema. Python 3.10.21 sin extras: `new` y `run`, y el aviso de que falta pymunk.
+- **`exportar.yml`:** los ocho juegos exportados en Linux y Windows; 16 zip en la página de la versión en GitHub.
+- **Pendiente:** la subida a PyPI (la hace el autor con su token) y comprobar después las huellas; Polvareda a mano con el salto nuevo; mando real; Windows a mano (P10-08).
