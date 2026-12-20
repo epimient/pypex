@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Eduardo Pimienta León
 # SPDX-License-Identifier: MPL-2.0
-"""Teñir imágenes con ``draw(..., color=)`` (desde 0.11, D-073)."""
+"""Opciones de ``draw``: ``color=`` (desde 0.11, D-073) y ``centered=`` (desde 0.12, D-074)."""
 
 import math
 
@@ -96,3 +96,45 @@ def test_a_tinted_canvas_shows_what_was_drawn_last(canvas):
         paper.clear(*color, 1)
         graphics.draw(paper, 10, 10, color=(1, 0, 0))
         assert near(canvas, expected)
+
+
+# --- centered (desde 0.12, D-074) -----------------------------------------------
+
+
+@pytest.mark.parametrize("options", [{}, {"angle": 0.7}, {"scale_x": 3, "scale_y": 2}, {"scale_x": -2, "scale_y": 1},
+                                     {"flip_x": True}, {"color": (0.5, 1, 1)}])
+@pytest.mark.parametrize("area", [None, (1, 2, 5, 3)])
+@pytest.mark.parametrize("zoom", [1, 2])
+def test_centered_is_the_same_as_the_origin_in_the_middle(canvas, tmp_path, options, area, zoom):
+    image = pygame.Surface((9, 7), pygame.SRCALPHA)  # medidas impares: el centro cae en medio píxel
+    for x in range(9):
+        for y in range(7):
+            image.set_at((x, y), (x * 28, y * 36, 120, 255))
+    pygame.image.save(image, str(tmp_path / "b.png"))
+    sprite = graphics.new_sprite("b.png")
+    quad = None if area is None else graphics.new_quad(*area)
+    width, height = (9, 7) if area is None else area[2:]
+    shots = []
+    for where in ({"centered": True}, {"origin_x": width / 2, "origin_y": height / 2}):
+        graphics.clear(0, 0, 0)
+        graphics.push()
+        graphics.scale(zoom)
+        graphics.draw(sprite, 30.5, 20, quad=quad, **options, **where)
+        graphics.pop()
+        shots.append(pygame.image.tobytes(canvas, "RGB"))
+    assert shots[0] == shots[1] and any(shots[0])
+
+
+def test_centered_puts_the_middle_at_x_y(canvas, make):
+    graphics.draw(make((255, 255, 255)), 40, 30, centered=True)  # 8×8: de 36 a 43 y de 26 a 33
+    assert near(canvas, (255, 255, 255), (36, 26)) and near(canvas, (255, 255, 255), (43, 33))
+    assert near(canvas, (0, 0, 0), (35, 26)) and near(canvas, (0, 0, 0), (44, 33))
+
+
+def test_wrong_centered(canvas, make):
+    sprite = make((255, 255, 255))
+    for options in ({"centered": 1}, {"centered": True, "origin_x": 4}):
+        with pytest.raises(TypeError, match="centered"):
+            graphics.draw(sprite, 0, 0, **options)
+    with pytest.raises(TypeError, match="centered"):
+        graphics.draw(graphics.new_particle_system(), centered=True)

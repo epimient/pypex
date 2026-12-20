@@ -126,4 +126,5 @@ Todo esto es opcional; un juego de 0.5 funciona sin usarlo.
 | `set_grabbed`, `set_relative_mode`, `mousemoved` (0.10) | Ratón atrapado en la ventana o relativo, para apuntar. | [Referencia](referencia-api.md#pxmouse) |
 | `px.system.get_clipboard_text`, `set_clipboard_text` (0.10) | Copiar y pegar texto, como un código de partida. | [Referencia](referencia-api.md#pxsystem) |
 | `draw(..., color=)` (0.11) | Teñir una imagen o hacerla transparente. | [Referencia](referencia-api.md#imágenes) |
+| `draw(..., centered=True)` (0.12) | Colocar y girar una imagen por su centro. | [Referencia](referencia-api.md#imágenes) |
 | `px.gamepad.vibrate` (0.10) | Que el mando vibre con los golpes. | [Referencia](referencia-api.md#pxgamepad) |

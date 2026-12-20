@@ -7,6 +7,10 @@ El paquete se publica en PyPI como `pypex-engine`.
 
 ## [Sin publicar]
 
+### Añadido
+- `px.graphics.draw(..., centered=True)` coloca y gira una imagen, o su
+  recorte, por el centro (D-074).
+
 ### Corregido
 - `px.graphics.draw(..., color=)` ya no vuelve a teñir la imagen en cada
   fotograma: cada imagen recuerda sus 8 últimos colores.

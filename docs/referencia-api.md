@@ -340,6 +340,14 @@ def draw():
 | `scale_x`, `scale_y` | La amplía: `scale_x=2` la dibuja al doble. Si no das `scale_y`, vale lo mismo que `scale_x`. Un número negativo la refleja. |
 | `origin_x`, `origin_y` | El punto de la imagen que se coloca en `(x, y)` y alrededor del que gira. Por defecto, la esquina de arriba a la izquierda. |
 
+**Por el centro** (desde 0.12). `centered=True` coloca en `(x, y)` el centro de
+la imagen, o del recorte de `quad=`, y la gira alrededor de él. Equivale a dar
+la mitad del ancho y del alto en `origin_x` y `origin_y`:
+
+```python
+px.graphics.draw(nave, x, y, angle=giro, centered=True)
+```
+
 Para que una torre gire sobre su centro y apunte al ratón:
 
 ```python

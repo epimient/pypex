@@ -55,6 +55,8 @@ px.graphics.draw(image, *box.get_position(), angle=box.get_angle(),
                  origin_x=image.width / 2, origin_y=image.height / 2)
 ```
 
+Desde 0.12, en lugar de los dos `origin` basta `centered=True`.
+
 Las coordenadas son las de `px.graphics` y los ángulos van en radianes, así
 que no hay que convertir nada. Para ver las formas que chocan de verdad, pon
 `px.physics.debug_draw(world)` al final de `draw`.

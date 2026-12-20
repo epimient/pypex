@@ -3650,3 +3650,11 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Pruebas:** batería completa: 598 pasan, 4 omitidas y 1 falla, por un error de la prueba nueva del canvas (`clear(r, g, b)` lo deja transparente). Corregida la prueba, las 15 de su archivo pasan; el motor no cambió después. Con semilla fija, la captura de Luciérnaga es idéntica con y sin la caché.
 - **Límite:** un color que cambia en cada fotograma se sigue tiñendo cada vez.
 - **Hallazgo:** dibujar una imagen por su centro obliga a escribir `origin_x=image.width / 2, origin_y=image.height / 2`; hay 51 llamadas con `origin_x` en juegos y ejemplos, y varios definen su propia ayuda para eso. Sin decidir.
+
+## 2026-12-20 · Motor · `draw(..., centered=True)` (D-074, para 0.12)
+
+- **Objetivo:** colocar y girar una imagen por su centro sin escribir `origin_x` y `origin_y`. Aprobado por el autor.
+- **Archivos modificados:** `src/pypex/graphics.py`, contrato, referencia, decisiones, `docs/fisica.md`, `docs/cambios-1.0.md` y `CHANGELOG.md`. `tests/test_graphics_0_11.py` pasa a llamarse `tests/test_draw_color_centered.py`, con 26 pruebas más.
+- **API:** parámetro nuevo, solo por nombre y `False` por defecto. Con `origin_x` u `origin_y`, con partículas o con algo que no es `bool`, `TypeError`.
+- **Comandos y resultados (Linux, Python 3.12.3):** batería completa: 625 pasan, 4 omitidas. En 24 combinaciones de giro, escala, volteo, tinte, recorte y cámara, los píxeles son idénticos a los de `origin_x=ancho / 2, origin_y=alto / 2`. Web construida; `reuse lint` sin faltas en archivos del repositorio.
+- **Pendiente:** pasar juegos, ejemplos y tutoriales a `centered=True` cuando se publique la 0.12; hasta entonces deben funcionar con la versión de PyPI.

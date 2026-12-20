@@ -867,6 +867,7 @@ def draw(
     origin_x: float = 0.0,
     origin_y: float = 0.0,
     color: Sequence[float] | None = None,
+    centered: bool = False,
 ) -> None:
     """Dibuja un sprite con su esquina superior izquierda en ``(x, y)``.
 
@@ -883,14 +884,21 @@ def draw(
     multiplica los colores de la imagen: tiñe lo blanco, y ``a`` la hace
     transparente. ``set_color`` no afecta a las imágenes.
 
+    Desde 0.12 (D-074): ``centered=True`` pone en ``(x, y)`` el centro de la
+    imagen, o del recorte, y gira alrededor de él.
+
     También dibuja un sistema de partículas; ``(x, y)`` lo desplaza.
     """
     tint = None if color is None else _tint(color)
-    transform = (angle, scale_x, scale_y, origin_x, origin_y) != (0.0, 1.0, None, 0.0, 0.0)
+    if not isinstance(centered, bool):
+        raise TypeError(f"centered debe ser True o False, no {centered!r}.")
+    if centered and (origin_x, origin_y) != (0.0, 0.0):
+        raise TypeError("centered=True ya pone el origen en el centro: quita origin_x y origin_y.")
+    transform = centered or (angle, scale_x, scale_y, origin_x, origin_y) != (0.0, 1.0, None, 0.0, 0.0)
     if isinstance(drawable, ParticleSystem):
         if quad is not None or flip_x or transform or tint:
             raise TypeError(
-                "quad, flip_x, angle, scale_x, scale_y, origin_x, origin_y y color solo sirven "
+                "quad, flip_x, angle, scale_x, scale_y, origin_x, origin_y, color y centered solo sirven "
                 "para sprites, no para partículas."
             )
         _canvas()
@@ -908,6 +916,8 @@ def draw(
     if sprite is _target:
         raise ValueError("Un canvas no se puede dibujar dentro de sí mismo: vuelve antes a la pantalla con set_canvas().")
     width, height = (sprite.width, sprite.height) if quad is None else (quad.width, quad.height)
+    if centered:
+        origin_x, origin_y = width / 2, height / 2
     if not transform and _plain():
         _blit(sprite._tinted(sprite._scaled(quad, bool(flip_x), _scale), tint), _px(x, y))
         return
