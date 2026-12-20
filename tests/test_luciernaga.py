@@ -41,8 +41,8 @@ def held(monkeypatch, tmp_path):
     pinball.build()
     pinball.new_game()
     keys = set()
-    monkeypatch.setattr(pinball, "pressed", lambda side: side in keys)
-    monkeypatch.setattr(pinball, "charging", lambda: "launch" in keys)
+    monkeypatch.setattr(px.input, "is_down", lambda action: {"hoja_izquierda": "left", "hoja_derecha": "right",
+                                                        "lanzar": "launch"}[action] in keys)
     return keys
 
 

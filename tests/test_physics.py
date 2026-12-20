@@ -300,6 +300,15 @@ def test_a_group_shape_is_still_seen_by_rays_and_sensors(world):
     assert {"bola", "meta"} in seen
 
 
+def test_raycast_can_ignore_a_group_without_hiding_other_shapes(world):
+    near = px.physics.new_circle(px.physics.new_body(world, 80, 100, "static"), 20, group="moto")
+    far = px.physics.new_circle(px.physics.new_body(world, 150, 100, "static"), 20)
+    assert world.raycast(0, 100, 200, 100)[0] is near
+    assert world.raycast(0, 100, 200, 100, ignore_group="moto")[0] is far
+    with pytest.raises(TypeError, match="group"):
+        world.raycast(0, 100, 200, 100, ignore_group=[])
+
+
 def test_a_group_must_be_a_name_or_a_number(world):
     with pytest.raises(TypeError, match="group"):
         ball(world, 0, 0, group=["motos"])

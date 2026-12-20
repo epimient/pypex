@@ -22,10 +22,9 @@ presentación. El motor es dueño de la ventana y del bucle.
 
 from __future__ import annotations
 
-import asyncio
 import sys
 import time
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
@@ -33,7 +32,7 @@ from typing import Any
 
 import pygame
 
-from . import _hints, audio, gamepad, graphics, keyboard, mouse, save, scene, timer, window
+from . import _hints, audio, gamepad, graphics, input, keyboard, mouse, save, scene, timer, window
 from ._pygame import Media
 from ._stats import Stats
 
@@ -147,24 +146,6 @@ def run(
 
     media = Media(title, width, height, FPS, fixed_dt=1 / FPS if _options.fixed_step else None)
     _running, _quit_requested = True, False
-    frames = _session(media, callbacks, folder, title)
-    if sys.platform == "emscripten":
-        # En el navegador (pygbag) el bucle cede el control en cada fotograma y
-        # asyncio.run vuelve en seguida: la partida sigue sola hasta cerrarse.
-        asyncio.run(_drive(frames))
-        return
-    for _ in frames:
-        pass
-
-
-async def _drive(frames: Iterator[None]) -> None:
-    for _ in frames:
-        await asyncio.sleep(0)  # el navegador dibuja el fotograma y atiende sus eventos
-
-
-def _session(media: Media, callbacks: dict[str, Callable[..., Any]], folder: Path, title: str) -> Iterator[None]:
-    """La partida entera, un fotograma cada vez: abre todo, ``load``, el bucle y lo cierra."""
-    global _running
     try:
         graphics._open(media.open(), folder)
         window._open(media)
@@ -174,10 +155,11 @@ def _session(media: Media, callbacks: dict[str, Callable[..., Any]], folder: Pat
         keyboard._reset()
         mouse._open()
         gamepad._open()
+        input._open()
         scene._open()
         if "load" in callbacks:
             callbacks["load"]()
-        yield from _loop(media, callbacks)
+        _loop(media, callbacks)
         if _options.screenshot is not None:
             _options.screenshot.parent.mkdir(parents=True, exist_ok=True)
             pygame.image.save(media.surface, str(_options.screenshot))
@@ -195,6 +177,7 @@ def _session(media: Media, callbacks: dict[str, Callable[..., Any]], folder: Pat
         keyboard._reset()
         mouse._reset()
         gamepad._reset()
+        input.clear()
         media.close()
 
 
@@ -208,8 +191,7 @@ def _confirm_quit(callbacks: dict[str, Callable[..., Any]]) -> bool:
     return not cancel
 
 
-def _loop(media: Media, callbacks: dict[str, Callable[..., Any]]) -> Iterator[None]:
-    """Fotogramas hasta cerrar; cede después de presentar cada uno."""
+def _loop(media: Media, callbacks: dict[str, Callable[..., Any]]) -> None:
     global _quit_requested
     update = callbacks.get("update")
     draw = callbacks.get("draw")
@@ -226,9 +208,14 @@ def _loop(media: Media, callbacks: dict[str, Callable[..., Any]]) -> Iterator[No
         for event in events:
             # Teclado, ratón y mandos, en el orden en que llegaron.
             for name, args in keyboard._handle(event) + mouse._handle(event) + gamepad._handle(event):
-                if name in callbacks:
-                    callbacks[name](*args)
-                scene._dispatch(name, args)
+                for name, args in [(name, args), *input._react(name, args)]:
+                    if name in callbacks:
+                        callbacks[name](*args)
+                    scene._dispatch(name, args)
+        for name, args in input._poll():
+            if name in callbacks:
+                callbacks[name](*args)
+            scene._dispatch(name, args)
         dt = clamp_dt(media.tick())
         timer._tick(dt)
         audio._feed()
@@ -246,7 +233,6 @@ def _loop(media: Media, callbacks: dict[str, Callable[..., Any]]) -> Iterator[No
             stats.add(middle - start, end - middle, end)
             stats.draw(media.surface)
         media.present()
-        yield
         frames += 1
         if _options.frames is not None and frames >= _options.frames:
             break

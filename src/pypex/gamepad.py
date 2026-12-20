@@ -26,22 +26,30 @@ import pygame
 
 __all__ = ["get_axis", "get_count", "is_down", "vibrate"]
 
-_BUTTON_NAMES = {  # nombre de SDL -> nombre de PyPex
-    "A": "a", "B": "b", "X": "x", "Y": "y", "BACK": "back", "START": "start", "LEFTSTICK": "leftstick",
-    "RIGHTSTICK": "rightstick", "LEFTSHOULDER": "leftshoulder", "RIGHTSHOULDER": "rightshoulder",
-    "DPAD_UP": "dpup", "DPAD_DOWN": "dpdown", "DPAD_LEFT": "dpleft", "DPAD_RIGHT": "dpright",
+BUTTONS = {
+    pygame.CONTROLLER_BUTTON_A: "a",
+    pygame.CONTROLLER_BUTTON_B: "b",
+    pygame.CONTROLLER_BUTTON_X: "x",
+    pygame.CONTROLLER_BUTTON_Y: "y",
+    pygame.CONTROLLER_BUTTON_BACK: "back",
+    pygame.CONTROLLER_BUTTON_START: "start",
+    pygame.CONTROLLER_BUTTON_LEFTSTICK: "leftstick",
+    pygame.CONTROLLER_BUTTON_RIGHTSTICK: "rightstick",
+    pygame.CONTROLLER_BUTTON_LEFTSHOULDER: "leftshoulder",
+    pygame.CONTROLLER_BUTTON_RIGHTSHOULDER: "rightshoulder",
+    pygame.CONTROLLER_BUTTON_DPAD_UP: "dpup",
+    pygame.CONTROLLER_BUTTON_DPAD_DOWN: "dpdown",
+    pygame.CONTROLLER_BUTTON_DPAD_LEFT: "dpleft",
+    pygame.CONTROLLER_BUTTON_DPAD_RIGHT: "dpright",
 }
-_AXIS_NAMES = {"LEFTX": "leftx", "LEFTY": "lefty", "RIGHTX": "rightx", "RIGHTY": "righty",
-               "TRIGGERLEFT": "triggerleft", "TRIGGERRIGHT": "triggerright"}
-# Algunos pygame-ce (el del navegador) no traen mandos: entonces no hay ninguno conectado.
-_SUPPORTED = hasattr(pygame, "CONTROLLERDEVICEADDED")
-BUTTONS = {getattr(pygame, f"CONTROLLER_BUTTON_{sdl}"): name
-           for sdl, name in _BUTTON_NAMES.items() if hasattr(pygame, f"CONTROLLER_BUTTON_{sdl}")}
-AXES = {getattr(pygame, f"CONTROLLER_AXIS_{sdl}"): name
-        for sdl, name in _AXIS_NAMES.items() if hasattr(pygame, f"CONTROLLER_AXIS_{sdl}")}
-_EVENT = {name: getattr(pygame, name, -1) for name in (
-    "CONTROLLERDEVICEADDED", "CONTROLLERDEVICEREMOVED", "CONTROLLERBUTTONDOWN", "CONTROLLERBUTTONUP",
-    "CONTROLLERAXISMOTION")}
+AXES = {
+    pygame.CONTROLLER_AXIS_LEFTX: "leftx",
+    pygame.CONTROLLER_AXIS_LEFTY: "lefty",
+    pygame.CONTROLLER_AXIS_RIGHTX: "rightx",
+    pygame.CONTROLLER_AXIS_RIGHTY: "righty",
+    pygame.CONTROLLER_AXIS_TRIGGERLEFT: "triggerleft",
+    pygame.CONTROLLER_AXIS_TRIGGERRIGHT: "triggerright",
+}
 # Las palancas nunca vuelven justo a 0: por debajo de esto cuentan como sueltas.
 DEADZONE = 0.15
 
@@ -77,8 +85,8 @@ def is_down(button: str, gamepad: int = 1) -> bool:
     """
     if not isinstance(button, str):
         raise TypeError(f"Un botón de mando se nombra con texto, como \"a\"; se recibió {button!r}.")
-    if button not in _BUTTON_NAMES.values():
-        raise ValueError(f"Botón de mando desconocido: {button!r}. Usa uno de: {', '.join(_BUTTON_NAMES.values())}.")
+    if button not in BUTTONS.values():
+        raise ValueError(f"Botón de mando desconocido: {button!r}. Usa uno de: {', '.join(BUTTONS.values())}.")
     instance = _instance(_number(gamepad))
     return instance is not None and button in _down.get(instance, ())
 
@@ -93,8 +101,8 @@ def get_axis(axis: str, gamepad: int = 1) -> float:
     """
     if not isinstance(axis, str):
         raise TypeError(f"Un eje de mando se nombra con texto, como \"leftx\"; se recibió {axis!r}.")
-    if axis not in _AXIS_NAMES.values():
-        raise ValueError(f"Eje de mando desconocido: {axis!r}. Usa uno de: {', '.join(_AXIS_NAMES.values())}.")
+    if axis not in AXES.values():
+        raise ValueError(f"Eje de mando desconocido: {axis!r}. Usa uno de: {', '.join(AXES.values())}.")
     instance = _instance(_number(gamepad))
     if instance is None:
         return 0.0
@@ -144,7 +152,7 @@ def _open_device(device_index: int) -> int | None:
 
 def _handle(event: pygame.event.Event) -> list[tuple[str, tuple]]:
     """Avisos para el juego que produce un evento de Pygame."""
-    if event.type == _EVENT["CONTROLLERDEVICEADDED"]:
+    if event.type == pygame.CONTROLLERDEVICEADDED:
         instance = _open_device(event.device_index)
         if instance is None or instance in _slots:
             return []
@@ -158,32 +166,28 @@ def _handle(event: pygame.event.Event) -> list[tuple[str, tuple]]:
     if not isinstance(instance, int) or instance not in _slots:  # los huecos libres son None
         return []
     number = _slots.index(instance) + 1
-    if event.type == _EVENT["CONTROLLERDEVICEREMOVED"]:
+    if event.type == pygame.CONTROLLERDEVICEREMOVED:
         _slots[number - 1] = None
         _down.pop(instance, None)
         _axes.pop(instance, None)
         _devices.pop(instance, None)
         return [("gamepadremoved", (number,))]
-    if event.type in (_EVENT["CONTROLLERBUTTONDOWN"], _EVENT["CONTROLLERBUTTONUP"]) and event.button in BUTTONS:
+    if event.type in (pygame.CONTROLLERBUTTONDOWN, pygame.CONTROLLERBUTTONUP) and event.button in BUTTONS:
         button = BUTTONS[event.button]
-        if event.type == _EVENT["CONTROLLERBUTTONDOWN"]:
+        if event.type == pygame.CONTROLLERBUTTONDOWN:
             _down[instance].add(button)
             return [("gamepadpressed", (number, button))]
         _down[instance].discard(button)
         return [("gamepadreleased", (number, button))]
-    if event.type == _EVENT["CONTROLLERAXISMOTION"] and event.axis in AXES:
+    if event.type == pygame.CONTROLLERAXISMOTION and event.axis in AXES:
         _axes[instance][AXES[event.axis]] = max(-1.0, event.value / 32767)
     return []
 
 
 def _open() -> None:
+    from pygame._sdl2 import controller
+
     _reset()
-    if not _SUPPORTED:
-        return
-    try:
-        from pygame._sdl2 import controller
-    except ImportError:  # el pygame-ce del navegador tiene los eventos, pero no los mandos
-        return
     controller.init()  # SDL avisa con CONTROLLERDEVICEADDED de cada mando, también de los ya conectados
 
 

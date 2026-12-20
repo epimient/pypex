@@ -5,7 +5,7 @@ versiones siguientes, y qué hay de nuevo. La mayoría de los juegos no
 necesitan ningún cambio. El detalle de cada versión está en el
 [registro de cambios](../CHANGELOG.md).
 
-> Esta guía recoge los cambios hasta **0.12.0**. Se completará al publicar la
+> Esta guía recoge los cambios hasta **0.13.0**. Se completará al publicar la
 > 1.0; desde 0.5.0, una versión menor solo rompe algo con un aviso claro y
 > una entrada aquí ([política de versiones](contrato-api.md#política-de-versiones-desde-050-d-045)).
 
@@ -130,5 +130,6 @@ Todo esto es opcional; un juego de 0.5 funciona sin usarlo.
 | `new_spring_joint`, `set_motor` (0.12) | Muelles y motores: vehículos, puertas, plataformas. | [Física](fisica.md#muelles-y-motores) |
 | `group=` en las formas (0.13) | Que unas cosas no choquen entre sí: motos de una carrera, balas y quien las dispara. | [Física](fisica.md#material) |
 | `set_pitch` en un bucle (0.13) | Un motor, una sirena o el viento que cambian de tono mientras suenan. | [Referencia](referencia-api.md#pxaudio) |
-| `pypex export --web` (0.13) | Que tu juego se juegue en el navegador, por ejemplo en itch.io. Sin física ni mandos. | [Publica tu juego](publica-tu-juego.md#en-el-navegador) |
+| `px.input` (0.13) | Reunir teclas, ratón y mando en acciones que el jugador puede cambiar. | [Referencia](referencia-api.md#pxinput) |
+| `raycast(..., ignore_group=)` y `px.mouse.set_cursor` (0.13) | Omitir un grupo al lanzar un rayo y elegir un cursor del sistema. | [Referencia](referencia-api.md#pxphysics) |
 | `px.gamepad.vibrate` (0.10) | Que el mando vibre con los golpes. | [Referencia](referencia-api.md#pxgamepad) |

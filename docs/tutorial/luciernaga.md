@@ -331,15 +331,17 @@ equilibrio. Si lleva dos segundos quieta, un soplo de viento la mueve:
         body.set_velocity(random.uniform(-150, 150), -220)
 ```
 
-**Teclado, ratón y mando.** Una función dice si se pide subir una hoja, venga
-de donde venga, y el resto del juego no se entera:
+**Teclado, ratón y mando.** Desde 0.13, el juego final asocia una acción a
+cada hoja en `load()`. Los pasos anteriores siguen usando teclas directas
+para que también funcionen con la 0.12:
 
 ```python
-def pressed(side):
-    """Se está pidiendo subir la hoja de ese lado, con teclado, ratón o mando."""
-    return (px.keyboard.is_down(*KEYS[side]) or px.mouse.is_down(1 if side == "left" else 2)
-            or any(px.gamepad.is_down(name) for name in BUTTONS[side]))
+    px.input.bind("hoja_izquierda", "left", "a", "mouse:1", "pad:leftshoulder", "pad:dpleft", "pad:x")
+    px.input.bind("hoja_derecha", "right", "d", "mouse:2", "pad:rightshoulder", "pad:dpright", "pad:b")
 ```
+
+`px.input.is_down("hoja_izquierda")` responde mientras se mantenga cualquiera
+de sus controles; `actionpressed` avisa una sola vez al pulsarla.
 
 **Récord.** Se guarda al acabar, en la carpeta del usuario:
 

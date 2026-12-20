@@ -150,3 +150,23 @@ def test_set_visible_hides_the_pointer_until_the_next_game(frames, monkeypatch):
     px.run(game={"load": lambda: seen.append(px.mouse.is_visible())})
     assert seen == [False, True]  # cada partida empieza con el puntero a la vista
     assert shown == [True, False, True]
+
+
+def test_system_cursor_name_and_reset(frames, monkeypatch):
+    shown = []
+    monkeypatch.setattr(pygame.mouse, "set_cursor", lambda cursor: shown.append(cursor))
+
+    def load():
+        px.mouse.set_cursor("hand")
+        with pytest.raises(ValueError, match="Cursor desconocido"):
+            px.mouse.set_cursor("unknown")
+        with pytest.raises(TypeError, match="texto"):
+            px.mouse.set_cursor(1)
+
+    frames([[]])
+    px.run(game={"load": load})
+    frames([[]])
+    px.run()
+    assert [cursor.data[0] for cursor in shown] == [pygame.SYSTEM_CURSOR_ARROW,
+                                                     pygame.SYSTEM_CURSOR_HAND,
+                                                     pygame.SYSTEM_CURSOR_ARROW]

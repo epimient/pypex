@@ -20,14 +20,15 @@ import os
 os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
 
 from . import (  # noqa: E402
-    audio, gamepad, graphics, keyboard, math, mouse, physics, save, scene, system, tilemap, timer, window,
+    audio, gamepad, graphics, input, keyboard, math, mouse, physics, save, scene, system, tilemap, timer,
+    window,
 )
 from .core import quit, run  # noqa: E402
 from .rect import Rect  # noqa: E402
 
 __all__ = [
-    "Rect", "audio", "gamepad", "graphics", "keyboard", "math", "mouse", "physics", "quit", "run", "save", "scene",
-    "system", "tilemap", "timer", "window",
+    "Rect", "audio", "gamepad", "graphics", "input", "keyboard", "math", "mouse", "physics", "quit", "run", "save",
+    "scene", "system", "tilemap", "timer", "window",
 ]
 
-__version__ = "0.12.0"
+__version__ = "0.13.0"

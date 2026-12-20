@@ -155,11 +155,14 @@ class World:
         """Los cuerpos del mundo, en el orden en que se crearon."""
         return list(self._bodies)
 
-    def raycast(self, x1: float, y1: float, x2: float, y2: float) -> tuple[Shape, float, float, float, float] | None:
-        """Lo primero que toca la línea: ``(forma, x, y, nx, ny)``, o ``None``. No ve los sensores."""
+    def raycast(self, x1: float, y1: float, x2: float, y2: float, *, ignore_group: Any = None) -> tuple[Shape, float, float, float, float] | None:
+        """Primer impacto, sin sensores ni formas de ``ignore_group``."""
         start, stop = (_number("x1", x1), _number("y1", y1)), (_number("x2", x2), _number("y2", y2))
+        if ignore_group is not None:
+            self._group(ignore_group)  # valida el mismo tipo que group= al crear formas
         hits = [hit for hit in self._space.segment_query(start, stop, 0, _pymunk().ShapeFilter())
-                if hit.shape in self._shapes and not hit.shape.sensor]
+                if hit.shape in self._shapes and not hit.shape.sensor
+                and (ignore_group is None or self._shapes[hit.shape].group != ignore_group)]
         if not hits:
             return None
         hit = min(hits, key=lambda hit: hit.alpha)

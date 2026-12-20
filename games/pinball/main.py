@@ -48,9 +48,6 @@ WALLS = [  # cada pared es una línea quebrada
     [(438, 500), (438, 560), (330, 619)],
 ]
 
-KEYS = {"left": ("left", "a"), "right": ("right", "d")}
-BUTTONS = {"left": ("leftshoulder", "dpleft", "x"), "right": ("rightshoulder", "dpright", "b")}
-
 state = "title"  # "title", "play" u "over"
 flies = []  # luciérnagas en la mesa: {"body", "trail", "still"}
 bloomed = [False] * len(FLOWERS)
@@ -78,6 +75,9 @@ def load_record():
 
 def load():
     global images, sounds, small, font, big_font, sparks, record
+    px.input.bind("hoja_izquierda", "left", "a", "mouse:1", "pad:leftshoulder", "pad:dpleft", "pad:x")
+    px.input.bind("hoja_derecha", "right", "d", "mouse:2", "pad:rightshoulder", "pad:dpright", "pad:b")
+    px.input.bind("lanzar", "space", "down", "pad:a", "mouse:1")
     record = load_record()
     images = {name: px.graphics.new_sprite(f"assets/{name}.png")
               for name in ("garden", "mushroom", "flower", "bud", "leaf", "firefly", "light")}
@@ -225,14 +225,8 @@ def new_game():
     new_fly(*START)
 
 
-def pressed(side):
-    """Se está pidiendo subir la hoja de ese lado, con teclado, ratón o mando."""
-    return (px.keyboard.is_down(*KEYS[side]) or px.mouse.is_down(1 if side == "left" else 2)
-            or any(px.gamepad.is_down(name) for name in BUTTONS[side]))
-
-
 def charging():
-    return (px.keyboard.is_down("space", "down") or px.gamepad.is_down("a") or px.mouse.is_down(1))
+    return px.input.is_down("lanzar")
 
 
 def update(dt):
@@ -265,7 +259,7 @@ def move_leaves(dt):
     """Cada hoja gira hacia su sitio, sin pasarse, a LEAF_SPEED como mucho."""
     for side, body in leaves.items():
         _, _, rest, up = LEAVES[side]
-        left = (up if pressed(side) else rest) - body.get_angle()
+        left = (up if px.input.is_down("hoja_" + ("izquierda" if side == "left" else "derecha")) else rest) - body.get_angle()
         speed = max(-LEAF_SPEED, min(LEAF_SPEED, left / dt)) if dt > 0 and abs(left) > 0.005 else 0
         body.set_angular_velocity(speed)
 
@@ -294,7 +288,7 @@ def follow(fly, dt):
     if speed > MAX_SPEED:
         body.set_velocity(vx * MAX_SPEED / speed, vy * MAX_SPEED / speed)
     fly["trail"] = [*fly["trail"][-9:], (x, y)]
-    held = pressed("left") or pressed("right")
+    held = px.input.is_down("hoja_izquierda") or px.input.is_down("hoja_derecha")
     fly["still"] = fly["still"] + dt if speed < 12 and not in_lane(fly) and not held else 0.0
     if fly["still"] > 2:  # posada en un sitio raro: un soplo de viento
         fly["still"] = 0.0
@@ -356,16 +350,11 @@ def keypressed(key):
             new_game()
     elif key in ("up", "w"):
         shake()
-    for side, keys in KEYS.items():
-        if key in keys:
-            flap(side)
 
 
 def mousepressed(x, y, button):
     if state != "play":
         new_game()
-    elif button in (1, 2):
-        flap("left" if button == 1 else "right")
 
 
 def gamepadpressed(gamepad, button):
@@ -374,9 +363,11 @@ def gamepadpressed(gamepad, button):
             new_game()
     elif button in ("y", "dpup"):
         shake()
-    for side, names in BUTTONS.items():
-        if button in names:
-            flap(side)
+
+
+def actionpressed(action):
+    if action in ("hoja_izquierda", "hoja_derecha"):
+        flap("left" if action == "hoja_izquierda" else "right")
 
 
 # --- Dibujo ----------------------------------------------------------------------

@@ -8,7 +8,6 @@
     pypex run [carpeta]         # ejecuta main.py
     pypex doctor [carpeta]      # revisa el entorno y el proyecto
     pypex export [carpeta]      # el juego en una carpeta que se abre sin Python (desde 0.6)
-    pypex export --web          # una página para jugar en el navegador (desde 0.13)
     pypex version               # versiones para pedir ayuda
 
 ``python -m pypex …`` hace lo mismo. Los comandos van en inglés y los
@@ -133,9 +132,6 @@ def _parser() -> argparse.ArgumentParser:
     export.add_argument(
         "--console", action="store_true", help="en Windows, muestra la consola para ver errores"
     )
-    export.add_argument(
-        "--web", action="store_true", help="para el navegador, con pygbag: una página para itch.io (desde 0.13)"
-    )
 
     commands.add_parser("version", help="versiones de PyPex, pygame-ce, SDL y Python")
     return parser
@@ -175,18 +171,6 @@ def _export(args: argparse.Namespace) -> int:
     if report.errors:
         print("\nPyPex: corrige los errores de arriba y vuelve a exportar.", file=sys.stderr)
         return 1
-    if args.web:
-        print("\nExportando para el navegador con pygbag…")
-        try:
-            target = exporter.export_web(folder, args.name, Path(args.output) if args.output else None)
-        except exporter.ExportError as error:
-            print(f"PyPex: {error}", file=sys.stderr)
-            return 1
-        print(f"\nListo. En {target.parent}:")
-        print(f"  {target.name}/      la página del juego (index.html), con LICENCIAS/ y AVISOS.txt")
-        print(f"  {target.name}.zip   para subirlo a itch.io como juego HTML")
-        print(f"Pruébalo con: python -m http.server --directory \"{target}\" y abre http://localhost:8000")
-        return 0
     print(f"\nExportando para {exporter.platform_name().capitalize()} con PyInstaller "
           "(tarda un minuto)…")
     try:

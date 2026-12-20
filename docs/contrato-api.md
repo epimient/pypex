@@ -1,6 +1,6 @@
 # Contrato de la API de PyPex
 
-**Estado:** contrato vigente de 0.1 a 0.12 en un solo documento (D-029). Sustituye al contrato de clases (`Game`, `Scene`, `Entity`, `Input`) por decisión D-022 del 12 de diciembre de 2026. Validado por pruebas sin pantalla en Linux y Windows (integración continua, Python 3.10 a 3.14); falta jugar a mano en un Windows real (P10-08). Un cambio de firma debe registrarse en `decisiones/README.md` y reflejarse en ejemplos y pruebas.
+**Estado:** contrato vigente de 0.1 a 0.13 en un solo documento (D-029). Sustituye al contrato de clases (`Game`, `Scene`, `Entity`, `Input`) por decisión D-022 del 12 de diciembre de 2026. Validado por pruebas sin pantalla en Linux; falta jugar a mano en un Windows real (P10-08). Un cambio de firma debe registrarse en `decisiones/README.md` y reflejarse en ejemplos y pruebas.
 
 **Versiones:** lo que no lleva marca existe desde 0.1. Lo añadido después se marca con «desde 0.2» y la decisión que lo aprobó. Hasta 0.1 este documento se llamó `contratos-api-0.1.md`.
 
@@ -51,6 +51,7 @@ Todas son opcionales. `px.run()` las busca por nombre.
 | `draw()` | Cada fotograma, después de `update`, con la pantalla ya limpia. |
 | `keypressed(key)` | Al pulsar una tecla; `key` es su nombre (`"space"`, `"a"`, `"return"`, `"f1"`). |
 | `keyreleased(key)` | Al soltarla. |
+| `actionpressed(action)`, `actionreleased(action)` | Desde 0.13 (D-079). Al activar o soltar una acción de `px.input`, una vez aunque tenga varios controles. Al cruzar una palanca de lado se avisa primero de la acción soltada. Llegan también a la escena activa. |
 | `mousepressed(x, y, button)` | Desde 0.3 (D-032). Al pulsar un botón del ratón; `(x, y)` en píxeles de la ventana y `button` como en `px.mouse`. |
 | `mousereleased(x, y, button)` | Desde 0.3. Al soltarlo. Una suelta sin pulsación previa en la ventana no se avisa. |
 | `mousemoved(x, y, dx, dy)` | Desde 0.10 (D-070). Al mover el ratón: `(x, y)` enteros como `get_position()` y `(dx, dy)` el movimiento desde el aviso anterior, en píxeles del juego (divididos por la escala de `px.window.set_scale`, así que pueden tener decimales). En modo relativo, `dx` y `dy` siguen llegando aunque el puntero no se mueva por la pantalla. |
@@ -77,6 +78,22 @@ Orden de un fotograma: eventos → avisos de teclado, texto y ratón en el orden
 
 Nombres válidos: letras, dígitos, `f1`–`f12`, flechas (`left`, `right`, `up`, `down`), `space`, `return` (o `enter`), `escape` (o `esc`), `tab`, `backspace`, modificadores (`shift`, `ctrl`, `alt` y sus variantes `l`/`r`) y signos de puntuación comunes. `keypressed` recibe el nombre principal (`"return"`, `"escape"`, `"shift"`). Si la ventana pierde el foco, el motor suelta todas las teclas y llama a `keyreleased` por cada una, para que ninguna quede pulsada. Para pulsaciones únicas, como disparar una vez o empezar la partida, se usa `keypressed`; para movimiento continuo, `is_down`. El mando queda para una fase posterior.
 
+## `px.input` (desde 0.13, D-079)
+
+Las acciones son opcionales: `px.keyboard`, `px.mouse` y `px.gamepad` siguen disponibles directamente. Define las acciones en `load()`; cada `run()` empieza y termina sin asociaciones.
+
+| Miembro | Contrato |
+| --- | --- |
+| `bind(action, *controls)` | Crea la acción o añade controles sin repetirlos. Exige un nombre no vacío y al menos un control. Comprueba todos antes de modificar las asociaciones. |
+| `unbind(action, *controls)` | Quita los controles indicados; sin controles elimina la acción. |
+| `get_bindings(action)` | Copia de los nombres asociados, en el orden en que se añadieron; sirve para mostrar o cambiar controles. |
+| `clear()` | Borra todas las acciones. |
+| `is_down(action)` | `True` si cualquier control está pulsado; una palanca o gatillo desde 0,5. |
+| `get_value(action)` | El mayor valor de sus controles, entre 0 y 1. Tecla y botón dan 0 o 1; palanca y gatillo son graduales. |
+| `get_axis(negative, positive)` | Valor de la acción positiva menos la negativa, entre -1 y 1. |
+
+Un control es una tecla por nombre (`"space"`), un botón del ratón (`"mouse:1"` a `"mouse:5"`), un botón de cualquier mando (`"pad:a"`) o de uno concreto (`"pad2:a"`), una palanca con sentido (`"pad:leftx+"`, `"pad:leftx-"`) o un gatillo (`"pad:triggerright"`). Los mandos se numeran desde 1. Una acción desconocida o un control inválido da `ValueError`; un nombre o control de tipo incorrecto, `TypeError`. `bind` no deja una acción a medias si falla un control.
+
 ## `px.mouse` (desde 0.3, D-032)
 
 | Miembro | Contrato |
@@ -85,6 +102,7 @@ Nombres válidos: letras, dígitos, `f1`–`f12`, flechas (`left`, `right`, `up`
 | `get_x()`, `get_y()` | Cada coordenada por separado. |
 | `is_down(*buttons)` | `True` si alguno está pulsado. Sin argumentos o con un valor que no es entero → `TypeError`; un entero fuera de 1–5 → `ValueError`. |
 | `set_visible(visible)` | Desde 0.8 (D-061). Muestra u oculta el puntero del sistema sobre la ventana. Un valor que no es `bool` → `TypeError`. Cada `run` empieza con el puntero visible. |
+| `set_cursor(name)` | Desde 0.13 (D-080). Cursor del sistema: `"arrow"`, `"hand"`, `"crosshair"`, `"ibeam"` o `"wait"`. Nombre inválido → `ValueError`; tipo incorrecto → `TypeError`; fuera de `run` → `RuntimeError`. Cada `run` intenta restaurar `"arrow"`; el controlador de vídeo ficticio puede no admitir cursores. |
 | `is_visible()` | Desde 0.8 (D-061). `True` si el puntero del sistema se ve. |
 | `set_grabbed(grabbed)`, `is_grabbed()` | Desde 0.10 (D-070). `True` impide que el puntero salga de la ventana. Un valor que no es `bool` → `TypeError`. Cada `run` empieza sin atrapar. |
 | `set_relative_mode(enabled)`, `get_relative_mode()` | Desde 0.10 (D-070). `True` oculta el puntero y lo deja sin límites: el movimiento llega solo en `dx`, `dy` de `mousemoved`. Devuelve `True` si se aplicó y `False` si el sistema no tiene modo relativo (entonces `get_relative_mode()` es `False` y el ratón sigue como siempre; pasa, por ejemplo, con el vídeo ficticio de SDL en Windows). Un valor que no es `bool` → `TypeError`. Cada `run` empieza sin él. |
@@ -211,7 +229,7 @@ Necesita el extra `pypex-engine[physics]` (pymunk); `import pypex` no lo carga. 
 | `new_rope_joint(a, b, x1, y1, x2, y2, length)` | Distancia máxima entre un punto de `a` y otro de `b`, dados en coordenadas del mundo. |
 | `new_spring_joint(a, b, x1, y1, x2, y2, *, length=None, frequency=4, damping=0.5)` | Desde 0.12 (D-075). Muelle entre un punto de `a` y otro de `b`, dados en coordenadas del mundo. `length`: largo en reposo; sin él, el que tiene al crearlo. `frequency`: oscilaciones por segundo, mayor que 0 y hasta 30. `damping`: 0 no se frena y 1 vuelve sin pasarse. Los dos se convierten en fuerza con la masa que tienen los cuerpos en ese momento. Fuera de rango → `ValueError`. |
 | `debug_draw(world)` | Contorno de todas las formas, con el color actual. |
-| Mundo | `update(dt)`: pasos fijos de 1/120 s; el resto queda para la siguiente llamada. `set_callbacks(begin=None, end=None)`: sustituye los dos; se llaman con las dos formas, en cualquier orden, al acabar el paso en que ocurre; un error dentro llega al juego; cada `end` tiene su `begin`, y una forma ya destruida no da `begin`. `raycast(x1, y1, x2, y2)`: `(forma, x, y, nx, ny)` de lo primero que toca, sin sensores, o `None`. `query_point(x, y)`: lista de formas, con sensores. `get_bodies()`, con los de `new_edge`. `get_space()`: el `pymunk.Space`. |
+| Mundo | `update(dt)`: pasos fijos de 1/120 s; el resto queda para la siguiente llamada. `set_callbacks(begin=None, end=None)`: sustituye los dos; se llaman con las dos formas, en cualquier orden, al acabar el paso en que ocurre; un error dentro llega al juego; cada `end` tiene su `begin`, y una forma ya destruida no da `begin`. `raycast(x1, y1, x2, y2, *, ignore_group=None)`: `(forma, x, y, nx, ny)` de lo primero que toca, sin sensores, o `None`; desde 0.13, `ignore_group` omite las formas de ese grupo (un nombre o número, igual que `group=`). `query_point(x, y)`: lista de formas, con sensores. `get_bodies()`, con los de `new_edge`. `get_space()`: el `pymunk.Space`. |
 | Cuerpo | `get_position`, `set_position`, `get_angle`, `set_angle`, `get_velocity`, `set_velocity`, `get_angular_velocity`, `set_angular_velocity`, `get_mass` (infinita si no es `"dynamic"`), `apply_impulse(ix, iy, x=None, y=None)`, `apply_force(fx, fy)` (dura hasta el siguiente `world.update`), `get_body()` (el `pymunk.Body`), `is_destroyed()` y `destroy()`, que quita también formas y uniones y se puede repetir. |
 | Forma y unión | Forma: `data` (del juego) y `get_body()`. Unión: `destroy()`. Bisagra, desde 0.12 (D-075): `set_motor(speed, torque=None)` hace girar `b` respecto a `a` a `speed` rad/s, con `torque` como fuerza de giro máxima (sin límite si no se da; 0 la deja libre); negativa → `ValueError`, y en una unión destruida → `ValueError`. En las uniones, `a` puede ser el mundo; los cuerpos unidos no chocan entre sí; hace falta uno `"dynamic"`. |
 
@@ -325,7 +343,6 @@ Al instalar el paquete aparece el comando `pypex`; `python -m pypex` es equivale
 | `--watch` | Ejecuta el juego en un proceso nuevo y lo reinicia cuando cambia (fecha de modificación, revisada cada 0,5 s) un `.py`, imagen, sonido, `.txt`, fuente o `.json` de la carpeta; varios cambios seguidos reinician una vez. Si el juego termina o falla, sigue esperando al siguiente cambio. Ctrl+C sale. Los archivos que escriba el propio juego (salvo `--screenshot`) también lo reinician. |
 | `pypex doctor [carpeta o archivo]` | Revisa el entorno (Python, PyPex, pygame-ce, entorno virtual, comando en el `PATH`, vídeo y sonido) y, si se indica, el proyecto: que `main.py` y los demás `.py` de su carpeta se pueden leer, que `main.py` llama a `px.run()`, nombres y parámetros de las funciones de `main.py` y, desde 0.5, de cada archivo del proyecto que se pasa a `px.scene.switch` o `push`, recursos de todos esos archivos, que existen las imágenes, fuentes, sonidos y mapas pedidos con texto fijo o con f-strings (al menos un archivo debe encajar), que esos mapas tienen filas del mismo ancho y, si no hubo errores, que el juego arranca y dibuja 60 fotogramas con `--headless`. Cada línea es `[ok]`, `[aviso]`, `[error]` u `[omitido]`. Sale con 1 si hay algún error y con 0 si solo hay avisos. |
 | `pypex export [carpeta] [--name NOMBRE] [--output CARPETA] [--console]` | Desde 0.6 (D-054). Revisa el proyecto como `doctor` (sale con 1 si hay errores) y crea con PyInstaller en modo carpeta `CARPETA/NOMBRE-linux/` o `-windows/` (según el sistema en que se ejecuta) y su `.zip`. Por defecto `carpeta` es la actual, `NOMBRE` el título literal de `px.run` (si no hay, el nombre de la carpeta; sin `\/:*?"<>|`) y `CARPETA` es `carpeta/exportado`; una exportación anterior con el mismo nombre se sustituye. Copia en `_internal/`, con su ruta relativa, todos los archivos de la carpeta salvo `.py`, `.pyc`, carpetas ocultas, `__pycache__`, `exportado/`, entornos virtuales y la carpeta de salida. Añade `LICENCIAS/` (un texto por componente) y `AVISOS.txt` (componentes, licencias, dónde está el código de PyPex y de lo LGPL); copia `LICENSE*` de la carpeta. Si alguna biblioteca de `_internal/` no está en la tabla de componentes conocidos, no deja nada en la salida y sale con 1 nombrándola. El módulo `readline` no se incluye (GPL, solo sirve en la terminal). Sin PyInstaller (`pip install "pypex-engine[export]"`) sale con 1 y lo dice. `--console` deja la consola en Windows. |
-| `pypex export [carpeta] --web [--name NOMBRE] [--output CARPETA]` | Desde 0.13 (D-078). Revisa el proyecto como sin `--web`. Copia en una carpeta temporal los archivos del juego (también los `.py`, con las mismas exclusiones) y el paquete `pypex` sin `cli.py`, `_doctor.py`, `__main__.py`, `plantilla` ni `_licencias`; añade `import pygame` al principio de `main.py` y construye con `python -m pygbag --build`. Deja `CARPETA/NOMBRE-web/` (con `index.html`, `LICENCIAS/` y `AVISOS.txt`) y su `.zip`, con `index.html` en la raíz. Un juego que nombra `physics` o `pymunk` → sale con 1 y lo dice. Sin pygbag (`pip install "pypex-engine[web]"`, fijado a 0.9.3) → sale con 1. En el navegador (`sys.platform == "emscripten"`), `px.run` reparte la partida en fotogramas con `asyncio` y vuelve en seguida; `px.gamepad` no ve ningún mando. |
 | `pypex version` | Una línea con las versiones de PyPex, pygame-ce, SDL y Python y el sistema. |
 
 ## Colisión rectangular: `px.Rect`

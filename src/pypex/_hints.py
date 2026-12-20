@@ -84,6 +84,9 @@ PARAMETERS = {
     "gamepadreleased": "gamepad, button",
     "gamepadadded": "gamepad",
     "gamepadremoved": "gamepad",
+    # Desde 0.13 (D-079).
+    "actionpressed": "action",
+    "actionreleased": "action",
 }
 # Una escena (desde 0.5) puede tener además estas; enter acepta lo que se le pase.
 SCENE_PARAMETERS = {**PARAMETERS, "enter": "...", "leave": "", "pause": "", "resume": ""}

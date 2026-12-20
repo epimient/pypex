@@ -52,6 +52,14 @@ def load_records():
 
 def load():
     global images, sounds, engine, small, font, big_font, dust, records
+    px.input.bind("gas", "up", "w", "pad:a", "pad:triggerright")
+    px.input.bind("freno", "down", "s", "pad:b", "pad:triggerleft")
+    px.input.bind("izquierda", "left", "a", "pad:dpleft")
+    px.input.bind("derecha", "right", "d", "pad:dpright")
+    px.input.bind("palanca_izquierda", "pad:leftx-")
+    px.input.bind("palanca_derecha", "pad:leftx+")
+    px.input.bind("turbo", "lshift", "rshift", "pad:x")
+    px.input.bind("saltar", "space", "pad:rightshoulder")
     records = load_records()
     images = {name: px.graphics.new_sprite(f"assets/{name}.png") for name in ("body", "rider", "wheel", "sun")}
     sounds = {name: px.audio.new_source(f"sounds/{name}.wav")
@@ -99,20 +107,14 @@ def ranking():
     return sorted(bikes, key=lambda bike: (bike.time is None, bike.time or -bike.frame.get_position()[0]))
 
 
-def axis(*keys_and_buttons):
-    """Se pulsa alguna de esas teclas, o alguno de los botones del mando (los que llevan «pad:»)."""
-    return any(px.gamepad.is_down(name[4:]) if name.startswith("pad:") else px.keyboard.is_down(name)
-               for name in keys_and_buttons)
-
-
 def steer_player(bike, dt):
-    gas = axis("up", "w", "pad:a") or px.gamepad.get_axis("triggerright") > 0.2
-    brake = axis("down", "s", "pad:b") or px.gamepad.get_axis("triggerleft") > 0.2
+    gas = px.input.get_value("gas") > 0.2
+    brake = px.input.get_value("freno") > 0.2
     bike.throttle = -1.0 if brake else 1.0 if gas else 0.0
-    bike.lean_keys(axis("right", "d", "pad:dpright") - axis("left", "a", "pad:dpleft"), dt)
-    bike.lean = px.gamepad.get_axis("leftx") or bike.lean  # la palanca ya es gradual
-    bike.turbo_on = axis("lshift", "rshift", "pad:x")
-    bike.jumping = axis("space", "pad:rightshoulder")
+    bike.lean_keys(px.input.get_axis("izquierda", "derecha"), dt)
+    bike.lean = px.input.get_axis("palanca_izquierda", "palanca_derecha") or bike.lean
+    bike.turbo_on = px.input.is_down("turbo")
+    bike.jumping = px.input.is_down("saltar")
 
 
 def update(dt):

@@ -18,7 +18,11 @@ import pygame
 from . import graphics
 
 __all__ = ["get_position", "get_relative_mode", "get_x", "get_y", "is_down", "is_grabbed", "is_visible",
-           "set_grabbed", "set_relative_mode", "set_visible"]
+           "set_cursor", "set_grabbed", "set_relative_mode", "set_visible"]
+
+_CURSORS = {"arrow": pygame.SYSTEM_CURSOR_ARROW, "hand": pygame.SYSTEM_CURSOR_HAND,
+            "crosshair": pygame.SYSTEM_CURSOR_CROSSHAIR, "ibeam": pygame.SYSTEM_CURSOR_IBEAM,
+            "wait": pygame.SYSTEM_CURSOR_WAIT}
 
 # Pygame numera 1 izquierdo, 2 central, 3 derecho, 4 y 5 la rueda y 6 y 7 los
 # laterales; PyPex usa 1 izquierdo, 2 derecho, 3 central.
@@ -74,6 +78,17 @@ def set_visible(visible: bool) -> None:
 def is_visible() -> bool:
     """``True`` si el puntero del sistema se ve (desde 0.8)."""
     return _visible
+
+
+def set_cursor(name: str) -> None:
+    """Cambia el cursor del sistema; cada partida vuelve a ``arrow`` (desde 0.13)."""
+    if not isinstance(name, str):
+        raise TypeError(f"El cursor debe ser texto, no {name!r}.")
+    if name not in _CURSORS:
+        raise ValueError(f"Cursor desconocido: {name!r}. Usa {', '.join(_CURSORS)}.")
+    if not pygame.display.get_init():
+        raise RuntimeError("px.mouse.set_cursor solo funciona con el juego en marcha: llámalo en load() o después.")
+    pygame.mouse.set_cursor(pygame.cursors.Cursor(_CURSORS[name]))
 
 
 def set_grabbed(grabbed: bool) -> None:
@@ -165,6 +180,10 @@ def _open() -> None:
     _position = tuple(pygame.mouse.get_pos())
     _visible, _grabbed, _relative = True, False, False
     pygame.mouse.set_visible(True)
+    try:
+        set_cursor("arrow")
+    except pygame.error:
+        pass  # el controlador de vídeo ficticio de las pruebas no crea cursores del sistema
     pygame.event.set_grab(False)
     set_relative_mode(False)
 

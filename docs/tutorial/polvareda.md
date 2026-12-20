@@ -309,6 +309,11 @@ gira la rueda. Desde PyPex 0.13, el tono de un bucle cambia mientras suena:
 
 Pruébalo desde la raíz del repositorio:
 
+En el juego final, PyPex 0.13 reúne los controles en `px.input`: `gas`,
+`freno`, `izquierda`, `derecha`, `turbo` y `saltar`. Por ejemplo, `gas`
+responde a `up`, `w`, `pad:a` y `pad:triggerright`; los pasos del tutorial
+conservan las teclas directas para enseñar primero la física.
+
 ```bash
 python games/motocross/main.py
 ```

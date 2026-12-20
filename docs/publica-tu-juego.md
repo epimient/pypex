@@ -71,47 +71,6 @@ vez en cada sistema: en Windows bastan Python, `pip install
 "pypex-engine[export]"` y el mismo `pypex export`. macOS no está incluido por
 ahora.
 
-### En el navegador
-
-Desde 0.13 (D-078), `--web` crea una página que se juega en el navegador, sin
-descargar nada, con [pygbag](https://github.com/pygame-web/pygbag):
-
-```bash
-pip install "pypex-engine[web]"
-pypex export mi_juego --web
-```
-
-```text
-Listo. En mi_juego/exportado:
-  Mi juego-web/      la página del juego (index.html), con LICENCIAS/ y AVISOS.txt
-  Mi juego-web.zip   para subirlo a itch.io como juego HTML
-```
-
-Para probarla en tu equipo, sírvela y ábrela en el navegador (abrir
-`index.html` directamente no funciona):
-
-```bash
-python -m http.server --directory "mi_juego/exportado/Mi juego-web"
-```
-
-y abre `http://localhost:8000`. La primera vez tarda unos segundos: el
-navegador descarga Python y pygame-ce de los servidores de pygbag, así que
-hace falta conexión. Luego hay que hacer clic para empezar; los navegadores
-no dejan sonar nada antes.
-
-En itch.io, sube el `.zip` y marca «This file will be played in the browser».
-
-Lo que todavía **no** funciona en el navegador:
-
-- **La física** (`px.physics` o pymunk): pygbag trae pymunk 6, que no arranca.
-  `pypex export --web` se niega y lo dice.
-- **Los mandos:** `px.gamepad` responde como si no hubiera ninguno.
-- **Guardar entre visitas:** `px.save` guarda mientras la página está abierta;
-  al recargarla se pierde.
-- `px.system.get_os()` responde `"linux"`.
-
-Probado con Invasores y The Blood Hunt en Chrome, en Linux.
-
 ## 3. Qué piden las licencias
 
 Tu juego lleva dentro PyPex, Python, pygame-ce y unas treinta bibliotecas, cada

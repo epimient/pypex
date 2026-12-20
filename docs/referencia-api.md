@@ -1,12 +1,16 @@
 # Referencia de la API de PyPex
 
-Todo lo que ofrece PyPex de 0.1 a 0.12, con un ejemplo por función. Para
+Todo lo que ofrece PyPex de 0.1 a 0.13, con un ejemplo por función. Para
 empezar, la [guía de inicio rápido](inicio-rapido.md); para aprender desde cero,
 el [tutorial de Invasores](tutorial/README.md)
 y sigue con los de [Brinco](tutorial/brinco.md) y
 [Fortín](tutorial/fortin.md). El comportamiento
 exacto (orden del fotograma, errores, casos límite) está en el
 [contrato de la API](contrato-api.md).
+
+**Novedades de 0.13**: [`px.input`](#pxinput) reúne teclado, ratón y mando
+por acción; los bucles cambian de tono mientras suenan, las formas admiten
+`group=`, `raycast` puede ignorar un grupo y el ratón tiene cursores del sistema.
 
 **Novedades de 0.12**: [`draw(..., centered=True)`](#imágenes),
 [muelles y motores](fisica.md#muelles-y-motores) en `px.physics` y un octavo
@@ -73,6 +77,7 @@ import pypex as px
 | [`px.quit`](#pxquit) | Cierra el juego. |
 | [Funciones del juego](#funciones-que-escribes-tú) | `load`, `update`, `draw`, `keypressed`, `keyreleased`, `mousepressed`, `mousereleased`, `textinput`, `wheelmoved`, `quit`, `gamepadpressed`… |
 | [`px.keyboard`](#pxkeyboard) | Teclado. |
+| [`px.input`](#pxinput) | Acciones que reúnen teclado, ratón y mando (desde 0.13). |
 | [`px.mouse`](#pxmouse) | Ratón (desde 0.3). |
 | [`px.graphics`](#pxgraphics) | Dibujo, imágenes, fuentes y texto. |
 | [`px.audio`](#pxaudio) | Efectos de sonido y música. |
@@ -182,6 +187,28 @@ if px.keyboard.is_down("left", "a"):
 `"leftbracket"`, `"rightbracket"`, `"grave"`. Un nombre desconocido produce
 un error que lo indica.
 
+## `px.input`
+
+Desde 0.13. En `load()`, asocia controles a nombres del juego:
+
+```python
+def load():
+    px.input.bind("saltar", "space", "pad:a")
+    px.input.bind("izquierda", "left", "a", "pad:leftx-")
+    px.input.bind("derecha", "right", "d", "pad:leftx+")
+
+def update(dt):
+    x += px.input.get_axis("izquierda", "derecha") * 200 * dt
+
+def actionpressed(action):
+    if action == "saltar":
+        saltar()
+```
+
+`bind` añade controles; `unbind(action, *controls)` los quita (sin controles, quita la acción). `get_bindings(action)` devuelve una copia para mostrar o cambiar los controles; `clear()` los borra todos. `is_down(action)` consulta si está pulsada y `get_value(action)` da su intensidad entre 0 y 1. Teclas y botones dan 0 o 1; palancas y gatillos son graduales y cuentan como pulsados desde 0,5.
+
+Usa nombres de tecla (`"space"`), botones del ratón (`"mouse:1"`), botones de cualquier mando (`"pad:a"`) o de uno concreto (`"pad2:a"`), palancas con sentido (`"pad:leftx+"` o `"pad:leftx-"`) y gatillos (`"pad:triggerright"`). `actionpressed` y `actionreleased` llegan al juego y a la escena activa. Cada partida empieza sin acciones; asócialas en `load()`.
+
 ## `px.mouse`
 
 Desde 0.3. Los botones se numeran así: **1 izquierdo, 2 derecho,
@@ -193,6 +220,7 @@ Desde 0.3. Los botones se numeran así: **1 izquierdo, 2 derecho,
 | `get_x()`, `get_y()` | Cada coordenada por separado. |
 | `is_down(*buttons)` | `True` si alguno de esos botones está pulsado. |
 | `set_visible(visible)` | Desde 0.8. `False` oculta el puntero del sistema: para dibujar un cursor propio o mientras se juega con mando. Cada partida empieza con él a la vista. |
+| `set_cursor(name)` | Desde 0.13. Cambia el cursor del sistema: `"arrow"`, `"hand"`, `"crosshair"`, `"ibeam"` o `"wait"`. Cada partida vuelve a `"arrow"`. |
 | `is_visible()` | Desde 0.8. `True` si el puntero del sistema se ve. |
 | `set_grabbed(grabbed)`, `is_grabbed()` | Desde 0.10. `True` no deja que el puntero salga de la ventana. |
 | `set_relative_mode(enabled)`, `get_relative_mode()` | Desde 0.10. `True` oculta el puntero y lo deja sin bordes: solo cuenta cuánto se mueve, en `mousemoved`. Para girar o arrastrar sin chocar con el borde de la ventana. Devuelve `False` si el equipo no lo admite. |
@@ -809,7 +837,7 @@ entre sí.
 | --- | --- |
 | `update(dt)` | Avanza la simulación. |
 | `set_callbacks(begin=None, end=None)` | Llama a `begin(a, b)` y `end(a, b)` cuando dos formas se tocan y se separan. |
-| `raycast(x1, y1, x2, y2)` | Lo primero que toca la línea: `(forma, x, y, nx, ny)` o `None`. |
+| `raycast(x1, y1, x2, y2, *, ignore_group=None)` | Lo primero que toca la línea: `(forma, x, y, nx, ny)` o `None`. Desde 0.13, `ignore_group` omite las formas de ese grupo. |
 | `query_point(x, y)` | Las formas bajo un punto. |
 | `get_bodies()`, `get_space()` | Los cuerpos; el espacio de pymunk. |
 
@@ -1234,7 +1262,6 @@ Listo. En mi_juego/exportado:
 | `--name NOMBRE` | Nombre del ejecutable. Por defecto, el título de `px.run("…")`. |
 | `--output CARPETA` | Dónde dejarlo. Por defecto, `exportado` dentro del juego. |
 | `--console` | En Windows, muestra la consola para ver los errores. |
-| `--web` | Desde 0.13: una página para el navegador, con pygbag (`pip install "pypex-engine[web]"`). Sin física ni mandos; ver [Publica tu juego](publica-tu-juego.md#en-el-navegador). |
 
 - Exporta para el sistema en el que lo ejecutas: en Linux, un juego para
   Linux; en Windows, para Windows.
