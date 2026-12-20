@@ -75,6 +75,12 @@ GUIONES = {
         {5: tecla("return"), 10: tecla("return"), 15: tecla("return"),
          **{f: tecla("g") for f in range(200, 320, 14)}, 302: tecla("h")},
     ),
+    # Lanza a tope y aletea sin parar.
+    "pinball": (
+        430,
+        lambda f: {"space"} if 10 < f < 80 else ({"left", "right"} if f > 120 and f % 30 < 10 else set()),
+        {5: tecla("space")},
+    ),
     # Nueva cacería → nombre → Black Hollow; da vueltas cortando y disparando
     # hasta que la horda llena la plaza.
     "blood": (

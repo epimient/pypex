@@ -16,6 +16,9 @@ El paquete se publica en PyPI como `pypex-engine`.
   `world.set_callbacks`, sensores, rayos, bisagras, cuerdas y `debug_draw`.
   La guía [Física](docs/fisica.md) y `examples/fisica` lo usan. Los juegos
   que manejan pymunk directamente no cambian.
+- Juego nuevo: **Luciérnaga** (`games/pinball`), un pinball en un jardín de
+  noche hecho con `px.physics`: hojas por palas, setas que rebotan, flores que
+  se abren, varias luciérnagas a la vez y récord. Teclado, ratón o mando.
 
 ### Corregido
 - `pypex export` se detenía en Linux si el juego importaba `uuid`, `ctypes`,

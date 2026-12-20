@@ -76,13 +76,15 @@ px.run("Mi juego", 640, 480)
 - **Guardar partidas** en la carpeta del usuario, sin que un cierre a medias
   las estropee (`px.save`).
 - **Física opcional** (`px.physics`, desde 0.11): cosas que caen, ruedan,
-  rebotan y se apilan, cuerdas y bisagras. Se instala con `pip install "pypex-engine[physics]"`, también se
-  exporta, y tiene un juego de ejemplo con tutorial (Derribo).
+  rebotan y se apilan, cuerdas y bisagras. Se instala con
+  `pip install "pypex-engine[physics]"`, también se exporta, y tiene dos
+  juegos de ejemplo: Derribo, con tutorial, y Luciérnaga.
 - **Seis juegos de ejemplo con tutorial,** del más sencillo al más
   completo: Invasores, Brinco (plataformas), Fortín (defensa de torres),
   Derribo (física) y, desde 0.9, Noche de titanes (lucha en plataformas
   contra la máquina o entre dos, con poderes) y, desde 0.10, The Blood Hunt
-  (supervivencia contra hordas).
+  (supervivencia contra hordas). Y, desde 0.11, un pinball con
+  `px.physics`, Luciérnaga.
 - **`pypex export`:** tu juego en una carpeta y un `.zip` que se abren sin
   instalar Python, en Linux y Windows, con los avisos de licencia ya puestos.
   Se instala con `pip install "pypex-engine[export]"`; guía hasta itch.io en

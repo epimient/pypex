@@ -1,0 +1,510 @@
+"""Luciérnaga: un pinball en un jardín de noche.
+
+Juego de ejemplo de px.physics (D-072). Necesita el extra de física:
+
+    pip install "pypex-engine[physics]"
+    python games/pinball/main.py
+
+Flechas o A/D mueven las hojas; Espacio, mantenido, lanza la luciérnaga.
+"""
+
+import math
+import random
+
+import pypex as px
+
+WIDTH, HEIGHT = 760, 720
+TABLE = 540  # ancho de la mesa; a la derecha va el marcador
+RADIUS = 11  # de la luciérnaga
+START = (499, 668)  # donde espera, en el carril de lanzamiento
+LANE = 478  # a la derecha de esta x está el carril
+MAX_SPEED = 1150  # más rápido podría atravesar una pared (ver docs/fisica.md)
+MAX_LAUNCH = 1120
+CHARGE_TIME = 1.0  # segundos para cargar el lanzamiento entero
+BALLS = 3
+RESCUE = 8  # segundos tras lanzar en los que una caída no cuenta, una vez por luciérnaga
+MAX_MULTIPLIER = 5
+MAX_FLYING = 3  # luciérnagas a la vez
+
+LEAF = 70  # largo de una hoja (pala)
+LEAF_SPEED = 21  # radianes por segundo
+LEAVES = {  # lado: (x, y del eje, giro en reposo, giro arriba)
+    "left": (163, 628, 0.45, -0.5),
+    "right": (335, 628, -0.45, 0.5),
+}
+MUSHROOMS = [(180, 235), (318, 235), (249, 335)]
+MUSHROOM_RADIUS = 27
+FLOWERS = [(34, 330), (34, 380), (34, 430), (464, 330), (464, 380), (464, 430)]
+MILL = (95, 235)
+BRAMBLES = [  # zarzas: (puntos, hacia dónde empujan)
+    ([(95, 460), (95, 540), (140, 572)], (0.928, -0.373)),
+    ([(403, 460), (403, 540), (358, 572)], (-0.928, -0.373)),
+]
+ARCH = [(270 + 250 * math.cos(math.radians(a)), 270 + 250 * math.sin(math.radians(a))) for a in range(180, 361, 6)]
+WALLS = [  # cada pared es una línea quebrada
+    [(20, 730), *ARCH, (520, 730)],
+    [(478, 200), (478, 730)],
+    [(60, 500), (60, 560), (168, 619)],  # las guías acaban a ras de las hojas: sin escalón
+    [(438, 500), (438, 560), (330, 619)],
+]
+
+KEYS = {"left": ("left", "a"), "right": ("right", "d")}
+BUTTONS = {"left": ("leftshoulder", "dpleft", "x"), "right": ("rightshoulder", "dpright", "b")}
+
+state = "title"  # "title", "play" u "over"
+flies = []  # luciérnagas en la mesa: {"body", "trail", "still"}
+bloomed = [False] * len(FLOWERS)
+glow = {}  # (clase, número) -> segundos que le quedan encendida
+score = 0
+multiplier = 1
+balls = BALLS
+charge = 0.0
+rescue = 0.0
+rescued = False  # ya se gastó el rescate de esta luciérnaga
+shake_wait = 0.0
+message, message_time = "", 0.0
+record = 0
+new_record = False
+
+
+def load_record():
+    """El récord guardado; 0 si no hay o si el archivo está dañado."""
+    try:
+        saved = px.save.read("record", 0)
+    except ValueError:  # archivo dañado: mejor empezar de cero que no poder jugar
+        return 0
+    return saved if isinstance(saved, int) and saved >= 0 else 0
+
+
+def load():
+    global images, sounds, small, font, big_font, sparks, record
+    record = load_record()
+    images = {name: px.graphics.new_sprite(f"assets/{name}.png")
+              for name in ("garden", "mushroom", "flower", "bud", "leaf", "firefly",
+                           "light_fly", "light_mushroom", "light_flower")}
+    sounds = {name: px.audio.new_source(f"sounds/{name}.wav")
+              for name in ("leaf", "launch", "mushroom", "flower", "bramble", "garden", "lost")}
+    small = px.graphics.new_font(size=15)
+    font = px.graphics.new_font(size=20)
+    big_font = px.graphics.new_font(size=38)
+    sparks = px.graphics.new_particle_system(
+        colors=[(1, 0.95, 0.5), (0.7, 1, 0.5)], speed=(40, 170), life=(0.2, 0.6), size=(2, 4), gravity=250)
+    build()
+
+
+# --- La mesa ---------------------------------------------------------------
+
+
+def build():
+    """Mundo nuevo con todo lo que no cambia durante la partida."""
+    global world, leaves, mill
+    world = px.physics.new_world(gravity_y=700)
+    world.set_callbacks(begin=touch)
+    for wall in WALLS:
+        for (x1, y1), (x2, y2) in zip(wall, wall[1:]):
+            px.physics.new_edge(world, x1, y1, x2, y2, friction=0.3, restitution=0.8)
+    px.physics.new_edge(world, LANE, START[1] + RADIUS, 520, START[1] + RADIUS, restitution=0)
+    for i, (x, y) in enumerate(MUSHROOMS):
+        fixed(x, y, MUSHROOM_RADIUS, ("mushroom", i))
+    for i, (x, y) in enumerate(FLOWERS):
+        fixed(x, y, 13, ("flower", i))
+    for i, (points, _) in enumerate(BRAMBLES):
+        px.physics.new_polygon(px.physics.new_body(world, 0, 0, "static"), points, data=("bramble", i))
+    leaves = {side: new_leaf(side) for side in LEAVES}
+    mill = px.physics.new_body(world, *MILL)
+    px.physics.new_rectangle(mill, 60, 7, density=0.3)
+    px.physics.new_rectangle(mill, 7, 60, density=0.3)
+    px.physics.new_revolute_joint(world, mill, *MILL)
+
+
+def fixed(x, y, radius, data):
+    px.physics.new_circle(px.physics.new_body(world, x, y, "static"), radius, data=data)
+
+
+def new_leaf(side):
+    """Una pala: un cuerpo "kinematic" que gira alrededor de su eje."""
+    x, y, rest, _ = LEAVES[side]
+    out = 1 if side == "left" else -1
+    body = px.physics.new_body(world, x, y, "kinematic")
+    body.set_angle(rest)
+    px.physics.new_circle(body, 10, restitution=0.4)
+    px.physics.new_polygon(body, [(0, -10), (out * LEAF, -5), (out * (LEAF + 4), 0), (out * LEAF, 5), (0, 10)],
+                           restitution=0.4)
+    return body
+
+
+def new_fly(x, y):
+    body = px.physics.new_body(world, x, y)
+    px.physics.new_circle(body, RADIUS, friction=0.3, restitution=0.5, data="fly")
+    flies.append({"body": body, "trail": [], "still": 0.0})
+    return body
+
+
+def in_lane(fly):
+    """Está posada en el carril, lista para lanzar."""
+    x, y = fly["body"].get_position()
+    return x > LANE and y > START[1] - 12
+
+
+# --- Choques y puntos --------------------------------------------------------
+
+
+def touch(a, b):
+    for shape, other in ((a, b), (b, a)):
+        if other.data == "fly" and isinstance(shape.data, tuple):
+            hit(shape.data, other.get_body())
+
+
+def hit(what, body):
+    kind, number = what
+    x, y = body.get_position()
+    glow[what] = 0.25
+    sparks.emit(12, x, y)
+    if kind == "mushroom":
+        cx, cy = MUSHROOMS[number]
+        distance = math.hypot(x - cx, y - cy) or 1
+        body.set_velocity((x - cx) / distance * 560, (y - cy) / distance * 560)
+        add(50)
+        play("mushroom", x)
+    elif kind == "bramble":
+        points, (nx, ny) = BRAMBLES[number]
+        if (x - points[0][0]) * nx + (y - points[0][1]) * ny > 0:  # solo el lado que mira a la mesa
+            vx, vy = body.get_velocity()
+            body.set_velocity(vx + nx * 420, vy + ny * 420)
+            add(10)
+            play("bramble", x)
+    elif kind == "flower" and not bloomed[number]:
+        bloomed[number] = True
+        add(100)
+        play("flower", x)
+        if all(bloomed):
+            garden_complete()
+
+
+def garden_complete():
+    """Todas las flores abiertas: premio, más multiplicador y otra luciérnaga."""
+    global multiplier
+    add(1000)
+    multiplier = min(MAX_MULTIPLIER, multiplier + 1)
+    bloomed[:] = [False] * len(FLOWERS)
+    play("garden", TABLE / 2)
+    if len(flies) < MAX_FLYING:
+        new_fly(249, 150).set_velocity(random.choice((-120, 120)), 0)
+    say(f"¡Jardín en flor! Puntos ×{multiplier}")
+
+
+def add(points):
+    global score
+    score += points * multiplier
+
+
+def say(text):
+    global message, message_time
+    message, message_time = text, 2.5
+
+
+def play(name, x):
+    """Suena a la izquierda o a la derecha, según dónde ocurre."""
+    sounds[name].set_pan(max(-0.8, min(0.8, (x / TABLE - 0.5) * 1.6)))
+    sounds[name].play()
+
+
+# --- La partida ----------------------------------------------------------------
+
+
+def new_game():
+    global state, score, multiplier, balls, new_record, message_time, rescue, rescued, charge
+    for fly in flies:
+        fly["body"].destroy()
+    flies.clear()
+    glow.clear()
+    sparks.clear()
+    bloomed[:] = [False] * len(FLOWERS)
+    state, score, multiplier, balls, new_record = "play", 0, 1, BALLS, False
+    message_time = rescue = charge = 0.0
+    rescued = False
+    new_fly(*START)
+
+
+def pressed(side):
+    """Se está pidiendo subir la hoja de ese lado, con teclado, ratón o mando."""
+    return (px.keyboard.is_down(*KEYS[side]) or px.mouse.is_down(1 if side == "left" else 2)
+            or any(px.gamepad.is_down(name) for name in BUTTONS[side]))
+
+
+def charging():
+    return (px.keyboard.is_down("space", "down") or px.gamepad.is_down("a") or px.mouse.is_down(1))
+
+
+def update(dt):
+    sparks.update(dt)
+    for key in list(glow):
+        glow[key] -= dt
+        if glow[key] <= 0:
+            del glow[key]
+    if state != "play":
+        return
+    step_timers(dt)
+    move_leaves(dt)
+    launch_waiting(dt)
+    world.update(dt)
+    mill.set_angular_velocity(mill.get_angular_velocity() * max(0.0, 1 - 0.8 * dt))  # se va frenando
+    for fly in list(flies):
+        follow(fly, dt)
+    if not flies:
+        lose_ball()
+
+
+def step_timers(dt):
+    global rescue, shake_wait, message_time
+    rescue = max(0.0, rescue - dt)
+    shake_wait = max(0.0, shake_wait - dt)
+    message_time = max(0.0, message_time - dt)
+
+
+def move_leaves(dt):
+    """Cada hoja gira hacia su sitio, sin pasarse, a LEAF_SPEED como mucho."""
+    for side, body in leaves.items():
+        _, _, rest, up = LEAVES[side]
+        left = (up if pressed(side) else rest) - body.get_angle()
+        speed = max(-LEAF_SPEED, min(LEAF_SPEED, left / dt)) if dt > 0 and abs(left) > 0.005 else 0
+        body.set_angular_velocity(speed)
+
+
+def launch_waiting(dt):
+    """Mantener carga; soltar lanza."""
+    global charge, rescue
+    waiting = [fly for fly in flies if in_lane(fly)]
+    if waiting and charging():
+        charge = min(1.0, charge + dt / CHARGE_TIME)
+    elif waiting and charge > 0:
+        for fly in waiting:
+            fly["body"].set_velocity(0, -MAX_LAUNCH * (0.45 + 0.55 * charge))
+        play("launch", LANE)
+        charge, rescue = 0.0, 0.0 if rescued else RESCUE
+    else:
+        charge = 0.0
+
+
+def follow(fly, dt):
+    """Estela, velocidad máxima, atascos y caídas de una luciérnaga."""
+    body = fly["body"]
+    x, y = body.get_position()
+    vx, vy = body.get_velocity()
+    speed = math.hypot(vx, vy)
+    if speed > MAX_SPEED:
+        body.set_velocity(vx * MAX_SPEED / speed, vy * MAX_SPEED / speed)
+    fly["trail"] = [*fly["trail"][-9:], (x, y)]
+    held = pressed("left") or pressed("right")
+    fly["still"] = fly["still"] + dt if speed < 12 and not in_lane(fly) and not held else 0.0
+    if fly["still"] > 2:  # posada en un sitio raro: un soplo de viento
+        fly["still"] = 0.0
+        body.set_velocity(random.uniform(-150, 150), -220)
+    if y > HEIGHT + 20:
+        flies.remove(fly)
+        body.destroy()
+    elif not (0 < x < TABLE and y > 0):  # no debería pasar: vuelve al carril
+        body.set_position(*START)
+        body.set_velocity(0, 0)
+
+
+def lose_ball():
+    global balls, multiplier, state, record, new_record, rescue, rescued
+    if rescue > 0:
+        rescue, rescued = 0.0, True
+        say("¡Rescatada!")
+        new_fly(*START)
+        return
+    play("lost", TABLE / 2)
+    balls -= 1
+    multiplier, rescued = 1, False
+    if balls > 0:
+        say(f"Te quedan {balls}" if balls > 1 else "¡La última!")
+        new_fly(*START)
+        return
+    state = "over"
+    if score > record:
+        record, new_record = score, True
+        px.save.write("record", record)
+
+
+def shake():
+    """Sacude el jardín: un empujón pequeño, una vez por segundo."""
+    global shake_wait
+    if state == "play" and shake_wait == 0:
+        shake_wait = 1.0
+        for fly in flies:
+            if not in_lane(fly):
+                vx, vy = fly["body"].get_velocity()
+                fly["body"].set_velocity(vx + random.choice((-90, 90)), vy - 110)
+
+
+# --- Entrada -------------------------------------------------------------------
+
+
+def flap(side):
+    if state == "play":
+        play("leaf", LEAVES[side][0])
+
+
+def keypressed(key):
+    if key == "escape":
+        px.quit()
+    elif key == "f11":
+        px.window.set_fullscreen(not px.window.get_fullscreen())
+    elif state != "play":
+        if key in ("space", "return"):
+            new_game()
+    elif key in ("up", "w"):
+        shake()
+    for side, keys in KEYS.items():
+        if key in keys:
+            flap(side)
+
+
+def mousepressed(x, y, button):
+    if state != "play":
+        new_game()
+    elif button in (1, 2):
+        flap("left" if button == 1 else "right")
+
+
+def gamepadpressed(gamepad, button):
+    if state != "play":
+        if button in ("a", "start"):
+            new_game()
+    elif button in ("y", "dpup"):
+        shake()
+    for side, names in BUTTONS.items():
+        if button in names:
+            flap(side)
+
+
+# --- Dibujo ----------------------------------------------------------------------
+
+
+def centered(image, x, y, **options):
+    px.graphics.draw(image, x, y, origin_x=image.width / 2, origin_y=image.height / 2, **options)
+
+
+def draw():
+    px.graphics.set_color(1, 1, 1)
+    px.graphics.draw(images["garden"], 0, 0)
+    draw_lights()
+    draw_table()
+    for fly in flies:
+        centered(images["firefly"], *fly["body"].get_position(), angle=fly["body"].get_angle())
+    px.graphics.draw(sparks)
+    draw_panel()
+    if state == "title":
+        draw_message("Luciérnaga", ["Flechas o A/D: mover las hojas", "Espacio: mantén y suelta para lanzar",
+                                    "Con mando: LB, RB y A", "", "Abre todas las flores del jardín",
+                                    "", "Espacio, clic o A para empezar"])
+    elif state == "over":
+        draw_message("Fin de la noche", [f"Puntos: {score}",
+                                         "¡Nuevo récord!" if new_record else f"Récord: {record}",
+                                         "", "Espacio, clic o A para jugar otra vez"])
+    elif message_time > 0:
+        px.graphics.set_font(font)
+        px.graphics.set_color(1, 1, 0.75, min(1, message_time * 2))
+        px.graphics.printf(message, 60, 430, 378, "center")
+
+
+def draw_lights():
+    px.graphics.set_blend_mode("add")
+    for fly in flies:
+        for i, (x, y) in enumerate(fly["trail"]):
+            px.graphics.set_color(0.10, 0.10, 0.02)
+            px.graphics.circle("fill", x, y, 2 + i)
+        centered(images["light_fly"], *fly["body"].get_position())
+    for i, (x, y) in enumerate(MUSHROOMS):
+        centered(images["light_mushroom"], x, y, scale_x=1 + 2.5 * glow.get(("mushroom", i), 0))
+    for i, (x, y) in enumerate(FLOWERS):
+        if bloomed[i]:
+            centered(images["light_flower"], x, y)
+    px.graphics.set_blend_mode("alpha")
+
+
+def draw_table():
+    px.graphics.set_line_width(6)
+    px.graphics.set_color(0.36, 0.25, 0.17)
+    for wall in WALLS:
+        for start, end in zip(wall, wall[1:]):
+            px.graphics.line(*start, *end)
+            px.graphics.circle("fill", *end, 3)
+    for i, (points, _) in enumerate(BRAMBLES):
+        lit = glow.get(("bramble", i), 0) * 2
+        px.graphics.set_color(0.25 + lit, 0.42 + lit, 0.24)
+        px.graphics.polygon("fill", points)
+        px.graphics.set_color(0.5 + lit, 0.7, 0.35)
+        px.graphics.set_line_width(3)
+        px.graphics.polygon("line", points)
+    px.graphics.set_color(1, 1, 1)
+    for i, (x, y) in enumerate(MUSHROOMS):
+        centered(images["mushroom"], x, y, scale_x=1 + 0.6 * glow.get(("mushroom", i), 0))
+    for i, (x, y) in enumerate(FLOWERS):
+        centered(images["flower" if bloomed[i] else "bud"], x, y)
+    draw_mill()
+    for side, (x, y, _, _) in LEAVES.items():
+        px.graphics.draw(images["leaf"], x, y, angle=leaves[side].get_angle(), origin_x=12,
+                         origin_y=images["leaf"].height / 2, scale_x=1 if side == "left" else -1, scale_y=1)
+    # El resorte del carril se encoge al cargar.
+    top = START[1] + RADIUS + charge * 22
+    px.graphics.set_color(0.75, 0.85, 0.45)
+    px.graphics.rectangle("fill", LANE + 5, top, 520 - LANE - 10, 6)
+    px.graphics.rectangle("fill", (LANE + 520) / 2 - 3, top, 6, HEIGHT - top)
+
+
+def draw_mill():
+    px.graphics.push()
+    px.graphics.translate(*MILL)
+    px.graphics.rotate(mill.get_angle())
+    px.graphics.set_color(0.85, 0.8, 0.95)
+    px.graphics.rectangle("fill", -30, -3.5, 60, 7)
+    px.graphics.rectangle("fill", -3.5, -30, 7, 60)
+    px.graphics.pop()
+    px.graphics.set_color(0.55, 0.45, 0.75)
+    px.graphics.circle("fill", *MILL, 6)
+
+
+def draw_panel():
+    x, width = TABLE, WIDTH - TABLE
+    px.graphics.set_color(0.05, 0.07, 0.10)
+    px.graphics.rectangle("fill", x, 0, width, HEIGHT)
+    for y, label, value in ((40, "Puntos", str(score)), (130, "Récord", str(max(score, record))),
+                            (220, "Multiplicador", f"×{multiplier}")):
+        px.graphics.set_color(0.6, 0.75, 0.6)
+        px.graphics.set_font(small)
+        px.graphics.printf(label, x, y, width, "center")
+        px.graphics.set_color(1, 0.97, 0.75)
+        px.graphics.set_font(big_font if label == "Puntos" and len(value) < 8 else font)
+        px.graphics.printf(value, x, y + 22, width, "center")
+    px.graphics.set_font(small)
+    px.graphics.set_color(0.6, 0.75, 0.6)
+    px.graphics.printf("Luciérnagas", x, 310, width, "center")
+    px.graphics.printf(f"Flores {sum(bloomed)}/{len(FLOWERS)}", x, 400, width, "center")
+    px.graphics.printf("Arriba o W: sacudir\nF11: pantalla completa\nEscape: salir", x, 630, width, "center")
+    px.graphics.set_color(1, 1, 1)
+    for i in range(balls if state == "play" else 0):
+        centered(images["firefly"], x + width / 2 + (i - (balls - 1) / 2) * 34, 350)
+    for i in range(len(FLOWERS)):
+        centered(images["flower" if bloomed[i] else "bud"], x + width / 2 + (i - 2.5) * 32, 445)
+    if state == "play" and rescue > 0:
+        px.graphics.set_color(0.7, 1, 0.5)
+        px.graphics.printf(f"Rescate: {math.ceil(rescue)} s", x, 500, width, "center")
+
+
+def draw_message(title, lines):
+    px.graphics.set_color(0.02, 0.04, 0.06, 0.78)
+    px.graphics.rectangle("fill", 0, 0, TABLE, HEIGHT)
+    px.graphics.set_color(1, 0.95, 0.55)
+    px.graphics.set_font(big_font)
+    px.graphics.printf(title, 0, 190, TABLE, "center")
+    px.graphics.set_color(1, 1, 1)
+    px.graphics.set_font(font)
+    for i, line in enumerate(lines):
+        px.graphics.printf(line, 0, 270 + i * 32, TABLE, "center")
+
+
+if __name__ == "__main__":
+    px.run("Luciérnaga", WIDTH, HEIGHT)

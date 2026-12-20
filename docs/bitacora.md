@@ -3596,3 +3596,13 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Incidente:** una forma con una opción inválida quedaba unida al cuerpo a medias. Lo encontró la prueba de errores; ahora se valida antes de crearla.
 - **Comandos y resultados (Linux, Python 3.12):** batería completa: 556 pasan, 4 omitidas (las exportaciones reales, que se ejecutaron aparte y pasan). Invasores exportado no lleva pymunk. El primer código de la guía pasa `pypex doctor` sin errores. La web se construye. Coste de `world.update(1/60)`, mediana de 120 fotogramas: 100 cuerpos, 0,24 ms; 300, 0,83 ms; 600, 2,15 ms.
 - **Pendientes:** Windows, en la integración continua; jugar el ejemplo a mano; un juego completo con `px.physics`.
+
+## 2026-12-20 · Juego · Luciérnaga, un pinball con `px.physics`
+
+- **Objetivo:** el autor pidió un juego que use `px.physics` y eligió un pinball. Antes se subió `px.physics` (commit `d31fa99`): las pruebas de GitHub pasan en Linux y Windows.
+- **Archivos creados:** `games/pinball/` (`main.py`, nueve PNG y siete WAV con sus generadores, y tres `README.md`), `tests/test_luciernaga.py` (18 pruebas) y `web/img/pinball.png`. **Modificados:** `web/capturas.py`, `web/build.py` (página `docs/luciernaga/`), `web/inicio.html`, `.github/workflows/exportar.yml`, `README.md`, `PYPI.md`, `docs/fisica.md`, `docs/referencia-api.md`, `docs/comparacion-love.md` y `CHANGELOG.md`. Sin cambios en el motor.
+- **Contrato:** D-072. Palas `"kinematic"` con `set_angular_velocity`, molinillo con `new_revolute_joint`, choques con `set_callbacks` y `data`. No hizo falta `get_space()` ni `get_body()`.
+- **Incidentes corregidos:** la bola se encajaba entre las guías y el eje de las palas (ahora acaban a ras); el rescate se renovaba en cada lanzamiento y una partida sin tocar nada no acababa (ahora, uno por luciérnaga).
+- **Comandos y resultados (Linux, Python 3.12):** jugador automático, 150 partidas con fotogramas de 1/60 s y de 7 a 50 ms: ninguna bola sale de la mesa; sin tocar nada la partida dura 43 s de mediana, y jugando al azar, de 56 a 79 s. Batería completa: 574 pasan, 4 omitidas. `pypex doctor`: sin errores. `pypex export games/pinball`: 22 MB en zip; sin las variables del sistema sigue vivo a los 5 s. Web construida; `reuse lint` sin faltas en archivos del repositorio. Con tres luciérnagas, medianas por fotograma: 0,07 ms de `update` y 2,5 ms de `draw`.
+- **Hallazgo para el motor:** `px.graphics.set_color` no tiñe las imágenes, al contrario que en LÖVE; el juego usa tres halos ya coloreados.
+- **Pendientes:** que una persona lo juegue (tacto de las palas y dificultad), mando real, Windows a mano y tutorial.

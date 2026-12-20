@@ -42,9 +42,10 @@ jobs:
       - name: Exportar los juegos de ejemplo
         shell: bash
         run: |
-          # Noche de titanes (robots) existe desde v0.9.0 y The Blood Hunt (blood) desde 0.10:
+          # Noche de titanes (robots) existe desde v0.9.0 The Blood Hunt (blood) desde 0.10
+          # y Luciérnaga (pinball) desde 0.11:
           # se saltan en etiquetas anteriores.
-          for juego in invaders platformer defense demolition robots blood; do
+          for juego in invaders platformer defense demolition robots blood pinball; do
             [ -d "games/$juego" ] || continue
             pypex export "games/$juego" --output exportado
           done

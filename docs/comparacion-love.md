@@ -121,7 +121,7 @@ Las de 0.7 se quedaron cerca de lo real.
 - Errores en español con nombres parecidos y la línea del juego.
 - Tutoriales y documentación propios, en español, con seis juegos completos
   (Invasores, Brinco, Fortín, Derribo, Noche de titanes y The Blood Hunt),
-  cada uno con su tutorial.
+  cada uno con su tutorial, y un pinball con `px.physics`, Luciérnaga.
 
 ## 6. Qué se puede hacer hoy
 

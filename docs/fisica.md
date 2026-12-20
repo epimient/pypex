@@ -20,6 +20,9 @@ ejemplo completo está en [`examples/fisica`](../examples/fisica/main.py):
 pypex run examples/fisica
 ```
 
+Para un juego completo, mira [Luciérnaga](../games/pinball/README.md), un
+pinball con palas, rebotadores y un molinillo con bisagra.
+
 ## Un mundo, un suelo y una bola
 
 ```python

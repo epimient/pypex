@@ -27,7 +27,7 @@ def draw():
 px.run("Hola, PyPex", 640, 480)
 ```
 
-Hay seis juegos completos de ejemplo, cada uno con su tutorial: [Invasores](games/invaders/README.md), [Brinco](games/platformer/README.md) (plataformas), [Fortín](games/defense/README.md) (defensa de torres), [Derribo](games/demolition/README.md) (física con pymunk) y [Noche de titanes](games/robots/README.md) (lucha en plataformas con cuatro robots y sus poderes, tres arenas y objetos, contra la máquina o entre dos, con teclado o mando) y, desde 0.10, [The Blood Hunt](games/blood/README.md) (supervivencia contra hordas infinitas con rachas, Luna de Sangre, mejoras y un salón de puntuaciones).
+Hay seis juegos completos de ejemplo, cada uno con su tutorial: [Invasores](games/invaders/README.md), [Brinco](games/platformer/README.md) (plataformas), [Fortín](games/defense/README.md) (defensa de torres), [Derribo](games/demolition/README.md) (física con pymunk) y [Noche de titanes](games/robots/README.md) (lucha en plataformas con cuatro robots y sus poderes, tres arenas y objetos, contra la máquina o entre dos, con teclado o mando) y, desde 0.10, [The Blood Hunt](games/blood/README.md) (supervivencia contra hordas infinitas con rachas, Luna de Sangre, mejoras y un salón de puntuaciones). Y uno más, aún sin tutorial: [Luciérnaga](games/pinball/README.md), un pinball hecho con `px.physics`, para la 0.11.
 
 ## Probarlo desde el repositorio
 
@@ -84,12 +84,13 @@ Toda la documentación se lee también en la web: **<https://epimient.github.io/
 30. [Jugar a Derribo](games/demolition/README.md): controles, reglas y niveles del juego de física de 0.8.
 31. [Noche de titanes](games/robots/README.md): controles, titanes y poderes, arenas, objetos, marcador y reglas del juego de lucha de 0.9, contra la máquina o entre dos.
 32. [The Blood Hunt](games/blood/README.md): desde 0.10, controles (teclado y ratón o mando, pantalla completa con `F11`), reglas, criaturas, animaciones y estructura del juego de hordas.
-33. [Decisiones de arquitectura](docs/decisiones/README.md): acuerdos y asuntos pendientes.
-34. [Compatibilidad verificada](docs/compatibilidad.md): sistemas, versiones y pruebas reales.
-35. [Bitácora de trabajo](docs/bitacora.md): qué hizo cada agente, con evidencia y pendientes.
-36. [Licencia](docs/licencia.md): qué licencia tiene cada parte y qué puedes hacer con tu juego.
-37. [PyPex frente a LÖVE](docs/comparacion-love.md): qué módulos faltan respecto a un motor consolidado y qué prioridad tienen.
-38. [Guía de contribución](CONTRIBUTING.md) y [guía para agentes](AGENTS.md).
+33. [Luciérnaga](games/pinball/README.md): para 0.11, controles, reglas y estructura del pinball hecho con `px.physics`.
+34. [Decisiones de arquitectura](docs/decisiones/README.md): acuerdos y asuntos pendientes.
+35. [Compatibilidad verificada](docs/compatibilidad.md): sistemas, versiones y pruebas reales.
+36. [Bitácora de trabajo](docs/bitacora.md): qué hizo cada agente, con evidencia y pendientes.
+37. [Licencia](docs/licencia.md): qué licencia tiene cada parte y qué puedes hacer con tu juego.
+38. [PyPex frente a LÖVE](docs/comparacion-love.md): qué módulos faltan respecto a un motor consolidado y qué prioridad tienen.
+39. [Guía de contribución](CONTRIBUTING.md) y [guía para agentes](AGENTS.md).
 
 El [borrador inicial](pypex.md) conserva la idea original. Ante una diferencia, rige la decisión aceptada más reciente en `docs/decisiones/` y luego el documento maestro. El contrato se comprueba con pruebas automáticas en Linux y Windows.
 
