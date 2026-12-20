@@ -3629,3 +3629,15 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Entornos limpios (Linux):** Python 3.14.7 con `[export,physics]`: versión, `doctor`, 300 fotogramas y exportación de Luciérnaga, que arranca sin las variables del sistema. Python 3.10.21 sin extras: `new` y `run`, y el aviso de que falta pymunk.
 - **`exportar.yml`:** los siete juegos exportados en Linux y Windows; 14 zip en la página de la versión en GitHub.
 - **Pendiente:** la subida a PyPI (la hace el autor con su token) y comprobar después las huellas; jugar Luciérnaga a mano; Windows a mano (P10-08).
+
+## 2026-12-20 · Publicación · 0.11.0 en PyPI
+
+- **Subida:** la hizo el autor el 20/12/2026 a las 19:20 UTC.
+- **Comprobado:** los SHA-256 que publica PyPI son los de `dist/`: wheel `b80f6ed3d5b1…` y sdist `598f456d51cb…`. En un entorno limpio de Linux con Python 3.12.3, `pip install "pypex-engine[physics]==0.11.0"` (con `uv`) instala la 0.11.0 y Luciérnaga corre 120 fotogramas con `--headless`.
+- **Pendientes:** los de la entrada anterior, salvo la subida.
+
+## 2026-12-20 · Prueba a mano · Luciérnaga
+
+- **Resultado:** el autor jugó Luciérnaga y dio el visto bueno («todo ok»), sin mando. Cierra el pendiente del tacto de las palas y la dificultad.
+- **Archivos modificados:** `docs/compatibilidad.md` y `docs/plan-1.0.md`.
+- **Pendientes:** Luciérnaga con un mando real; Windows a mano (P10-08).

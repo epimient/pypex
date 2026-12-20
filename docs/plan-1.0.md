@@ -76,8 +76,8 @@ decisión del autor (D-059). La física con pymunk, sin API nueva, llega en
 - **Prueba a mano pendiente de 0.10:** la vibración del mando (D-064) con un
   mando real, y The Blood Hunt con mando y en pantalla completa; qué
   comprobar, en [compatibilidad](compatibilidad.md#0100-18122026).
-- **Prueba a mano pendiente de 0.11:** Luciérnaga (tacto de las palas y
-  dificultad), también con mando; ver
+- **Prueba a mano pendiente de 0.11:** Luciérnaga con un mando real (sin
+  mando, el autor la jugó y está bien); ver
   [compatibilidad](compatibilidad.md#0110-20122026).
 - **Añadido fuera del plan inicial:** guardado (`px.save`), sistema
   (`px.system`), mandos (`px.gamepad`, probado con un mando real de Switch
