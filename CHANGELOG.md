@@ -15,6 +15,8 @@ El paquete se publica en PyPI como `pypex-engine`.
 - Juego nuevo: **Polvareda** (`games/motocross`), carreras de motos con
   suspensión, troncos que saltar, turbo que se carga con volteretas y
   aterrizajes limpios, tres circuitos y tres rivales. Teclado o mando.
+- Tutorial de Polvareda (`docs/tutorial/polvareda.md`) en 6 pasos, con cuatro
+  programas en `examples/tutorial_polvareda/`.
 
 ### Corregido
 - `px.physics`: destruir una unión y después uno de sus cuerpos cerraba el

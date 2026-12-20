@@ -3688,3 +3688,11 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Comparación con un piloto simulado con teclas, puntería imperfecta y 0,1 o 0,2 s de reacción (4 carreras por caso):** las caídas por carrera pasan de 3,5–5,8 a 0–1,0, y los aterrizajes limpios, de 5–23 % a 38–73 %. Los tiempos de los rivales no cambian.
 - **Comandos y resultados (Linux, Python 3.12.3):** batería completa: 664 pasan, 4 omitidas (31 de Polvareda). El juego exportado sigue vivo a los 5 s; web construida; `reuse lint` sin faltas en archivos del repositorio. Coste a solas en el Volcán: medianas de 0,53 ms de `update` y 2,05 ms de `draw`.
 - **Pendientes:** que el autor pruebe el control nuevo; mando real; Windows a mano; tutorial.
+
+## 2026-12-20 · Tutorial · Polvareda
+
+- **Objetivo:** el autor pidió subir Polvareda (commit `76574ea`), su tutorial y la web al día.
+- **Archivos creados:** `docs/tutorial/polvareda.md` (6 pasos), `examples/tutorial_polvareda/` (cuatro programas, `README.md` y tres imágenes copiadas del juego) y `tests/test_tutorial_polvareda.py` (7 pruebas). **Modificados:** `web/build.py` (página `docs/tutorial-polvareda/`), `web/inicio.html` («Ocho juegos completos»), `README.md`, `CHANGELOG.md`, `docs/fisica.md`, `docs/referencia-api.md`, `docs/comparacion-love.md` y `games/motocross/README.md`. Sin cambios en el motor.
+- **Incidentes corregidos:** en los pasos 2 y 3 la moto salía de la pista y el programa se cerraba (ahora hay una pared en cada punta); el texto decía que la moto del paso 2 siempre vuelca, y no siempre; y `pip install … git+https` no cambiaba nada con la 0.11.0 instalada, porque `main` lleva el mismo número de versión (el tutorial usa `--force-reinstall`, probado en un entorno limpio).
+- **Comandos y resultados (Linux, Python 3.12.3):** en la batería completa pasaron 670 y falló una, la prueba nueva del paso 2; corregidos la prueba y el texto, las 7 del tutorial pasan. `pypex doctor` en los cuatro pasos: sin errores. Web construida; `reuse lint` sin faltas en archivos del repositorio. En el paso 4, acelerar sin más llega el último.
+- **Pendientes:** publicar la 0.12, que el tutorial necesita; que una persona lo siga desde cero; mando real; Windows a mano.

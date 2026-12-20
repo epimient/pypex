@@ -2,7 +2,8 @@
 
 Carreras de motos vistas de lado, hechas con los muelles y motores de
 `px.physics` (para 0.12, D-075): tres circuitos, tres rivales, saltos,
-volteretas que cargan el turbo y el mejor tiempo de cada circuito.
+volteretas que cargan el turbo y el mejor tiempo de cada circuito. Se construye
+paso a paso en el [tutorial de Polvareda](../../docs/tutorial/polvareda.md).
 
 ```bash
 pip install "pypex-engine[physics]"

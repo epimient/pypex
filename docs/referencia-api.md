@@ -8,6 +8,10 @@ y sigue con los de [Brinco](tutorial/brinco.md) y
 exacto (orden del fotograma, errores, casos límite) está en el
 [contrato de la API](contrato-api.md).
 
+**Para 0.12, sin publicar**: [`draw(..., centered=True)`](#imágenes),
+[muelles y motores](fisica.md#muelles-y-motores) en `px.physics` y un octavo
+juego, [Polvareda](tutorial/polvareda.md).
+
 **Novedades de 0.11**: [física](#pxphysics) (`px.physics`: cuerpos, choques,
 bisagras y cuerdas) y [teñir imágenes](#imágenes) con `draw(..., color=)`. Y un
 séptimo juego con tutorial, [Luciérnaga](tutorial/luciernaga.md), un pinball.

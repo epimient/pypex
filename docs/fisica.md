@@ -161,7 +161,7 @@ Con esa cuenta, `mass` es la masa de todo el vehículo y `radius`, el radio de l
 rueda. Sin `torque`, el motor hace la fuerza que haga falta: bien para un molino,
 demasiado para un coche, que volcaría.
 
-[Polvareda](../games/motocross/README.md), un juego de carreras de motos, usa las
+[Polvareda](tutorial/polvareda.md), un juego de carreras de motos, usa las
 dos cosas: cada rueda cuelga de un brazo con bisagra y un muelle.
 
 ## Conviene saber
