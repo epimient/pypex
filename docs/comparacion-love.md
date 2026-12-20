@@ -1,7 +1,7 @@
 # PyPex frente a LÖVE: qué falta
 
 **Estado:** informe del 15 de diciembre de 2026, actualizado el 20 de
-diciembre para **PyPex 0.11.0**, que trae `px.physics` y las imágenes teñidas.
+diciembre para **PyPex 0.12.0**, que trae muelles y motores a `px.physics`.
 Sirve para decidir qué añadir y para que quien venga de LÖVE sepa qué
 encontrará y qué no. De sus prioridades salieron el bloque B de 0.7 (D-056 a
 D-059: guardado, sistema, mandos, mezcla, recorte, grosor de línea e icono de

@@ -7,6 +7,12 @@ El paquete se publica en PyPI como `pypex-engine`.
 
 ## [Sin publicar]
 
+## [0.12.0] - 2026-12-20
+
+Muelles y motores en `px.physics`, imágenes por el centro y un juego de
+carreras de motos, Polvareda, con su tutorial. Un juego de 0.11 funciona sin
+cambios.
+
 ### Añadido
 - `px.graphics.draw(..., centered=True)` coloca y gira una imagen, o su
   recorte, por el centro (D-074).
@@ -273,6 +279,7 @@ Primera versión publicada. Reúne todo lo construido de 0.1 a 0.5.
   licencia.
 
 [Sin publicar]: #
+[0.12.0]: https://pypi.org/project/pypex-engine/0.12.0/
 [0.11.0]: https://pypi.org/project/pypex-engine/0.11.0/
 [0.10.0]: https://pypi.org/project/pypex-engine/0.10.0/
 [0.9.1]: https://pypi.org/project/pypex-engine/0.9.1/

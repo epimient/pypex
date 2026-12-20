@@ -2,7 +2,7 @@
 
 ## Estado y flujo
 
-PyPex 0.11 está [publicado en PyPI](https://pypi.org/project/pypex-engine/) y avanza hacia la 1.0 ([plan](docs/plan-1.0.md)). Cada push a `main` ejecuta las pruebas en Linux y Windows con Python 3.10 a 3.14, revisa las licencias con REUSE, exporta un juego en los dos sistemas y publica la web (`.github/workflows/`). No hay editor visual. No presentes una comprobación de una sola plataforma como validación de ambas: si solo probaste en un sistema, dilo.
+PyPex 0.12 está [publicado en PyPI](https://pypi.org/project/pypex-engine/) y avanza hacia la 1.0 ([plan](docs/plan-1.0.md)). Cada push a `main` ejecuta las pruebas en Linux y Windows con Python 3.10 a 3.14, revisa las licencias con REUSE, exporta un juego en los dos sistemas y publica la web (`.github/workflows/`). No hay editor visual. No presentes una comprobación de una sola plataforma como validación de ambas: si solo probaste en un sistema, dilo.
 
 ## Entorno de desarrollo
 

@@ -3704,3 +3704,10 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Archivos modificados:** `games/motocross/moto.py`, `examples/tutorial_polvareda/paso3_salto.py` y `paso4_carrera.py`, `docs/tutorial/polvareda.md`, `tests/test_polvareda.py` y `tests/test_tutorial_polvareda.py` (una prueba de rescate en cada uno).
 - **Comandos y resultados (Linux, Python 3.12.3):** en la batería completa pasaron 672 y falló una, la prueba nueva del muro, porque el muro era más ancho que el avance de 60 píxeles; con un muro fino, las 8 del tutorial pasan. 400 carreras del paso 4: todas llegan. `pypex doctor` en los cuatro pasos: sin errores.
 - **Pendiente:** confirmar en la integración continua de Windows.
+
+## 2026-12-20 · Publicación · Versión 0.12.0
+
+- **Objetivo:** el autor pidió preparar la versión. Incluye `draw(..., centered=True)` (D-074), muelles y motores (D-075), el tinte más rápido, el arreglo de destruir una unión y después su cuerpo, Polvareda y su tutorial. Ningún cambio incompatible.
+- **Archivos modificados:** versión en `pyproject.toml` y `src/pypex/__init__.py`; `CHANGELOG.md`, `README.md`, `PYPI.md`, `CONTRIBUTING.md`, referencia, contrato, compatibilidad, plan y guía de cambios de 1.0, comparación con LÖVE, el tutorial de Polvareda (ya instala la 0.12 desde PyPI) y la web.
+- **Orden:** `main` y su integración continua, después la etiqueta. La construcción y sus pruebas van en la entrada siguiente.
+- **Sin hacer:** pasar juegos y tutoriales a `centered=True` (D-074). Los que usan `origin_x` siguen funcionando igual.

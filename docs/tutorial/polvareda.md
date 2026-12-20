@@ -24,15 +24,12 @@ muestra las partes que añade el juego final.
 
 ## Antes de empezar
 
-**Necesitas PyPex 0.12**, que todavía no está en PyPI: los muelles, los motores
-y `centered=True` son nuevos. Mientras tanto, instala la versión de desarrollo:
+**Necesitas PyPex 0.12 o posterior**, con el extra de física: los muelles, los
+motores y `centered=True` son nuevos.
 
 ```bash
-pip install --force-reinstall "pypex-engine[physics] @ git+https://github.com/epimient/pypex"
+pip install --upgrade "pypex-engine[physics]>=0.12"
 ```
-
-`--force-reinstall` hace falta si ya tenías PyPex: las dos versiones dicen ser la
-0.11.0 y, sin esa opción, `pip` no cambia nada.
 
 Crea una carpeta para tu juego y copia dentro la carpeta `assets/` de
 `examples/tutorial_polvareda/`. Los pasos del repositorio también se pueden

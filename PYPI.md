@@ -11,7 +11,7 @@ español, está en [epimient.github.io/pypex](https://epimient.github.io/pypex/)
 [referencia de la API](https://epimient.github.io/pypex/docs/referencia/). El código está en
 [github.com/epimient/pypex](https://github.com/epimient/pypex).
 
-> Versión 0.11, beta. Probada en Linux y Windows con Python 3.10 a 3.14
+> Versión 0.12, beta. Probada en Linux y Windows con Python 3.10 a 3.14
 > (pruebas automáticas; en Windows aún sin jugar a mano). macOS sin comprobar.
 
 ## Instalación
@@ -76,15 +76,15 @@ px.run("Mi juego", 640, 480)
 - **Guardar partidas** en la carpeta del usuario, sin que un cierre a medias
   las estropee (`px.save`).
 - **Física opcional** (`px.physics`, desde 0.11): cosas que caen, ruedan,
-  rebotan y se apilan, cuerdas y bisagras. Se instala con
-  `pip install "pypex-engine[physics]"`, también se exporta, y tiene dos
-  juegos de ejemplo con tutorial: Derribo y Luciérnaga.
-- **Siete juegos de ejemplo con tutorial,** del más sencillo al más
+  rebotan y se apilan, cuerdas, bisagras y, desde 0.12, muelles y motores. Se instala con
+  `pip install "pypex-engine[physics]"`, también se exporta, y tiene tres
+  juegos de ejemplo con tutorial: Derribo, Luciérnaga y Polvareda.
+- **Ocho juegos de ejemplo con tutorial,** del más sencillo al más
   completo: Invasores, Brinco (plataformas), Fortín (defensa de torres),
   Derribo (física) y, desde 0.9, Noche de titanes (lucha en plataformas
   contra la máquina o entre dos, con poderes) y, desde 0.10, The Blood Hunt
-  (supervivencia contra hordas). Y, desde 0.11, Luciérnaga
-  (un pinball).
+  (supervivencia contra hordas). Desde 0.11, Luciérnaga
+  (un pinball), y desde 0.12, Polvareda (carreras de motos).
 - **`pypex export`:** tu juego en una carpeta y un `.zip` que se abren sin
   instalar Python, en Linux y Windows, con los avisos de licencia ya puestos.
   Se instala con `pip install "pypex-engine[export]"`; guía hasta itch.io en
