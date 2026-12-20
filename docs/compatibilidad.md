@@ -1,9 +1,19 @@
 # Compatibilidad verificada
 
 Registro de sistemas, versiones y comprobaciones reales de cada versión; la más
-reciente, 0.10.0, en [su sección](#0100-18122026).
+reciente, 0.11.0, en [su sección](#0110-20122026).
 Una casilla solo se marca cuando existe una ejecución reproducible; el resto
 queda como pendiente explícito.
+
+## 0.11.0 (20/12/2026)
+
+| Comprobación | Resultado |
+| --- | --- |
+| Pruebas automáticas | 597 pasan y 4 se omiten en Linux (Python 3.12.3); la integración continua repite en Linux y Windows con Python 3.10 a 3.14. |
+| `px.physics` (D-072) | 18 pruebas con pymunk 7.4.0: rebotes, pilas, choques, sensores, rayos, bisagras, cuerdas y errores. 300 cuerpos, 0,83 ms por fotograma (mediana, sin dibujo). |
+| `pypex export` con `uuid`, `ctypes`, `sqlite3` y `decimal` | La integración continua exporta un juego que los importa en Linux y Windows, y arranca sin Python. |
+| Luciérnaga | 18 pruebas; un jugador automático juega 150 partidas, con fotogramas de 7 a 50 ms, sin que la bola salga de la mesa. Con tres luciérnagas, 3,5 ms de dibujo por fotograma. |
+| **Pendiente** | **Jugar Luciérnaga a mano:** tacto de las palas y dificultad, con teclado, con ratón y con un mando real. También en Windows (P10-08). |
 
 ## 0.10.0 (18/12/2026)
 

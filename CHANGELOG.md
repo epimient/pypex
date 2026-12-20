@@ -7,6 +7,11 @@ El paquete se publica en PyPI como `pypex-engine`.
 
 ## [Sin publicar]
 
+## [0.11.0] - 2026-12-20
+
+Física con `px.physics`, imágenes teñidas y un pinball, Luciérnaga. Un juego
+de 0.10 funciona sin cambios.
+
 ### Añadido
 - Tutorial de The Blood Hunt (`docs/tutorial/blood.md`) en 8 pasos, con
   seis programas en `examples/tutorial_blood/`: cámara, horda sin fin,
@@ -251,6 +256,7 @@ Primera versión publicada. Reúne todo lo construido de 0.1 a 0.5.
   licencia.
 
 [Sin publicar]: #
+[0.11.0]: https://pypi.org/project/pypex-engine/0.11.0/
 [0.10.0]: https://pypi.org/project/pypex-engine/0.10.0/
 [0.9.1]: https://pypi.org/project/pypex-engine/0.9.1/
 [0.9.0]: https://pypi.org/project/pypex-engine/0.9.0/

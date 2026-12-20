@@ -3615,3 +3615,9 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Comandos y resultados (Linux, Python 3.12):** batería completa: 597 pasan, 4 omitidas. `pypex doctor` en los cuatro pasos: sin errores. Las líneas de código y los enlaces del tutorial se comprueban en las pruebas. Web construida con `docs/tutorial-luciernaga/`. Luciérnaga exportada sigue viva a los 5 s sin las variables del sistema. `reuse lint`: sin faltas en archivos del repositorio.
 - **Coste:** con tres luciérnagas, la mediana de `draw` pasa de 2,5 a 3,5 ms por fotograma (percentil 95: de 3,2 a 7,1 ms), porque cada halo teñido es una copia de la imagen en cada fotograma. Sin caché: si un juego tiñe muchas imágenes grandes, habrá que añadirla.
 - **Pendientes:** que una persona siga el tutorial y juegue; mando real; Windows a mano.
+
+## 2026-12-20 · Publicación · Versión 0.11.0
+
+- **Objetivo:** el autor pidió preparar la versión nueva. Incluye `px.physics` (D-072), `draw(..., color=)` (D-073), los arreglos de `pypex export`, Luciérnaga y los tutoriales de The Blood Hunt y Luciérnaga. Ningún cambio incompatible.
+- **Archivos modificados:** versión en `pyproject.toml` y `src/pypex/__init__.py`; `CHANGELOG.md`, `README.md`, `PYPI.md`, `CONTRIBUTING.md`, referencia, contrato, compatibilidad, plan y guía de cambios de 1.0 y comparación con LÖVE.
+- **Orden:** primero `main` y la integración continua, después la etiqueta, para no tener que moverla como en 0.10.0. La construcción y sus pruebas van en la entrada siguiente.

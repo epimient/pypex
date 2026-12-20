@@ -9,7 +9,7 @@
 
 ## Estado
 
-Versión **0.10.0**, beta, [publicada en PyPI](https://pypi.org/project/pypex-engine/). Camino a la 1.0 ([plan](docs/plan-1.0.md)): API revisada y con política de versiones, pruebas automáticas en Linux y Windows con Python 3.10 a 3.14, `pypex export` para repartir juegos que se abren sin Python, guardado de partidas, mandos y web pública. Faltan las pruebas con personas ajenas al proyecto y jugar un juego exportado en un Windows real. macOS no está incluido.
+Versión **0.11.0**, beta, [publicada en PyPI](https://pypi.org/project/pypex-engine/). Camino a la 1.0 ([plan](docs/plan-1.0.md)): API revisada y con política de versiones, pruebas automáticas en Linux y Windows con Python 3.10 a 3.14, `pypex export` para repartir juegos que se abren sin Python, guardado de partidas, mandos y web pública. Faltan las pruebas con personas ajenas al proyecto y jugar un juego exportado en un Windows real. macOS no está incluido.
 
 ```python
 import pypex as px
@@ -27,7 +27,7 @@ def draw():
 px.run("Hola, PyPex", 640, 480)
 ```
 
-Hay siete juegos completos de ejemplo, cada uno con su tutorial: [Invasores](games/invaders/README.md), [Brinco](games/platformer/README.md) (plataformas), [Fortín](games/defense/README.md) (defensa de torres), [Derribo](games/demolition/README.md) (física con pymunk) y [Noche de titanes](games/robots/README.md) (lucha en plataformas con cuatro robots y sus poderes, tres arenas y objetos, contra la máquina o entre dos, con teclado o mando) y, desde 0.10, [The Blood Hunt](games/blood/README.md) (supervivencia contra hordas infinitas con rachas, Luna de Sangre, mejoras y un salón de puntuaciones). Y, para la 0.11, [Luciérnaga](games/pinball/README.md) (un pinball hecho con `px.physics`).
+Hay siete juegos completos de ejemplo, cada uno con su tutorial: [Invasores](games/invaders/README.md), [Brinco](games/platformer/README.md) (plataformas), [Fortín](games/defense/README.md) (defensa de torres), [Derribo](games/demolition/README.md) (física con pymunk) y [Noche de titanes](games/robots/README.md) (lucha en plataformas con cuatro robots y sus poderes, tres arenas y objetos, contra la máquina o entre dos, con teclado o mando) y, desde 0.10, [The Blood Hunt](games/blood/README.md) (supervivencia contra hordas infinitas con rachas, Luna de Sangre, mejoras y un salón de puntuaciones). Y, desde 0.11, [Luciérnaga](games/pinball/README.md) (un pinball hecho con `px.physics`).
 
 ## Probarlo desde el repositorio
 
@@ -61,14 +61,14 @@ Toda la documentación se lee también en la web: **<https://epimient.github.io/
 7. [Tutorial de Derribo](docs/tutorial/derribo.md): desde 0.8, un juego con física en 6 pasos (honda, torres de cajas, choques con pymunk).
 8. [Tutorial de Noche de titanes](docs/tutorial/titanes.md): desde 0.9, un juego de lucha en 8 pasos (golpes y porcentaje, vidas, la máquina, poderes, sensación de golpe).
 9. [Tutorial de The Blood Hunt](docs/tutorial/blood.md): desde 0.10, un juego de hordas en 8 pasos (cámara, horda sin fin, espada y ballesta, rachas, mejoras, la noche con canvas y luces).
-10. [Tutorial de Luciérnaga](docs/tutorial/luciernaga.md): para 0.11, un pinball con `px.physics` en 6 pasos (mesa, palas, rebotes, bisagras, luces).
+10. [Tutorial de Luciérnaga](docs/tutorial/luciernaga.md): desde 0.11, un pinball con `px.physics` en 6 pasos (mesa, palas, rebotes, bisagras, luces).
 11. [Publica tu juego](docs/publica-tu-juego.md): desde 0.6, del juego terminado a una página de itch.io que se descarga sin Python, cumpliendo las licencias.
 12. [Pasar de 0.5 a 1.0](docs/cambios-1.0.md): qué revisar en un juego de 0.5 y qué hay de nuevo.
 13. [Prueba PyPex](docs/prueba-externa.md): instrucciones para quien prueba PyPex desde cero y cómo enviar el informe.
 14. [Referencia de la API](docs/referencia-api.md): cada función de `px.run`, `px.graphics`, `px.keyboard`, `px.mouse`, `px.audio`, `px.tilemap`, `px.scene`, `px.window`, `px.timer` y `px.Rect`, y el comando `pypex`, con ejemplos.
 15. [Documento maestro](PLAN_MAESTRO_PYPEX.md): visión, decisiones y hoja de ruta.
 16. [Arquitectura](docs/arquitectura.md): límites y dependencias de los sistemas.
-17. [Contrato de la API](docs/contrato-api.md): comportamiento exacto de 0.1 a 0.10 (también del comando `pypex` y de las escenas), con la versión de cada función.
+17. [Contrato de la API](docs/contrato-api.md): comportamiento exacto de 0.1 a 0.11 (también del comando `pypex` y de las escenas), con la versión de cada función.
 18. [Plan de trabajo 0.0 y 0.1](docs/plan-0.0-0.1.md): tareas, dependencias y criterios de aceptación.
 19. [Plan de trabajo 0.2](docs/plan-0.2.md): audio, mosaicos, cámara, animaciones, colisiones y segundo juego.
 20. [Plan de trabajo 0.3](docs/plan-0.3.md): ratón, caminos, partículas e interfaz (cerrado en Linux).
@@ -85,7 +85,7 @@ Toda la documentación se lee también en la web: **<https://epimient.github.io/
 31. [Jugar a Derribo](games/demolition/README.md): controles, reglas y niveles del juego de física de 0.8.
 32. [Noche de titanes](games/robots/README.md): controles, titanes y poderes, arenas, objetos, marcador y reglas del juego de lucha de 0.9, contra la máquina o entre dos.
 33. [The Blood Hunt](games/blood/README.md): desde 0.10, controles (teclado y ratón o mando, pantalla completa con `F11`), reglas, criaturas, animaciones y estructura del juego de hordas.
-34. [Luciérnaga](games/pinball/README.md): para 0.11, controles, reglas y estructura del pinball hecho con `px.physics`.
+34. [Luciérnaga](games/pinball/README.md): desde 0.11, controles, reglas y estructura del pinball hecho con `px.physics`.
 35. [Decisiones de arquitectura](docs/decisiones/README.md): acuerdos y asuntos pendientes.
 36. [Compatibilidad verificada](docs/compatibilidad.md): sistemas, versiones y pruebas reales.
 37. [Bitácora de trabajo](docs/bitacora.md): qué hizo cada agente, con evidencia y pendientes.

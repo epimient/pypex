@@ -1,6 +1,6 @@
 # Referencia de la API de PyPex
 
-Todo lo que ofrece PyPex de 0.1 a 0.7, con un ejemplo por función. Para
+Todo lo que ofrece PyPex de 0.1 a 0.11, con un ejemplo por función. Para
 empezar, la [guía de inicio rápido](inicio-rapido.md); para aprender desde cero,
 el [tutorial de Invasores](tutorial/README.md)
 y sigue con los de [Brinco](tutorial/brinco.md) y
@@ -8,13 +8,16 @@ y sigue con los de [Brinco](tutorial/brinco.md) y
 exacto (orden del fotograma, errores, casos límite) está en el
 [contrato de la API](contrato-api.md).
 
+**Novedades de 0.11**: [física](#pxphysics) (`px.physics`: cuerpos, choques,
+bisagras y cuerdas) y [teñir imágenes](#imágenes) con `draw(..., color=)`. Y un
+séptimo juego con tutorial, [Luciérnaga](tutorial/luciernaga.md), un pinball.
+
 **Novedades de 0.10**: [formas](#formas) nuevas (`polygon`, `ellipse`, `arc`,
 `points`), [cámara](#cámara) con zoom y giro (`rotate`, `scale`), [canvas](#canvas-dibujar-en-una-imagen)
 y `get_pixel`, [audio](#pxaudio) en streaming con paneo y tono, [`px.math`](#pxmath)
 con ruido, ratón atrapado y relativo y `mousemoved` en [`px.mouse`](#pxmouse),
 portapapeles en [`px.system`](#pxsystem) y vibración en [`px.gamepad`](#pxgamepad).
 Y un sexto juego, [The Blood Hunt](tutorial/blood.md), con su tutorial.
-Y un séptimo, [Luciérnaga](tutorial/luciernaga.md), un pinball con [`px.physics`](#pxphysics).
 
 **Novedades de 0.9**: un argumento del tipo equivocado produce siempre
 `TypeError` (D-063); ver [Reglas comunes](contrato-api.md#reglas-comunes) en el contrato. Y un
