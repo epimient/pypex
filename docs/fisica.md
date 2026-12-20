@@ -129,6 +129,41 @@ px.physics.new_rope_joint(world, lamp, 320, 0, *lamp.get_position(), 150)  # cue
 El primer cuerpo puede ser el mundo, para colgar de un punto fijo. Dos cuerpos
 unidos no chocan entre sí.
 
+## Muelles y motores
+
+Desde 0.12. Un **muelle** tira de dos cuerpos para que estén a su largo:
+
+```python
+px.physics.new_spring_joint(car, wheel, 280, 200, 280, 230, frequency=6, damping=0.6)
+```
+
+| Opción | Qué es |
+| --- | --- |
+| `length` | Largo en reposo. Si no lo pones, el que tiene al crearlo. |
+| `frequency` | Cuántas veces oscila por segundo: 2 es blando; 10, duro. Hasta 30. |
+| `damping` | Cuánto se frena: 0 oscila siempre, 1 vuelve sin pasarse. |
+
+Valen lo mismo para cuerpos ligeros o pesados. La fuerza se calcula con la masa
+del momento, así que crea antes las formas. Con un cuerpo colgado, el muelle cede
+`gravedad / (6.28 * frequency) ** 2` píxeles.
+
+Un **motor** hace girar una bisagra, en radianes por segundo. `torque` es la
+fuerza máxima:
+
+```python
+hub = px.physics.new_revolute_joint(car, wheel, 280, 230)
+hub.set_motor(600 / radius, torque=mass * 500 * radius)   # rueda a 600 px/s, acelera a 500 px/s²
+hub.set_motor(0, torque=mass * 900 * radius)              # freno
+hub.set_motor(0, torque=0)                                # suelto
+```
+
+Con esa cuenta, `mass` es la masa de todo el vehículo y `radius`, el radio de la
+rueda. Sin `torque`, el motor hace la fuerza que haga falta: bien para un molino,
+demasiado para un coche, que volcaría.
+
+[Polvareda](../games/motocross/README.md), un juego de carreras de motos, usa las
+dos cosas: cada rueda cuelga de un brazo con bisagra y un muelle.
+
 ## Conviene saber
 
 - **Tiempo.** `world.update(dt)` avanza en pasos fijos de 1/120 s. La
@@ -144,14 +179,13 @@ unidos no chocan entre sí.
 ## Lo que PyPex no cubre: pymunk directamente
 
 `world.get_space()` da el `pymunk.Space` y `body.get_body()`, el
-`pymunk.Body`. Un muelle, por ejemplo:
+`pymunk.Body`. Una unión rígida, por ejemplo:
 
 ```python
 import pymunk
 
-spring = pymunk.DampedSpring(a.get_body(), b.get_body(), (0, 0), (0, 0),
-                             rest_length=80, stiffness=50000, damping=800)
-world.get_space().add(spring)
+bar = pymunk.PinJoint(a.get_body(), b.get_body(), (0, 0), (0, 0))
+world.get_space().add(bar)
 ```
 
 También puedes no usar `px.physics` y manejar pymunk entero, como hace

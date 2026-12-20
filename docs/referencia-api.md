@@ -794,6 +794,7 @@ def draw():
 | `new_edge(world, x1, y1, x2, y2)` | Suelo, pared o rampa. |
 | `new_revolute_joint(a, b, x, y)` | Bisagra; `a` puede ser el mundo. |
 | `new_rope_joint(a, b, x1, y1, x2, y2, length)` | Cuerda de longitud máxima `length`. |
+| `new_spring_joint(a, b, x1, y1, x2, y2, length=, frequency=, damping=)` | Muelle (desde 0.12). |
 | `debug_draw(world)` | Dibuja las formas que chocan. |
 
 Las formas aceptan `density` (menos `new_edge`), `friction`, `restitution`,
@@ -820,7 +821,8 @@ Las formas aceptan `density` (menos `new_edge`), `friction`, `restitution`,
 | `get_body()` | El cuerpo de pymunk. |
 
 De una forma, `shape.get_body()` da su cuerpo y `shape.data`, lo que guardaste.
-Una unión se suelta con `joint.destroy()`.
+Una unión se suelta con `joint.destroy()`. Desde 0.12, una bisagra puede tener
+motor: `joint.set_motor(speed, torque)`; ver [Muelles y motores](fisica.md#muelles-y-motores).
 
 ## `px.audio`
 

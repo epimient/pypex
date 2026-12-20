@@ -127,4 +127,5 @@ Todo esto es opcional; un juego de 0.5 funciona sin usarlo.
 | `px.system.get_clipboard_text`, `set_clipboard_text` (0.10) | Copiar y pegar texto, como un código de partida. | [Referencia](referencia-api.md#pxsystem) |
 | `draw(..., color=)` (0.11) | Teñir una imagen o hacerla transparente. | [Referencia](referencia-api.md#imágenes) |
 | `draw(..., centered=True)` (0.12) | Colocar y girar una imagen por su centro. | [Referencia](referencia-api.md#imágenes) |
+| `new_spring_joint`, `set_motor` (0.12) | Muelles y motores: vehículos, puertas, plataformas. | [Física](fisica.md#muelles-y-motores) |
 | `px.gamepad.vibrate` (0.10) | Que el mando vibre con los golpes. | [Referencia](referencia-api.md#pxgamepad) |

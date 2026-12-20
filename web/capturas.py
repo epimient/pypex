@@ -75,6 +75,12 @@ GUIONES = {
         {5: tecla("return"), 10: tecla("return"), 15: tecla("return"),
          **{f: tecla("g") for f in range(200, 320, 14)}, 302: tecla("h")},
     ),
+    # Primer circuito, gas a fondo: la primera duna, saltando con los rivales.
+    "motocross": (
+        560,
+        lambda f: {"up"} | ({"space"} if 498 < f < 524 else set()),
+        {5: tecla("return")},
+    ),
     # Lanza a tope y aletea sin parar.
     "pinball": (
         430,

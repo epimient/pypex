@@ -10,8 +10,15 @@ El paquete se publica en PyPI como `pypex-engine`.
 ### Añadido
 - `px.graphics.draw(..., centered=True)` coloca y gira una imagen, o su
   recorte, por el centro (D-074).
+- Muelles y motores en `px.physics` (D-075): `new_spring_joint`, por
+  frecuencia y amortiguación, y `set_motor` en las bisagras.
+- Juego nuevo: **Polvareda** (`games/motocross`), carreras de motos con
+  suspensión, troncos que saltar, turbo que se carga con volteretas y
+  aterrizajes limpios, tres circuitos y tres rivales. Teclado o mando.
 
 ### Corregido
+- `px.physics`: destruir una unión y después uno de sus cuerpos cerraba el
+  juego con `AssertionError` de pymunk.
 - `px.graphics.draw(..., color=)` ya no vuelve a teñir la imagen en cada
   fotograma: cada imagen recuerda sus 8 últimos colores.
 

@@ -190,6 +190,92 @@ def test_joints_hold_until_destroyed(world):
     assert not world.get_space().constraints
 
 
+@pytest.mark.parametrize("density", [0.1, 1, 50])
+def test_a_spring_bounces_at_its_frequency_with_any_mass(density):
+    world = px.physics.new_world()
+    body = ball(world, 100, 100, density=density)
+    px.physics.new_spring_joint(world, body, 100, 0, 100, 100, length=80, frequency=2, damping=0)
+    heights = []
+    for _ in range(240):  # 2 segundos
+        world.update(1 / 120)
+        heights.append(body.get_position()[1])
+    assert (min(heights), max(heights)) == pytest.approx((60, 100), abs=2)  # ±20 alrededor de 80
+    crossings = sum(a > 80 >= b for a, b in zip(heights, heights[1:]))
+    assert crossings == 4  # dos veces por segundo
+
+
+def test_a_damped_spring_holds_the_weight_without_overshooting(world):
+    body = ball(world, 100, 100)
+    px.physics.new_spring_joint(world, body, 100, 0, 100, 100, frequency=3, damping=1)
+    lowest = 0
+    for _ in range(180):
+        world.update(1 / 60)
+        lowest = max(lowest, body.get_position()[1])
+    sag = 900 / (2 * math.pi * 3) ** 2  # lo que cede: gravedad / (2π·frecuencia)²
+    assert body.get_position()[1] == pytest.approx(100 + sag, abs=0.5)
+    assert lowest == pytest.approx(100 + sag, abs=0.5)
+
+
+def test_two_bodies_on_a_spring_bounce_at_its_frequency():
+    world = px.physics.new_world()
+    light, heavy = ball(world, 0, 0, radius=5), ball(world, 100, 0, radius=30)
+    px.physics.new_spring_joint(light, heavy, 0, 0, 100, 0, length=90, frequency=3, damping=0)
+    gaps = []
+    for _ in range(240):
+        world.update(1 / 120)
+        gaps.append(heavy.get_position()[0] - light.get_position()[0])
+    assert sum(a > 90 >= b for a, b in zip(gaps, gaps[1:])) == 6
+
+
+def test_a_motor_turns_the_second_body_up_to_its_torque():
+    world = px.physics.new_world()
+    wheel = ball(world, 100, 100)
+    joint = px.physics.new_revolute_joint(world, wheel, 100, 100)
+    joint.set_motor(5)
+    run(world, 0.5)
+    assert wheel.get_angular_velocity() == pytest.approx(5, abs=0.01)  # positivo, como los relojes
+    inertia = wheel.get_mass() * 20 * 20 / 2
+    joint.set_motor(1000, torque=inertia * 10)  # acelera 10 rad/s por segundo
+    run(world, 1)
+    assert wheel.get_angular_velocity() == pytest.approx(15, abs=0.2)
+    joint.set_motor(0, torque=0)  # sin fuerza: gira libre
+    run(world, 1)
+    assert wheel.get_angular_velocity() == pytest.approx(15, abs=0.2)
+    joint.set_motor(0)  # freno
+    run(world, 0.1)
+    assert wheel.get_angular_velocity() == pytest.approx(0, abs=0.01)
+    joint.destroy()
+    assert not world.get_space().constraints
+    with pytest.raises(ValueError, match="ya no existe"):
+        joint.set_motor(1)
+
+
+def test_a_driven_wheel_moves_a_cart(world):
+    px.physics.new_edge(world, 0, 400, 5000, 400)
+    cart = px.physics.new_body(world, 200, 370)
+    px.physics.new_rectangle(cart, 80, 16)
+    motors = []
+    for x in (170, 230):
+        wheel = ball(world, x, 384, radius=16, friction=1)
+        motors.append(px.physics.new_revolute_joint(cart, wheel, x, 384))
+    for joint in motors:
+        joint.set_motor(10, torque=cart.get_mass() * 300 * 16)
+    run(world, 3)
+    assert cart.get_velocity()[0] == pytest.approx(160, abs=6)  # 10 rad/s × 16 px, hacia la derecha
+    assert abs(cart.get_angle()) < 0.1
+    motors[0].destroy()
+    cart.destroy()  # se lleva la otra bisagra y su motor
+    assert not world.get_space().constraints
+
+
+def test_a_joint_can_be_destroyed_before_its_body(world):
+    """En 0.11 cerraba el juego con AssertionError de pymunk."""
+    body = ball(world, 0, 0)
+    px.physics.new_rope_joint(world, body, 0, 0, 0, 0, 50).destroy()
+    body.destroy()
+    assert world.get_bodies() == []
+
+
 def test_a_body_without_shapes_is_allowed(world):
     body = px.physics.new_body(world, 0, 0)
     run(world, 0.5)
@@ -234,6 +320,12 @@ def test_wrong_calls_explain_themselves(world):
         (lambda: p.new_revolute_joint(body, body, 0, 0), ValueError, "distintos"),
         (lambda: p.new_rope_joint(world, body, 0, 0, 0, 0, 0), ValueError, "length"),
         (lambda: p.new_revolute_joint(p.new_world(), body, 0, 0), ValueError, "mismo mundo"),
+        (lambda: p.new_spring_joint(world, body, 0, 0, 0, 9, frequency=0), ValueError, "frequency"),
+        (lambda: p.new_spring_joint(world, body, 0, 0, 0, 9, frequency=31), ValueError, "hasta 30"),
+        (lambda: p.new_spring_joint(world, body, 0, 0, 0, 9, damping=-1), ValueError, "damping"),
+        (lambda: p.new_spring_joint(world, body, 0, 0, 0, 9, length="9"), TypeError, "length"),
+        (lambda: p.new_revolute_joint(world, body, 0, 0).set_motor("1"), TypeError, "speed"),
+        (lambda: p.new_revolute_joint(world, body, 0, 0).set_motor(1, -1), ValueError, "torque"),
         (lambda: world.update(-1), ValueError, "dt"),
         (lambda: world.set_callbacks(begin=3), TypeError, "begin"),
         (lambda: body.apply_impulse(0, 1, 5), TypeError, "x e y"),
@@ -249,4 +341,4 @@ def test_the_public_names():
     assert "physics" in px.__all__
     assert set(physics.__all__) == {
         "debug_draw", "new_body", "new_circle", "new_edge", "new_polygon", "new_rectangle",
-        "new_revolute_joint", "new_rope_joint", "new_world"}
+        "new_revolute_joint", "new_rope_joint", "new_spring_joint", "new_world"}

@@ -33,10 +33,11 @@ from .graphics import _number, _vertices
 
 __all__ = [
     "debug_draw", "new_body", "new_circle", "new_edge", "new_polygon", "new_rectangle", "new_revolute_joint",
-    "new_rope_joint", "new_world",
+    "new_rope_joint", "new_spring_joint", "new_world",
 ]
 
 STEP = 1 / 120  # paso fijo: estable y repetible
+MAX_FREQUENCY = 30  # un muelle más rápido se descontrolaría con ese paso
 KINDS = ("dynamic", "static", "kinematic")
 
 
@@ -259,7 +260,9 @@ class Body:
             return
         self._destroyed = True
         space, shapes = self._world._space, list(self._body.shapes)
-        space.remove(*self._body.constraints, *shapes, self._body)
+        # pymunk deja en body.constraints las uniones que ya se quitaron.
+        joints = self._body.constraints & set(space.constraints)
+        space.remove(*joints, *shapes, self._body)
         for shape in shapes:
             self._world._shapes.pop(shape, None)
         self._world._bodies.remove(self)
@@ -300,11 +303,11 @@ class Shape:
 
 
 class Joint:
-    """Unión creada con ``new_revolute_joint`` o ``new_rope_joint``."""
+    """Unión creada con ``new_rope_joint`` o ``new_spring_joint``."""
 
-    def __init__(self, world: World, constraint: Any) -> None:
+    def __init__(self, space: Any, constraint: Any) -> None:
         constraint.collide_bodies = False
-        self._space = world._space
+        self._space = space
         self._constraint = constraint
         self._space.add(constraint)
 
@@ -312,6 +315,33 @@ class Joint:
         """Suelta los dos cuerpos. Repetirla no hace nada."""
         if self._constraint in self._space.constraints:
             self._space.remove(self._constraint)
+
+
+class RevoluteJoint(Joint):
+    """Bisagra creada con ``new_revolute_joint``."""
+
+    _motor: Joint | None = None
+
+    def set_motor(self, speed: float, torque: float | None = None) -> None:
+        """Hace girar ``b`` respecto a ``a`` a ``speed`` radianes por segundo (desde 0.12, D-075).
+
+        ``torque`` es la fuerza de giro máxima; sin ella, la que haga falta.
+        Con ``torque=0`` gira libre.
+        """
+        speed = _number("speed", speed)
+        torque = math.inf if torque is None else _not_negative("torque", torque)
+        if self._constraint not in self._space.constraints:
+            raise ValueError("La unión ya no existe: se destruyó, o se destruyó uno de sus cuerpos.")
+        if self._motor is None:
+            self._motor = Joint(self._space, _pymunk().SimpleMotor(self._constraint.a, self._constraint.b, 0))
+        self._motor._constraint.rate = -speed  # en pymunk, positivo gira a al revés que b
+        self._motor._constraint.max_force = torque
+
+    def destroy(self) -> None:
+        """Suelta los dos cuerpos y para el motor. Repetirla no hace nada."""
+        if self._motor is not None:
+            self._motor.destroy()
+        super().destroy()
 
 
 def _world(world: object) -> World:
@@ -428,10 +458,10 @@ def _pair(a: object, b: object) -> tuple[World, Any, Any]:
     return world, first, second._body
 
 
-def new_revolute_joint(a: World | Body, b: Body, x: float, y: float) -> Joint:
+def new_revolute_joint(a: World | Body, b: Body, x: float, y: float) -> RevoluteJoint:
     """Bisagra en el punto ``(x, y)``: los dos cuerpos giran alrededor. ``a`` puede ser el mundo."""
     world, first, second = _pair(a, b)
-    return Joint(world, _pymunk().PivotJoint(first, second, (_number("x", x), _number("y", y))))
+    return RevoluteJoint(world._space, _pymunk().PivotJoint(first, second, (_number("x", x), _number("y", y))))
 
 
 def new_rope_joint(a: World | Body, b: Body, x1: float, y1: float, x2: float, y2: float, length: float) -> Joint:
@@ -439,7 +469,32 @@ def new_rope_joint(a: World | Body, b: Body, x1: float, y1: float, x2: float, y2
     world, first, second = _pair(a, b)
     start = first.world_to_local((_number("x1", x1), _number("y1", y1)))
     stop = second.world_to_local((_number("x2", x2), _number("y2", y2)))
-    return Joint(world, _pymunk().SlideJoint(first, second, start, stop, 0, _positive("length", length)))
+    return Joint(world._space, _pymunk().SlideJoint(first, second, start, stop, 0, _positive("length", length)))
+
+
+def new_spring_joint(a: World | Body, b: Body, x1: float, y1: float, x2: float, y2: float, *,
+                     length: float | None = None, frequency: float = 4, damping: float = 0.5) -> Joint:
+    """Muelle de ``(x1, y1)`` en ``a`` a ``(x2, y2)`` en ``b`` (desde 0.12, D-075).
+
+    ``length`` es su largo en reposo; sin él, el que tiene al crearlo.
+    ``frequency``, cuántas veces oscila por segundo: más es más duro.
+    ``damping``, cuánto se frena: 0 oscila siempre y 1 vuelve sin pasarse.
+    Los dos valen lo mismo con cuerpos ligeros o pesados; se calculan con la
+    masa del momento, así que pon antes las formas.
+    """
+    world, first, second = _pair(a, b)
+    start, stop = (_number("x1", x1), _number("y1", y1)), (_number("x2", x2), _number("y2", y2))
+    length = math.dist(start, stop) if length is None else _not_negative("length", length)
+    frequency = _positive("frequency", frequency)
+    if frequency > MAX_FREQUENCY:
+        raise ValueError(f"frequency llega hasta {MAX_FREQUENCY}; se recibió {frequency:g}.")
+    damping = _not_negative("damping", damping)
+    # Masa que mueve el muelle: la de los dos cuerpos juntos, sin contar lo fijo.
+    mass = 1 / sum(1 / body.mass for body in (first, second) if body.body_type == _pymunk().Body.DYNAMIC)
+    turn = 2 * math.pi * frequency
+    return Joint(world._space, _pymunk().DampedSpring(
+        first, second, first.world_to_local(start), second.world_to_local(stop),
+        length, mass * turn * turn, 2 * damping * mass * turn))
 
 
 def debug_draw(world: World) -> None:

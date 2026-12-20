@@ -3658,3 +3658,33 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **API:** parámetro nuevo, solo por nombre y `False` por defecto. Con `origin_x` u `origin_y`, con partículas o con algo que no es `bool`, `TypeError`.
 - **Comandos y resultados (Linux, Python 3.12.3):** batería completa: 625 pasan, 4 omitidas. En 24 combinaciones de giro, escala, volteo, tinte, recorte y cámara, los píxeles son idénticos a los de `origin_x=ancho / 2, origin_y=alto / 2`. Web construida; `reuse lint` sin faltas en archivos del repositorio.
 - **Pendiente:** pasar juegos, ejemplos y tutoriales a `centered=True` cuando se publique la 0.12; hasta entonces deben funcionar con la versión de PyPI.
+
+## 2026-12-20 · Motor y juego · Muelles y motores (D-075) y Polvareda, para 0.12
+
+- **Objetivo:** muelles y motores en `px.physics`, y un juego de carreras de motos para probarlos. Aprobado por el autor.
+- **API nueva:** `px.physics.new_spring_joint(a, b, x1, y1, x2, y2, length=, frequency=, damping=)` y `set_motor(speed, torque=None)` en las bisagras.
+- **Archivos creados:** `games/motocross/` (`main.py`, `moto.py`, `circuitos.py`, cuatro PNG y diez WAV con sus generadores, y tres `README.md`), `tests/test_polvareda.py` (21 pruebas) y `web/img/motocross.png`. **Modificados:** `src/pypex/physics.py`, `tests/test_physics.py`, contrato, referencia, decisiones, guías, `README.md`, `CHANGELOG.md`, `web/` y `exportar.yml`.
+- **Fallo de la 0.11.0 encontrado y corregido:** destruir una unión y después uno de sus cuerpos cerraba el juego con `AssertionError`, porque pymunk deja en `body.constraints` las uniones quitadas. Con prueba de regresión. Sin publicar.
+- **Ajustes del juego con pilotos automáticos:** el terreno al azar formaba paredes y se cambió por piezas con pendiente limitada; una cuesta superaba la fuerza de la moto; y las volteretas eran imposibles porque el giro en el aire solo empujaba el chasis (ahora gira la moto entera alrededor de su centro de masas).
+- **Comandos y resultados (Linux, Python 3.12.3):** batería completa: 654 pasan, 4 omitidas. Los rivales terminan los tres circuitos con fotogramas de 1/30, 1/60 y 1/144 s. Carreras de 26 a 35 s. `pypex export games/motocross`: el ejecutable sigue vivo a los 5 s sin las variables del sistema. Web construida; `reuse lint` sin faltas en archivos del repositorio.
+- **Coste, medido a solas en el Volcán con cuatro motos:** medianas de 0,49 ms de `update` y 3,29 ms de `draw` por fotograma; montar la salida tarda 94 ms.
+- **Pendientes:** que una persona lo juegue (tacto y dificultad), mando real, Windows a mano y tutorial.
+
+## 2026-12-20 · Juego · Polvareda: salto, troncos y más dificultad
+
+- **Objetivo:** el autor la jugó («me gusta») y pidió saltar para tomar impulso y ganar turbo, y que fuera más desafiante.
+- **Cambios:** salto con carga (`Espacio` o `RB`), que empuja hacia delante sin pasar de la velocidad máxima; turbo en `Mayúsculas` o `X`, que ahora empuja también en el aire y se carga con aterrizajes limpios; troncos en los tres circuitos; menos ayuda en el aire; caída de 1,5 s; rivales que saltan, usan el turbo y suben de nivel en cada circuito. Los resultados esperan 1 s antes de aceptar teclas, porque se llega a la meta pulsando el salto.
+- **Archivos modificados:** `games/motocross/` (código, sonidos `jump.wav` y `clean.wav`, y `README.md`), `tests/test_polvareda.py` (26 pruebas), `web/`, `CHANGELOG.md`. Sin cambios en el motor.
+- **Ajuste con pilotos automáticos (Dunas / Cantera / Volcán, en segundos):** conducción completa 27/32/37; mejor rival 31/32/34; sin turbo 30/35/41; sin saltar los troncos 32/32/41; saltar sin parar 33/38/42; solo acelerar 41/51/51. Se probaron 16 combinaciones; antes de limitar el impulso, saltar sin parar ganaba en Dunas por 5 s.
+- **Comandos y resultados (Linux, Python 3.12.3):** batería completa: 659 pasan, 4 omitidas. El juego exportado sigue vivo a los 5 s sin las variables del sistema. Web construida; `reuse lint` sin faltas en archivos del repositorio. Coste a solas en el Volcán con cuatro motos: medianas de 0,57 ms de `update` y 2,10 ms de `draw`; la salida tarda 111 ms.
+- **Pendientes:** que el autor pruebe el salto y la dificultad nuevos; mando real; Windows a mano; tutorial.
+- **Salto en llano, medido:** sin inclinar, con y sin gas y a tres velocidades, la moto gira 25° como mucho y cae de pie; desde 150 px/s sin gas se para antes de saltar. La voltereta de la captura de la web viene de rozar el tronco.
+
+## 2026-12-20 · Juego · Polvareda: colocar la moto en el aire
+
+- **Objetivo:** el autor pidió poder acomodar la moto durante el salto para preparar la caída.
+- **Causa:** inclinar giraba a toda velocidad desde el primer toque y, al soltar, la moto seguía girando.
+- **Cambios en `games/motocross/`:** un toque corrige poco y mantener acelera el giro hasta la voltereta (`lean_keys`); al soltar, la moto se queda como está; si no se toca, conserva el giro que llevaba. Una marca en el suelo enseña dónde y con qué inclinación va a caer, en verde si será limpio (`landing`, `draw_landing`). La palanca del mando ya era gradual. Textos de la portada y `README.md` al día. Sin cambios en el motor.
+- **Comparación con un piloto simulado con teclas, puntería imperfecta y 0,1 o 0,2 s de reacción (4 carreras por caso):** las caídas por carrera pasan de 3,5–5,8 a 0–1,0, y los aterrizajes limpios, de 5–23 % a 38–73 %. Los tiempos de los rivales no cambian.
+- **Comandos y resultados (Linux, Python 3.12.3):** batería completa: 664 pasan, 4 omitidas (31 de Polvareda). El juego exportado sigue vivo a los 5 s; web construida; `reuse lint` sin faltas en archivos del repositorio. Coste a solas en el Volcán: medianas de 0,53 ms de `update` y 2,05 ms de `draw`.
+- **Pendientes:** que el autor pruebe el control nuevo; mando real; Windows a mano; tutorial.

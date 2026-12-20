@@ -62,7 +62,7 @@ Estados: **completo** (cubre lo que un juego normal necesita), **parcial**
 | `love.event` | `pypex.core` | Parcial | Eventos del sistema; sin eventos personalizados |
 | `love.thread` | — | Cubierto por Python | `threading`, sin integración con el motor |
 | `love.joystick` | `pypex.gamepad` | Parcial | Desde 0.7: botones y ejes con los nombres estándar de SDL, avisos al pulsar, soltar, conectar y desconectar; probado con un mando de Switch; desde 0.10, vibración (`vibrate`, una sola intensidad para los dos motores). Sin joysticks que no son mandos ni mapeos propios |
-| `love.physics` | `pypex.physics` (extra `[physics]`) | Parcial | Desde 0.11: cuerpos, formas, choques, sensores, rayos, bisagras y cuerdas sobre pymunk ([`fisica.md`](fisica.md)); LÖVE usa Box2D. Muelles, motores y demás uniones, con pymunk desde `get_space()` |
+| `love.physics` | `pypex.physics` (extra `[physics]`) | Parcial | Desde 0.11: cuerpos, formas, choques, sensores, rayos, bisagras y cuerdas sobre pymunk ([`fisica.md`](fisica.md)); desde 0.12, muelles y motores. LÖVE usa Box2D. Las demás uniones, con pymunk desde `get_space()` |
 | `love.touch` | — | **Falta** | Táctil |
 | `love.video` | — | **Falta** | Theora |
 | `love.system` | `pypex.system` | Parcial | Desde 0.7, `get_os` y `open_url`; desde 0.10, portapapeles. Sin batería (la vibración del mando está en `px.gamepad`) |
