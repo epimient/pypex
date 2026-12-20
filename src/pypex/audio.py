@@ -49,6 +49,8 @@ _music: Source | None = None  # la fuente "stream" que ocupa pygame.mixer.music 
 KINDS = ("static", "stream")
 PITCH_RANGE = (0.25, 4.0)
 PITCH_CACHE = 8  # tonos ya calculados que guarda cada sonido
+CHUNK_SECONDS = 0.07  # un bucle con tono suena a trozos de este largo, preparados al momento
+_live: set[Source] = set()  # bucles que suenan a trozos y piden el siguiente en cada fotograma
 # Formato de muestra de Pygame → tipo de array de la biblioteca estándar.
 _SAMPLE_TYPES = {-8: "b", 8: "B", -16: "h", 16: "H", -32: "i", 32: "f"}
 
@@ -83,6 +85,10 @@ class Source:
         self._pitch = 1.0
         self._pitched: OrderedDict[float, pygame.mixer.Sound] = OrderedDict()
         self._duration: float | None = None
+        self._live = False  # suena a trozos: su tono cambia mientras suena (desde 0.13, D-077)
+        self._samples: array.array | None = None  # las muestras del original, para los trozos
+        self._pos = 0.0  # por qué muestra del original va
+        self._chunks: list[pygame.mixer.Sound] = []  # el trozo que suena y el que espera
         self.path = path
 
     @property
@@ -117,8 +123,59 @@ class Source:
             self._paused = False
             return
         self.stop()
+        if self._looping and self._pitch != 1.0:
+            self._start_live()
+            return
+        if self._pitch != 1.0 and self._sound is self._original:
+            self._sound = self._prepared()  # el tono se puso cuando aún era un bucle
         self._channel = self._sound.play(loops=-1 if self._looping else 0)
         self._apply_volume()
+
+    def _start_live(self) -> None:
+        """Bucle con tono: suena a trozos y cada uno lleva el tono del momento."""
+        self._live, self._pos = True, 0.0
+        self._channel = pygame.mixer.find_channel(True)
+        first = self._next_chunk()
+        self._channel.play(first)
+        self._chunks = [first]
+        _live.add(self)
+        self._apply_pan()
+        self._feed()
+
+    def _next_chunk(self) -> pygame.mixer.Sound:
+        """El siguiente trozo del bucle, leído a la velocidad del tono actual."""
+        frequency, size, channels = pygame.mixer.get_init()
+        if self._samples is None:
+            self._samples = array.array(_SAMPLE_TYPES.get(size, "h"), self._original.get_raw())
+        samples, frames = self._samples, len(self._samples) // channels
+        count, start, pitch = int(frequency * CHUNK_SECONDS), self._pos, self._pitch
+        picks = [int(start + i * pitch) % frames * channels for i in range(count)]
+        self._pos = (start + count * pitch) % frames
+        if channels == 1:
+            out = array.array(samples.typecode, [samples[j] for j in picks])
+        else:
+            out = array.array(samples.typecode, [samples[j + c] for j in picks for c in range(channels)])
+        chunk = pygame.mixer.Sound(buffer=out.tobytes())
+        chunk.set_volume(self._volume * _master)
+        return chunk
+
+    def _feed(self) -> None:
+        """Deja preparado el trozo siguiente; el motor la llama en cada fotograma."""
+        channel = self._channel
+        if not self._live or channel is None or self._paused:
+            return
+        if channel.get_sound() not in self._chunks:
+            if channel.get_busy():  # otro sonido se quedó con el canal
+                self.stop()
+                return
+            first = self._next_chunk()  # un fotograma muy largo lo dejó sin nada que sonar
+            channel.play(first)
+            self._chunks = [first]
+            self._apply_pan()
+        if channel.get_queue() is None:
+            following = self._next_chunk()
+            channel.queue(following)
+            self._chunks = [channel.get_sound(), following]
 
     def stop(self) -> None:
         """Detiene el sonido."""
@@ -129,6 +186,10 @@ class Source:
                 _music = None
             self._paused = False
             return
+        if self._live and self._channel is not None:
+            self._channel.stop()
+        self._live, self._chunks = False, []
+        _live.discard(self)
         for sound in {id(s): s for s in (self._original, *self._pitched.values()) if s is not None}.values():
             sound.stop()
         self._channel = None
@@ -150,6 +211,8 @@ class Source:
             return _music is self and not self._paused and bool(pygame.mixer.music.get_busy())
         if self._paused or self._channel is None:
             return False
+        if self._live:
+            return bool(self._channel.get_busy()) and self._channel.get_sound() in self._chunks
         return bool(self._channel.get_busy()) and self._channel.get_sound() is self._sound
 
     def set_pan(self, pan: float) -> None:
@@ -172,10 +235,11 @@ class Source:
     def set_pitch(self, pitch: float) -> None:
         """Tono: 1 normal, 2 una octava más agudo (y la mitad de largo), 0,5 más grave (desde 0.10, D-069).
 
-        De 0,25 a 4. Se aplica en el siguiente ``play()``. Cambiar el tono
-        prepara una copia del sonido (unos milisegundos con un efecto corto):
-        hazlo en ``load()`` o guarda varias fuentes con tonos distintos, no
-        en cada fotograma. Se guardan los 8 últimos tonos usados. Las fuentes
+        De 0,25 a 4. En un bucle (``set_looping(True)``) cambia mientras suena,
+        y se puede llamar en cada fotograma: un motor que sube de vueltas
+        (desde 0.13, D-077). En un sonido suelto se aplica en el siguiente
+        ``play()`` y prepara una copia (unos milisegundos con un efecto corto):
+        hazlo en ``load()``; se guardan los 8 últimos tonos. Las fuentes
         ``"stream"`` no cambian de tono.
         """
         if isinstance(pitch, bool) or not isinstance(pitch, (int, float)):
@@ -187,9 +251,16 @@ class Source:
         self._pitch = float(pitch)
         if self._original is None:
             return
-        if self._pitch == 1.0:
-            self._sound = self._original
+        if self._looping:  # el tono se aplica en cada trozo; el primero distinto de 1 pasa a trozos
+            if self._pitch != 1.0 and not self._live and self.is_playing():
+                self.play()
             return
+        self._sound = self._prepared()
+
+    def _prepared(self) -> pygame.mixer.Sound:
+        """El sonido con el tono actual, guardando los últimos."""
+        if self._pitch == 1.0:
+            return self._original
         key = round(self._pitch, 3)
         sound = self._pitched.get(key)
         if sound is None:
@@ -198,7 +269,7 @@ class Source:
                 self._pitched.popitem(last=False)
         else:
             self._pitched.move_to_end(key)
-        self._sound = sound
+        return sound
 
     def get_pitch(self) -> float:
         return self._pitch
@@ -240,7 +311,11 @@ class Source:
             if self._duration is None:
                 self._duration = pygame.mixer.Sound(str(self.path)).get_length()
             return self._duration
-        return self._sound.get_length() if self._sound is not None else 0.0
+        if self._sound is None:
+            return 0.0
+        if self._looping:
+            return self._original.get_length() / self._pitch
+        return self._sound.get_length()
 
     def _apply_volume(self) -> None:
         if self._kind == "stream":
@@ -249,6 +324,8 @@ class Source:
             return
         if self._sound is not None:
             self._sound.set_volume(self._volume * _master)
+        for chunk in self._chunks:
+            chunk.set_volume(self._volume * _master)
         self._apply_pan()
 
     def __repr__(self) -> str:
@@ -342,6 +419,12 @@ def stop() -> None:
 # --- Enlace con el motor -----------------------------------------------------
 
 
+def _feed() -> None:
+    """Prepara el trozo siguiente de cada bucle con tono; el motor la llama en cada fotograma."""
+    for source in list(_live):
+        source._feed()
+
+
 def _open(root: Path) -> None:
     global _running, _root, _master, _music
     _running, _root, _master, _music = True, root, 1.0, None
@@ -351,6 +434,7 @@ def _open(root: Path) -> None:
 def _close() -> None:
     global _running, _music
     stop()
+    _live.clear()
     _music = None
     # El mezclador se cierra con la ventana: los sonidos que el juego aún
     # guarde pasan a ser silenciosos en lugar de fallar si se vuelven a usar.

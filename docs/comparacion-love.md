@@ -134,7 +134,8 @@ Las de 0.7 se quedaron cerca de lo real.
 | Física, coches, cuerpos que ruedan | Completo desde 0.11 con `px.physics` ([guía](fisica.md)); antes, con `pymunk` directo |
 | Juego con efectos de pantalla | Desde 0.10, minimapas, pantalla partida, zoom y terreno destructible con canvas; distorsiones y post-proceso, bloqueados por shaders |
 | Publicar para cualquiera | Completo desde 0.6 en Linux y Windows (`pypex export`); falta jugar un exportado en un Windows real |
-| Móvil o web | Bloqueado por táctil y empaquetado |
+| Web | Desde 0.13, `pypex export --web` con pygbag, sin física ni mandos ([Publica tu juego](publica-tu-juego.md#en-el-navegador)) |
+| Móvil | Bloqueado por táctil y empaquetado |
 
 ## 7. Prioridades propuestas
 

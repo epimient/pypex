@@ -802,7 +802,8 @@ def draw():
 | `debug_draw(world)` | Dibuja las formas que chocan. |
 
 Las formas aceptan `density` (menos `new_edge`), `friction`, `restitution`,
-`sensor` y `data`.
+`sensor`, `data` y, desde 0.13, `group`: las formas del mismo grupo no chocan
+entre sí.
 
 | Mundo | Qué hace |
 | --- | --- |
@@ -851,16 +852,33 @@ Cada sonido tiene:
 | `set_volume(v)`, `get_volume()` | Su volumen, de 0 a 1. |
 | `get_duration()` | Duración en segundos. |
 | `set_pan(pan)`, `get_pan()` | Desde 0.10. De dónde viene: -1 izquierda, 0 centro, 1 derecha. |
-| `set_pitch(pitch)`, `get_pitch()` | Desde 0.10. Tono: 1 normal, 2 más agudo (y más corto), 0,5 más grave (y más largo). De 0,25 a 4. |
+| `set_pitch(pitch)`, `get_pitch()` | Desde 0.10. Tono: 1 normal, 2 más agudo (y más corto), 0,5 más grave (y más largo). De 0,25 a 4. Desde 0.13, en un bucle cambia mientras suena. |
 
 **Música larga:** desde 0.10, `new_source(path, "stream")` no carga la
 canción entera en memoria: la va leyendo mientras suena. Solo suena una
 música `"stream"` a la vez; las fuentes `"stream"` no admiten `set_pan` ni
 `set_pitch`.
 
+**Un motor que sube de vueltas** (desde 0.13): en un sonido en bucle,
+`set_pitch` cambia el tono mientras suena, y se puede llamar en cada
+fotograma.
+
+```python
+def load():
+    global motor
+    motor = px.audio.new_source("sounds/motor.wav")
+    motor.set_looping(True)
+    motor.set_pitch(0.8)
+    motor.play()
+
+
+def update(dt):
+    motor.set_pitch(0.8 + velocidad / 500)
+```
+
 **Que un golpe no suene siempre igual:** prepara en `load()` dos o tres
 copias con tonos distintos y elige una al azar. `set_pitch` tarda unos
-milisegundos (prepara una copia del sonido): no la llames en cada
+milisegundos en un sonido suelto (prepara una copia): no la llames en cada
 fotograma.
 
 ```python
@@ -1216,6 +1234,7 @@ Listo. En mi_juego/exportado:
 | `--name NOMBRE` | Nombre del ejecutable. Por defecto, el título de `px.run("…")`. |
 | `--output CARPETA` | Dónde dejarlo. Por defecto, `exportado` dentro del juego. |
 | `--console` | En Windows, muestra la consola para ver los errores. |
+| `--web` | Desde 0.13: una página para el navegador, con pygbag (`pip install "pypex-engine[web]"`). Sin física ni mandos; ver [Publica tu juego](publica-tu-juego.md#en-el-navegador). |
 
 - Exporta para el sistema en el que lo ejecutas: en Linux, un juego para
   Linux; en Windows, para Windows.

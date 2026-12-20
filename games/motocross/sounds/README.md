@@ -1,12 +1,12 @@
 # Sonidos de Polvareda
 
-Los doce WAV de esta carpeta son originales del proyecto. Los fabrica
+Los nueve WAV de esta carpeta son originales del proyecto. Los fabrica
 `generate_sounds.py` solo con la biblioteca estándar de Python (ondas y ruido
 calculados), sin muestras de terceros. El resultado es siempre el mismo.
 
 | Archivo | Uso |
 | --- | --- |
-| `engine1.wav` a `engine4.wav` | El motor, de ralentí a fondo, en bucle |
+| `engine.wav` | El motor, en bucle; el juego sube su tono con la velocidad |
 | `beep.wav`, `go.wav` | Cuenta atrás y salida |
 | `jump.wav` | Salto |
 | `land.wav` | Aterrizaje |

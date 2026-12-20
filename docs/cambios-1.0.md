@@ -128,4 +128,7 @@ Todo esto es opcional; un juego de 0.5 funciona sin usarlo.
 | `draw(..., color=)` (0.11) | Teñir una imagen o hacerla transparente. | [Referencia](referencia-api.md#imágenes) |
 | `draw(..., centered=True)` (0.12) | Colocar y girar una imagen por su centro. | [Referencia](referencia-api.md#imágenes) |
 | `new_spring_joint`, `set_motor` (0.12) | Muelles y motores: vehículos, puertas, plataformas. | [Física](fisica.md#muelles-y-motores) |
+| `group=` en las formas (0.13) | Que unas cosas no choquen entre sí: motos de una carrera, balas y quien las dispara. | [Física](fisica.md#material) |
+| `set_pitch` en un bucle (0.13) | Un motor, una sirena o el viento que cambian de tono mientras suenan. | [Referencia](referencia-api.md#pxaudio) |
+| `pypex export --web` (0.13) | Que tu juego se juegue en el navegador, por ejemplo en itch.io. Sin física ni mandos. | [Publica tu juego](publica-tu-juego.md#en-el-navegador) |
 | `px.gamepad.vibrate` (0.10) | Que el mando vibre con los golpes. | [Referencia](referencia-api.md#pxgamepad) |

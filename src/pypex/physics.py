@@ -83,6 +83,7 @@ class World:
         self._listening = False
         self._events: list[tuple[str, Shape, Shape]] = []
         self._touching: set[frozenset] = set()
+        self._groups: dict[Any, int] = {}  # grupo del juego -> número de pymunk, desde 1
 
     def update(self, dt: float) -> None:
         """Avanza el mundo ``dt`` segundos en pasos fijos de 1/120 s; llámala en ``update``."""
@@ -140,6 +141,15 @@ class World:
                 self._touching.remove(pair)
                 if self._end is not None:
                     self._end(a, b)
+
+    def _group(self, group: Any) -> int:
+        """Número de pymunk para un grupo; 0 si no hay grupo."""
+        if group is None:
+            return 0
+        try:
+            return self._groups.setdefault(group, len(self._groups) + 1)
+        except TypeError:
+            raise TypeError(f"group debe ser un nombre o un número, como 'motos'; se recibió {group!r}.") from None
 
     def get_bodies(self) -> list[Body]:
         """Los cuerpos del mundo, en el orden en que se crearon."""
@@ -273,10 +283,13 @@ class Body:
 
 
 class Shape:
-    """Forma de un cuerpo. ``data`` es del juego: un nombre, un número o lo que quieras."""
+    """Forma de un cuerpo. ``data`` es del juego: un nombre, un número o lo que quieras.
+
+    Desde 0.13 (D-076), las formas con el mismo ``group`` no chocan entre sí.
+    """
 
     def __init__(self, body: Body, make: Callable[[Any], Any], density: float, friction: float | None,
-                 restitution: float | None, sensor: bool, data: Any) -> None:
+                 restitution: float | None, sensor: bool, data: Any, group: Any = None) -> None:
         # pymunk multiplica los valores de las dos formas: con 1 en lo fijo, decide lo que se mueve.
         fixed = body._kind != "dynamic"
         friction = (1.0 if fixed else 0.7) if friction is None else _not_negative("friction", friction)
@@ -284,11 +297,14 @@ class Shape:
         density = _positive("density", density)
         if not isinstance(sensor, bool):
             raise TypeError(f"sensor debe ser True o False, no {sensor!r}.")
+        number = body._world._group(group)
         shape = make(body._body)  # al final: pymunk la une al cuerpo al crearla
+        if number:
+            shape.filter = _pymunk().ShapeFilter(group=number)
         shape.friction, shape.elasticity, shape.sensor = friction, restitution, sensor
         if not fixed:
             shape.density = density
-        self.data = data
+        self.data, self.group = data, group
         self._owner = body
         self._shape = shape
         body._world._space.add(shape)
@@ -378,25 +394,31 @@ def new_body(world: World, x: float, y: float, kind: str = "dynamic") -> Body:
 
 
 def new_circle(body: Body, radius: float, *, density: float = 1, friction: float | None = None,
-               restitution: float | None = None, sensor: bool = False, data: Any = None) -> Shape:
+               restitution: float | None = None, sensor: bool = False, data: Any = None,
+               group: Any = None) -> Shape:
     """Círculo centrado en el cuerpo."""
     radius = _positive("radius", radius)
-    return Shape(_alive(body), lambda raw: _pymunk().Circle(raw, radius), density, friction, restitution, sensor, data)
+    return Shape(_alive(body), lambda raw: _pymunk().Circle(raw, radius),
+                 density, friction, restitution, sensor, data, group)
 
 
 def new_rectangle(body: Body, width: float, height: float, *, density: float = 1, friction: float | None = None,
-                  restitution: float | None = None, sensor: bool = False, data: Any = None) -> Shape:
+                  restitution: float | None = None, sensor: bool = False, data: Any = None,
+                  group: Any = None) -> Shape:
     """Rectángulo centrado en el cuerpo."""
     size = (_positive("width", width), _positive("height", height))
-    return Shape(_alive(body), lambda raw: _pymunk().Poly.create_box(raw, size), density, friction, restitution, sensor, data)
+    return Shape(_alive(body), lambda raw: _pymunk().Poly.create_box(raw, size),
+                 density, friction, restitution, sensor, data, group)
 
 
 def new_polygon(body: Body, vertices: list, *, density: float = 1, friction: float | None = None,
-                restitution: float | None = None, sensor: bool = False, data: Any = None) -> Shape:
+                restitution: float | None = None, sensor: bool = False, data: Any = None,
+                group: Any = None) -> Shape:
     """Polígono convexo; ``vertices`` como en ``px.graphics.polygon``, medidos desde el cuerpo."""
     points = _vertices("new_polygon", vertices, 3)
     _check_convex(points)
-    return Shape(_alive(body), lambda raw: _pymunk().Poly(raw, points), density, friction, restitution, sensor, data)
+    return Shape(_alive(body), lambda raw: _pymunk().Poly(raw, points),
+                 density, friction, restitution, sensor, data, group)
 
 
 def _check_convex(points: list[tuple[float, float]]) -> None:
@@ -418,7 +440,8 @@ def _check_convex(points: list[tuple[float, float]]) -> None:
 
 
 def new_edge(world: World | Body, x1: float, y1: float, x2: float, y2: float, *, friction: float | None = None,
-             restitution: float | None = None, sensor: bool = False, data: Any = None) -> Shape:
+             restitution: float | None = None, sensor: bool = False, data: Any = None,
+             group: Any = None) -> Shape:
     """Línea fija: suelo, pared o rampa.
 
     Con un mundo, en coordenadas del juego. Con un cuerpo ``"static"`` o
@@ -435,7 +458,8 @@ def new_edge(world: World | Body, x1: float, y1: float, x2: float, y2: float, *,
             raise ValueError("new_edge no sirve para un cuerpo 'dynamic': una línea no tiene masa. "
                              "Usa new_rectangle con poca altura.")
     try:
-        return Shape(body, lambda raw: _pymunk().Segment(raw, start, stop, 0), 1, friction, restitution, sensor, data)
+        return Shape(body, lambda raw: _pymunk().Segment(raw, start, stop, 0),
+                     1, friction, restitution, sensor, data, group)
     except (TypeError, ValueError):
         if isinstance(world, World):
             body.destroy()

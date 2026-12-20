@@ -1,7 +1,7 @@
 # Polvareda
 
 Carreras de motos vistas de lado, hechas con los muelles y motores de
-`px.physics` (desde 0.12, D-075): tres circuitos, tres rivales, saltos,
+`px.physics` (desde 0.12, D-075; desde 0.13, `group`, D-076): tres circuitos, tres rivales, saltos,
 volteretas que cargan el turbo y el mejor tiempo de cada circuito. Se construye
 paso a paso en el [tutorial de Polvareda](../../docs/tutorial/polvareda.md).
 
@@ -51,15 +51,17 @@ python games/motocross/main.py
 | `circuitos.py` | Los circuitos: piezas (`ramp`, `hill`, `slope`, `bumps`, `log`), colores y nivel. |
 
 La moto es un chasis, dos brazos con `new_revolute_joint`, dos ruedas y dos
-muelles con `new_spring_joint`; las ruedas giran con `set_motor`. Cada moto
-tiene su propio mundo, con una copia del terreno, y por eso se cruzan sin
-chocar. El color de cada una es `draw(..., color=)` sobre una carrocería blanca.
+muelles con `new_spring_joint`; las ruedas giran con `set_motor`. Todas las
+motos comparten mundo y pista, y se cruzan sin chocar porque sus piezas van en
+el mismo grupo, `group="motos"` (desde PyPex 0.13). El motor es una sola
+grabación en bucle que sube de tono con la velocidad, con `set_pitch` en cada
+fotograma (desde PyPex 0.13). El color de cada una es `draw(..., color=)` sobre una carrocería blanca.
 
 Para otro circuito, añade una entrada a `TRACKS`. La inclinación de una cuesta
 no debe pasar de unos 35 grados: con más, la moto no arranca desde parada.
 
 - `assets/`: cuatro PNG originales, ver su [`README.md`](assets/README.md).
-- `sounds/`: doce WAV originales, ver su [`README.md`](sounds/README.md).
+- `sounds/`: nueve WAV originales, ver su [`README.md`](sounds/README.md).
 
 ## Exportar
 

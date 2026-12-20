@@ -1,7 +1,7 @@
 """Circuitos y motos de Polvareda: toda la física, sin dibujar nada.
 
-Cada moto corre en su propio mundo, con una copia del terreno: así los
-rivales se cruzan sin chocar.
+Todas las motos comparten un mundo y su pista. Sus piezas van en el grupo
+``"motos"`` (desde PyPex 0.13): no chocan entre ellas, pero sí con la pista.
 """
 
 import math
@@ -97,20 +97,33 @@ def turned(angle):
     return (angle + math.pi) % math.tau - math.pi
 
 
+def new_track(ground):
+    """Un mundo con la pista; cada moto avisa de sus caídas."""
+    world = px.physics.new_world(gravity_y=900)
+    world.set_callbacks(begin=crash)
+    for i in range(len(ground) - 1):
+        px.physics.new_edge(world, i * GAP, ground[i], (i + 1) * GAP, ground[i + 1], restitution=0, data="ground")
+    return world
+
+
+def crash(a, b):
+    """Si el casco de una moto toca la pista, esa moto se cae."""
+    for shape, other in ((a, b), (b, a)):
+        if other.data == "ground" and isinstance(shape.data, Bike):
+            shape.data.fall()
+
+
 # --- La moto -----------------------------------------------------------------------
 
 
 class Bike:
     """Chasis, dos brazos, dos ruedas, dos muelles y un motor."""
 
-    def __init__(self, ground, name, color, skill=1.0, logs=(), clumsy=0):
+    def __init__(self, ground, name, color, skill=1.0, logs=(), clumsy=0, world=None):
         self.ground, self.name, self.color, self.skill = ground, name, color, skill
         self.logs, self.clumsy = logs, clumsy  # un rival torpe falla uno de cada ``clumsy`` troncos
-        self.world = px.physics.new_world(gravity_y=900)
-        self.world.set_callbacks(begin=self.touch)
-        for i in range(len(ground) - 1):
-            px.physics.new_edge(self.world, i * GAP, ground[i], (i + 1) * GAP, ground[i + 1],
-                                restitution=0, data="ground")
+        self.own_world = world is None  # sola, avanza su mundo; en carrera lo avanza main.py
+        self.world = new_track(ground) if world is None else world
         self.throttle = self.lean = 0.0  # de -1 (freno, atrás) a 1 (gas, adelante)
         self.turbo_on = False
         self.turbo = 0.3  # depósito, de 0 a 1
@@ -132,9 +145,9 @@ class Bike:
         angle = slope_at(self.ground, x)
         y = min(height_at(self.ground, x + side * BASE) for side in (-1, 0, 1)) - WHEEL - 24
         self.frame = px.physics.new_body(self.world, x, y)
-        px.physics.new_rectangle(self.frame, 48, 14, friction=0.4)
+        px.physics.new_rectangle(self.frame, 48, 14, friction=0.4, group="motos")
         px.physics.new_polygon(self.frame, [(-14, -7), (8, -7), (6, -30), (-8, -30)], density=0.1,
-                               friction=0.4, data="rider")
+                               friction=0.4, data=self, group="motos")  # el piloto: data dice de qué moto es
         self.parts = [self.frame]
         self.wheels, self.arms, self.hubs = [], [], []
         for side in (-1, 1):
@@ -148,9 +161,9 @@ class Bike:
         wheel_x, wheel_y, pivot_x, pivot_y = x + side * BASE, y + 22, x + side * 5, y + 5
         arm = px.physics.new_body(self.world, (wheel_x + pivot_x) / 2, (wheel_y + pivot_y) / 2)
         arm.set_angle(math.atan2(wheel_y - pivot_y, wheel_x - pivot_x))
-        px.physics.new_rectangle(arm, BASE - 4, 4, density=0.7, sensor=True)
+        px.physics.new_rectangle(arm, BASE - 4, 4, density=0.7, sensor=True, group="motos")
         wheel = px.physics.new_body(self.world, wheel_x, wheel_y)
-        px.physics.new_circle(wheel, WHEEL, density=0.5, friction=1.4, data=("wheel", (side + 1) // 2))
+        px.physics.new_circle(wheel, WHEEL, density=0.5, friction=1.4, group="motos")
         px.physics.new_revolute_joint(self.frame, arm, pivot_x, pivot_y)
         self.hubs.append(px.physics.new_revolute_joint(arm, wheel, wheel_x, wheel_y))
         top_x, top_y = x + side * (BASE - 8), y - 10
@@ -160,9 +173,8 @@ class Bike:
         self.arms.append(arm)
         self.parts += [arm, wheel]
 
-    def touch(self, a, b):
-        """Si el piloto toca el suelo, hay caída."""
-        if {a.data, b.data} == {"rider", "ground"} and self.fallen == 0:
+    def fall(self):
+        if self.fallen == 0:
             self.fallen = FALL_TIME
             self.falls += 1
 
@@ -187,7 +199,8 @@ class Bike:
         self.drive(dt)
         self.jump(dt)
         self.balance(dt)
-        self.world.update(dt)
+        if self.own_world:
+            self.world.update(dt)
 
     def drive(self, dt):
         """Motor en las dos ruedas, más en la de atrás; el freno las para."""

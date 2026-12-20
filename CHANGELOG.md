@@ -7,6 +7,21 @@ El paquete se publica en PyPI como `pypex-engine`.
 
 ## [Sin publicar]
 
+### Añadido
+- `group=` en las formas de `px.physics` (D-076): las del mismo grupo no
+  chocan entre sí. Polvareda lo usa: todas las motos comparten mundo y pista.
+- `set_pitch` en un sonido en bucle cambia el tono mientras suena (D-077), y
+  se puede llamar en cada fotograma. El motor de Polvareda es ahora una sola
+  grabación que sube de vueltas.
+- `pypex export --web` (D-078): una página para jugar en el navegador, con
+  pygbag (`pip install "pypex-engine[web]"`). Sin física ni mandos.
+
+### Cambiado
+- `px.run` reparte la partida en fotogramas, para poder cederlos al navegador.
+  En el escritorio no cambia nada.
+- `px.gamepad` funciona, sin ningún mando, con un pygame-ce que no trae
+  soporte de mandos, como el del navegador.
+
 ## [0.12.0] - 2026-12-20
 
 Muelles y motores en `px.physics`, imágenes por el centro y un juego de

@@ -57,6 +57,10 @@ export = [
 physics = [
     "pymunk>=7.4,<8",
 ]
+# pypex export --web (desde 0.13): fijado, porque la página descarga el Python de esa versión.
+web = [
+    "pygbag==0.9.3",
+]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/pypex"]

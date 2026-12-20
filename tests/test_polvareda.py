@@ -241,6 +241,28 @@ def test_a_wedged_bike_is_put_back_a_little_further(game):
     assert bike.frame.get_position()[0] > x + 90
 
 
+def test_bikes_share_the_track_and_ride_through_each_other(game):
+    ground = game.moto.build_track(game.TRACKS[0]["pieces"])
+    world = game.moto.new_track(ground)
+    front, back = (game.moto.Bike(ground, name, (1, 1, 1), world=world) for name in ("a", "b"))
+    back.place(game.moto.START_X - 60)  # la de atrás, encima de la otra
+    back.throttle = 1.0
+    for _ in range(120):
+        for bike in (front, back):
+            bike.update(DT)
+        world.update(DT)
+    assert back.frame.get_position()[0] > front.frame.get_position()[0] + 100
+    assert front.falls == back.falls == 0 and front.on_ground() == 2  # a la de delante ni la rozó
+    center_x, center_y = back.frame.get_position()
+    for body in back.parts:  # la de atrás, entera y boca abajo: solo se cae ella
+        x, y = body.get_position()
+        body.set_position(2 * center_x - x, 2 * center_y - y - 100)
+        body.set_angle(body.get_angle() + math.pi)
+    for _ in range(120):
+        world.update(DT)
+    assert (front.falls, back.falls) == (0, 1)
+
+
 def test_a_flip_in_the_air_fills_the_turbo(game):
     bike = new_bike(game)
     bike.turbo = 0.0

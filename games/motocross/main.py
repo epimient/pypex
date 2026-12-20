@@ -23,13 +23,13 @@ RIVALS = [  # nombre, color, velocidad y cada cuántos troncos falla uno (0: nun
 ]
 PLAYER = ("Tú", (1.0, 0.35, 0.25))
 RESULTS_WAIT = 1.0  # segundos en la meta antes de aceptar teclas: se llega pulsando el salto
-ENGINES = 4  # sonidos de motor, de ralentí a fondo
 
 state = "title"  # "title", "countdown", "race" o "over"
 track = 0
 ground = []
 logs = []  # la x de cada tronco
 bikes = []  # la primera es la del jugador
+world = None  # todas las motos comparten mundo y pista
 camera = [0.0, 0.0]
 clock = 0.0  # tiempo de carrera
 count = 0.0  # lo que falta para salir
@@ -51,15 +51,14 @@ def load_records():
 
 
 def load():
-    global images, sounds, engines, small, font, big_font, dust, records
+    global images, sounds, engine, small, font, big_font, dust, records
     records = load_records()
     images = {name: px.graphics.new_sprite(f"assets/{name}.png") for name in ("body", "rider", "wheel", "sun")}
     sounds = {name: px.audio.new_source(f"sounds/{name}.wav")
               for name in ("beep", "go", "jump", "land", "clean", "crash", "flip", "finish")}
-    engines = [px.audio.new_source(f"sounds/engine{i}.wav") for i in range(1, ENGINES + 1)]
-    for source in engines:
-        source.set_looping(True)
-        source.set_volume(0)
+    engine = px.audio.new_source("sounds/engine.wav")
+    engine.set_looping(True)
+    engine.set_pitch(0.7)  # un bucle con tono cambia mientras suena (desde PyPex 0.13)
     small = px.graphics.new_font(size=16)
     font = px.graphics.new_font(size=22)
     big_font = px.graphics.new_font(size=52)
@@ -81,18 +80,18 @@ def choose(number):
 
 
 def start_race():
-    global state, clock, count, message_time, new_record, bikes
-    bikes = [moto.Bike(ground, *PLAYER)]
+    global state, clock, count, message_time, new_record, bikes, world
+    world = moto.new_track(ground)
+    bikes = [moto.Bike(ground, *PLAYER, world=world)]
     for name, color, skill, clumsy in RIVALS:
-        bikes.append(moto.Bike(ground, name, color, skill + TRACKS[track]["level"], logs, clumsy))
+        bikes.append(moto.Bike(ground, name, color, skill + TRACKS[track]["level"], logs, clumsy, world))
     for i, bike in enumerate(bikes):
         bike.place(moto.START_X - 45 * i)  # en fila; el jugador, delante
     state, clock, count, message_time, new_record = "countdown", 0.0, 3.0, 0.0, False
     seen.update(flips=0, falls=0, cleans=0, jumps=0, air=False)
     dust.clear()
     sounds["beep"].play()
-    for source in engines:
-        source.play()
+    engine.play()
 
 
 def ranking():
@@ -130,6 +129,7 @@ def update(dt):
         race(dt)
     for bike in bikes:
         bike.update(dt)
+    world.update(dt)
     follow(dt)
     notice()
     hum()
@@ -210,12 +210,11 @@ def notice():
 
 
 def hum():
-    """El motor: suena una de las grabaciones según lo que gira la rueda de atrás."""
+    """El motor: sube de tono con lo que gira la rueda de atrás."""
     bike = bikes[0]
     turning = abs(bike.wheels[0].get_angular_velocity()) * moto.WHEEL / moto.TOP_SPEED
-    gear = min(ENGINES - 1, int(turning * ENGINES))
-    for i, source in enumerate(engines):
-        source.set_volume((0.35 if bike.throttle > 0 else 0.18) if i == gear and state != "over" else 0)
+    engine.set_pitch(min(2.2, 0.7 + 1.2 * turning))
+    engine.set_volume(0 if state == "over" else 0.35 if bike.throttle > 0 else 0.2)
 
 
 def say(text):
@@ -227,8 +226,7 @@ def leave():
     """De la carrera a la portada."""
     global state
     state = "title"
-    for source in engines:
-        source.stop()
+    engine.stop()
 
 
 # --- Entrada -----------------------------------------------------------------------
@@ -374,7 +372,8 @@ def draw_bike(bike):
     px.graphics.draw(images["rider"], x, y, angle=angle, centered=True)
     if bike.turbo_on and bike.turbo > 0 and bike.throttle > 0:
         px.graphics.set_color(1, 0.7, 0.2)
-        px.graphics.circle("fill", x - 36 * math.cos(angle), y - 36 * math.sin(angle), 5 + 4 * abs(math.sin(clock * 40)))
+        flame = 5 + 4 * abs(math.sin(clock * 40))
+        px.graphics.circle("fill", x - 36 * math.cos(angle), y - 36 * math.sin(angle), flame)
 
 
 def label(text, x, y, width, align="left", with_font=None, color=(1, 1, 1)):

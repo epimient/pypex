@@ -132,14 +132,15 @@ def component_of(path: Path) -> str | None:
     return LIBRARIES[max(matches, key=len)] if matches else None
 
 
-def game_files(folder: Path, output: Path) -> list[Path]:
-    """Archivos del juego que se copian tal cual: todo salvo el código y lo generado."""
+def game_files(folder: Path, output: Path, code: bool = False) -> list[Path]:
+    """Archivos del juego que se copian tal cual: todo salvo lo generado y, si no ``code``, el código."""
     found = []
     for path in sorted(folder.rglob("*")):
         relative = path.relative_to(folder)
         if any(part.startswith(".") or part in SKIPPED for part in relative.parts):
             continue
-        if path.is_dir() or path.suffix in (".py", ".pyc") or path.resolve().is_relative_to(output):
+        skipped = (".pyc",) if code else (".py", ".pyc")
+        if path.is_dir() or path.suffix in skipped or path.resolve().is_relative_to(output):
             continue
         if any((folder / parent / "pyvenv.cfg").exists() for parent in relative.parents):
             continue  # un entorno virtual dentro de la carpeta del juego
@@ -210,6 +211,96 @@ def export(folder: Path, name: str | None = None, output: Path | None = None,
         shutil.move(str(built), str(target))
     shutil.make_archive(str(target), "zip", output, target.name)
     return target
+
+
+# --- En el navegador (desde 0.13, D-078) ----------------------------------------
+
+PYGBAG = "0.9.3"  # la página descarga el Python de esta versión: va fijada
+# Lo del motor que no hace falta en el navegador (_export.py sí: px.save usa safe_name).
+DESKTOP_ONLY = ("__pycache__", "_licencias", "plantilla", "_doctor.py", "cli.py", "__main__.py")
+
+
+def prepare_web(folder: Path, app: Path, output: Path) -> None:
+    """Deja en ``app`` el juego, con su código, y el motor, listos para pygbag."""
+    for relative in game_files(folder, output, code=True):
+        (app / relative).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(folder / relative, app / relative)
+    shutil.copytree(Path(__file__).parent, app / "pypex", ignore=shutil.ignore_patterns(*DESKTOP_ONLY))
+    main = app / "main.py"
+    # pygbag descarga los paquetes que ve importados en main.py; pygame lo importa PyPex.
+    main.write_text("import pygame  # noqa: F401  (pypex export --web)\n" + main.read_text(encoding="utf-8"),
+                    encoding="utf-8")
+
+
+def export_web(folder: Path, name: str | None = None, output: Path | None = None) -> Path:
+    """Exporta el juego de ``folder`` para el navegador y devuelve la carpeta creada."""
+    import pypex
+
+    if importlib.util.find_spec("pygbag") is None:
+        raise ExportError(
+            "Para exportar al navegador hace falta pygbag, que no viene con PyPex. Instálalo con:\n"
+            '    pip install "pypex-engine[web]"'
+        )
+    folder = folder.resolve()
+    main = folder / "main.py"
+    if not main.is_file():
+        raise ExportError(f"No existe {main}: pypex export necesita la carpeta del juego con su main.py.")
+    if _uses_physics(folder):
+        raise ExportError(
+            "Este juego usa física (px.physics o pymunk), que aún no funciona en el navegador: "
+            "pygbag solo trae pymunk 6 y no arranca. Expórtalo para Linux o Windows, sin --web."
+        )
+    name = safe_name(name or game_name(main) or folder.name)
+    output = (output or folder / "exportado").resolve()
+    target = output / f"{name}-web"
+    with tempfile.TemporaryDirectory(prefix="pypex-web-") as temporary:
+        # pygbag llama al paquete como la carpeta: solo letras y números, sin espacios.
+        app = Path(temporary) / (re.sub(r"[^a-z0-9]", "", name.lower()) or "juego")
+        app.mkdir()
+        prepare_web(folder, app, output)
+        result = subprocess.run([sys.executable, "-m", "pygbag", "--build", "--title", name, str(app)],
+                                capture_output=True, text=True, cwd=temporary)
+        built = app / "build" / "web"
+        if result.returncode != 0 or not (built / "index.html").is_file():
+            tail = "\n".join((result.stdout + result.stderr).strip().splitlines()[-15:])
+            raise ExportError(f"pygbag no pudo crear la página. Lo último que dijo:\n{tail}")
+        if target.exists():
+            shutil.rmtree(target)  # solo la exportación web anterior de este juego
+        output.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(built, target)
+    _write_web_notices(target, pypex.__version__)
+    for license_file in folder.glob("LICENSE*"):
+        shutil.copy2(license_file, target / license_file.name)
+    shutil.make_archive(str(target), "zip", target)  # index.html en la raíz: lo que pide itch.io
+    return target
+
+
+def _write_web_notices(target: Path, version: str) -> None:
+    licenses = target / "LICENCIAS"
+    licenses.mkdir()
+    texts = resources.files("pypex") / "_licencias"
+    for file in ("LICENSE.pypex-MPL-2.0.txt", "LICENSE.noto-sans-OFL-1.1.txt", "LICENSE.pygbag-MIT.txt"):
+        (licenses / file.removeprefix("LICENSE.")).write_text((texts / file).read_text(encoding="utf-8"),
+                                                              encoding="utf-8")
+    (target / "AVISOS.txt").write_text(WEB_NOTICE.format(version=version, pygbag=PYGBAG), encoding="utf-8")
+
+
+WEB_NOTICE = """\
+Este juego se hizo con PyPex {version} y se juega en el navegador gracias a pygbag {pygbag}.
+This game was made with PyPex {version} and runs in the browser thanks to pygbag {pygbag}.
+
+Esta carpeta lleva / This folder contains:
+- PyPex {version}: MPL-2.0. LICENCIAS/pypex-MPL-2.0.txt
+  Código / source: https://github.com/epimient/pypex/tree/v{version}
+- Noto Sans Bold (fuente): OFL-1.1. LICENCIAS/noto-sans-OFL-1.1.txt
+- La página de pygbag (index.html): MIT. LICENCIAS/pygbag-MIT.txt
+
+Al abrirla, el navegador descarga de https://pygame-web.github.io/cdn/{pygbag}/
+Python (licencia PSF) y pygame-ce (LGPL-2.1, con SDL2 y sus bibliotecas), que
+publica el proyecto pygbag: https://github.com/pygame-web/pygbag
+When opened, the browser downloads Python (PSF license) and pygame-ce (LGPL-2.1)
+from the pygbag project's servers above.
+"""
 
 
 def _check_libraries(internal: Path) -> set[str]:

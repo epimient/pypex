@@ -291,13 +291,11 @@ tiñe:
     px.graphics.draw(images["body"], x, y, angle=angle, centered=True, color=bike.color)
 ```
 
-**El motor suena.** Cuatro grabaciones en bucle suenan a la vez, de ralentí a
-fondo, y solo una tiene volumen, según lo que gira la rueda:
+**El motor suena.** Es una sola grabación en bucle que sube de tono con lo que
+gira la rueda. Desde PyPex 0.13, el tono de un bucle cambia mientras suena:
 
 ```python
-    gear = min(ENGINES - 1, int(turning * ENGINES))
-    for i, source in enumerate(engines):
-        source.set_volume((0.35 if bike.throttle > 0 else 0.18) if i == gear and state != "over" else 0)
+    engine.set_pitch(min(2.2, 0.7 + 1.2 * turning))
 ```
 
 **Mejor tiempo** de cada circuito, guardado en la carpeta del usuario:

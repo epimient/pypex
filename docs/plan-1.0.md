@@ -57,7 +57,7 @@ A-020 → D-048.
 
 ## Fuera de alcance de 1.0
 
-Studio, web (pygbag), móviles, física y un ejecutable de un solo archivo
+Studio, web (pygbag; desde 0.13 hay una exportación al navegador como añadido, D-078), móviles, física y un ejecutable de un solo archivo
 (dificulta cumplir la LGPL). Los mandos estaban fuera y entraron en 0.7 por
 decisión del autor (D-059). La física con pymunk, sin API nueva, llega en
 0.8 y `px.physics` en 0.11 (D-060 y D-072, [diseño](diseno-fisica.md)).
@@ -76,8 +76,8 @@ decisión del autor (D-059). La física con pymunk, sin API nueva, llega en
 - **Prueba a mano pendiente de 0.10:** la vibración del mando (D-064) con un
   mando real, y The Blood Hunt con mando y en pantalla completa; qué
   comprobar, en [compatibilidad](compatibilidad.md#0100-18122026).
-- **Prueba a mano pendiente:** Luciérnaga y Polvareda con un mando real, y
-  Polvareda con el salto y el control en el aire; ver
+- **Prueba a mano pendiente:** Luciérnaga y Polvareda con un mando real
+  (sin él, el autor jugó las dos); ver
   [compatibilidad](compatibilidad.md#0120-20122026).
 - **Añadido fuera del plan inicial:** guardado (`px.save`), sistema
   (`px.system`), mandos (`px.gamepad`, probado con un mando real de Switch

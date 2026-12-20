@@ -3725,3 +3725,36 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Subida:** la hizo el autor el 20/12/2026 a las 20:56 UTC.
 - **Comprobado:** los SHA-256 que publica PyPI son los de `dist/`: wheel `586b3267b781…` y sdist `8fa167bdaccb…`. En un entorno limpio de Linux con Python 3.12.3, la orden del tutorial de Polvareda (`pypex-engine[physics]>=0.12`, con `uv`) instala la 0.12.0 y el paso 4 corre 120 fotogramas con `--headless`. El primer intento, recién subida, no la encontró porque el índice de PyPI aún no la mostraba; un reintento sí.
 - **Pendientes:** Polvareda a mano con el salto nuevo; mando real; Windows a mano (P10-08); prueba con una persona ajena (P10-11).
+
+## 2026-12-20 · Prueba a mano · Polvareda
+
+- **Resultado:** el autor jugó Polvareda 0.12.0, con el salto y el control en el aire («ya probe polvareda!»), sin informar de problemas. Cierra el pendiente del tacto y la dificultad.
+- **Archivos modificados:** `docs/compatibilidad.md` y `docs/plan-1.0.md`.
+- **Pendientes:** mando real; Windows a mano (P10-08); prueba con una persona ajena (P10-11).
+
+## 2026-12-20 · Motor · `group=` en `px.physics` (D-076)
+
+- **Objetivo:** el autor pidió tres mejoras: grupos de choque, tono del sonido en tiempo real y juegos en el navegador. Esta es la primera.
+- **API nueva:** `group=` en `new_circle`, `new_rectangle`, `new_polygon` y `new_edge`; las formas del mismo grupo no chocan entre sí. `shape.group` lo devuelve.
+- **Archivos modificados:** `src/pypex/physics.py`, `tests/test_physics.py` (3 pruebas), `games/motocross/moto.py` y `main.py` (un mundo y una pista para todas las motos, en el grupo `"motos"`; el piloto lleva su moto en `data`), `games/motocross/README.md`, `tests/test_polvareda.py` (1 prueba), contrato, referencia, `docs/fisica.md`, decisiones, guía de cambios de 1.0 y `CHANGELOG.md`. El tutorial de Polvareda sigue con un mundo por moto, porque debe funcionar con la 0.12 de PyPI.
+- **Medido a solas, Volcán con cuatro motos, tres pasadas:** la salida de una carrera baja de 76–113 ms a 26–41 ms, y la física por fotograma, de 0,50–0,68 a 0,45–0,52 ms. El dibujo salió en 3,3–3,9 ms (antes, 2,0–2,8 ms) sin cambios en ese código: variación entre tandas, sin explicar.
+- **Comandos y resultados (Linux, Python 3.12.3):** batería completa: 677 pasan, 4 omitidas. Los pilotos automáticos dan los mismos tiempos de carrera. Web construida. `reuse lint` no se pudo ejecutar: la red no respondió al descargarlo.
+- **Incidentes:** dos pruebas nuevas estaban mal planteadas (exigían ruedas en el suelo a una moto en plena loma, y daban la vuelta solo al chasis); el código era correcto.
+
+## 2026-12-20 · Motor · Tono en tiempo real en los bucles (D-077)
+
+- **Objetivo:** la segunda de las tres mejoras que pidió el autor.
+- **Cambio:** con `set_looping(True)` y tono distinto de 1, la fuente suena a trozos de 0,07 s, leídos del original al tono del momento; `audio._feed()`, llamado desde `core` en cada fotograma, deja preparado el siguiente en la cola del canal. Los sonidos sueltos y los bucles a tono 1 se reproducen como antes.
+- **Archivos modificados:** `src/pypex/audio.py`, `src/pypex/core.py`, contrato, referencia, decisiones, guía de cambios de 1.0 y `CHANGELOG.md`; `games/motocross/` (un solo `engine.wav` que sube de tono; se borran `engine1`, `engine3` y `engine4`, y `engine2` pasa a llamarse `engine`), el paso 5 de `docs/tutorial/polvareda.md` y los `README.md` del juego. **Creado:** `tests/test_audio_pitch_live.py` (4 pruebas, una con medio segundo de reproducción real).
+- **Comprobado antes con pygame-ce 2.5.8 y el controlador ficticio de SDL:** la cola del canal avanza sola a los 70 ms; preparar un trozo cuesta 1,19 ms.
+- **Comandos y resultados (Linux, Python 3.12.3):** batería completa: 681 pasan, 4 omitidas. La prueba de reproducción real falló una vez, sin dejar mensaje, al contar trozos por `id()`, que Python reutiliza; ya cuenta llamadas, y pasó 6 veces seguidas y otras 15 con la batería completa corriendo a la vez. En Polvareda, medido a solas: preparar el audio cuesta 0 ms de mediana y entre 0,8 y 1,2 ms en el percentil 95.
+- **Pendiente:** oírlo. El controlador ficticio no suena; falta escuchar Polvareda con altavoces.
+
+## 2026-12-20 · Motor · `pypex export --web` (D-078)
+
+- **Objetivo:** la tercera de las mejoras que pidió el autor: juegos en el navegador.
+- **Investigación previa, en una carpeta temporal y con Chrome sin ventana leyendo su consola por el protocolo de depuración:** pygbag 0.9.3 (MIT) lleva al navegador un pygame puro (fotograma 120 a los 22 s). Con PyPex aparecieron cuatro obstáculos, en este orden: (1) el pygame-ce de pygbag no trae las constantes de mandos de SDL y `px.gamepad` fallaba al importarse; (2) pygbag solo descarga los paquetes que ve importados en `main.py`, y sin `import pygame` cargaba un pygame a medias; (3) en el navegador `asyncio.run` vuelve en seguida y `px.run` cerraba todo antes del primer fotograma; (4) `px.save` importa `safe_name` de `_export`, y sin ese archivo pygbag lo buscaba en PyPI. Además, pygbag trae pymunk 6.4 y la página se cuelga al cargarlo («memory access out of bounds»): la física queda fuera.
+- **Cambios:** `src/pypex/core.py` (la partida es un generador de fotogramas: en el escritorio se recorre de seguido y en el navegador con `asyncio`, cediendo en cada uno); `src/pypex/gamepad.py` (sin soporte de mandos, ninguno conectado); `src/pypex/_export.py` (`prepare_web`, `export_web`, avisos web); `src/pypex/cli.py` (`--web`); `pyproject.toml` (extra `web = ["pygbag==0.9.3"]`). **Creados:** `src/pypex/_licencias/LICENSE.pygbag-MIT.txt` (del paquete pygbag 0.9.3) y `tests/test_export_web.py` (9 pruebas: carpeta preparada, imports del motor completos, física rechazada, sin pygbag, avisos, orden, bucle del navegador simulado y mandos ausentes). **Documentación:** «Publica tu juego» (sección «En el navegador»), referencia, contrato, decisiones, guía de cambios de 1.0, comparación con LÖVE, plan de 1.0 y `CHANGELOG.md`.
+- **Comprobado de punta a punta (Linux, Chrome sin ventana):** `python -m pypex export --web games/invaders` crea `Invasores de PyPex-web/` y su zip con `index.html` en la raíz; la página pinta el juego a los 21 s de abrirla (incluida la descarga de Python y pygame-ce) y, tras pulsar Enter, empieza la partida (captura revisada). Con el exportador provisional de la investigación, Invasores y The Blood Hunt van a 60 FPS medidos a solas; The Blood Hunt, en su portada, sin jugar. `px.save` escribe y lee dentro de la página.
+- **Comandos y resultados:** batería completa: 690 pasan, 4 omitidas. Web construida. `reuse lint`: sin faltas en archivos del repositorio. `pyflakes`: limpio en lo tocado.
+- **Pendientes:** el sonido no se ha oído (Chrome sin ventana y controlador ficticio); guardar entre visitas sin comprobar (lo más probable es que se pierda); otros navegadores y Windows; itch.io de verdad; la integración continua no construye la versión web (necesita red y navegador).

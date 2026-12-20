@@ -276,6 +276,36 @@ def test_a_joint_can_be_destroyed_before_its_body(world):
     assert world.get_bodies() == []
 
 
+def test_shapes_in_the_same_group_go_through_each_other(world):
+    px.physics.new_edge(world, 0, 200, 400, 200, group="motos")  # el grupo no quita el suelo a los demás
+    stacked = [ball(world, 100, 100 - 50 * i, group="motos") for i in range(2)]
+    alone = ball(world, 100, 0)
+    run(world, 2)
+    assert stacked[0].get_position()[1] > 300 and stacked[1].get_position()[1] > 300  # el suelo también es del grupo
+    assert alone.get_position()[1] == pytest.approx(180, abs=1)
+    other = px.physics.new_world()
+    assert other._group("otro") == 1 and world._group("motos") == 1  # los números son de cada mundo
+
+
+def test_a_group_shape_is_still_seen_by_rays_and_sensors(world):
+    body = px.physics.new_body(world, 100, 100, "static")
+    shape = px.physics.new_circle(body, 20, group=3, data="diana")
+    assert shape.group == 3 and world.raycast(0, 100, 200, 100)[0] is shape
+    seen = []
+    world.set_callbacks(begin=lambda a, b: seen.append({a.data, b.data}))
+    goal = px.physics.new_body(world, 100, 300, "static")
+    px.physics.new_circle(goal, 30, sensor=True, data="meta", group=3)
+    ball(world, 100, 180, radius=5, data="bola")
+    run(world, 1)
+    assert {"bola", "meta"} in seen
+
+
+def test_a_group_must_be_a_name_or_a_number(world):
+    with pytest.raises(TypeError, match="group"):
+        ball(world, 0, 0, group=["motos"])
+    assert world.get_bodies()[-1].get_body().shapes == set()  # sin forma a medias
+
+
 def test_a_body_without_shapes_is_allowed(world):
     body = px.physics.new_body(world, 0, 0)
     run(world, 0.5)

@@ -80,11 +80,20 @@ que no hay que convertir nada. Para ver las formas que chocan de verdad, pon
 | `restitution` | Rebote: 0 nada, 1 vuelve a la misma altura. | 0; en lo fijo, 1 |
 | `sensor` | `True`: avisa del choque, pero no empuja. Monedas, metas. | `False` |
 | `data` | Lo que quieras guardar, para saber qué es. | `None` |
+| `group` | Desde 0.13. Las formas con el mismo grupo, por ejemplo `"motos"`, no chocan entre sí, pero sí con todo lo demás. | ninguno |
 
 En cada choque se **multiplican** los valores de las dos formas. Como lo fijo
 vale 1, contra el suelo decide lo que se mueve: una bola con
 `restitution=0.8` bota en cualquier suelo. Entre dos cuerpos que se mueven,
 para que reboten, ponles rebote a los dos.
+
+Con `group`, las motos de una carrera se cruzan sin chocar, y las balas no le
+dan a quien las dispara:
+
+```python
+px.physics.new_circle(bullet, 3, group="jugador")
+px.physics.new_rectangle(hero, 20, 40, group="jugador")
+```
 
 ## Empujar
 

@@ -1,4 +1,4 @@
-"""Genera los doce sonidos originales de Polvareda.
+"""Genera los nueve sonidos originales de Polvareda.
 
 Solo usa la biblioteca estándar (``wave``, ``math``, ``random``); el resultado
 es siempre el mismo. Desde la raíz del repositorio::
@@ -71,8 +71,7 @@ def engine(hz, volume):
 
 
 if __name__ == "__main__":
-    for number, hz in enumerate((44, 64, 88, 116), start=1):
-        save(f"engine{number}", engine(hz, 0.3))
+    save("engine", engine(64, 0.3))
     save("beep", sweep(0.15, 440, 440, 0.3, square=False, fade=1))
     save("go", sweep(0.45, 880, 880, 0.3, square=False, fade=1))
     save("jump", sweep(0.16, 180, 420, 0.28, square=False))

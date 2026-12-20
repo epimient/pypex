@@ -15,7 +15,8 @@ queda como pendiente explícito.
 | Pruebas automáticas | 673 pasan y 4 se omiten en Linux (Python 3.12.3); la integración continua repite en Linux y Windows con Python 3.10 a 3.14. |
 | Muelles y motores (D-075) | Pruebas con pymunk 7.4.0: un muelle oscila a su frecuencia con masas de 0,1 a 50 por píxel², cede lo calculado y no se pasa con `damping=1`; el motor alcanza su velocidad y respeta su fuerza máxima. |
 | Polvareda | 32 pruebas; pilotos automáticos terminan los tres circuitos con fotogramas de 1/30, 1/60 y 1/144 s. Con cuatro motos, 0,53 ms de `update` y 2,05 ms de dibujo por fotograma. |
-| **Pendiente** | **Polvareda a mano** (el autor jugó una versión anterior, sin el salto ni el control en el aire), con un mando real y en Windows (P10-08). |
+| Polvareda a mano | El autor la jugó el 20/12/2026, ya con el salto y el control en el aire, y no informó de ningún problema. |
+| **Pendiente** | **Polvareda con un mando real**, y a mano en Windows (P10-08). |
 
 ## 0.11.0 (20/12/2026)
 
