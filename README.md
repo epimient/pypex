@@ -57,7 +57,7 @@ Toda la documentación se lee también en la web: **<https://epimient.github.io/
 3. [Tutorial de Brinco](docs/tutorial/brinco.md): el juego de plataformas de 0.2 en 8 pasos (mapas, cámara, animaciones, choques).
 4. [Tutorial de Fortín](docs/tutorial/fortin.md): el juego de defensa de torres de 0.3 en 7 pasos (ratón, caminos, partículas, botones).
 5. [Organizar un juego en escenas](docs/tutorial/escenas.md): desde 0.5, un archivo por pantalla con `px.scene`.
-6. [Física con pymunk](docs/fisica.md): desde 0.8, objetos que caen, ruedan y rebotan con pymunk (`pip install "pypex-engine[physics]"`), también al exportar.
+6. [Física](docs/fisica.md): objetos que caen, ruedan y rebotan, cuerdas y bisagras con `px.physics` (desde 0.11, `pip install "pypex-engine[physics]"`), también al exportar.
 7. [Tutorial de Derribo](docs/tutorial/derribo.md): desde 0.8, un juego con física en 6 pasos (honda, torres de cajas, choques con pymunk).
 8. [Tutorial de Noche de titanes](docs/tutorial/titanes.md): desde 0.9, un juego de lucha en 8 pasos (golpes y porcentaje, vidas, la máquina, poderes, sensación de golpe).
 9. [Tutorial de The Blood Hunt](docs/tutorial/blood.md): desde 0.10, un juego de hordas en 8 pasos (cámara, horda sin fin, espada y ballesta, rachas, mejoras, la noche con canvas y luces).

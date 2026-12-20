@@ -9,7 +9,7 @@ tendrás el juego de [`games/demolition/main.py`](../../games/demolition/main.py
 
 Conviene haber hecho antes el [tutorial de Invasores](README.md): aquí se dan
 por sabidos `load`, `update(dt)`, `draw`, las imágenes, el texto y la variable
-`state` para las pantallas. La guía [Física con pymunk](../fisica.md) resume
+`state` para las pantallas. La guía [Física](../fisica.md) resume
 lo que se usa aquí. Lo nuevo es:
 
 | Paso | Idea nueva | De pymunk o PyPex |

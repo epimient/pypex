@@ -1,15 +1,10 @@
-# Física con pymunk
+# Física
 
-Desde 0.8, PyPex se lleva bien con [pymunk](https://www.pymunk.org), una
-biblioteca de física 2D (Chipmunk2D por dentro, licencia MIT). Con ella hay
-objetos que caen, ruedan, rebotan y se apilan, cuerpos que giran al chocar y
-puzles de física. Para plataformas y juegos de casillas sigue bastando
-`px.tilemap.move` y `px.Rect`, que dan un control más preciso.
-
-PyPex aún no tiene un módulo `px.physics` (está previsto para 1.1, ver
-[el diseño](diseno-fisica.md)). Hoy se usa pymunk directamente: el juego
-crea el mundo, lo avanza en `update` y dibuja los cuerpos en `draw` con
-`px.graphics`.
+Cosas que caen, ruedan, rebotan y se apilan, cuerdas, bisagras y puzles de
+física. Desde 0.11 se hace con `px.physics`, que usa por debajo
+[pymunk](https://www.pymunk.org) (Chipmunk2D, licencia MIT). Para plataformas
+y juegos de casillas sigue bastando `px.tilemap.move` y `px.Rect`, que dan un
+control más preciso.
 
 ## Instalar
 
@@ -17,83 +12,150 @@ crea el mundo, lo avanza en `update` y dibuja los cuerpos en `draw` con
 pip install "pypex-engine[physics]"
 ```
 
-`pip install pypex-engine` no instala pymunk: solo lo necesitan los juegos que
-lo usan. El ejemplo completo está en
-[`examples/fisica`](../examples/fisica/main.py):
+`pip install pypex-engine` no instala pymunk: solo lo necesitan los juegos con
+física. Si falta, `px.physics.new_world` lo dice con esa misma orden. El
+ejemplo completo está en [`examples/fisica`](../examples/fisica/main.py):
 
 ```bash
 pypex run examples/fisica
 ```
 
-Para un juego completo, sigue el [tutorial de Derribo](tutorial/derribo.md):
-una honda, torres de cajas y dianas que se rompen.
-
 ## Un mundo, un suelo y una bola
 
 ```python
-import pymunk
 import pypex as px
 
-STEP = 1 / 120
-space = pymunk.Space()
-space.gravity = (0, 900)  # píxeles por segundo²; y positiva es hacia abajo
-pending = 0.0
-
 def load():
-    global ball
-    floor = pymunk.Segment(space.static_body, (40, 440), (600, 440), 4)
-    ball = pymunk.Body()
-    ball.position = (320, 50)
-    shape = pymunk.Circle(ball, 20)
-    shape.density, shape.elasticity = 1, 0.8
-    floor.elasticity = 0.8
-    space.add(floor, ball, shape)
+    global world, ball
+    world = px.physics.new_world(gravity_y=900)    # píxeles por segundo², hacia abajo
+    px.physics.new_edge(world, 40, 440, 600, 440)  # suelo
+    ball = px.physics.new_body(world, 320, 50)
+    px.physics.new_circle(ball, 20, restitution=0.8)
 
 def update(dt):
-    global pending
-    pending += dt
-    while pending >= STEP:  # pasos fijos: estable y siempre igual
-        space.step(STEP)
-        pending -= STEP
+    world.update(dt)
 
 def draw():
     px.graphics.line(40, 440, 600, 440)
-    x, y = ball.position
+    x, y = ball.get_position()
     px.graphics.circle("fill", x, y, 20)
 
 px.run("Bola", 640, 480)
 ```
 
-Tres cosas que conviene saber:
+Un **cuerpo** tiene posición, giro y velocidad; sus **formas** dicen con qué
+choca. PyPex no dibuja los cuerpos: lo haces tú en `draw`, con su posición y
+su giro:
 
-- **Unidades.** pymunk trabaja en las que le des. Con píxeles y la gravedad
-  hacia abajo (`(0, 900)`), sus coordenadas son las de `px.graphics`: no hay
-  que convertir nada.
-- **Pasos fijos.** `space.step` con un `dt` que cambia en cada fotograma hace
-  la simulación inestable. Avanza siempre con el mismo paso (1/120 s) y
-  acumula el tiempo que sobra, como en `update` de arriba. Así, además, con
-  `pypex run --headless` dos ejecuciones dan el mismo resultado.
-- **Masa.** Un `pymunk.Body()` sin argumentos toma la masa de sus formas:
-  basta con poner `density` a cada forma.
+```python
+px.graphics.draw(image, *box.get_position(), angle=box.get_angle(),
+                 origin_x=image.width / 2, origin_y=image.height / 2)
+```
 
-## Más piezas
+Las coordenadas son las de `px.graphics` y los ángulos van en radianes, así
+que no hay que convertir nada. Para ver las formas que chocan de verdad, pon
+`px.physics.debug_draw(world)` al final de `draw`.
 
-| Para… | En pymunk |
+## Tipos de cuerpo
+
+| `kind` | Qué hace |
 | --- | --- |
-| Una caja | `pymunk.Poly.create_box(body, (ancho, alto))`; sus esquinas, con `body.local_to_world(v)` para cada `v` de `shape.get_vertices()` |
-| Un cuerpo que no se mueve | `space.static_body`, o `pymunk.Body(body_type=pymunk.Body.STATIC)` |
-| Una plataforma que se mueve sola | `pymunk.Body(body_type=pymunk.Body.KINEMATIC)` y su `velocity` |
-| Empujar | `body.apply_impulse_at_local_point((0, -400))` |
-| Girar | `body.angle` (radianes); para dibujar, `px.graphics.draw(imagen, x, y, angle=body.angle)` |
-| Rozamiento y rebote | `shape.friction` y `shape.elasticity` |
-| Saber qué choca | `space.on_collision(…)`; ver la [documentación de pymunk](https://www.pymunk.org/en/latest/overview.html#collision-handlers) |
-| Quitar un cuerpo | `space.remove(body, *body.shapes)` |
+| `"dynamic"` | Cae, choca y lo empujan. Es el normal. |
+| `"static"` | No se mueve: paredes, plataformas fijas. |
+| `"kinematic"` | Se mueve con la velocidad que le des y nada lo frena: ascensores, plataformas móviles. |
 
-Bisagras, cuerdas y muelles están en `pymunk.constraints`.
+`new_edge(world, x1, y1, x2, y2)` es el atajo para suelos, paredes y rampas.
+
+## Material
+
+| Opción | Qué es | Si no la pones |
+| --- | --- | --- |
+| `density` | Peso por píxel cuadrado; la masa es área × densidad. | 1 |
+| `friction` | Rozamiento: 0 es hielo. | 0,7; en lo fijo, 1 |
+| `restitution` | Rebote: 0 nada, 1 vuelve a la misma altura. | 0; en lo fijo, 1 |
+| `sensor` | `True`: avisa del choque, pero no empuja. Monedas, metas. | `False` |
+| `data` | Lo que quieras guardar, para saber qué es. | `None` |
+
+En cada choque se **multiplican** los valores de las dos formas. Como lo fijo
+vale 1, contra el suelo decide lo que se mueve: una bola con
+`restitution=0.8` bota en cualquier suelo. Entre dos cuerpos que se mueven,
+para que reboten, ponles rebote a los dos.
+
+## Empujar
+
+```python
+ball.apply_impulse(0, -400 * ball.get_mass())   # un golpe: sube a 400 px/s
+ball.apply_force(300 * ball.get_mass(), 0)      # en cada update: acelera 300 px/s²
+platform.set_velocity(60, 0)
+```
+
+La masa es grande (un círculo de radio 20 pesa unos 1257), así que multiplica
+por `get_mass()` y piensa en velocidades. Llama a `apply_force` en cada
+`update`, antes de `world.update(dt)`.
+
+## Saber qué choca
+
+```python
+def begin(a, b):
+    for shape, other in ((a, b), (b, a)):       # pueden llegar en cualquier orden
+        if shape.data == "moneda" and other.data == "jugador":
+            shape.get_body().destroy()
+
+def load():
+    ...
+    world.set_callbacks(begin=begin)
+```
+
+`begin(a, b)` llega cuando dos formas empiezan a tocarse y `end(a, b)` cuando
+se separan o se destruye una. Dentro puedes crear, mover y destruir cuerpos.
+
+Para preguntar sin esperar un choque: `world.raycast(x1, y1, x2, y2)` da lo
+primero que toca una línea, y `world.query_point(x, y)`, las formas que hay
+bajo un punto, por ejemplo bajo el ratón. Si el rayo sale del jugador,
+empiézalo fuera de su forma o lo primero que encuentre será él.
+
+## Bisagras y cuerdas
+
+```python
+px.physics.new_revolute_joint(world, door, 200, 100)                  # gira alrededor de (200, 100)
+px.physics.new_rope_joint(world, lamp, 320, 0, *lamp.get_position(), 150)  # cuelga de (320, 0)
+```
+
+El primer cuerpo puede ser el mundo, para colgar de un punto fijo. Dos cuerpos
+unidos no chocan entre sí.
+
+## Conviene saber
+
+- **Tiempo.** `world.update(dt)` avanza en pasos fijos de 1/120 s. La
+  simulación es estable y, con los mismos `dt`, se repite igual.
+- **Cosas muy rápidas.** Algo pequeño que recorra más que su tamaño en un
+  paso (una bala de 4 px a más de 480 px/s) puede atravesar una línea. Para
+  balas, usa `raycast`.
+- **Polígonos.** `new_polygon` solo admite convexos. Una figura con entrantes
+  se hace con varias formas en el mismo cuerpo.
+- **Cuántos.** 300 cuerpos apilados cuestan alrededor de 1 ms por fotograma
+  en un PC de escritorio, sin contar el dibujo.
+
+## Lo que PyPex no cubre: pymunk directamente
+
+`world.get_space()` da el `pymunk.Space` y `body.get_body()`, el
+`pymunk.Body`. Un muelle, por ejemplo:
+
+```python
+import pymunk
+
+spring = pymunk.DampedSpring(a.get_body(), b.get_body(), (0, 0), (0, 0),
+                             rest_length=80, stiffness=50000, damping=800)
+world.get_space().add(spring)
+```
+
+También puedes no usar `px.physics` y manejar pymunk entero, como hace
+[Derribo](tutorial/derribo.md): crea el `pymunk.Space`, avánzalo en `update`
+con pasos fijos y dibuja en `draw`. Los juegos hechos así en 0.8 siguen igual.
 
 ## Exportar
 
 `pypex export` reconoce pymunk: el juego exportado lleva en `LICENCIAS/` y
 `AVISOS.txt` los avisos de pymunk y Chipmunk2D (MIT) y de cffi y libffi
 (MIT-0 y MIT), que pymunk usa. Ocupa unos 3,5 MB más, y solo en los juegos
-que importan pymunk.
+con física.

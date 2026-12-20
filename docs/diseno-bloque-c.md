@@ -20,7 +20,7 @@ anotada y no se cambia antes de 1.0 sin su propia decisión).
 | Fuera | Motivo |
 | --- | --- |
 | Shaders | Exigen OpenGL y reescribir la presentación de cada fotograma (más de 1.000 líneas). Las luces y transiciones habituales salen con canvas y modos de mezcla. |
-| Física propia (`px.physics`) | Ya decidida para 1.1 (D-060); hoy, `pymunk` directo. |
+| Física propia (`px.physics`) | Decidida aparte (D-060); hecha en 0.11 (D-072). |
 | Vectores (`Vec2`) | Python ya lo cubre: `math.hypot`, `math.atan2`, o `pygame.Vector2` para quien lo quiera. Una clase propia sería un tipo más que aprender. |
 | Vsync y elegir monitor | Vsync en pygame-ce depende del sistema y no se puede garantizar (D-058). |
 | Táctil, sensores, vídeo, web y móvil | Sin plataforma objetivo en 1.0 (D-044). |

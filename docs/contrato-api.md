@@ -1,6 +1,6 @@
 # Contrato de la API de PyPex
 
-**Estado:** contrato vigente de 0.1 a 0.10 en un solo documento (D-029). Sustituye al contrato de clases (`Game`, `Scene`, `Entity`, `Input`) por decisión D-022 del 12 de diciembre de 2026. Validado por pruebas sin pantalla en Linux y Windows (integración continua, Python 3.10 a 3.14); falta jugar a mano en un Windows real (P10-08). Un cambio de firma debe registrarse en `decisiones/README.md` y reflejarse en ejemplos y pruebas.
+**Estado:** contrato vigente de 0.1 a 0.11 en un solo documento (D-029). Sustituye al contrato de clases (`Game`, `Scene`, `Entity`, `Input`) por decisión D-022 del 12 de diciembre de 2026. Validado por pruebas sin pantalla en Linux y Windows (integración continua, Python 3.10 a 3.14); falta jugar a mano en un Windows real (P10-08). Un cambio de firma debe registrarse en `decisiones/README.md` y reflejarse en ejemplos y pruebas.
 
 **Versiones:** lo que no lleva marca existe desde 0.1. Lo añadido después se marca con «desde 0.2» y la decisión que lo aprobó. Hasta 0.1 este documento se llamó `contratos-api-0.1.md`.
 
@@ -196,6 +196,25 @@ Botón o eje desconocido → `ValueError` con la lista válida; `gamepad` que no
 | `noise(x, y=None, z=None)` | Ruido de Perlin en 1, 2 o 3 dimensiones, de 0 a 1, como `love.math.noise`: puntos cercanos dan valores parecidos y el mismo punto da siempre el mismo valor, en cualquier equipo y versión de Python (permutación fija). Sin semilla: otro mundo se consigue sumando un número a las coordenadas. `z` sin `y` → `TypeError`; no numérico → `TypeError`; `nan` o infinito → `ValueError`. Funciona fuera de `run`. |
 
 Para lo demás (raíces, ángulos, azar), el `math` y el `random` de Python.
+
+## `px.physics` (desde 0.11, D-072)
+
+Necesita el extra `pypex-engine[physics]` (pymunk); `import pypex` no lo carga. Sin él, `new_world` → `ModuleNotFoundError` con la orden de instalación. Píxeles, radianes e `y` hacia abajo. Funciona fuera de `run`, salvo `debug_draw`. Guía: [`fisica.md`](fisica.md).
+
+| Miembro | Contrato |
+| --- | --- |
+| `new_world(gravity_x=0, gravity_y=0)` | Mundo vacío; gravedad en px/s². |
+| `new_body(world, x, y, kind="dynamic")` | Cuerpo `"dynamic"`, `"static"` o `"kinematic"`; otro → `ValueError`. Sin formas tiene masa 1 y no choca. |
+| `new_circle(body, radius, …)`, `new_rectangle(body, width, height, …)`, `new_polygon(body, vertices, …)` | Forma centrada en el cuerpo (el polígono, en coordenadas del cuerpo y convexo; si no → `ValueError`). Por nombre: `density=1`, `friction`, `restitution`, `sensor=False`, `data=None`. Por defecto, `friction` 0,7 y `restitution` 0 en cuerpos `"dynamic"`, y 1 y 1 en los demás; en un choque se multiplican los de las dos formas. |
+| `new_edge(world, x1, y1, x2, y2, …)` | Línea fija en un cuerpo `"static"` nuevo. En lugar del mundo admite un cuerpo `"static"` o `"kinematic"`, con la línea medida desde él; uno `"dynamic"` → `ValueError`. Sin `density`. |
+| `new_revolute_joint(a, b, x, y)` | Bisagra en un punto del mundo. |
+| `new_rope_joint(a, b, x1, y1, x2, y2, length)` | Distancia máxima entre un punto de `a` y otro de `b`, dados en coordenadas del mundo. |
+| `debug_draw(world)` | Contorno de todas las formas, con el color actual. |
+| Mundo | `update(dt)`: pasos fijos de 1/120 s; el resto queda para la siguiente llamada. `set_callbacks(begin=None, end=None)`: sustituye los dos; se llaman con las dos formas, en cualquier orden, al acabar el paso en que ocurre; un error dentro llega al juego; cada `end` tiene su `begin`, y una forma ya destruida no da `begin`. `raycast(x1, y1, x2, y2)`: `(forma, x, y, nx, ny)` de lo primero que toca, sin sensores, o `None`. `query_point(x, y)`: lista de formas, con sensores. `get_bodies()`, con los de `new_edge`. `get_space()`: el `pymunk.Space`. |
+| Cuerpo | `get_position`, `set_position`, `get_angle`, `set_angle`, `get_velocity`, `set_velocity`, `get_angular_velocity`, `set_angular_velocity`, `get_mass` (infinita si no es `"dynamic"`), `apply_impulse(ix, iy, x=None, y=None)`, `apply_force(fx, fy)` (dura hasta el siguiente `world.update`), `get_body()` (el `pymunk.Body`), `is_destroyed()` y `destroy()`, que quita también formas y uniones y se puede repetir. |
+| Forma y unión | Forma: `data` (del juego) y `get_body()`. Unión: `destroy()`. En las uniones, `a` puede ser el mundo; los cuerpos unidos no chocan entre sí; hace falta uno `"dynamic"`. |
+
+Crear formas o uniones en un cuerpo destruido → `ValueError`. Lo que se añade directamente al `pymunk.Space` choca, pero no sale en `set_callbacks`, `raycast` ni `query_point`. Los objetos de pymunk dependen de pymunk, no de la política de versiones.
 
 ## `px.system` (desde 0.7, D-056)
 

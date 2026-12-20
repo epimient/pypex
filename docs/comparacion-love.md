@@ -17,7 +17,7 @@ de este repositorio, no el rendimiento ni la calidad de cada implementación.
 | --- | --- |
 | [`love2d/love`](https://github.com/love2d/love), rama `main` | Los 21 directorios de `src/modules` |
 | Última versión estable de LÖVE | 11.5, publicada el 3 de diciembre de 2023 ([notas](https://love2d.org/wiki/11.5)) |
-| `src/pypex/` de este repositorio | Los 14 nombres públicos de `px` (en 0.6 eran 11) y el comando `pypex`; unas 4.300 líneas |
+| `src/pypex/` de este repositorio | Los 16 nombres públicos de `px` (en 0.6 eran 11) y el comando `pypex`; unas 5.600 líneas |
 | [`docs/referencia-api.md`](referencia-api.md) | Lo que el motor documenta como API |
 
 LÖVE es un marco de trabajo en marcha desde 2008, un binario que se instala
@@ -25,7 +25,7 @@ solo y juegos en Android, iOS y web. PyPex es un motor pequeño, en Python y
 deliberadamente limitado: su plan de 1.0 deja fuera Studio, web, móviles,
 física y ejecutable de un solo archivo (D-044). Los mandos también estaban
 fuera y entraron en 0.7 (D-059); la física con pymunk llega en 0.8 y
-`px.physics` en 1.1 (D-060, [`diseno-fisica.md`](diseno-fisica.md)). Este informe no propone
+`px.physics` en 0.11 (D-060 y D-072, [`fisica.md`](fisica.md)). Este informe no propone
 convertir uno en el otro; mide la distancia para saber qué duele y cuándo.
 
 ## 2. Retrato de cada uno
@@ -34,7 +34,7 @@ convertir uno en el otro; mide la distancia para saber qué duele y cuándo.
 | --- | --- | --- |
 | Lenguaje del juego | Lua (LuaJIT) | Python 3.10+ |
 | Motor por debajo | C++ con SDL2, OpenGL y Box2D | Python con `pygame-ce` (SDL2) |
-| Módulos | 21 | 14 nombres públicos |
+| Módulos | 21 | 16 nombres públicos |
 | Instalación | Un binario; el juego es una carpeta o un `.love` | `pip install pypex-engine` y el comando `pypex` |
 | Plataformas | Windows, Linux, macOS, Android, iOS (y web con love.js) | Linux verificado; Windows con pruebas automáticas, sin prueba manual; macOS sin evaluar |
 | Empaquetado | `.love`, ejecutable fusionado, APK | `pypex export` (desde 0.6): carpeta y `.zip` para Linux o Windows que se abren sin Python, con los avisos de licencia puestos |
@@ -63,7 +63,7 @@ Estados: **completo** (cubre lo que un juego normal necesita), **parcial**
 | `love.event` | `pypex.core` | Parcial | Eventos del sistema; sin eventos personalizados |
 | `love.thread` | — | Cubierto por Python | `threading`, sin integración con el motor |
 | `love.joystick` | `pypex.gamepad` | Parcial | Desde 0.7: botones y ejes con los nombres estándar de SDL, avisos al pulsar, soltar, conectar y desconectar; probado con un mando de Switch; desde 0.10, vibración (`vibrate`, una sola intensidad para los dos motores). Sin joysticks que no son mandos ni mapeos propios |
-| `love.physics` | `pymunk` (extra `[physics]`) | **Parcial** | Box2D. Desde 0.8, `pymunk` directamente, también al exportar ([`fisica.md`](fisica.md)); la capa `px.physics`, en 1.1 (D-060) |
+| `love.physics` | `pypex.physics` (extra `[physics]`) | Parcial | Desde 0.11: cuerpos, formas, choques, sensores, rayos, bisagras y cuerdas sobre pymunk ([`fisica.md`](fisica.md)); LÖVE usa Box2D. Muelles, motores y demás uniones, con pymunk desde `get_space()` |
 | `love.touch` | — | **Falta** | Táctil |
 | `love.video` | — | **Falta** | Theora |
 | `love.system` | `pypex.system` | Parcial | Desde 0.7, `get_os` y `open_url`; desde 0.10, portapapeles. Sin batería (la vibración del mando está en `px.gamepad`) |
@@ -92,6 +92,7 @@ Además, PyPex incluye cosas que LÖVE deja a las librerías:
 | Física, fase 1 (`pymunk` también al exportar) | 0.8.0 (D-060) | Sin API nueva: extra `[physics]`, avisos de licencia y guía |
 | Ocultar el puntero y ventana ampliada nítida | 0.8.0 (D-061, D-062) | `set_visible` en `mouse.py` y `set_scale` en `window.py` |
 | Vibración del mando | 0.10 (D-064) | `vibrate` en `gamepad.py`, 25 líneas (estimado: bajo); Noche de titanes la usa |
+| Física, fase 2 (`px.physics`) | 0.11 (D-072) | `physics.py`, unas 470 líneas (estimado: 300–500) |
 | Formas, `rotate`/`scale`, canvas y leer píxeles | 0.10 (D-065 a D-068) | Sin OpenGL, en `graphics.py`; Noche de titanes acerca la cámara y `examples/terreno` destruye el suelo con un canvas |
 | Audio: streaming, paneo y tono | 0.10 (D-069) | En `audio.py`, sin numpy; Brinco tiene música y los golpes de Noche de titanes cambian de tono y de lado |
 | Ruido, ratón atrapado y relativo, portapapeles | 0.10 (D-070) | `math.py` de unas 110 líneas y pocas más en `mouse.py` y `system.py`; `examples/cuevas` lo usa todo |
@@ -100,7 +101,6 @@ Además, PyPex incluye cosas que LÖVE deja a las librerías:
 
 | Hueco | Qué impide | Coste aproximado | Prioridad |
 | --- | --- | --- | --- |
-| Física | Cuerpos que ruedan, cuerdas, articulaciones | Fase 1 pequeña (extra opcional y exportación); fase 2, una capa `px.physics` de 300–500 líneas. Ver [`diseno-fisica.md`](diseno-fisica.md) | Fase 1 hecha para 0.8; fase 2 en 1.1 |
 | Ventana: vsync, DPI, elegir monitor | Ajustes finos y pantallas de alta densidad | Bajo, pero vsync en pygame-ce depende del sistema y no se puede garantizar (D-058) | Baja |
 | Shaders | Distorsión, brillos, post-proceso | Alto: pasar a `pygame.OPENGL` y reescribir la presentación; 1.000+ líneas | Baja hasta que exista web o un juego que lo exija |
 | Táctil, vídeo, sensores | Móvil y vídeo pregrabado | Alto y sin plataforma objetivo | Baja |
@@ -132,7 +132,7 @@ Las de 0.7 se quedaron cerca de lo real.
 | Cualquier juego con mando | Completo desde 0.7; los cinco juegos de ejemplo se juegan con mando, y desde 0.10 el mando puede vibrar |
 | Guardar partidas, récords u opciones | Completo desde 0.7 (`px.save`; Invasores guarda el récord) |
 | Luces que brillan, sombras, paneles con recorte | Completo desde 0.7 (modos de mezcla y recorte) |
-| Física, coches, cuerpos que ruedan | Desde 0.8, con `pymunk` directo y exportable ([guía](fisica.md)); `px.physics` en 1.1 |
+| Física, coches, cuerpos que ruedan | Completo desde 0.11 con `px.physics` ([guía](fisica.md)); antes, con `pymunk` directo |
 | Juego con efectos de pantalla | Desde 0.10, minimapas, pantalla partida, zoom y terreno destructible con canvas; distorsiones y post-proceso, bloqueados por shaders |
 | Publicar para cualquiera | Completo desde 0.6 en Linux y Windows (`pypex export`); falta jugar un exportado en un Windows real |
 | Móvil o web | Bloqueado por táctil y empaquetado |
@@ -141,15 +141,13 @@ Las de 0.7 se quedaron cerca de lo real.
 
 Las prioridades 1, 3, 4 y 5 de la primera versión ya están hechas
 (`pypex export` en 0.6; mandos, mezcla, recorte, grosor, guardado y `system`
-en 0.7), y también la fase 1 de la física (0.8) y la vibración (0.10).
+en 0.7), la física (0.8 y 0.11) y la vibración (0.10).
 Quedan:
 
 1. **Windows probado de verdad** (P10-08): las pruebas automáticas no sustituyen
    a abrir un juego en un PC.
-2. **`px.physics`** en 1.1, según [`diseno-fisica.md`](diseno-fisica.md)
-   (D-060): la fase 1, `pymunk` también al exportar, ya está hecha para 0.8.
-3. **Vsync**: pequeño, cuando un juego lo pida.
-4. **Shaders, vídeo y táctil**: no antes de tener web o móvil.
+2. **Vsync**: pequeño, cuando un juego lo pida.
+3. **Shaders, vídeo y táctil**: no antes de tener web o móvil.
 
 El bloque C ([`diseno-bloque-c.md`](diseno-bloque-c.md)) está publicado en
 0.10: formas (`polygon`, `ellipse`, `arc`, `points`), `rotate` y `scale`,

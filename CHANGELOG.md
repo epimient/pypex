@@ -11,6 +11,11 @@ El paquete se publica en PyPI como `pypex-engine`.
 - Tutorial de The Blood Hunt (`docs/tutorial/blood.md`) en 8 pasos, con
   seis programas en `examples/tutorial_blood/`: cámara, horda sin fin,
   espada y ballesta, rachas, mejoras y la noche con canvas y luces.
+- Física con `px.physics` (D-072), con el extra `[physics]`: mundos, cuerpos,
+  círculos, rectángulos, polígonos y líneas, choques con
+  `world.set_callbacks`, sensores, rayos, bisagras, cuerdas y `debug_draw`.
+  La guía [Física](docs/fisica.md) y `examples/fisica` lo usan. Los juegos
+  que manejan pymunk directamente no cambian.
 
 ### Corregido
 - `pypex export` se detenía en Linux si el juego importaba `uuid`, `ctypes`,

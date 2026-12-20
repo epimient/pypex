@@ -60,7 +60,7 @@ A-020 → D-048.
 Studio, web (pygbag), móviles, física y un ejecutable de un solo archivo
 (dificulta cumplir la LGPL). Los mandos estaban fuera y entraron en 0.7 por
 decisión del autor (D-059). La física con pymunk, sin API nueva, llega en
-0.8 y `px.physics` en 1.1 (D-060, [diseño](diseno-fisica.md)).
+0.8 y `px.physics` en 0.11 (D-060 y D-072, [diseño](diseno-fisica.md)).
 
 ## Avance (16/12/2026)
 

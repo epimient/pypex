@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Eduardo Pimienta León
 # SPDX-License-Identifier: MPL-2.0
-"""Física con pymunk (fase 1, desde 0.8): el ejemplo funciona y se exporta.
+"""El ejemplo de física funciona, y pymunk directo (desde 0.8) también.
 
 Solo corre con el extra ``pypex-engine[physics]`` instalado.
 """

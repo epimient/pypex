@@ -129,7 +129,7 @@ def test_the_command_stops_on_project_errors(tmp_path, capsys):
                     reason="exportación real: PYPEX_PRUEBA_EXPORT=1 (lenta, necesita PyInstaller)")
 @pytest.mark.parametrize("game, name", [("games/invaders", "Invasores de PyPex"),
                                         ("examples/escenas", "Escenas"),
-                                        ("examples/fisica", "Física con pymunk"),
+                                        ("examples/fisica", "Física"),
                                         ("biblioteca estándar", "Sonda")])
 def test_exported_game_starts_without_python_and_carries_its_licenses(tmp_path, game, name):
     if game == "examples/fisica":

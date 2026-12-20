@@ -117,7 +117,7 @@ Todo esto es opcional; un juego de 0.5 funciona sin usarlo.
 | `px.window.set_icon` (0.7) | El icono de tu juego en la barra de tareas. | [Referencia](referencia-api.md#pxwindow) |
 | `px.window.set_scale` (0.8) | Una ventana al doble, nítida, sin tocar las coordenadas del juego. | [Referencia](referencia-api.md#una-ventana-más-grande-y-nítida) |
 | `px.mouse.set_visible` (0.8) | Ocultar el puntero para dibujar uno propio o jugar con mando. | [Referencia](referencia-api.md#pxmouse) |
-| `pypex-engine[physics]` (0.8) | Física con pymunk: cosas que caen, ruedan y se apilan, también al exportar. | [Física con pymunk](fisica.md) |
+| `pypex-engine[physics]` (0.8) | Física: cosas que caen, ruedan y se apilan, también al exportar. Desde 0.11, con `px.physics`. | [Física](fisica.md) |
 | `polygon`, `ellipse`, `arc`, `points` (0.10) | Más formas sin imágenes. | [Referencia](referencia-api.md#formas) |
 | `rotate`, `scale` (0.10) | Cámara con zoom y giro. | [Referencia](referencia-api.md#cámara) |
 | `new_canvas`, `set_canvas`, `get_pixel` (0.10) | Dibujar en una imagen: luces, terreno que se rompe, mapas dibujados una vez. | [Referencia](referencia-api.md#canvas-dibujar-en-una-imagen) |

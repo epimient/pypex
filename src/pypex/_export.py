@@ -147,6 +147,11 @@ def game_files(folder: Path, output: Path) -> list[Path]:
     return found
 
 
+def _uses_physics(folder: Path) -> bool:
+    """Si el juego parece usar ``px.physics``; de más solo cuesta 3,5 MB."""
+    return any(b"physics" in path.read_bytes() for path in folder.rglob("*.py"))
+
+
 def platform_name() -> str:
     return "windows" if sys.platform == "win32" else "linux"
 
@@ -184,6 +189,8 @@ def export(folder: Path, name: str | None = None, output: Path | None = None,
             "--exclude-module", "readline",
             "--console" if console else "--windowed",
         ]
+        if _uses_physics(folder):
+            command += ["--hidden-import", "pymunk"]  # px.physics lo carga sin que PyInstaller lo vea
         result = subprocess.run(command, capture_output=True, text=True, cwd=folder)
         if result.returncode != 0:
             tail = "\n".join(result.stderr.strip().splitlines()[-15:])

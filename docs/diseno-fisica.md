@@ -1,8 +1,9 @@
-# Diseño de la física: integración con pymunk (para 1.1)
+# Diseño de la física: integración con pymunk
 
 **Estado:** aprobado por el autor el 16/12/2026 (D-060). La **fase 1** se
 adelanta a **0.8** y está hecha: guía en `docs/fisica.md`. La **fase 2**
-(`px.physics`) queda para **1.1**, con los choques en `world.set_callbacks`.
+(`px.physics`), prevista para 1.1, se adelantó a **0.11** y está hecha; lo que
+cambió frente a este diseño está en D-072.
 La 1.0 no cambia su alcance.
 
 ## 1. Para qué

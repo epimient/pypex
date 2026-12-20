@@ -21,7 +21,7 @@ quinto juego con tutorial, [Noche de titanes](tutorial/titanes.md).
 
 **Novedades de 0.8**: [ventana ampliada y nítida](#una-ventana-más-grande-y-nítida)
 (`px.window.set_scale`), [ocultar el puntero](#pxmouse)
-(`px.mouse.set_visible`) y [física con pymunk](fisica.md), un extra opcional
+(`px.mouse.set_visible`) y [física](fisica.md), un extra opcional
 que también se exporta.
 
 **Novedades de 0.7**: [guardar partidas](#pxsave)
@@ -737,6 +737,65 @@ for row in range(rows):
   una vez en `load()` (y dibújalo en un [canvas](#canvas-dibujar-en-una-imagen)).
 
 Para lo demás, el `math` y el `random` de Python.
+
+## `px.physics`
+
+Desde 0.11, con `pip install "pypex-engine[physics]"`. Cuerpos que caen,
+ruedan, rebotan y se apilan. La guía [Física](fisica.md) lo explica paso a
+paso; esto es el resumen.
+
+```python
+def load():
+    global world, box
+    world = px.physics.new_world(gravity_y=900)
+    px.physics.new_edge(world, 0, 440, 640, 440)          # suelo
+    box = px.physics.new_body(world, 320, 50)
+    px.physics.new_rectangle(box, 40, 30, data="caja")
+
+def update(dt):
+    world.update(dt)
+
+def draw():
+    px.physics.debug_draw(world)
+```
+
+| Función | Qué hace |
+| --- | --- |
+| `new_world(gravity_x=0, gravity_y=0)` | Un mundo; la gravedad, en píxeles por segundo². |
+| `new_body(world, x, y, kind="dynamic")` | Un cuerpo: `"dynamic"`, `"static"` o `"kinematic"`. |
+| `new_circle(body, radius)` | Forma de círculo. |
+| `new_rectangle(body, width, height)` | Forma de rectángulo, centrada. |
+| `new_polygon(body, vertices)` | Forma de polígono convexo, medida desde el cuerpo. |
+| `new_edge(world, x1, y1, x2, y2)` | Suelo, pared o rampa. |
+| `new_revolute_joint(a, b, x, y)` | Bisagra; `a` puede ser el mundo. |
+| `new_rope_joint(a, b, x1, y1, x2, y2, length)` | Cuerda de longitud máxima `length`. |
+| `debug_draw(world)` | Dibuja las formas que chocan. |
+
+Las formas aceptan `density` (menos `new_edge`), `friction`, `restitution`,
+`sensor` y `data`.
+
+| Mundo | Qué hace |
+| --- | --- |
+| `update(dt)` | Avanza la simulación. |
+| `set_callbacks(begin=None, end=None)` | Llama a `begin(a, b)` y `end(a, b)` cuando dos formas se tocan y se separan. |
+| `raycast(x1, y1, x2, y2)` | Lo primero que toca la línea: `(forma, x, y, nx, ny)` o `None`. |
+| `query_point(x, y)` | Las formas bajo un punto. |
+| `get_bodies()`, `get_space()` | Los cuerpos; el espacio de pymunk. |
+
+| Cuerpo | Qué hace |
+| --- | --- |
+| `get_position()`, `set_position(x, y)` | Dónde está. |
+| `get_angle()`, `set_angle(angle)` | Giro en radianes. |
+| `get_velocity()`, `set_velocity(vx, vy)` | Píxeles por segundo. |
+| `get_angular_velocity()`, `set_angular_velocity(speed)` | Radianes por segundo. |
+| `apply_impulse(ix, iy, x=None, y=None)` | Un golpe, en el centro o en un punto. |
+| `apply_force(fx, fy)` | Empuje continuo: en cada `update`. |
+| `get_mass()` | Su masa, para calcular golpes. |
+| `destroy()`, `is_destroyed()` | Lo quita del mundo. |
+| `get_body()` | El cuerpo de pymunk. |
+
+De una forma, `shape.get_body()` da su cuerpo y `shape.data`, lo que guardaste.
+Una unión se suelta con `joint.destroy()`.
 
 ## `px.audio`
 

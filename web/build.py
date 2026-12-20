@@ -38,7 +38,7 @@ PAGINAS = [
     ("docs/tutorial/fortin.md", "tutorial-fortin", "Tutorial: Fortín", "Aprende"),
     ("docs/tutorial/escenas.md", "escenas", "Escenas", "Aprende"),
     ("docs/tutorial/derribo.md", "tutorial-derribo", "Tutorial: Derribo", "Aprende"),
-    ("docs/fisica.md", "fisica", "Física con pymunk", "Aprende"),
+    ("docs/fisica.md", "fisica", "Física", "Aprende"),
     ("docs/tutorial/titanes.md", "tutorial-titanes", "Tutorial: Noche de titanes", "Aprende"),
     ("games/robots/README.md", "noche-de-titanes", "Juego: Noche de titanes", "Aprende"),
     ("docs/tutorial/blood.md", "tutorial-blood", "Tutorial: The Blood Hunt", "Aprende"),

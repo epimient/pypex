@@ -75,8 +75,8 @@ px.run("Mi juego", 640, 480)
   coordenadas del juego (`px.window.set_scale`).
 - **Guardar partidas** en la carpeta del usuario, sin que un cierre a medias
   las estropee (`px.save`).
-- **Física opcional con pymunk:** cosas que caen, ruedan, rebotan y se
-  apilan. Se instala con `pip install "pypex-engine[physics]"`, también se
+- **Física opcional** (`px.physics`, desde 0.11): cosas que caen, ruedan,
+  rebotan y se apilan, cuerdas y bisagras. Se instala con `pip install "pypex-engine[physics]"`, también se
   exporta, y tiene un juego de ejemplo con tutorial (Derribo).
 - **Seis juegos de ejemplo con tutorial,** del más sencillo al más
   completo: Invasores, Brinco (plataformas), Fortín (defensa de torres),
