@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import math
 import os
+from collections.abc import Sequence
 from pathlib import Path
 
 import pygame
@@ -847,6 +848,7 @@ def draw(
     scale_y: float | None = None,
     origin_x: float = 0.0,
     origin_y: float = 0.0,
+    color: Sequence[float] | None = None,
 ) -> None:
     """Dibuja un sprite con su esquina superior izquierda en ``(x, y)``.
 
@@ -859,13 +861,18 @@ def draw(
     refleja); ``origin_x`` y ``origin_y`` son el punto de la imagen, en sus
     píxeles sin escalar, que queda en ``(x, y)`` y alrededor del que gira.
 
+    Desde 0.11 (D-073): ``color``, ``(r, g, b)`` o ``(r, g, b, a)`` de 0 a 1,
+    multiplica los colores de la imagen: tiñe lo blanco, y ``a`` la hace
+    transparente. ``set_color`` no afecta a las imágenes.
+
     También dibuja un sistema de partículas; ``(x, y)`` lo desplaza.
     """
+    tint = None if color is None else _tint(color)
     transform = (angle, scale_x, scale_y, origin_x, origin_y) != (0.0, 1.0, None, 0.0, 0.0)
     if isinstance(drawable, ParticleSystem):
-        if quad is not None or flip_x or transform:
+        if quad is not None or flip_x or transform or tint:
             raise TypeError(
-                "quad, flip_x, angle, scale_x, scale_y, origin_x y origin_y solo sirven "
+                "quad, flip_x, angle, scale_x, scale_y, origin_x, origin_y y color solo sirven "
                 "para sprites, no para partículas."
             )
         _canvas()
@@ -884,9 +891,9 @@ def draw(
         raise ValueError("Un canvas no se puede dibujar dentro de sí mismo: vuelve antes a la pantalla con set_canvas().")
     width, height = (sprite.width, sprite.height) if quad is None else (quad.width, quad.height)
     if not transform and _plain():
-        _blit(sprite._scaled(quad, bool(flip_x), _scale), _px(x, y))
+        _blit(_tinted(sprite._scaled(quad, bool(flip_x), _scale), tint), _px(x, y))
         return
-    image = sprite._image(quad, bool(flip_x))
+    image = _tinted(sprite._image(quad, bool(flip_x)), tint)
     if _plain():
         _draw_transformed(image, (width, height), x, y, angle, scale_x, scale_y, origin_x, origin_y)
         return
@@ -900,6 +907,28 @@ def draw(
     local = (la, lb, lc, ld, x - la * ox - lc * oy, y - lb * ox - ld * oy)
     # …y después, la transformación de la cámara.
     _blit_affine(image, width, height, _compose(_tf, local))
+
+
+def _tint(color: object) -> tuple[int, int, int, int]:
+    if not isinstance(color, (list, tuple)):
+        raise TypeError(f"color es (r, g, b) o (r, g, b, a), de 0 a 1; se recibió {color!r}.")
+    if len(color) not in (3, 4):
+        raise ValueError(f"color lleva 3 o 4 canales, (r, g, b) o (r, g, b, a); se recibieron {len(color)}.")
+    return _rgba(*color, *([1.0] if len(color) == 3 else []))
+
+
+def _tinted(image: pygame.Surface, tint: tuple[int, int, int, int] | None) -> pygame.Surface:
+    """Copia de ``image`` multiplicada por el color; la misma si no cambia nada."""
+    if tint is None or tint == (255, 255, 255, 255):
+        return image
+    if tint[3] < 255 and not image.get_flags() & pygame.SRCALPHA:
+        opaque = image
+        image = pygame.Surface(opaque.get_size(), pygame.SRCALPHA)
+        image.blit(opaque, (0, 0))
+    else:
+        image = image.copy()
+    image.fill(tint, special_flags=pygame.BLEND_RGBA_MULT)
+    return image
 
 
 def _number(name: str, value: object) -> float:

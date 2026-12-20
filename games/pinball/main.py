@@ -80,8 +80,7 @@ def load():
     global images, sounds, small, font, big_font, sparks, record
     record = load_record()
     images = {name: px.graphics.new_sprite(f"assets/{name}.png")
-              for name in ("garden", "mushroom", "flower", "bud", "leaf", "firefly",
-                           "light_fly", "light_mushroom", "light_flower")}
+              for name in ("garden", "mushroom", "flower", "bud", "leaf", "firefly", "light")}
     sounds = {name: px.audio.new_source(f"sounds/{name}.wav")
               for name in ("leaf", "launch", "mushroom", "flower", "bramble", "garden", "lost")}
     small = px.graphics.new_font(size=15)
@@ -410,18 +409,24 @@ def draw():
         px.graphics.printf(message, 60, 430, 378, "center")
 
 
+def light(x, y, size, color):
+    """Un halo de luz de ``size`` píxeles; la imagen es blanca y ``color`` la tiñe."""
+    centered(images["light"], x, y, scale_x=size / images["light"].width, color=color)
+
+
 def draw_lights():
     px.graphics.set_blend_mode("add")
     for fly in flies:
         for i, (x, y) in enumerate(fly["trail"]):
             px.graphics.set_color(0.10, 0.10, 0.02)
             px.graphics.circle("fill", x, y, 2 + i)
-        centered(images["light_fly"], *fly["body"].get_position())
+        light(*fly["body"].get_position(), 240, (0.6, 0.6, 0.25))
     for i, (x, y) in enumerate(MUSHROOMS):
-        centered(images["light_mushroom"], x, y, scale_x=1 + 2.5 * glow.get(("mushroom", i), 0))
+        lit = glow.get(("mushroom", i), 0)  # de 0,25 a 0 tras un golpe
+        light(x, y, 130 + 300 * lit, (0.6 + 1.6 * lit, 0.2 + lit, 0.16 + lit))
     for i, (x, y) in enumerate(FLOWERS):
         if bloomed[i]:
-            centered(images["light_flower"], x, y)
+            light(x, y, 90, (0.5, 0.3, 0.6))
     px.graphics.set_blend_mode("alpha")
 
 

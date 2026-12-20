@@ -14,7 +14,7 @@ y `get_pixel`, [audio](#pxaudio) en streaming con paneo y tono, [`px.math`](#pxm
 con ruido, ratón atrapado y relativo y `mousemoved` en [`px.mouse`](#pxmouse),
 portapapeles en [`px.system`](#pxsystem) y vibración en [`px.gamepad`](#pxgamepad).
 Y un sexto juego, [The Blood Hunt](tutorial/blood.md), con su tutorial.
-Luciérnaga (`games/pinball`), un pinball, enseña [`px.physics`](#pxphysics).
+Y un séptimo, [Luciérnaga](tutorial/luciernaga.md), un pinball con [`px.physics`](#pxphysics).
 
 **Novedades de 0.9**: un argumento del tipo equivocado produce siempre
 `TypeError` (D-063); ver [Reglas comunes](contrato-api.md#reglas-comunes) en el contrato. Y un
@@ -240,7 +240,7 @@ Solo funciona con el juego en marcha: carga recursos en `load()` y dibuja en
 
 | Función | Qué hace |
 | --- | --- |
-| `set_color(r, g, b, a=1)` | Color de lo que se dibuje después (formas y texto). Con `a` menor que 1 es semitransparente: sirve para oscurecer la pantalla bajo un mensaje. |
+| `set_color(r, g, b, a=1)` | Color de lo que se dibuje después (formas y texto). Las imágenes no cambian: se tiñen con [`draw(..., color=)`](#imágenes). Con `a` menor que 1 es semitransparente: sirve para oscurecer la pantalla bajo un mensaje. |
 | `set_background_color(r, g, b)` | Color con el que se limpia la pantalla en cada fotograma. Negro por defecto. |
 | `clear()` | Rellena la pantalla en ese momento con el color de fondo; `clear(r, g, b)`, con ese color. |
 
@@ -351,6 +351,19 @@ def draw():
 
 La imagen sin girar debe mirar a la derecha: el ángulo 0 apunta a la derecha
 y `math.pi / 2`, hacia abajo.
+
+**Teñir** (desde 0.11). `color=(r, g, b)` multiplica los colores de la imagen:
+lo blanco toma ese color y lo negro sigue negro. Un cuarto número la hace
+transparente. Con una sola imagen blanca tienes luces, gemas o equipos de
+todos los colores:
+
+```python
+px.graphics.draw(gema, 100, 200, color=(1, 0.3, 0.3))      # roja
+px.graphics.draw(nave, 300, 420, color=(1, 1, 1, 0.5))     # a medio desvanecer
+```
+
+Multiplicar solo oscurece: para que algo se vea más claro, dibuja la imagen
+otra vez con el modo `"add"`.
 
 Si el archivo no existe, el error muestra la ruta pedida y la carpeta del juego.
 

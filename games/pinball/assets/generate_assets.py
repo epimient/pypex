@@ -133,31 +133,18 @@ def firefly() -> pygame.Surface:
     return small(image)
 
 
-def halo(size: int, color: tuple[int, int, int]) -> pygame.Surface:
-    """Luz redonda que se apaga hacia el borde, para sumarla con el modo "add"."""
-    image = pygame.Surface((size, size))
-    middle = (size - 1) / 2
-    for y in range(size):
-        for x in range(size):
-            power = max(0.0, 1 - math.hypot(x - middle, y - middle) / middle) ** 2
-            image.set_at((x, y), tuple(round(channel * power) for channel in color))
+def light() -> pygame.Surface:
+    """Halo blanco de 240×240 que se apaga hacia el borde; el juego lo tiñe y lo suma."""
+    image = pygame.Surface((240, 240))
+    for y in range(240):
+        for x in range(240):
+            value = round(255 * max(0.0, 1 - math.hypot(x - 119.5, y - 119.5) / 119.5) ** 2)
+            image.set_at((x, y), (value, value, value))
     return image
 
 
-def light_fly() -> pygame.Surface:
-    return halo(240, (150, 150, 60))
-
-
-def light_mushroom() -> pygame.Surface:
-    return halo(130, (150, 50, 40))
-
-
-def light_flower() -> pygame.Surface:
-    return halo(90, (130, 80, 160))
-
-
 def main() -> None:
-    for draw in (garden, mushroom, flower, bud, leaf, firefly, light_fly, light_mushroom, light_flower):
+    for draw in (garden, mushroom, flower, bud, leaf, firefly, light):
         destination = HERE / f"{draw.__name__}.png"
         pygame.image.save(draw(), str(destination))
         print(f"Escrito {destination}")

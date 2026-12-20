@@ -16,6 +16,10 @@ El paquete se publica en PyPI como `pypex-engine`.
   `world.set_callbacks`, sensores, rayos, bisagras, cuerdas y `debug_draw`.
   La guía [Física](docs/fisica.md) y `examples/fisica` lo usan. Los juegos
   que manejan pymunk directamente no cambian.
+- `px.graphics.draw(..., color=(r, g, b, a))` tiñe una imagen o la hace
+  transparente (D-073). `set_color` sigue sin cambiar las imágenes.
+- Tutorial de Luciérnaga (`docs/tutorial/luciernaga.md`) en 6 pasos, con
+  cuatro programas en `examples/tutorial_luciernaga/`.
 - Juego nuevo: **Luciérnaga** (`games/pinball`), un pinball en un jardín de
   noche hecho con `px.physics`: hojas por palas, setas que rebotan, flores que
   se abren, varias luciérnagas a la vez y récord. Teclado, ratón o mando.

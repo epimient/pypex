@@ -2,7 +2,8 @@
 
 Pinball en un jardín de noche, hecho con `px.physics` (desde 0.11, D-072): la
 bola es una luciérnaga que alumbra lo que tiene cerca, las palas son hojas,
-los rebotadores son setas y las dianas, flores que se abren.
+los rebotadores son setas y las dianas, flores que se abren. Se construye paso
+a paso en el [tutorial de Luciérnaga](../../docs/tutorial/luciernaga.md).
 
 ```bash
 pip install "pypex-engine[physics]"
@@ -43,10 +44,10 @@ python games/pinball/main.py
 | Choques con `set_callbacks` y `data` | `touch` y `hit` |
 | Límite de velocidad, para no atravesar paredes | `follow` |
 
-Además usa el modo de mezcla `"add"` para las luces, `set_pan` para que cada
+Además usa el modo de mezcla `"add"` y `draw(..., color=)` para las luces, `set_pan` para que cada
 sonido venga de su lado, partículas, `push`/`rotate` y `px.save`.
 
-- `assets/`: nueve PNG originales, ver su [`README.md`](assets/README.md).
+- `assets/`: siete PNG originales, ver su [`README.md`](assets/README.md).
 - `sounds/`: siete WAV originales, ver su [`README.md`](sounds/README.md).
 
 ## Exportar

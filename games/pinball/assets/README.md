@@ -1,9 +1,10 @@
 # Imágenes de Luciérnaga
 
-Las nueve imágenes (`garden`, `mushroom`, `flower`, `bud`, `leaf`, `firefly`,
-`light_fly`, `light_mushroom` y `light_flower`) son originales del proyecto,
+Las siete imágenes (`garden`, `mushroom`, `flower`, `bud`, `leaf`, `firefly` y
+`light`) son originales del proyecto,
 dibujadas con primitivas de Pygame por `generate_assets.py`; no incluyen arte
-de terceros. Las tres `light_*` son halos para sumar con el modo `"add"`.
+de terceros. `light` es un halo blanco: el juego lo tiñe con `color=` y lo suma
+con el modo `"add"`.
 Desde la raíz del repositorio:
 
 ```bash

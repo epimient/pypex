@@ -49,7 +49,7 @@ Estados: **completo** (cubre lo que un juego normal necesita), **parcial**
 | Módulo de LÖVE | En PyPex | Estado | Nota |
 | --- | --- | --- | --- |
 | `love` (arranque y eventos) | `pypex.core` y `pypex._pygame` | Completo | Funciones `load/update/draw` con `px.run` |
-| `love.graphics` | `pypex.graphics` | Parcial | Formas, texto, fuentes, sprites, quads, cámara, partículas, giro y escala; desde 0.7, modos de mezcla (`alpha`, `add`, `multiply`, `replace`), recorte y grosor de línea; desde 0.10, `polygon`, `ellipse`, `arc`, `points`, cámara con `rotate` y `scale`, y canvas. Faltan shaders y mesh |
+| `love.graphics` | `pypex.graphics` | Parcial | Formas, texto, fuentes, sprites, quads, cámara, partículas, giro y escala; desde 0.7, modos de mezcla (`alpha`, `add`, `multiply`, `replace`), recorte y grosor de línea; desde 0.10, `polygon`, `ellipse`, `arc`, `points`, cámara con `rotate` y `scale`, y canvas; desde 0.11, teñir imágenes con `draw(..., color=)` (en LÖVE, con `setColor`). Faltan shaders y mesh |
 | `love.font` | `px.graphics.new_font` | Parcial | Solo TTF; sin BMFont ni rasterizador de imágenes |
 | `love.image` | `px.graphics.new_sprite` | Parcial | Carga imágenes; desde 0.10, `get_pixel` las lee y un canvas sirve para escribirlas. Sin `ImageData` con `set_pixel` |
 | `love.audio` y `love.sound` | `pypex.audio` | Parcial | Fuente, volumen, bucle, pausa y duración; desde 0.10, música en streaming, paneo y tono. Sin filtros ni efectos, grabación ni audio 3D |
@@ -119,9 +119,9 @@ Las de 0.7 se quedaron cerca de lo real.
 - `pypex export` pone solo los avisos de licencia de todo lo que lleva el
   juego, y se detiene si encuentra una biblioteca cuya licencia no conoce.
 - Errores en español con nombres parecidos y la línea del juego.
-- Tutoriales y documentación propios, en español, con seis juegos completos
-  (Invasores, Brinco, Fortín, Derribo, Noche de titanes y The Blood Hunt),
-  cada uno con su tutorial, y un pinball con `px.physics`, Luciérnaga.
+- Tutoriales y documentación propios, en español, con siete juegos completos
+  (Invasores, Brinco, Fortín, Derribo, Noche de titanes, The Blood Hunt y Luciérnaga),
+  cada uno con su tutorial.
 
 ## 6. Qué se puede hacer hoy
 

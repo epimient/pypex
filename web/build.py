@@ -43,6 +43,7 @@ PAGINAS = [
     ("games/robots/README.md", "noche-de-titanes", "Juego: Noche de titanes", "Aprende"),
     ("docs/tutorial/blood.md", "tutorial-blood", "Tutorial: The Blood Hunt", "Aprende"),
     ("games/blood/README.md", "the-blood-hunt", "Juego: The Blood Hunt", "Aprende"),
+    ("docs/tutorial/luciernaga.md", "tutorial-luciernaga", "Tutorial: Luciérnaga", "Aprende"),
     ("games/pinball/README.md", "luciernaga", "Juego: Luciérnaga", "Aprende"),
     ("docs/referencia-api.md", "referencia", "Referencia de la API", "Referencia"),
     ("docs/contrato-api.md", "contrato", "Contrato de la API", "Referencia"),
