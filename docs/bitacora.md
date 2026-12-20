@@ -3719,3 +3719,9 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Entornos limpios (Linux):** Python 3.14.7 con `[export,physics]`: versión, `doctor`, Polvareda y el paso 4 de su tutorial con `--headless`, y exportación que arranca sin las variables del sistema. Python 3.10.21 sin extras: `new` y `run`, y el aviso de que falta pymunk.
 - **`exportar.yml`:** los ocho juegos exportados en Linux y Windows; 16 zip en la página de la versión en GitHub.
 - **Pendiente:** la subida a PyPI (la hace el autor con su token) y comprobar después las huellas; Polvareda a mano con el salto nuevo; mando real; Windows a mano (P10-08).
+
+## 2026-12-20 · Publicación · 0.12.0 en PyPI
+
+- **Subida:** la hizo el autor el 20/12/2026 a las 20:56 UTC.
+- **Comprobado:** los SHA-256 que publica PyPI son los de `dist/`: wheel `586b3267b781…` y sdist `8fa167bdaccb…`. En un entorno limpio de Linux con Python 3.12.3, la orden del tutorial de Polvareda (`pypex-engine[physics]>=0.12`, con `uv`) instala la 0.12.0 y el paso 4 corre 120 fotogramas con `--headless`. El primer intento, recién subida, no la encontró porque el índice de PyPI aún no la mostraba; un reintento sí.
+- **Pendientes:** Polvareda a mano con el salto nuevo; mando real; Windows a mano (P10-08); prueba con una persona ajena (P10-11).
