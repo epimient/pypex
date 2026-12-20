@@ -12,6 +12,13 @@ El paquete se publica en PyPI como `pypex-engine`.
   seis programas en `examples/tutorial_blood/`: cámara, horda sin fin,
   espada y ballesta, rachas, mejoras y la noche con canvas y luces.
 
+### Corregido
+- `pypex export` se detenía en Linux si el juego importaba `uuid`, `ctypes`,
+  `sqlite3` o, con algunos Python, `decimal`. Ahora conoce las licencias de
+  libuuid, libffi, SQLite y libmpdec y añade sus avisos.
+- `pypex export` ya no arrastra GNU Readline (GPL), que los juegos no usan:
+  `pdb`, `cmd` y `asyncio` hacían fallar la exportación por ella.
+
 ## [0.10.0] - 2026-12-18
 
 Bloque C: formas, cámara con zoom y giro, canvas, audio en streaming con

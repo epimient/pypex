@@ -60,6 +60,10 @@ COMPONENTS = {
     "xz": ("liblzma (XZ Utils)", "dominio público", ["LICENSE.xz.txt"], ""),
     "bzip2": ("bzip2", "bzip2-1.0.6", ["LICENSE.bzip2.txt"], ""),
     "zstd": ("Zstandard", "BSD-3-Clause", ["LICENSE.zstd.txt"], ""),
+    "libffi": ("libffi (la usa ctypes)", "MIT", ["LICENSE.libffi.txt"], ""),
+    "libuuid": ("libuuid (util-linux)", "BSD-3-Clause", ["LICENSE.libuuid.txt"], ""),
+    "mpdecimal": ("libmpdec (la usa decimal)", "BSD-2-Clause", ["LICENSE.mpdecimal.txt"], ""),
+    "sqlite": ("SQLite", "dominio público", ["LICENSE.sqlite.txt"], ""),
     "pymunk": ("pymunk y Chipmunk2D (física)", "MIT", ["LICENSE.pymunk.txt", "LICENSE.chipmunk2d.txt"], ""),
     "cffi": ("cffi y libffi (los usa pymunk)", "MIT-0 y MIT", ["LICENSE.cffi.txt", "LICENSE.libffi.txt"], ""),
     "msvc": ("Bibliotecas de ejecución de Microsoft Visual C++ (Windows)",
@@ -79,6 +83,7 @@ LIBRARIES = {
     "wavpack": "wavpack", "portmidi": "portmidi", "asound": "alsa", "z.": "zlib", "zlib": "zlib",
     "python": "python", "crypto": "openssl", "ssl": "openssl", "expat": "expat", "lzma": "xz",
     "bz2": "bzip2", "gcc_s": "gcc", "stdc++": "gcc", "zstd": "zstd",
+    "ffi": "libffi", "uuid": "libuuid", "mpdec": "mpdecimal", "sqlite3": "sqlite",
     "vcruntime": "msvc", "msvcp": "msvc", "ucrtbase": "msvc", "api-ms-win-": "msvc",
 }
 BINARY = re.compile(r"\.(so(\.[\d.]+)?|dll|pyd)$", re.IGNORECASE)
@@ -175,6 +180,8 @@ def export(folder: Path, name: str | None = None, output: Path | None = None,
             "--name", name, "--distpath", str(work / "dist"), "--workpath", str(work / "build"),
             "--specpath", str(work), "--log-level", "WARN",
             "--add-data", f"{fonts}{os.pathsep}pypex/fonts",
+            # GPL y solo para la terminal; pdb, cmd y asyncio la buscan, pero funcionan sin ella.
+            "--exclude-module", "readline",
             "--console" if console else "--windowed",
         ]
         result = subprocess.run(command, capture_output=True, text=True, cwd=folder)

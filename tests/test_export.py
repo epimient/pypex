@@ -64,6 +64,13 @@ def test_names_are_valid_files_on_windows():
     ("ucrtbase.dll", "msvc"),
     ("numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so", None),
     ("libdesconocida.so.1", None),
+    ("libuuid.so.1", "libuuid"),
+    ("libffi.so.8", "libffi"),
+    ("libffi-8.dll", "libffi"),
+    ("libsqlite3.so.0", "sqlite"),
+    ("sqlite3.dll", "sqlite"),
+    ("libmpdec.so.4", "mpdecimal"),
+    ("libreadline.so.8", None),
     ("pymunk/_chipmunk.abi3.so", "pymunk"),
     ("_cffi_backend.cpython-312-x86_64-linux-gnu.so", "cffi"),
     ("_cffi_backend.cp312-win_amd64.pyd", "cffi"),
@@ -122,16 +129,26 @@ def test_the_command_stops_on_project_errors(tmp_path, capsys):
                     reason="exportación real: PYPEX_PRUEBA_EXPORT=1 (lenta, necesita PyInstaller)")
 @pytest.mark.parametrize("game, name", [("games/invaders", "Invasores de PyPex"),
                                         ("examples/escenas", "Escenas"),
-                                        ("examples/fisica", "Física con pymunk")])
+                                        ("examples/fisica", "Física con pymunk"),
+                                        ("biblioteca estándar", "Sonda")])
 def test_exported_game_starts_without_python_and_carries_its_licenses(tmp_path, game, name):
     if game == "examples/fisica":
         pytest.importorskip("pymunk", reason='necesita pip install "pypex-engine[physics]"')
-    assert main(["export", str(ROOT / game), "--output", str(tmp_path)]) == 0
+    source = ROOT / game
+    if game == "biblioteca estándar":  # módulos que en Linux traen bibliotecas del sistema
+        source = tmp_path / "sonda"
+        write(source / "main.py",
+              "import asyncio, bz2, ctypes, decimal, lzma, pdb, sqlite3, ssl, uuid\n"
+              "import pypex as px\n\ndef load():\n    uuid.uuid1()\n"
+              "    sqlite3.connect(':memory:').execute('select 1')\n"
+              "    ctypes.sizeof(ctypes.c_int)\n\npx.run('Sonda', 320, 180)\n")
+    assert main(["export", str(source), "--output", str(tmp_path)]) == 0
     folder = tmp_path / f"{name}-{export.platform_name()}"
     executable = folder / (name + (".exe" if sys.platform == "win32" else ""))
     assert (folder / "AVISOS.txt").is_file() and (folder.with_suffix(".zip")).is_file()
     assert {"pypex-MPL-2.0.txt", "python.txt", "pygame-ce-LGPL-2.1.txt", "sdl2.txt"} <= {
         path.name for path in (folder / "LICENCIAS").iterdir()}
+    assert not list((folder / "_internal").rglob("*readline*"))  # GPL
     # Sin las variables de este Python: el juego no debe necesitarlo.
     env = {key: os.environ[key] for key in ("SYSTEMROOT", "TEMP", "TMP") if key in os.environ}
     env.update(SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy")

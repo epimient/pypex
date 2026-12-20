@@ -92,7 +92,8 @@ avisos sin que el autor del juego haga nada:
 | Python | PSF License | Copia incluida en PyPex. |
 | pygame-ce | LGPL-2.1 | Copia incluida en PyPex. |
 | Bibliotecas de pygame-ce (SDL2, SDL2_image, SDL2_mixer, SDL2_ttf, FreeType, HarfBuzz, libpng, libjpeg, libwebp, libtiff, FLAC, Ogg/Vorbis, Opus, libsndfile, mpg123, FluidSynth, libxmp, PortMidi, WavPack, Brotli, zlib, ALSA) | Las suyas | Copias de `docs/licenses/` del repositorio de pygame-ce 2.5.8, incluidas en PyPex. |
-| Bibliotecas del sistema que PyInstaller copia en Linux (OpenSSL, bzip2, expat, xz, libgcc…) | Las suyas | Copias incluidas en PyPex. |
+| Bibliotecas del sistema que PyInstaller copia en Linux (OpenSSL, bzip2, expat, xz, libgcc… y, desde 0.11, libuuid, libffi, SQLite y libmpdec) | Las suyas | Copias incluidas en PyPex. |
+| GNU Readline | GPL-3.0 | No se incluye: se excluye el módulo `readline`, que solo sirve en la terminal. |
 
 **Regla de seguridad:** al terminar, el comando recorre las bibliotecas
 (`.so`, `.dll`, `.pyd`) que quedaron en `_internal/` y busca cada una en una

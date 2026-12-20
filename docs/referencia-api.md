@@ -1131,7 +1131,12 @@ Listo. En mi_juego/exportado:
   Linux; en Windows, para Windows.
 - Antes revisa el proyecto como `pypex doctor` y no exporta si hay errores.
 - Copia todos los archivos del juego (imágenes, sonidos, mapas) en su sitio,
-  así que las rutas como `"assets/nave.png"` siguen funcionando.
+  así que las rutas como `"assets/nave.png"` siguen funcionando. Lo que no
+  quieras repartir (fuentes de arte, bocetos) ponlo en una carpeta cuyo nombre
+  empiece por punto, como `.fuentes/`: las ocultas no se copian.
+- Puedes usar la biblioteca estándar de Python, también `uuid`, `ctypes`,
+  `sqlite3` y `decimal` (en Linux, desde 0.11). La excepción es
+  `readline`, que no se incluye: es GPL y solo sirve en la terminal.
 - Añade `LICENCIAS/` y `AVISOS.txt` con las licencias de PyPex, Python,
   pygame-ce y sus bibliotecas: no tienes que hacer nada más para cumplirlas.
   Si tu carpeta tiene un archivo `LICENSE`, también lo copia.
