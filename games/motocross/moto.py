@@ -178,7 +178,9 @@ class Bike:
             self.fallen = max(0.0, self.fallen - dt)
             if self.fallen == 0:
                 self.place(x)
-        elif y > height_at(self.ground, x) + 60 or x < 60 or self.stuck > STUCK_TIME:  # atascada: a la pista
+        elif self.stuck > STUCK_TIME:  # un poco más adelante: en el mismo sitio se volvería a encajar
+            self.place(x + 60)
+        elif y > height_at(self.ground, x) + 60 or x < 60:  # se coló bajo la pista: encima otra vez
             self.place(max(x, START_X))
         moving = abs(self.frame.get_velocity()[0]) > 25 or self.throttle <= 0
         self.stuck = 0.0 if moving else self.stuck + dt

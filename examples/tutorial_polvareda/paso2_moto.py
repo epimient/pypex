@@ -91,7 +91,7 @@ def mount(bike, x):
     frame = px.physics.new_body(bike["world"], x, y)
     px.physics.new_rectangle(frame, 48, 14, friction=0.4)
     px.physics.new_polygon(frame, [(-14, -7), (8, -7), (6, -30), (-8, -30)], density=0.1, friction=0.4, data="rider")
-    bike.update(frame=frame, parts=[frame], wheels=[], hubs=[])
+    bike.update(frame=frame, parts=[frame], wheels=[], hubs=[], stuck=0.0)
     for side in (-1, 1):
         add_wheel(bike, x, y, side)
     bike["mass"] = sum(body.get_mass() for body in bike["parts"])

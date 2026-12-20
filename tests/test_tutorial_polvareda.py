@@ -95,9 +95,29 @@ def test_step4_the_rivals_finish_and_throttle_alone_comes_last(frames, monkeypat
     game["start_race"]()
     update(game, 45)
     times = [bike["time"] for bike in game["bikes"]]
-    assert None not in times and game["ranking"]()[-1] is game["bikes"][0]
+    where = [(round(bike["frame"].get_position()[0]), round(bike["frame"].get_position()[1]),
+              round(math.degrees(bike["frame"].get_angle())), bike["fallen"], bike["stuck"]) for bike in game["bikes"]]
+    assert None not in times, f"meta en {game['finish_x']()}: {where}"
+    assert game["ranking"]()[-1] is game["bikes"][0]
     assert max(times[1:]) < 25
     assert game["bikes"][0]["frame"].get_position()[0] < len(game["ground"]) * game["GAP"]
+
+
+def test_step3_a_bike_under_the_track_or_wedged_is_put_back_on_it(frames, monkeypatch):
+    game = run_step(frames, "paso3_salto.py")
+    held, bike = hold(monkeypatch, game), game["bike"]
+    update(game, 1)
+    for body in bike["parts"]:  # bajo la pista, como si se hubiera colado
+        body.set_position(body.get_position()[0], body.get_position()[1] + 200)
+    old = bike["frame"]
+    game["update"](DT)
+    assert bike["frame"] is not old and bike["frame"].get_position()[1] < game["height_at"](game["ground"], 300)
+    held.add("up")
+    wall_y = game["height_at"](game["ground"], 420) - 150
+    wall = game["px"].physics.new_body(bike["world"], 420, wall_y, "static")  # un muro sobre la pista: no avanza
+    game["px"].physics.new_rectangle(wall, 6, 400)
+    update(game, 5)  # 2,5 s parada contra el muro y la monta un poco más allá
+    assert bike["frame"].get_position()[0] > 423  # al otro lado del muro
 
 
 def test_tutorial_code_matches_the_real_programs():

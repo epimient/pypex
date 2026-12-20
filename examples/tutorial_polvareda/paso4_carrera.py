@@ -128,7 +128,7 @@ def mount(bike, x):
     frame = px.physics.new_body(bike["world"], x, y)
     px.physics.new_rectangle(frame, 48, 14, friction=0.4)
     px.physics.new_polygon(frame, [(-14, -7), (8, -7), (6, -30), (-8, -30)], density=0.1, friction=0.4, data="rider")
-    bike.update(frame=frame, parts=[frame], wheels=[], hubs=[])
+    bike.update(frame=frame, parts=[frame], wheels=[], hubs=[], stuck=0.0)
     for side in (-1, 1):
         add_wheel(bike, x, y, side)
     bike["mass"] = sum(body.get_mass() for body in bike["parts"])
@@ -256,8 +256,20 @@ def move(bike, dt):
     else:
         jump(bike, dt)
         balance(bike, dt)
+    rescue(bike, dt)
     drive(bike)
     bike["world"].update(dt)
+
+
+def rescue(bike, dt):
+    """Si se queda encajada o se cuela bajo la pista, vuelve a montarla encima."""
+    x, y = bike["frame"].get_position()
+    moving = abs(bike["frame"].get_velocity()[0]) > 25 or bike["throttle"] <= 0
+    bike["stuck"] = 0.0 if moving else bike["stuck"] + dt
+    if bike["stuck"] > 2.5:  # un poco más adelante: en el mismo sitio se volvería a encajar
+        mount(bike, x + 60)
+    elif y > height_at(ground, x) + 60:
+        mount(bike, x)
 
 
 def steer_rival(bike):

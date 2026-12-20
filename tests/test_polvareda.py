@@ -231,6 +231,16 @@ def test_the_landing_guide_is_where_it_really_lands(game):
     assert elapsed == pytest.approx(seconds, abs=0.12)
 
 
+def test_a_wedged_bike_is_put_back_a_little_further(game):
+    bike = new_bike(game)
+    x = bike.frame.get_position()[0]
+    wall = game.px.physics.new_body(bike.world, x + 70, game.moto.height_at(bike.ground, x) - 150, "static")
+    game.px.physics.new_rectangle(wall, 20, 400)
+    bike.throttle = 1.0
+    run(bike, game.moto.STUCK_TIME + 2)
+    assert bike.frame.get_position()[0] > x + 90
+
+
 def test_a_flip_in_the_air_fills_the_turbo(game):
     bike = new_bike(game)
     bike.turbo = 0.0

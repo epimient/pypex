@@ -200,6 +200,19 @@ se reconocen por su `data`:
 Pasado ese tiempo, `mount` destruye las cinco partes y monta la moto de nuevo en
 el mismo sitio.
 
+`mount` sirve también de **rescate**. La física avanza a pasos, y muy de vez en
+cuando una rueda se cuela entre dos líneas de la pista, o la moto se queda
+encajada. Es raro, pero si pasa, la moto ya no llegaría nunca:
+
+```python
+    moving = abs(bike["frame"].get_velocity()[0]) > 25 or bike["throttle"] <= 0
+    bike["stuck"] = 0.0 if moving else bike["stuck"] + dt
+    if bike["stuck"] > 2.5:  # un poco más adelante: en el mismo sitio se volvería a encajar
+        mount(bike, x + 60)
+    elif y > height_at(ground, x) + 60:
+        mount(bike, x)
+```
+
 Ejecuta el paso: salta en lo alto de una loma y prepara la caída con las flechas.
 
 ## Paso 4 · Troncos, rivales y meta
