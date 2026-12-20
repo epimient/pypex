@@ -9,6 +9,9 @@ queda como pendiente explícito.
 
 | Comprobación | Resultado |
 | --- | --- |
+| Instalación limpia con `[export,physics]` | Python 3.14.7, wheel construido desde el commit de la etiqueta `v0.11.0` (`twine check` aprobado): `pypex version` da 0.11.0; Luciérnaga pasa `pypex doctor` sin errores, corre 300 fotogramas con `--headless` y `pypex export` la exporta (58 MB); el ejecutable sigue vivo a los 5 s con `env -i`. |
+| Instalación limpia sin extras | Python 3.10.21: `pypex new` y `pypex run --headless` funcionan; `px.physics` dice cómo instalar pymunk. |
+| Versión en GitHub | [`v0.11.0`](https://github.com/epimient/pypex/releases/tag/v0.11.0) con los siete juegos exportados para Linux y Windows, que adjuntó la integración continua. |
 | Pruebas automáticas | 597 pasan y 4 se omiten en Linux (Python 3.12.3); la integración continua repite en Linux y Windows con Python 3.10 a 3.14. |
 | `px.physics` (D-072) | 18 pruebas con pymunk 7.4.0: rebotes, pilas, choques, sensores, rayos, bisagras, cuerdas y errores. 300 cuerpos, 0,83 ms por fotograma (mediana, sin dibujo). |
 | `pypex export` con `uuid`, `ctypes`, `sqlite3` y `decimal` | La integración continua exporta un juego que los importa en Linux y Windows, y arranca sin Python. |

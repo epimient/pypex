@@ -3621,3 +3621,11 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Objetivo:** el autor pidió preparar la versión nueva. Incluye `px.physics` (D-072), `draw(..., color=)` (D-073), los arreglos de `pypex export`, Luciérnaga y los tutoriales de The Blood Hunt y Luciérnaga. Ningún cambio incompatible.
 - **Archivos modificados:** versión en `pyproject.toml` y `src/pypex/__init__.py`; `CHANGELOG.md`, `README.md`, `PYPI.md`, `CONTRIBUTING.md`, referencia, contrato, compatibilidad, plan y guía de cambios de 1.0 y comparación con LÖVE.
 - **Orden:** primero `main` y la integración continua, después la etiqueta, para no tener que moverla como en 0.10.0. La construcción y sus pruebas van en la entrada siguiente.
+
+## 2026-12-20 · Publicación · 0.11.0 construida, probada y etiquetada
+
+- **Commit y etiqueta:** `551747e`, `v0.11.0`. La integración continua de `main` pasó (Pruebas y Web) antes de poner la etiqueta.
+- **Paquetes en `dist/`**, construidos con `git archive` de ese commit y `pyproject-build`; `twine check` aprobado. SHA-256: wheel `b80f6ed3d5b1b51b494831ae5c9ece6490a7f9204c5daed8f95a81ab9ab9c534`; sdist `598f456d51cb5f8c4802f202e629fac6bce00df792b30a0033d8fc33806dc320`.
+- **Entornos limpios (Linux):** Python 3.14.7 con `[export,physics]`: versión, `doctor`, 300 fotogramas y exportación de Luciérnaga, que arranca sin las variables del sistema. Python 3.10.21 sin extras: `new` y `run`, y el aviso de que falta pymunk.
+- **`exportar.yml`:** los siete juegos exportados en Linux y Windows; 14 zip en la página de la versión en GitHub.
+- **Pendiente:** la subida a PyPI (la hace el autor con su token) y comprobar después las huellas; jugar Luciérnaga a mano; Windows a mano (P10-08).
