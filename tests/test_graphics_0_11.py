@@ -72,3 +72,27 @@ def test_wrong_colors(canvas, make):
             graphics.draw(sprite, 0, 0, color=color)
     with pytest.raises(TypeError, match="color"):
         graphics.draw(graphics.new_particle_system(), color=(1, 0, 0))
+
+
+def test_each_image_remembers_its_last_colors_and_no_more(canvas, make, monkeypatch):
+    sprite = make((255, 255, 255))
+    made = []
+    original = graphics._tinted
+    monkeypatch.setattr(graphics, "_tinted", lambda image, tint: made.append(tint) or original(image, tint))
+    for _ in range(5):
+        graphics.draw(sprite, 10, 10, color=(1, 0, 0))
+        graphics.draw(sprite, 10, 10, color=(1, 0, 0), scale_x=2)
+    assert len(made) == 1
+    for step in range(50):  # un color que se desvanece, y el fijo entre medias
+        graphics.draw(sprite, 10, 10, color=(0, step / 50, 1))
+        graphics.draw(sprite, 10, 10, color=(1, 0, 0))
+    assert near(canvas, (255, 0, 0))
+    assert len(made) == 51 and len(sprite._tints) == graphics.MAX_TINTS
+
+
+def test_a_tinted_canvas_shows_what_was_drawn_last(canvas):
+    paper = graphics.new_canvas(8, 8)
+    for color, expected in (((1, 1, 1), (255, 0, 0)), ((0.5, 1, 1), (128, 0, 0))):
+        paper.clear(*color, 1)
+        graphics.draw(paper, 10, 10, color=(1, 0, 0))
+        assert near(canvas, expected)

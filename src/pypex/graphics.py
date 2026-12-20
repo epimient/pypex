@@ -96,6 +96,7 @@ _scissor: pygame.Rect | None = None
 _scale = 1
 _window_scale = 1
 _target: Canvas | None = None
+MAX_TINTS = 8  # colores que recuerda cada imagen: un color que cambia no llena la memoria
 BLEND_MODES = ("alpha", "add", "multiply", "replace")
 
 
@@ -127,6 +128,7 @@ class Sprite:
         # Recortes y versiones volteadas ya preparados, para no repetirlos
         # en cada fotograma.
         self._cache: dict[tuple, pygame.Surface] = {}
+        self._tints: dict[tuple, pygame.Surface] = {}  # los últimos MAX_TINTS, del más antiguo al más nuevo
 
     def _image(self, quad: Quad | None, flip_x: bool) -> pygame.Surface:
         if quad is None and not flip_x:
@@ -160,6 +162,19 @@ class Sprite:
             scaled = pygame.transform.scale_by(image, scale)
             self._cache[key] = scaled
         return scaled
+
+    def _tinted(self, image: pygame.Surface, tint: tuple[int, int, int, int] | None) -> pygame.Surface:
+        """``image``, que sale de ``_image`` o ``_scaled``, teñida; guarda los últimos colores."""
+        if tint is None:
+            return image
+        key = (image, tint)
+        tinted = self._tints.pop(key, None)
+        if tinted is None:
+            tinted = _tinted(image, tint)
+            if len(self._tints) >= MAX_TINTS:
+                del self._tints[next(iter(self._tints))]
+        self._tints[key] = tinted
+        return tinted
 
     def get_pixel(self, x: int, y: int) -> tuple[float, float, float, float]:
         """Color ``(r, g, b, a)``, de 0 a 1, del píxel ``(x, y)`` de la imagen (desde 0.10, D-068)."""
@@ -213,6 +228,9 @@ class Canvas(Sprite):
         if scale == self._k:
             return image
         return pygame.transform.scale_by(image, scale / self._k)
+
+    def _tinted(self, image: pygame.Surface, tint: tuple[int, int, int, int] | None) -> pygame.Surface:
+        return image if tint is None else _tinted(image, tint)  # sin caché, como _image
 
     def get_width(self) -> int:
         """Ancho en píxeles del juego."""
@@ -891,9 +909,9 @@ def draw(
         raise ValueError("Un canvas no se puede dibujar dentro de sí mismo: vuelve antes a la pantalla con set_canvas().")
     width, height = (sprite.width, sprite.height) if quad is None else (quad.width, quad.height)
     if not transform and _plain():
-        _blit(_tinted(sprite._scaled(quad, bool(flip_x), _scale), tint), _px(x, y))
+        _blit(sprite._tinted(sprite._scaled(quad, bool(flip_x), _scale), tint), _px(x, y))
         return
-    image = _tinted(sprite._image(quad, bool(flip_x)), tint)
+    image = sprite._tinted(sprite._image(quad, bool(flip_x)), tint)
     if _plain():
         _draw_transformed(image, (width, height), x, y, angle, scale_x, scale_y, origin_x, origin_y)
         return
@@ -917,9 +935,9 @@ def _tint(color: object) -> tuple[int, int, int, int]:
     return _rgba(*color, *([1.0] if len(color) == 3 else []))
 
 
-def _tinted(image: pygame.Surface, tint: tuple[int, int, int, int] | None) -> pygame.Surface:
-    """Copia de ``image`` multiplicada por el color; la misma si no cambia nada."""
-    if tint is None or tint == (255, 255, 255, 255):
+def _tinted(image: pygame.Surface, tint: tuple[int, int, int, int]) -> pygame.Surface:
+    """Copia de ``image`` multiplicada por el color; la misma si es blanco."""
+    if tint == (255, 255, 255, 255):
         return image
     if tint[3] < 255 and not image.get_flags() & pygame.SRCALPHA:
         opaque = image

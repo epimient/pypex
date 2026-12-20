@@ -3641,3 +3641,12 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Resultado:** el autor jugó Luciérnaga y dio el visto bueno («todo ok»), sin mando. Cierra el pendiente del tacto de las palas y la dificultad.
 - **Archivos modificados:** `docs/compatibilidad.md` y `docs/plan-1.0.md`.
 - **Pendientes:** Luciérnaga con un mando real; Windows a mano (P10-08).
+
+## 2026-12-20 · Motor · Los tintes de `draw(color=)` se guardan
+
+- **Objetivo:** seguir con las mejoras del motor. Al perfilar los siete juegos, lo más caro de Luciérnaga era teñir los mismos halos en cada fotograma (límite anotado en D-073).
+- **Archivos modificados:** `src/pypex/graphics.py` (cada `Sprite` recuerda sus 8 últimos tintes; un canvas no, porque su contenido cambia), `tests/test_graphics_0_11.py` (dos pruebas más) y `CHANGELOG.md`. Sin cambios de API.
+- **Medido a solas (Linux, Python 3.12.3), Luciérnaga con tres luciérnagas, tres pasadas de 600 fotogramas:** la mediana de `draw` baja de 3,5–5,0 ms a 1,8 ms, y el percentil 95, de 5,1–7,3 ms a 2,3–2,5 ms.
+- **Pruebas:** batería completa: 598 pasan, 4 omitidas y 1 falla, por un error de la prueba nueva del canvas (`clear(r, g, b)` lo deja transparente). Corregida la prueba, las 15 de su archivo pasan; el motor no cambió después. Con semilla fija, la captura de Luciérnaga es idéntica con y sin la caché.
+- **Límite:** un color que cambia en cada fotograma se sigue tiñendo cada vez.
+- **Hallazgo:** dibujar una imagen por su centro obliga a escribir `origin_x=image.width / 2, origin_y=image.height / 2`; hay 51 llamadas con `origin_x` en juegos y ejemplos, y varios definen su propia ayuda para eso. Sin decidir.

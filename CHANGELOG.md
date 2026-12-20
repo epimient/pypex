@@ -7,6 +7,10 @@ El paquete se publica en PyPI como `pypex-engine`.
 
 ## [Sin publicar]
 
+### Corregido
+- `px.graphics.draw(..., color=)` ya no vuelve a teñir la imagen en cada
+  fotograma: cada imagen recuerda sus 8 últimos colores.
+
 ## [0.11.0] - 2026-12-20
 
 Física con `px.physics`, imágenes teñidas y un pinball, Luciérnaga. Un juego
