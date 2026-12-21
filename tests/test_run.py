@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: MPL-2.0
 """Bucle principal: px.run, callbacks y cierre."""
 
+from types import SimpleNamespace
+
 import pygame
 import pytest
 
@@ -134,6 +136,37 @@ def test_assets_load_relative_to_root(frames, tmp_path):
     frames([])
     px.run(game={"load": lambda: loaded.append(graphics.new_sprite("nave.png"))}, root=tmp_path)
     assert (loaded[0].width, loaded[0].height) == (3, 5)
+
+
+def test_assets_of_a_game_object_load_from_the_file_of_its_class(frames, tmp_path, monkeypatch):
+    folder = tmp_path / "juego"
+    folder.mkdir()
+    pygame.image.save(pygame.Surface((3, 5)), str(folder / "nave.png"))
+    (folder / "partida_poo.py").write_text(
+        "import pypex as px\n"
+        "class Partida:\n"
+        "    def load(self):\n"
+        "        self.nave = px.graphics.new_sprite('nave.png')\n"
+    )
+    monkeypatch.syspath_prepend(str(folder))
+    monkeypatch.chdir(tmp_path)  # se lanza desde otra carpeta
+    import partida_poo
+
+    game = partida_poo.Partida()
+    frames([])
+    px.run(game=game)
+    assert (game.nave.width, game.nave.height) == (3, 5)
+
+
+def test_assets_of_a_simple_namespace_still_load_from_the_current_folder(
+    frames, tmp_path, monkeypatch
+):
+    pygame.image.save(pygame.Surface((3, 5)), str(tmp_path / "nave.png"))
+    monkeypatch.chdir(tmp_path)
+    loaded = []
+    frames([])
+    px.run(game=SimpleNamespace(load=lambda: loaded.append(graphics.new_sprite("nave.png"))))
+    assert loaded[0].width == 3
 
 
 def test_clamp_dt_limits_long_pauses():

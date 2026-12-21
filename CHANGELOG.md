@@ -7,6 +7,14 @@ El paquete se publica en PyPI como `pypex-engine`.
 
 ## [Sin publicar]
 
+### Corregido
+- `px.scene`: una escena creada con una clase podía quedarse sin `load()` si
+  Python reutilizaba la identidad de otra ya borrada.
+- `px.run(game=objeto)` busca imágenes, sonidos y mapas en la carpeta del
+  archivo donde está escrita la clase, no en la carpeta actual.
+- `pypex doctor` ya no dice que el juego «no hará nada» cuando se pasa con
+  `game=`.
+
 ## [0.13.0] - 2026-12-20
 
 Acciones de entrada, grupos de choque y tono de bucles en tiempo real.

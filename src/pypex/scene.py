@@ -32,7 +32,9 @@ __all__ = ["current", "pop", "push", "switch"]
 
 _running = False
 _stack: list[tuple[object, dict[str, Callable[..., Any]]]] = []
-_loaded: set[int] = set()
+# Por id, porque un diccionario no sirve de clave. Se guarda también la escena:
+# si se borrara, Python daría su id a otra y esa se quedaría sin load().
+_loaded: dict[int, object] = {}
 
 
 def _check_running(name: str) -> None:
@@ -84,7 +86,7 @@ def _start(
 ) -> None:
     _stack.append((scene, callbacks))
     if id(scene) not in _loaded:
-        _loaded.add(id(scene))
+        _loaded[id(scene)] = scene
         _call(callbacks, "load")
     _call(callbacks, "enter", *args, **kwargs)
 

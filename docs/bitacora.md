@@ -3823,3 +3823,70 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Objetivo:** cerrar la comprobación pendiente de la entrada anterior. Archivo modificado: solo esta bitácora; sin cambio de API ni del contenido de la portada.
 - **Comandos y resultado:** commit `341b1d8` publicado en `main`; la ejecución «Web» de GitHub Actions terminó con éxito. Una consulta de `https://epimient.github.io/pypex/` después del despliegue confirmó en el HTML público `pypex-engine-0.13.0`, enlaces a `px.input` y `px.physics`, cursores del sistema, bucles que cambian de tono y rayos que ignoran un grupo. La portada no anuncia `pypex export --web` ni pygbag (D-081).
 - **Pendiente:** ninguna comprobación adicional de contenido de la portada; la revisión visual manual en distintos tamaños no formó parte de esta corrección textual.
+
+## 2026-12-20 · Curso · Lección 1 de Pong desde cero y pasos ejecutables
+
+- **Objetivo:** reescribir `course_videogame/lecture_0_pong_pypex.md` como Lección 1 para principiantes («¿Qué es un videojuego? Haz Pong con PyPex») y separar el código en hitos ejecutables, manteniendo `pong/main.py` como único juego final.
+- **Archivos creados:** `course_videogame/pasos/paso01_hola.py`, `paso02_paleta.py`, `paso03_dos_paletas.py`, `paso04_cancha.py`, `paso05_pelota.py`, `paso06_choques.py`, `paso07_puntos.py` y `paso08_sonido.py`. **Modificados:** `course_videogame/lecture_0_pong_pypex.md` y esta bitácora. **Sin tocar:** `course_videogame/pong/main.py`, `pong/sounds/`, `ej1.py`, `lecture_0_pong.md`, `src/pypex/` y la documentación del motor. Sin cambios de API ni decisiones.
+- **Contenido de la lección:** 14 secciones más anexo para quien venga de LÖVE/Lua. Empieza explicando qué es un videojuego y el bucle leer → actualizar → dibujar, repasa en breve Python y avanza por hitos (Hola Pong, paleta con `dt`, dos jugadores, cancha y estados, pelota y saque, choques AABB, puntuación y victoria, sonido, acabado, depuración, ejercicios con solución y tarea de IA) hasta el mapa de módulos y tutoriales posteriores. Se actualizó la información de ventana: `px.window.set_scale` existe desde 0.8 y la ventana mantiene la resolución del juego; se corrigió el texto desactualizado que decía que PyPex no ampliaba la ventana. El guion original de Harvard queda como transcripción de referencia.
+- **Comandos y resultados (Linux, Python 3.12.3, PyPex 0.13.0, pygame-ce 2.5.8, SDL 2.32.10):**
+  - `python -m pypex run course_videogame/pasos/paso0N_*.py --headless --frames 60 --screenshot /tmp/pypex-curso/paso0N_*.png`: los 8 pasos terminaron con código 0; se revisaron visualmente las capturas de los pasos 1, 4 y 8 (texto centrado, cancha y marcador, FPS y pelota).
+  - Comprobación de lógica con un módulo `pypex` simulado: límites de paletas, transiciones de estado, rebote en paletas y paredes, puntos, victoria, reinicio, llamadas de sonido y F11 alternando pantalla completa: «Lógica de los 8 pasos: OK».
+  - `python -m pypex run course_videogame/pong --headless --frames 60 --screenshot /tmp/pypex-curso/pong_final.png`: código 0. `python -m pypex doctor course_videogame/pong`: «todo bien» (incluye arranque y dibujo de 60 fotogramas).
+  - `py_compile` de los 8 pasos y `pong/main.py`: correcto. Los 35 nombres `px.*` citados en la lección existen en PyPex 0.13.0; los enlaces locales relativos de la lección apuntan a archivos existentes.
+  - `python -m pytest -o addopts=""`: 691 pasan, 4 se omiten (el `-q` duplicado de `pyproject.toml` oculta el resumen, pero la ejecución por defecto también sale con código 0).
+- **Incidentes:** ninguno en la ejecución de los pasos. Se corrigieron tres puntos de redacción tras revisar la lección: referencia al paso de Enter, restauración del color blanco antes de los FPS en una solución de ejercicio y la explicación de la pausa.
+- **Pendientes:** probar el juego a mano con ventana y sonido reales, ejecutar la solución del ejercicio de pausa y la tarea de IA, y comprobar Windows/HiDPI. `course_videogame/` sigue sin seguimiento en Git y fuera de REUSE, como el resto del curso; no se incluyó en el repositorio. Sin commits.
+
+## 2026-12-20 · Curso · Guía completa y detallada de Pong con PyPex
+
+- **Objetivo:** pedido del autor: crear un markdown completo donde estén todas las explicaciones de la clase, «detallado, explicado para dummies sin restar profundidad».
+- **Archivos creados:** `course_videogame/guia_completa_pong_pypex.md` (3832 líneas, 16 secciones más anexo de LÖVE/Lua e índice con enlaces). **Modificados:** `course_videogame/lecture_0_pong_pypex.md` (solo un enlace en la introducción a la guía) y esta bitácora. **Sin tocar:** `pong/main.py`, `pasos/`, `pong/sounds/`, `ej1.py`, `lecture_0_pong.md`, `src/pypex/` ni la documentación del motor. Sin cambios de API ni decisiones.
+- **Contenido:** qué es un videojuego; instalación, comandos y forma de trabajo; repaso de Python para leer el Pong (incluida la regla de `global` frente a claves de diccionario); ventana y «Hola Pong»; bucle y `dt`; entrada con `is_down`/`keypressed`, dos paletas y función reutilizable; cancha, fuentes, marcador y máquina de estados; pelota, saque y azar con semilla; colisiones AABB y recolocación; puntos, victoria y reinicio; sonido, FPS, ventana (`set_scale`, pantalla completa) y pruebas sin ventana; código final bloque a bloque; depuración (traceback, errores típicos, receta); ejercicios con soluciones (incluida pausa con `P` y tarea de IA para la paleta derecha); glosario; comprobación final, qué viene después; anexo de equivalencias con LÖVE/Lua.
+- **Verificación (Linux, Python 3.12.3, PyPex 0.13.0):** los 22 enlaces relativos locales de la guía y el nuevo enlace de la lección apuntan a archivos existentes; bloques de código con vallas equilibrados en ambos documentos; `python -m pypex run course_videogame/pong --headless --frames 60 --screenshot /tmp/opencode/guia_pong.png` terminó con código 0; `python -m pypex doctor course_videogame/pong`: «todo bien». Las soluciones de pausa y de IA de la tarea se ejecutaron con un `pypex` simulado (sin ventana): la pausa congela pelota y paletas solo en `"play"` y se reanuda, la IA calcula el objetivo vertical con zona muerta, respeta `AI_SPEED * dt`, no se sale de `[0, 660]` y sostiene una partida; «pause solution OK» / «AI solution OK». `git diff --check` sin errores.
+- **Incidentes:** ninguno en la verificación. La guía se redactó por secciones para no superar el límite de salida; los fragmentos del código final se comprobaron contra `pong/main.py`.
+- **Pendientes:** leer la guía entera con ventana y sonido reales, probar a mano las soluciones de pausa/IA y la pantalla completa, y comprobar Windows. `course_videogame/` sigue sin seguimiento en Git y fuera de REUSE, como el resto del curso; no se incluyó en el repositorio. Sin commits.
+
+## 2026-12-20 · Curso · Diagramas Mermaid en la guía de Pong
+
+- **Objetivo:** a petición del autor («¿usaste gráficos mermaid? sería bueno por si son necesarios»), sustituir los diagramas ASCII de la guía por diagramas Mermaid donde aportan claridad.
+- **Archivos modificados:** `course_videogame/guia_completa_pong_pypex.md` y esta bitácora. Sin cambios de código, API ni decisiones.
+- **Cambios:** cuatro diagramas `mermaid`: (1) bucle de juego en la sección 1 (sustituye el diagrama ASCII del bucle); (2) máquina de estados `start`/`serve`/`play`/`done` en la sección 10 (sustituye el ASCII de transiciones); (3) orden de `update(dt)` en un fotograma de `play` en la sección 10; (4) mapa de llamadas y servicios de `pong/main.py` en la sección 12. Se usan etiquetas entre comillas, `&lt;=`/`&gt;=` en lugar de `<`/`>` dentro de etiquetas y nodos con identificadores sin palabras reservadas.
+- **Verificación:** la guía tiene 4 bloques `mermaid` y 216 vallas equilibradas (3888 líneas); los 22 enlaces locales siguen existiendo; `git diff --check` sin errores. No se renderizaron con `mmdc` (no está instalado en el entorno).
+- **Pendientes:** revisar el renderizado visual de los cuatro diagramas en GitHub o un visor con Mermaid; el resto de pendientes de la guía no cambia. `course_videogame/` sigue sin seguimiento en Git. Sin commits.
+
+## 2026-12-20 · Documentación · Sugerencias de mejora sobre POO
+
+- **Objetivo:** pedido del autor: dejar en `docs/` un documento de sugerencias sobre el uso de POO en PyPex, sin tocar código ni decisiones todavía.
+- **Archivos creados:** `docs/sugerencias-poo.md`. **Modificados:** solo esta bitácora. **Sin tocar:** `src/pypex/`, pruebas, ejemplos, contrato, decisiones ni el curso.
+- **Contenido:** punto de partida (Python admite POO; el motor no impone clases, D-022); qué se puede usar hoy y ejemplo de juego y escena como instancia; hallazgos H1–H5 (falta de guía y ejemplo, raíz de recursos con `game=instancia`, escenas recordadas por `id()`, `pypex doctor` con métodos de clase y herencia sobre clases del motor); propuestas priorizadas (guía y ejemplo, raíz de recursos, identidad de escenas, doctor y lección opcional del curso); descartado añadir `Entity`/`Scene` obligatorias.
+- **Contrato y decisiones:** sin cambios. El documento es solo de propuestas y lo indica en su encabezado.
+- **Comandos y resultado:** `git diff --check` sin errores; no se ejecutaron pruebas porque no se modificó código. No se comprobó el renderizado en la web.
+- **Pendientes:** decidir ubicación de la guía, ejemplo y qué propuestas se implementan; crear la guía, los arreglos y sus pruebas cuando el autor lo apruebe. Sin commits.
+
+## 2026-12-20 · Herramientas · Mermaid CLI instalado y diagramas renderizados
+
+- **Objetivo:** a petición del autor («instálalo», y después «globalmente»), instalar `mmdc` (Mermaid CLI) para validar los diagramas de la guía.
+- **Instalación:** `npm install -g @mermaid-js/mermaid-cli` (Node v24.20.0, `mmdc` 12.2.0 en `/home/eddy/.nvm/versions/node/v24.20.0/bin/mmdc`). También quedó una instalación previa en `/tmp/opencode/mermaid`. No se modificó el repositorio ni sus dependencias; solo esta bitácora.
+- **Comandos y resultado:** se extrajeron los 4 bloques `mermaid` de `course_videogame/guia_completa_pong_pypex.md` y se renderizaron con `mmdc -i dN.mmd -o dN.svg` y `-o dN.png -b white -s 2`: los 4 salieron con código 0; se revisaron las 4 imágenes (bucle de juego, máquina de estados, orden de `update(dt)` y mapa de llamadas) y se ven completas y legibles. `git diff --check` sin errores.
+- **Pendientes:** ninguno de renderizado de estos diagramas; siguen los pendientes manuales de la guía (ventana y sonido reales, Windows). Sin commits.
+
+## 2026-12-21 · Curso · Revisión y correcciones de la lección 1 de Pong
+
+- **Objetivo:** revisar la lección 1 a petición del autor y corregir lo encontrado. **Veredicto de la revisión:** aceptada con observaciones, corregidas en esta entrada.
+- **Archivos modificados:** en `course_videogame/lesson_1/`, `lecture_0_pong_pypex.md`, `guia_completa_pong_pypex.md`, `pong/main.py` y `pasos/paso01_hola.py`, `paso05_pelota.py`, `paso06_choques.py`, `paso07_puntos.py` y `paso08_sonido.py`; y esta bitácora. Sin cambios en el motor, la API ni las decisiones.
+- **Rutas:** al mover el curso a `lesson_1/` habían quedado rotos los enlaces a `docs/` y viejas las rutas de los comandos. También el enlace de la guía a su anexo.
+- **Juego:** `MAX_BALL_SPEED = 1200` limita `dx` (desde el paso 6), porque con un 3 % más por golpe la pelota acababa atravesando la paleta. El punto por la izquierda se anota al salir la pelota entera (`x < -BALL_SIZE`), igual que por la derecha.
+- **Textos:** efecto de no usar `dt` (el doble, no 60 veces), paso en que aparece `"done"` (7), caja de la pelota, número de cambios de la solución de pausa, sentido del rebote en la paleta izquierda, límite de atravesar objetos y mención a `px.MAX_DT`, que no es pública.
+- **Comprobaciones (Linux):** los 8 pasos y el juego final terminan con código 0 en 60 fotogramas sin ventana; `pypex doctor` sin errores; ningún enlace local roto; el listado de la guía coincide con `pong/main.py`; el diagrama modificado se genera con `mmdc`. Simulación de 200 peloteos a 60 FPS: antes la pelota atravesaba la paleta tras unos 72 golpes; ahora ninguno falla en 400. A 30 y 20 FPS todavía puede ocurrir (desde 32 y 20 golpes), y la guía lo advierte.
+- **Pendientes:** partida a mano con ventana y sonido; licencia de la transcripción `lecture_0_pong.md` y origen de los WAV antes de publicar el curso; H2, H3 y H4 de `docs/sugerencias-poo.md`, reproducidos pero sin corregir. Sin commits.
+
+## 2026-12-21 · Motor · Juegos y escenas hechos con clases (H2, H3 y H4)
+
+- **Objetivo:** corregir, a petición del autor, los tres fallos de `docs/sugerencias-poo.md`. Sin firmas nuevas; el contrato precisa dónde se buscan los recursos y que se conservan las escenas usadas.
+- **Archivos modificados:** `src/pypex/scene.py`, `core.py` y `_doctor.py`; `tests/test_scene.py`, `test_run.py` y `test_cli.py`; `docs/contrato-api.md`, `docs/referencia-api.md`, `docs/sugerencias-poo.md`, `CHANGELOG.md` y esta bitácora.
+- **H3:** `px.scene` guarda la escena junto a su `id()`, así Python no puede dar ese número a otra. Coste: cada escena usada sigue en memoria hasta que termina `run`.
+- **H2:** con `game=objeto`, los recursos se buscan en la carpeta del archivo de su clase. `root=` sigue mandando; diccionarios y `SimpleNamespace` no cambian.
+- **H4:** con `game=`, `pypex doctor` dice «las del objeto indicado en game=». No analiza los métodos: la prueba de arranque ya detecta parámetros incorrectos.
+- **Comprobaciones (Linux, Python 3.12.3):** las tres pruebas de los fallos no pasaban antes del arreglo y ahora sí; una cuarta protege `SimpleNamespace`. Suite completa: 695 pasan y 4 se omiten. El juego menú → partida → menú, que se caía, termina con código 0; 20 escenas creadas, 20 `load()`. `pyflakes` solo señala tres importaciones sin usar en pruebas que no se han tocado.
+- **Pendientes:** Windows (integración continua) y decidir la versión; el contrato y el registro suponen 0.13.1. Sin commits.

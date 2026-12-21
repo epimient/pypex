@@ -27,7 +27,7 @@ import time
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
-from types import ModuleType
+from types import ModuleType, SimpleNamespace
 from typing import Any
 
 import pygame
@@ -102,9 +102,14 @@ def _warn_similar_names(game: object, callbacks: dict[str, Callable[..., Any]]) 
         print(notice, file=sys.stderr)
 
 
-def _root_of(get: Callable[[str], Any]) -> Path:
-    """Carpeta del archivo que define el juego; si no hay archivo, la actual."""
-    file = get("__file__")
+def _root_of(game: object) -> Path:
+    """Carpeta del archivo que define el juego; si no hay archivo, la actual.
+
+    De un objeto de una clase propia, la del archivo donde está escrita la clase.
+    """
+    file = _lookup(game)("__file__")
+    if file is None and not isinstance(game, Mapping) and type(game) is not SimpleNamespace:
+        file = getattr(sys.modules.get(type(game).__module__), "__file__", None)
     return Path(file).resolve().parent if file else Path.cwd()
 
 
@@ -122,7 +127,8 @@ def run(
     ``keyreleased``, ``mousepressed`` y ``mousereleased`` en el archivo que
     llama a ``run``. ``game`` permite
     indicar otro módulo, diccionario u objeto con esas funciones. Las rutas de
-    recursos se resuelven desde la carpeta de ese archivo, o desde ``root``.
+    recursos se resuelven desde la carpeta de ese archivo (de un objeto, el de
+    su clase), o desde ``root``.
     """
     global _running, _quit_requested, _runs
     if _running:
@@ -142,7 +148,7 @@ def run(
     get = _lookup(source)
     callbacks = _callbacks(get)
     _warn_similar_names(source, callbacks)
-    folder = Path(root).expanduser().resolve() if root is not None else _root_of(get)
+    folder = Path(root).expanduser().resolve() if root is not None else _root_of(source)
 
     media = Media(title, width, height, FPS, fixed_dt=1 / FPS if _options.fixed_step else None)
     _running, _quit_requested = True, False

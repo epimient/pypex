@@ -286,6 +286,20 @@ def test_doctor_catches_errors_that_only_show_when_running(tmp_path, capsys):
     assert "ZeroDivisionError" in out
 
 
+def test_doctor_does_not_say_that_a_game_object_does_nothing(tmp_path, capsys):
+    write_game(tmp_path, (
+        "import pypex as px\n"
+        "class Partida:\n"
+        "    def update(self, dt):\n"
+        "        pass\n"
+        "px.run(game=Partida())\n"
+    ))
+    assert cli.main(["doctor", str(tmp_path)]) == 0
+    out = capsys.readouterr().out
+    assert "no hará nada" not in out
+    assert "Funciones de PyPex: las del objeto indicado en game=." in out
+
+
 def test_doctor_on_a_syntax_error(tmp_path, capsys):
     write_game(tmp_path, "def load(:\n")
     assert cli.main(["doctor", str(tmp_path)]) == 1

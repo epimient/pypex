@@ -65,7 +65,7 @@ Orden de un fotograma: eventos → avisos de teclado, texto y ratón en el orden
 
 | Miembro | Contrato |
 | --- | --- |
-| `px.run(title="PyPex", width=800, height=600, *, game=None, root=None)` | Abre la ventana, llama a `load()` y repite el fotograma hasta que se cierre. Bloquea hasta terminar y siempre cierra Pygame. Sin `game`, busca las funciones en el archivo que llama a `run`. `game` acepta un módulo, un diccionario o un objeto (también una instancia con métodos). Puede llamarse de nuevo al terminar, pero no dentro de otro `run` (`RuntimeError`). `width` y `height` deben ser enteros positivos; un nombre de función que no sea invocable produce `TypeError`. |
+| `px.run(title="PyPex", width=800, height=600, *, game=None, root=None)` | Abre la ventana, llama a `load()` y repite el fotograma hasta que se cierre. Bloquea hasta terminar y siempre cierra Pygame. Sin `game`, busca las funciones en el archivo que llama a `run`. `game` acepta un módulo, un diccionario o un objeto (también una instancia con métodos). Los recursos se buscan en `root`; si no se da, en la carpeta del archivo del juego (de una instancia, el archivo de su clase, desde 0.13.1) o, si no hay archivo, en la actual. Puede llamarse de nuevo al terminar, pero no dentro de otro `run` (`RuntimeError`). `width` y `height` deben ser enteros positivos; un nombre de función que no sea invocable produce `TypeError`. |
 | `px.quit()` | Cierra el juego al terminar el fotograma actual. Cerrar la ventana tiene el mismo efecto, pero sin ejecutar ese fotograma. Desde 0.6, antes de cerrar se llama a `quit()` del juego y de la escena de arriba; si alguna devuelve `True`, el juego sigue. |
 
 **Carpeta del juego:** las rutas relativas de recursos se resuelven desde la carpeta del archivo que define las funciones (su `__file__`), con respaldo al directorio actual. `root=` la fija de forma explícita (D-016). Así `python games/invaders/main.py` funciona desde cualquier directorio.
@@ -364,7 +364,7 @@ Opcionales. Un juego sin escenas no cambia: `px.scene.current()` devuelve `None`
 - **Sus funciones:** las del juego (`load`, `update(dt)`, `draw`, `keypressed(key)`, `keyreleased(key)`, `mousepressed(x, y, button)`, `mousereleased(x, y, button)`, y desde 0.6 `textinput(text)`, `wheelmoved(x, y)` y `quit()`) y `enter` (cualquier parámetro), `leave()`, `pause()` y `resume()`. `quit` solo se llama en la escena de arriba. Todas opcionales. Se comprueban al pasar la escena a `switch` o `push`, con los mismos mensajes que `px.run` (D-037); los avisos de nombres parecidos usan, para `enter`, `leave`, `pause` y `resume`, solo coincidencia sin mayúsculas ni `_`.
 - **Quién recibe qué en cada fotograma:** los avisos de teclado y ratón y `update(dt)` van a las funciones de `px.run` y después a la escena de arriba. `draw` del juego y después el de **todas** las escenas, de abajo arriba; antes de cada escena se anula el desplazamiento de `translate` y la pila de `push`/`pop` de `graphics` (el color y la fuente se conservan).
 - **Cambios inmediatos:** tras `switch`, `push` o `pop`, lo que quede del fotograma (más avisos, `draw`) va a la pila nueva.
-- Fuera de `px.run` → `RuntimeError`. Al terminar `run`, la pila se vacía sin llamar a `leave`; `load` volverá a llamarse en el siguiente `run`.
+- Fuera de `px.run` → `RuntimeError`. Al terminar `run`, la pila se vacía sin llamar a `leave`; `load` volverá a llamarse en el siguiente `run`. Hasta entonces el motor conserva cada escena usada, para llamar a `load` una vez por objeto.
 
 ## Organizar un juego más grande
 

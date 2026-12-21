@@ -190,3 +190,23 @@ def test_without_scenes_nothing_changes(frames):
     px.run(game={"update": lambda dt: calls.append(px.scene.current())})
     assert calls == [None, None]
     assert pygame.get_init() is False
+
+
+def test_every_new_scene_object_gets_its_load(frames):
+    # Python reutiliza el id() de un objeto borrado: no sirve para recordar escenas.
+    created, loaded = [], []
+
+    class Screen:
+        def __init__(self):
+            created.append(1)
+
+        def load(self):
+            loaded.append(1)
+
+        def update(self, dt):
+            px.scene.switch(Screen())
+
+    frames([[]] * 10)
+    px.run(game={"load": lambda: px.scene.switch(Screen())})
+    assert len(created) > 10
+    assert len(loaded) == len(created)

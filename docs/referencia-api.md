@@ -149,7 +149,8 @@ fotogramas hasta que se cierre. Pon la llamada al final del archivo.
 
 - Busca tus funciones en el archivo que llama a `run`. Con `game=` puedes
   indicar otro módulo, un diccionario o un objeto que las tenga.
-- Las rutas de imágenes y fuentes son relativas a la carpeta de ese archivo.
+- Las rutas de imágenes y fuentes son relativas a la carpeta de ese archivo. Si
+  pasas un objeto de una clase tuya, a la del archivo donde escribiste la clase.
   `root=` indica otra carpeta.
 
 ```python

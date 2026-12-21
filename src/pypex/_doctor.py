@@ -226,6 +226,16 @@ def _check_run(report: Report, tree: ast.Module, where: str) -> None:
     )
 
 
+def _passes_game(tree: ast.Module) -> bool:
+    """``px.run(game=...)``: las funciones no están en el archivo, sino en ese objeto."""
+    return any(
+        isinstance(node, ast.Call)
+        and getattr(node.func, "attr", getattr(node.func, "id", None)) == "run"
+        and any(keyword.arg == "game" for keyword in node.keywords)
+        for node in ast.walk(tree)
+    )
+
+
 def _accepts(arguments: ast.arguments, count: int) -> bool:
     positional = arguments.posonlyargs + arguments.args
     required = len(positional) - len(arguments.defaults)
@@ -268,7 +278,12 @@ def _check_functions(
     used = [name for name in table if name in defined]
     if good:
         if table is _hints.PARAMETERS:
-            found = ", ".join(used) if used else "ninguna (el juego no hará nada)"
+            if used:
+                found = ", ".join(used)
+            elif _passes_game(tree):
+                found = "las del objeto indicado en game="
+            else:
+                found = "ninguna (el juego no hará nada)"
             report.line("ok", f"Funciones de PyPex: {found}.")
         else:
             found = ", ".join(used) if used else "ninguna"
