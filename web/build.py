@@ -16,6 +16,7 @@ import json
 import re
 import shutil
 import sys
+import zipfile
 from pathlib import Path, PurePosixPath
 from urllib.parse import unquote
 
@@ -29,6 +30,9 @@ from pygments.util import ClassNotFound
 WEB = Path(__file__).resolve().parent
 RAIZ = WEB.parent
 GITHUB = "https://github.com/epimient/pypex"
+SITIO = "https://epimient.github.io/pypex/"
+# Lo que lleva llms-full.txt: suficiente para programar un juego sin abrir más páginas.
+COMPLETO = ["docs/inicio-rapido.md", "docs/tutorial/escenas.md", "docs/fisica.md", "docs/referencia-api.md"]
 
 # (archivo, dirección, nombre en el menú, grupo). El orden es el de la navegación.
 PAGINAS = [
@@ -51,13 +55,14 @@ PAGINAS = [
     ("docs/contrato-api.md", "contrato", "Contrato de la API", "Referencia"),
     ("docs/cambios-1.0.md", "cambios-1-0", "Pasar de 0.5 a 1.0", "Referencia"),
     ("docs/publica-tu-juego.md", "publica-tu-juego", "Publica tu juego", "Publica"),
+    ("docs/ia.md", "ia", "PyPex y la IA", "IA"),
     ("docs/licencia.md", "licencia", "Licencia", "Proyecto"),
     ("docs/licencia-preguntas.md", "licencia-preguntas", "Preguntas sobre la licencia", "Proyecto"),
     ("docs/compatibilidad.md", "compatibilidad", "Compatibilidad", "Proyecto"),
     ("docs/prueba-externa.md", "prueba-externa", "Prueba PyPex", "Proyecto"),
     ("CHANGELOG.md", "cambios", "Registro de cambios", "Proyecto"),
 ]
-GRUPOS = ["Empieza", "Aprende", "Referencia", "Publica", "Proyecto"]
+GRUPOS = ["Empieza", "Aprende", "Referencia", "Publica", "IA", "Proyecto"]
 DIRECCION = {origen: f"docs/{slug}/" for origen, slug, _, _ in PAGINAS}
 
 
@@ -289,7 +294,52 @@ def construir(salida: Path) -> None:
     shutil.copytree(WEB / "fuentes", salida / "fuentes")
     shutil.copytree(WEB / "img", salida / "img")
     shutil.copy2(RAIZ / "assets" / "PYPEX_logo.svg", salida / "img" / "pypex.svg")
+    para_agentes(salida, indice)
     (salida / ".nojekyll").write_text("", encoding="utf-8")
+
+
+def markdown_publico(origen: str) -> str:
+    """El .md con sus enlaces a otros archivos del repositorio convertidos en direcciones completas."""
+    def cambiar(m: re.Match[str]) -> str:
+        ruta = m[1].partition("#")[0]
+        existe = ruta and (RAIZ / origen).parent.joinpath(unquote(ruta)).exists()  # lista[i](x) no es un enlace
+        return f"]({destino(m[1], origen, SITIO)})" if existe else m[0]
+
+    return re.sub(r"\]\(([^)\s]+)\)", cambiar, (RAIZ / origen).read_text(encoding="utf-8"))
+
+
+def para_agentes(salida: Path, indice: list[dict]) -> None:
+    """llms.txt, llms-full.txt, cada página en Markdown y las skills en .zip (D-082)."""
+    lineas = [
+        "# PyPex", "",
+        "> Motor 2D en Python, en español. Un juego es un main.py con load(), update(dt) y draw(), y px.run() al final.",
+        "", f"Versión de estos documentos: {version()}. Se instala con `pip install pypex-engine` y se importa con "
+        "`import pypex as px`. No es Pygame ni LÖVE: comprueba cada nombre en la referencia. "
+        f"Todo lo esencial en un archivo: {SITIO}llms-full.txt",
+    ]
+    resumen = {entrada["u"]: entrada["x"] for entrada in indice}
+    for grupo in GRUPOS:
+        lineas += ["", f"## {grupo}", ""]
+        for origen, slug, nombre, g in PAGINAS:
+            if g == grupo:
+                texto = " ".join(resumen[f"docs/{slug}/"].split())
+                lineas.append(f"- [{nombre}]({SITIO}docs/{slug}/index.md): {texto}")
+                (salida / "docs" / slug / "index.md").write_text(markdown_publico(origen), encoding="utf-8")
+    (salida / "llms.txt").write_text("\n".join(lineas) + "\n", encoding="utf-8")
+    (salida / "llms-full.txt").write_text(
+        "\n\n---\n\n".join(markdown_publico(origen) for origen in COMPLETO), encoding="utf-8"
+    )
+    for skill in sorted((RAIZ / "skills").glob("*/SKILL.md")):
+        carpeta = skill.parent
+        with zipfile.ZipFile(_nueva(salida / "skills" / f"{carpeta.name}.zip"), "w", zipfile.ZIP_DEFLATED) as z:
+            for archivo in sorted(carpeta.rglob("*")):
+                if archivo.is_file() and "__pycache__" not in archivo.parts:
+                    z.write(archivo, archivo.relative_to(carpeta.parent))
+
+
+def _nueva(ruta: Path) -> Path:
+    ruta.parent.mkdir(parents=True, exist_ok=True)
+    return ruta
 
 
 def enlaces_rotos(salida: Path) -> list[str]:
@@ -306,10 +356,12 @@ def enlaces_rotos(salida: Path) -> list[str]:
         if pagina.name == "404.html":  # sus enlaces son absolutos (/pypex/), solo valen publicados
             continue
         for href in re.findall(r'href="([^"]+)"', pagina.read_text(encoding="utf-8")):
+            href = href.removeprefix(SITIO) if href.endswith((".txt", ".zip")) else href
             if re.match(r"^[a-z]+:", href):
                 continue
             ruta, _, ancla = href.partition("#")
-            destino_html = (pagina.parent / ruta).resolve() if ruta else pagina
+            base = salida if ruta.endswith((".txt", ".zip")) else pagina.parent
+            destino_html = (base / ruta).resolve() if ruta else pagina
             if destino_html.is_dir():
                 destino_html = destino_html / "index.html"
             if not destino_html.exists():

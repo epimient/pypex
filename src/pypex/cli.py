@@ -8,6 +8,7 @@
     pypex run [carpeta]         # ejecuta main.py
     pypex doctor [carpeta]      # revisa el entorno y el proyecto
     pypex export [carpeta]      # el juego en una carpeta que se abre sin Python (desde 0.6)
+    pypex mcp [carpeta]         # herramientas para un agente de IA (desde 0.14)
     pypex version               # versiones para pedir ayuda
 
 ``python -m pypex …`` hace lo mismo. Los comandos van en inglés y los
@@ -133,6 +134,14 @@ def _parser() -> argparse.ArgumentParser:
         "--console", action="store_true", help="en Windows, muestra la consola para ver errores"
     )
 
+    mcp = commands.add_parser(
+        "mcp", help="servidor MCP: un agente de IA consulta la API, revisa y ejecuta juegos"
+    )
+    mcp.add_argument(
+        "folder", nargs="?", default=".", metavar="carpeta",
+        help="carpeta en la que puede trabajar el agente (por defecto, la actual)",
+    )
+
     commands.add_parser("version", help="versiones de PyPex, pygame-ce, SDL y Python")
     return parser
 
@@ -153,6 +162,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         from . import _doctor
 
         return _doctor.doctor(Path(args.folder) if args.folder else None)
+    if args.command == "mcp":
+        return _mcp(Path(args.folder))
     if args.command == "export":
         return _export(args)
     return _run(args)
@@ -188,6 +199,27 @@ def _export(args: argparse.Namespace) -> int:
     return 0
 
 
+# --- mcp ---------------------------------------------------------------------
+
+
+def _mcp(folder: Path) -> int:
+    from . import _mcp as server
+
+    if not folder.is_dir():
+        print(f"PyPex: no existe la carpeta {folder}.", file=sys.stderr)
+        return 1
+    if sys.stdin.isatty():
+        print(
+            "PyPex: este servidor lo abre un agente de IA, no una persona. Regístralo, por ejemplo:\n"
+            "  claude mcp add pypex -- pypex mcp\nCtrl+C para salir.",
+            file=sys.stderr,
+        )
+    try:
+        return server.serve(folder, sys.stdin.buffer, sys.stdout.buffer)
+    except KeyboardInterrupt:
+        return 130
+
+
 # --- version -----------------------------------------------------------------
 
 
@@ -217,11 +249,11 @@ def _new(folder: Path) -> int:
         return 1
     template = resources.files("pypex") / "plantilla"
     (folder / "assets").mkdir(parents=True, exist_ok=True)
-    for name in ("main.py", "README.md"):
+    for name in ("main.py", "README.md", "AGENTS.md"):
         (folder / name).write_text((template / name).read_text(encoding="utf-8"), encoding="utf-8")
     _draw_player(folder / "assets" / "player.png")
     print(
-        f"Creado {folder}: main.py, README.md y assets/player.png.\n"
+        f"Creado {folder}: main.py, README.md, AGENTS.md y assets/player.png.\n"
         f"Ejecútalo con:  pypex run {_quoted(folder)}"
     )
     return 0

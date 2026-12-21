@@ -143,7 +143,7 @@ kbd {
 .barra-icono { display: inline-grid; place-items: center; width: 30px; height: 30px; color: var(--px-text-secondary); border-radius: var(--px-radius-md); }
 .barra-icono:hover { color: var(--px-text-primary); background: var(--px-surface-1); }
 
-@media (max-width: 860px) {
+@media (max-width: 1000px) {
   .barra-espacios span, .barra-buscar span, .barra-buscar kbd { display: none; }
   .barra-buscar { width: 30px; padding: 0; justify-content: center; }
   .barra-buscar::before { content: "/"; }
@@ -152,6 +152,8 @@ kbd {
   .barra { gap: var(--px-space-2); padding: 0 var(--px-space-2); }
   .barra-dato { display: none; }
   .barra-marca span { display: none; }
+  .barra-espacios a { padding: 0 6px; }
+  .barra-espacios a[aria-current="page"]::after { left: 6px; right: 6px; }
 }
 
 /* ---- Lanzador: el menú de PyPex ------------------------------------------ */

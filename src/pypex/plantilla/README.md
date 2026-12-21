@@ -31,6 +31,8 @@ Hay más: `keyreleased(key)`, `mousepressed(x, y, button)` y
 ## Archivos
 
 - `main.py`: el juego.
+- `AGENTS.md`: instrucciones para un agente de IA que te ayude con el juego. Si
+  no usas ninguno, puedes borrarlo.
 - `assets/player.png`: la imagen del personaje. Cámbiala por la tuya (mismo
   nombre) o carga otra con `px.graphics.new_sprite("assets/otra.png")`.
 

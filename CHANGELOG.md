@@ -7,6 +7,13 @@ El paquete se publica en PyPI como `pypex-engine`.
 
 ## [Sin publicar]
 
+### Añadido
+- `pypex mcp`: servidor MCP local para que un agente de IA consulte la API
+  instalada, cree, revise y ejecute juegos y vea una captura (D-082).
+- `pypex new` añade `AGENTS.md`, con instrucciones para agentes.
+- Skills `pypex` y `pypex-ux-ui` en `skills/`, y la página
+  [PyPex y la IA](docs/ia.md). La web publica `llms.txt` y `llms-full.txt`.
+
 ### Cambiado
 - Interfaz de los ocho juegos de `games/`: controles de teclado y mando a la
   vista en la portada y en la pausa, marcadores con fondo propio y vidas y

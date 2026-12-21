@@ -129,6 +129,9 @@ dos ejecuciones con la misma `--seed` dan exactamente la misma imagen:
 pypex run mi_juego --headless --frames 120 --seed 1 --screenshot captura.png
 ```
 
+Si trabajas con un agente de IA, mira [PyPex y la IA](ia.md): herramientas,
+skills y documentación para él.
+
 Todas las órdenes y opciones están en la
 [referencia](referencia-api.md#el-comando-pypex) y, con todo detalle, en el
 [contrato](contrato-api.md).

@@ -1,0 +1,14 @@
+interface:
+  display_name: PyPex UX UI
+  short_description: Diseño integral UX/UI de videojuegos multimotor
+  default_prompt: Usa $pypex-ux-ui para analizar mi videojuego y diseñar interfaces
+    listas para implementar.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

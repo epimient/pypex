@@ -1166,8 +1166,9 @@ en la terminal. Si no se encuentra (pasa a veces en Windows), escribe
 
 ### `pypex new carpeta`
 
-Crea un juego mínimo que ya funciona: `main.py`, `README.md` y
-`assets/player.png`. No toca una carpeta que ya tenga archivos.
+Crea un juego mínimo que ya funciona: `main.py`, `README.md`,
+`assets/player.png` y, desde 0.14, `AGENTS.md`, con instrucciones para un
+agente de IA. No toca una carpeta que ya tenga archivos.
 
 ```bash
 pypex new mi_juego
@@ -1280,6 +1281,17 @@ Listo. En mi_juego/exportado:
 - Reparte la carpeta entera (o el `.zip`): el ejecutable no funciona solo.
 
 Paso a paso hasta una página de itch.io: [Publica tu juego](publica-tu-juego.md).
+
+### `pypex mcp`
+
+Desde 0.14. Abre un servidor para que un agente de IA consulte la API, cree,
+revise y ejecute juegos y vea una captura. No lo abres tú: lo abre el agente.
+
+```bash
+claude mcp add pypex -- pypex mcp    # por ejemplo, en Claude Code
+```
+
+Cómo conectarlo a otros agentes y qué puede tocar, en [PyPex y la IA](ia.md).
 
 ### `pypex version`
 

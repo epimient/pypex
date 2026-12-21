@@ -20,6 +20,7 @@ si distribuyes archivos del motor (modificados o no), ofrezcas su código.
 | Ejemplos (`examples/`), juegos de referencia (`games/`) y código de los tutoriales | 0BSD | Copia y adapta lo que quieras en tu juego. |
 | Imágenes y sonidos de los ejemplos y juegos | [CC0 1.0](../LICENSES/CC0-1.0.txt) | Úsalos libremente. |
 | Documentación (`docs/`, guías, este archivo) | [CC BY 4.0](../LICENSES/CC-BY-4.0.txt) | Puedes copiarla, traducirla o usarla en cursos, también de pago, citando a PyPex. Los fragmentos de código que contiene son 0BSD. |
+| Skills para agentes de IA (`skills/`) | CC BY 4.0; su código, 0BSD | Instálalas y adáptalas citando a PyPex. El juego que hagas con ellas es tuyo y no tiene que citarlas. |
 | Fuente por defecto (Noto Sans Bold, `src/pypex/fonts/`) | [OFL 1.1](../LICENSES/OFL-1.1.txt) | Puedes usarla y distribuirla con tu juego; no puedes venderla sola. |
 | Logotipo (`assets/PYPEX_logo.svg`) e isotipo de la web | [Marca reservada](../LICENSES/LicenseRef-PyPex-Marca.txt) | Puedes mostrarlo sin cambios para hablar de PyPex o de tu juego hecho con PyPex; no puedes modificarlo ni usarlo como logotipo de otro proyecto. |
 | Web (`web/`): generador, plantilla, estilos y JavaScript | MPL-2.0 | Como el motor. Las capturas de `web/img/` son CC0 y las fuentes de `web/fuentes/` (VT323, IBM Plex), OFL 1.1. |

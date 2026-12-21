@@ -84,7 +84,7 @@ def test_new_creates_a_project_that_runs_both_ways(tmp_path, frames, capsys):
     folder = tmp_path / "mi juego"
     assert cli.main(["new", str(folder)]) == 0
     assert sorted(p.relative_to(folder).as_posix() for p in folder.rglob("*")) == [
-        "README.md", "assets", "assets/player.png", "main.py",
+        "AGENTS.md", "README.md", "assets", "assets/player.png", "main.py",
     ]
     assert 'pypex run "' in capsys.readouterr().out  # comillas: la ruta tiene espacios
     image = pygame.image.load(str(folder / "assets" / "player.png"))

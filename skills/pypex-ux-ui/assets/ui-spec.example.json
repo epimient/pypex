@@ -1,0 +1,11 @@
+{
+  "name": "example_menu",
+  "canvas": {"width": 640, "height": 360, "safe_area": {"left": 16, "top": 12, "right": 16, "bottom": 12}},
+  "focus_start": "continue",
+  "elements": [
+    {"id": "panel", "rect": [210, 50, 220, 260], "layer": "menu", "role": "container"},
+    {"id": "continue", "rect": [230, 90, 180, 44], "layer": "menu", "role": "button", "parent": "panel", "focusable": true, "navigation": {"down": "settings"}, "contrast": {"fg": "#F5F5F5", "bg": "#292929", "minimum": 4.5}},
+    {"id": "settings", "rect": [230, 142, 180, 44], "layer": "menu", "role": "button", "parent": "panel", "focusable": true, "navigation": {"up": "continue", "down": "exit"}, "contrast": {"fg": "#F5F5F5", "bg": "#292929", "minimum": 4.5}},
+    {"id": "exit", "rect": [230, 194, 180, 44], "layer": "menu", "role": "button", "parent": "panel", "focusable": true, "navigation": {"up": "settings"}, "contrast": {"fg": "#F5F5F5", "bg": "#292929", "minimum": 4.5}}
+  ]
+}

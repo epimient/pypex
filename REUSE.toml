@@ -44,6 +44,19 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Eduardo Pimienta León"
 SPDX-License-Identifier = "CC-BY-4.0"
 
+# Skills para agentes de IA (D-082): texto como la documentación; su código, como los ejemplos.
+[[annotations]]
+path = "skills/**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Eduardo Pimienta León"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = "skills/**/*.py"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Eduardo Pimienta León"
+SPDX-License-Identifier = "0BSD"
+
 # Láminas de arte de The Blood Hunt, hechas con un generador de imágenes (D-071).
 [[annotations]]
 path = "docs/blood/*.png"

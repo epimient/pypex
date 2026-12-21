@@ -94,6 +94,7 @@ Toda la documentación se lee también en la web: **<https://epimient.github.io/
 40. [Licencia](docs/licencia.md): qué licencia tiene cada parte y qué puedes hacer con tu juego.
 41. [PyPex frente a LÖVE](docs/comparacion-love.md): qué módulos faltan respecto a un motor consolidado y qué prioridad tienen.
 42. [Guía de contribución](CONTRIBUTING.md) y [guía para agentes](AGENTS.md).
+43. [PyPex y la IA](docs/ia.md): el servidor MCP `pypex mcp` (desde 0.14), las [skills](skills/) y la documentación para modelos.
 
 El [borrador inicial](pypex.md) conserva la idea original. Ante una diferencia, rige la decisión aceptada más reciente en `docs/decisiones/` y luego el documento maestro. El contrato se comprueba con pruebas automáticas en Linux y Windows.
 
