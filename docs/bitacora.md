@@ -3795,3 +3795,10 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Objetivo y archivos:** verificar el resultado de la etiqueta `v0.13.0` y dejar los paquetes a mano del autor. Modificado solo `docs/bitacora.md`; wheel y sdist copiados a `dist/` (ignorada por Git), con las mismas huellas registradas arriba.
 - **Comprobación:** la ejecución «Exportar juegos de una versión» de GitHub Actions terminó bien: exportación en Ubuntu y Windows y paso «Adjuntar a la versión» aprobados. `gh release view v0.13.0` confirmó 16 archivos zip, uno por cada uno de los ocho juegos en Linux y Windows. La página es `https://github.com/epimient/pypex/releases/tag/v0.13.0`.
 - **Pendiente:** solo la subida de wheel y sdist a PyPI con el token del autor, y las pruebas manuales ya indicadas. No se incluyó la exportación web (D-081).
+
+## 2026-12-20 · Publicación 0.13 · Verificación en PyPI
+
+- **Objetivo:** comprobar la subida que hizo el autor. Archivos modificados: `README.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `docs/compatibilidad.md`, `docs/plan-1.0.md` y esta entrada; sin cambio de código ni API. Se aplica D-081: la exportación web sigue fuera.
+- **Comandos y resultado (Linux):** consulta de `https://pypi.org/pypi/pypex-engine/0.13.0/json` con `curl`; la respuesta informa versión `0.13.0` y dos archivos subidos el 20/12/2026 a las 23:58:57 y 23:59:00 UTC. Comparación con `sha256sum` de `dist/`: wheel `2639d4291d102f12cfa6dade9756a6e1f64aa8cf9328bba55ecde7c06ad25c2c` y sdist `ff2e082b3f52589c10fcea16077bf775c91ce1857bef53487327454bfa101d9e`; ambas huellas coinciden exactamente con PyPI y con la construcción de la etiqueta `v0.13.0`.
+- **Incidente:** la consulta desde la red aislada falló por DNS; con acceso a la red respondió correctamente. No hubo que volver a subir archivos ni usar credenciales.
+- **Pendientes:** jugar un exportado en Windows real, prueba con una persona ajena y cursor del sistema en ventana real. No se comprobó una instalación limpia desde el índice tras la subida; las huellas verifican los artefactos publicados.

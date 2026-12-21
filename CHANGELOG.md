@@ -297,7 +297,7 @@ Primera versión publicada. Reúne todo lo construido de 0.1 a 0.5.
   licencia.
 
 [Sin publicar]: #
-[0.13.0]: https://github.com/epimient/pypex/releases/tag/v0.13.0
+[0.13.0]: https://pypi.org/project/pypex-engine/0.13.0/
 [0.12.0]: https://pypi.org/project/pypex-engine/0.12.0/
 [0.11.0]: https://pypi.org/project/pypex-engine/0.11.0/
 [0.10.0]: https://pypi.org/project/pypex-engine/0.10.0/

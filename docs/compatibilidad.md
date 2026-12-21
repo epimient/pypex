@@ -1,15 +1,16 @@
 # Compatibilidad verificada
 
 Registro de sistemas, versiones y comprobaciones reales de cada versión; la más
-reciente, 0.12.0, en [su sección](#0120-20122026).
+reciente, 0.13.0, en [su sección](#0130-20122026).
 Una casilla solo se marca cuando existe una ejecución reproducible; el resto
 queda como pendiente explícito.
 
-## Sin publicar (camino a 0.13)
+## 0.13.0 (20/12/2026)
 
 | Comprobación | Resultado |
 | --- | --- |
-| Pruebas automáticas | 691 pasan y 4 se omiten en Linux (Python 3.12.3, pygame-ce 2.5.8); Windows de 0.13 pendiente de integración continua. |
+| Pruebas automáticas | 691 pasan y 4 se omiten en Linux (Python 3.12.3, pygame-ce 2.5.8); la integración continua de 0.13 pasó en Linux y Windows con Python 3.10 a 3.14. |
+| PyPI | Wheel y sdist 0.13.0 publicados el 20/12/2026; sus SHA-256 coinciden con los paquetes construidos desde `v0.13.0` (ver bitácora). |
 | Tono en tiempo real (D-077) | El autor oyó el motor de Polvareda el 20/12/2026. |
 | Prototipo web (D-078, aplazado por D-081) | En Chrome sin ventana, Invasores se jugó y The Blood Hunt mostró su portada a 60 FPS. Un programa mínimo de pymunk se colgó con pygbag 0.9.1 a 0.9.3. Estas pruebas son históricas; la 0.13 no incluye `--web`. |
 | **Pendiente** | Windows a mano; revisar si una futura versión de pygbag permite retomar la web. |
