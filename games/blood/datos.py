@@ -9,6 +9,7 @@ RULES_VERSION = "1"
 # Colores de la paleta (§15.2), de 0 a 1.
 ABYSS = (0.035, 0.043, 0.07)
 BLOOD = (0.58, 0.1, 0.137)
+EMBER = (0.95, 0.42, 0.38)  # el carmesí de los textos: BLOOD es demasiado oscuro para leerlo
 IVORY = (0.79, 0.73, 0.64)
 ASH = (0.2, 0.235, 0.29)
 FIRE = (0.72, 0.47, 0.22)

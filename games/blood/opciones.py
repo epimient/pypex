@@ -11,11 +11,16 @@ from datos import HEIGHT, IVORY, SILVER, WIDTH
 ITEMS = [("fullscreen", "Pantalla completa"), ("music", "Música"), ("effects", "Efectos"), ("shake", "Temblor de cámara"), ("flashes", "Destellos"),
          ("messages", "Frases secundarias del narrador"), (None, "Volver")]
 selected = 0
+paused = False  # abiertas desde la pausa: al volver sigue la misma cacería
 
 
-def enter():
-    global selected
-    selected = 0
+def enter(from_pause=False):
+    global selected, paused
+    selected, paused = 0, from_pause
+
+
+def close():
+    px.scene.pop() if paused else px.scene.switch(titulo)
 
 
 def change(step):
@@ -47,11 +52,11 @@ def keypressed(key):
         change(1)
     elif key in ("return", "space", "enter"):
         if ITEMS[selected][0] is None:
-            px.scene.switch(titulo)
+            close()
         else:
             change(1)
     elif key == "escape":
-        px.scene.switch(titulo)
+        close()
 
 
 def gamepadpressed(gamepad, button):
@@ -92,4 +97,4 @@ def draw():
             value = estado.settings[key]
             shown = ("Sí" if value else "No") if isinstance(value, bool) else f"{round(value * 100)} %"
             interfaz.text(f"‹ {shown} ›", WIDTH / 2 + 60, y, 12, IVORY, "center", 110)
-    interfaz.text("Arriba y abajo: elige · Izquierda y derecha: cambia · Esc o B vuelve · F11: pantalla completa", 0, HEIGHT - 40, 10, SILVER, "center")
+    interfaz.text("Arriba y abajo: elegir · Izquierda y derecha: cambiar · Esc o B: volver", 0, HEIGHT - 40, 12, SILVER, "center")

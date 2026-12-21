@@ -9,7 +9,7 @@ import math
 import pypex as px
 
 import recursos
-from datos import ABYSS, BLOOD, GOLD, HEIGHT, IVORY, WIDTH
+from datos import ABYSS, BLOOD, GOLD, HEIGHT, IVORY, SILVER, WIDTH
 
 
 def color(rgb, a=1.0):
@@ -93,6 +93,19 @@ def menu_pad(menu, button):
     return None
 
 
+CONTROLS = [("Moverse", "WASD o flechas", "Palanca izq."), ("Apuntar", "Ratón", "Palanca der."),
+            ("Espada", "Clic izquierdo", "RT"), ("Ballesta", "Clic derecho", "LT"), ("Recargar", "R", "X"),
+            ("Esquivar", "Espacio", "A"), ("Pausa", "Esc", "Start")]
+
+
+def draw_controls(y):
+    """La tabla de controles: se ve antes de empezar y en la pausa."""
+    panel(WIDTH / 2 - 190, y, 380, 124)
+    for i, row in enumerate([("CONTROLES", "Teclado y ratón", "Mando"), *CONTROLS]):
+        for words, x in zip(row, (-176, -50, 90)):
+            text(words, WIDTH / 2 + x, y + 7 + i * 14, 12, GOLD if i == 0 else SILVER if x == -176 else IVORY)
+
+
 def draw_menu(menu, time=0.0):
     for i, (label, on) in enumerate(menu["items"]):
         y = menu["y"] + i * menu["spacing"]
@@ -102,7 +115,7 @@ def draw_menu(menu, time=0.0):
             px.graphics.rectangle("fill", menu["x"], y - 3, menu["width"], menu["spacing"] - 2)
             color(GOLD, 0.8)
             px.graphics.polygon("fill", [(menu["x"] - 8, y + 2), (menu["x"] - 3, y + 6), (menu["x"] - 8, y + 10)])
-        text(label, menu["x"], y, menu["size"], IVORY if on else (0.4, 0.38, 0.36), "center", menu["width"])
+        text(label, menu["x"], y, menu["size"], IVORY if on else (0.55, 0.52, 0.49), "center", menu["width"])
 
 
 def bar(x, y, w, h, fraction, rgb, back=(0.08, 0.06, 0.07)):

@@ -15,9 +15,11 @@ python games/platformer/main.py
 | Saltar (mantener para saltar más alto) | `Espacio`, flecha arriba o `W` | `A` |
 | Empezar / volver al inicio | `Espacio` o `Enter` | `A` o `Start` |
 | Pantalla completa | `F11` | — |
-| Salir | `Escape` o cerrar la ventana | — |
+| Pausa: poner y quitar | `Escape` | `Start` |
+| En la pausa: empezar de nuevo, volver al inicio | `R`, `Q` | `Y`, `Back` |
+| Salir | `Escape` en la portada o cerrar la ventana | — |
 
-Con mando, `A` hace lo mismo que `Espacio` y `Start` lo mismo que `Enter`:
+Con mando, `A` hace lo mismo que `Espacio` y `Start` lo mismo que `Enter` (o la pausa, en la partida):
 `gamepadpressed` y `gamepadreleased` llaman a `keypressed` y `keyreleased`,
 así que la lógica del juego no cambia. El botón `A` es siempre el de abajo
 (en un mando de Switch lleva la letra B).

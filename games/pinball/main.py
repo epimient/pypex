@@ -48,7 +48,16 @@ WALLS = [  # cada pared es una línea quebrada
     [(438, 500), (438, 560), (330, 619)],
 ]
 
-state = "title"  # "title", "play" u "over"
+CONTROLS = [  # acción, teclado y ratón, y mando
+    ("", "Teclado y ratón", "Mando"),
+    ("Hoja izquierda", "Izquierda, A o clic izq.", "LB, X o cruceta"),
+    ("Hoja derecha", "Derecha, D o clic der.", "RB, B o cruceta"),
+    ("Lanzar", "Mantén y suelta Espacio", "Mantén y suelta A"),
+    ("Sacudir", "Arriba o W", "Y"),
+    ("Pausa", "Esc", "Start"),
+]
+
+state = "title"  # "title", "play", "pause" u "over"
 flies = []  # luciérnagas en la mesa: {"body", "trail", "still"}
 bloomed = [False] * len(FLOWERS)
 glow = {}  # (clase, número) -> segundos que le quedan encendida
@@ -83,7 +92,7 @@ def load():
               for name in ("garden", "mushroom", "flower", "bud", "leaf", "firefly", "light")}
     sounds = {name: px.audio.new_source(f"sounds/{name}.wav")
               for name in ("leaf", "launch", "mushroom", "flower", "bramble", "garden", "lost")}
-    small = px.graphics.new_font(size=15)
+    small = px.graphics.new_font(size=16)
     font = px.graphics.new_font(size=20)
     big_font = px.graphics.new_font(size=38)
     sparks = px.graphics.new_particle_system(
@@ -340,27 +349,48 @@ def flap(side):
         play("leaf", LEAVES[side][0])
 
 
+def accept():
+    """Empezar, o seguir si estaba en pausa."""
+    global state
+    if state == "pause":
+        state = "play"
+    else:
+        new_game()
+
+
 def keypressed(key):
+    global state
     if key == "escape":
-        px.quit()
+        if state == "title":
+            px.quit()
+        else:
+            state = {"play": "pause", "pause": "play", "over": "title"}[state]
     elif key == "f11":
         px.window.set_fullscreen(not px.window.get_fullscreen())
     elif state != "play":
         if key in ("space", "return"):
+            accept()
+        elif state == "pause" and key == "r":
             new_game()
+        elif state == "pause" and key == "q":
+            state = "title"
     elif key in ("up", "w"):
         shake()
 
 
 def mousepressed(x, y, button):
     if state != "play":
-        new_game()
+        accept()
 
 
 def gamepadpressed(gamepad, button):
     if state != "play":
         if button in ("a", "start"):
-            new_game()
+            accept()
+        elif state == "pause" and button in ("y", "back"):
+            keypressed("r" if button == "y" else "q")
+    elif button == "start":
+        keypressed("escape")
     elif button in ("y", "dpup"):
         shake()
 
@@ -387,17 +417,58 @@ def draw():
     px.graphics.draw(sparks)
     draw_panel()
     if state == "title":
-        draw_message("Luciérnaga", ["Flechas o A/D: mover las hojas", "Espacio: mantén y suelta para lanzar",
-                                    "Con mando: LB, RB y A", "", "Abre todas las flores del jardín",
-                                    "", "Espacio, clic o A para empezar"])
+        draw_message("Luciérnaga", 90)
+        draw_line("Abre todas las flores del jardín", 160)
+        draw_controls(230)
+        draw_line("Espacio, clic o A: empezar", 460, (1, 0.95, 0.55))
+        draw_line("Esc: salir", 500)
+    elif state == "pause":
+        draw_message("Pausa", 90)
+        draw_controls(180)
+        draw_line("Espacio, clic o A: seguir", 410, (1, 0.95, 0.55))
+        draw_line("R o Y: empezar de nuevo   ·   Q o Back: volver al inicio", 450)
     elif state == "over":
-        draw_message("Fin de la noche", [f"Puntos: {score}",
-                                         "¡Nuevo récord!" if new_record else f"Récord: {record}",
-                                         "", "Espacio, clic o A para jugar otra vez"])
-    elif message_time > 0:
-        px.graphics.set_font(font)
-        px.graphics.set_color(1, 1, 0.75, min(1, message_time * 2))
-        px.graphics.printf(message, 60, 430, 378, "center")
+        draw_message("Fin de la noche", 190)
+        draw_line(f"Puntos: {number(score)}", 270)
+        draw_line("¡Nuevo récord!" if new_record else f"Récord: {number(record)}", 302)
+        draw_line("Espacio, clic o A: jugar otra vez", 366, (1, 0.95, 0.55))
+        draw_line("Esc: volver al inicio", 402)
+    else:
+        if message_time > 0:
+            draw_line(message, 430, (1, 1, 0.75), min(1, message_time * 2))
+        if all(in_lane(fly) for fly in flies):  # con otra en juego, nada tapa las hojas
+            draw_launch()
+
+
+def number(value):
+    """1234567 → «1.234.567»: las cifras largas se leen de un vistazo."""
+    return f"{value:,}".replace(",", ".")
+
+
+def draw_line(text, y, color=(1, 1, 1), alpha=1.0):
+    px.graphics.set_font(font)
+    px.graphics.set_color(*color, alpha)
+    px.graphics.printf(text, 0, y, TABLE, "center")
+
+
+def draw_launch():
+    """Con una luciérnaga en el carril: cómo se lanza y cuánta fuerza lleva."""
+    px.graphics.set_color(0.02, 0.04, 0.06, 0.8)
+    px.graphics.rectangle("fill", 100, 668, 340, 48)
+    draw_line("Mantén y suelta Espacio, clic o A", 672)
+    px.graphics.set_color(0.25, 0.32, 0.3)
+    px.graphics.rectangle("fill", 170, 702, 200, 8)
+    px.graphics.set_color(1, 0.95, 0.55)
+    px.graphics.rectangle("fill", 170, 702, 200 * charge, 8)
+
+
+def draw_controls(y):
+    """Qué hace cada tecla y cada botón: se ve en la portada y en la pausa."""
+    px.graphics.set_font(small)
+    for i, row in enumerate(CONTROLS):
+        for text, x in zip(row, (40, 175, 375)):
+            px.graphics.set_color(*((1, 0.95, 0.55) if i == 0 else (1, 1, 1)))
+            px.graphics.print(text, x, y + i * 30)
 
 
 def light(x, y, size, color):
@@ -467,21 +538,21 @@ def draw_panel():
     x, width = TABLE, WIDTH - TABLE
     px.graphics.set_color(0.05, 0.07, 0.10)
     px.graphics.rectangle("fill", x, 0, width, HEIGHT)
-    for y, label, value in ((40, "Puntos", str(score)), (130, "Récord", str(max(score, record))),
+    for y, label, value in ((40, "Puntos", number(score)), (130, "Récord", number(max(score, record))),
                             (220, "Multiplicador", f"×{multiplier}")):
-        px.graphics.set_color(0.6, 0.75, 0.6)
+        px.graphics.set_color(0.7, 0.85, 0.7)
         px.graphics.set_font(small)
         px.graphics.printf(label, x, y, width, "center")
         px.graphics.set_color(1, 0.97, 0.75)
-        px.graphics.set_font(big_font if label == "Puntos" and len(value) < 8 else font)
+        px.graphics.set_font(big_font if label != "Récord" and big_font.measure(value)[0] < width else font)
         px.graphics.printf(value, x, y + 22, width, "center")
     px.graphics.set_font(small)
-    px.graphics.set_color(0.6, 0.75, 0.6)
+    px.graphics.set_color(0.7, 0.85, 0.7)
     px.graphics.printf("Luciérnagas", x, 310, width, "center")
     px.graphics.printf(f"Flores {sum(bloomed)}/{len(FLOWERS)}", x, 400, width, "center")
-    px.graphics.printf("Arriba o W: sacudir\nF11: pantalla completa\nEscape: salir", x, 630, width, "center")
+    px.graphics.printf("Arriba, W o Y: sacudir\nEsc o Start: pausa\nF11: pantalla completa", x, 620, width, "center")
     px.graphics.set_color(1, 1, 1)
-    for i in range(balls if state == "play" else 0):
+    for i in range(balls if state in ("play", "pause") else 0):
         centered(images["firefly"], x + width / 2 + (i - (balls - 1) / 2) * 34, 350)
     for i in range(len(FLOWERS)):
         centered(images["flower" if bloomed[i] else "bud"], x + width / 2 + (i - 2.5) * 32, 445)
@@ -490,16 +561,13 @@ def draw_panel():
         px.graphics.printf(f"Rescate: {math.ceil(rescue)} s", x, 500, width, "center")
 
 
-def draw_message(title, lines):
-    px.graphics.set_color(0.02, 0.04, 0.06, 0.78)
+def draw_message(title, y):
+    """Oscurece la mesa y pone un título grande."""
+    px.graphics.set_color(0.02, 0.04, 0.06, 0.88)
     px.graphics.rectangle("fill", 0, 0, TABLE, HEIGHT)
     px.graphics.set_color(1, 0.95, 0.55)
     px.graphics.set_font(big_font)
-    px.graphics.printf(title, 0, 190, TABLE, "center")
-    px.graphics.set_color(1, 1, 1)
-    px.graphics.set_font(font)
-    for i, line in enumerate(lines):
-        px.graphics.printf(line, 0, 270 + i * 32, TABLE, "center")
+    px.graphics.printf(title, 0, y, TABLE, "center")
 
 
 if __name__ == "__main__":

@@ -486,8 +486,15 @@ def draw_preview():
     if y >= PANEL_Y:
         return
     col, row = level.cell_at(x, y)
-    reason = why_not(col, row)
     cx, cy = cell_center(col, row)
+    if (col, row) in towers:  # sobre una torre propia: su alcance y lo que da venderla
+        kind = TOWERS[towers[(col, row)]["kind"]]
+        px.graphics.set_color(1, 1, 1, 0.7)
+        px.graphics.circle("line", cx, cy, kind["range"])
+        px.graphics.rectangle("line", cx - 16, cy - 16, 32, 32)
+        say(f"{kind['name']}: clic derecho o B, vender por {kind['cost'] // 2}.")
+        return
+    reason = why_not(col, row)
     color = (0.3, 1, 0.4) if reason is None else (1, 0.3, 0.3)
     if reason is None:
         px.graphics.draw(recursos.images[chosen], cx - 16, cy - 16)

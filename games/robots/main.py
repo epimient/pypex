@@ -1645,10 +1645,10 @@ def draw_title():
 
 
 def draw_menu():
-    panel(14, 268)
+    panel(14, 292)
     draw_logo(22)
     draw_options("menu", 78)
-    prompts(MENU_PROMPTS, 338)
+    prompts(MENU_PROMPTS, 332)
 
 
 def draw_controls():
@@ -1786,23 +1786,26 @@ def draw_select():
     if players == 1:
         px.graphics.set_color(0.7, 0.7, 0.76)
         centered("La máquina elegirá otro titán", 262, font)
-    prompts([(["A", "D"], "J1 elige"), (["G", "Enter"], "J1 listo"), (["←", "→"], "J2 elige"), (["K"], "J2 listo"),
-             (["Esc", "B"], "volver")], 330)
+    if players == 1:
+        prompts([(["←", "→"], "elegir"), (["Enter", "A"], "listo"), (["Esc", "B"], "volver")], 330)
+    else:
+        prompts([(["A", "D"], "J1 elige"), (["G", "Enter"], "J1 listo"), (["←", "→"], "J2 elige"),
+                 (["K"], "J2 listo"), (["Esc", "B"], "volver")], 330)
 
 
 def draw_pause():
     px.graphics.set_color(0, 0, 0, 0.6)
     px.graphics.rectangle("fill", 0, 0, WIDTH, HEIGHT)
-    panel(60, 190)
+    panel(60, 200)
     px.graphics.set_color(1, 1, 1)
     centered("PAUSA", 72, big_font)
     draw_options("pause", 124)
-    prompts([(["↑", "↓"], "elegir"), (["Enter", "A"], "aceptar"), (["Esc", "Start"], "seguir")], 228)
+    prompts([(["↑", "↓"], "elegir"), (["Enter", "A"], "aceptar"), (["Esc", "Start"], "seguir")], 240)
 
 
 def draw_over():
-    px.graphics.set_color(0, 0, 0, 0.55)
-    px.graphics.rectangle("fill", 0, 95, WIDTH, 175)
+    px.graphics.set_color(0.05, 0.04, 0.08, 0.88)
+    px.graphics.rectangle("fill", 0, 95, WIDTH, 182)
     if winner is None:
         px.graphics.set_color(1, 1, 1)
         centered("¡Empate!", 105, big_font)
@@ -1810,7 +1813,7 @@ def draw_over():
         px.graphics.set_color(*ROBOTS[picks[winner]]["color"])
         centered(f"¡Gana {name(winner)}!", 105, big_font)
     draw_options("over", 160)
-    prompts([(["↑", "↓"], "elegir"), (["Enter", "A"], "aceptar")], 250)
+    prompts([(["↑", "↓"], "elegir"), (["Enter", "A"], "aceptar")], 258)
 
 
 if __name__ == "__main__":

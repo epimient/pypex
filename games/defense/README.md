@@ -19,7 +19,7 @@ El diseño está en [`docs/diseno-defensa.md`](../../docs/diseno-defensa.md).
 | --- | --- | --- | --- |
 | Mover el puntero | Ratón | — | palanca izquierda o cruceta |
 | Elegir torre | Botón del panel | `1` Ballesta, `2` Bombarda | `L` Ballesta, `R` Bombarda |
-| Colocar torre o pulsar un botón | Clic izquierdo | — | `A` |
+| Colocar torre o pulsar un botón | Clic izquierdo | en los menús, flechas y `Enter` | `A` |
 | Vender torre (por la mitad) | Clic derecho sobre ella | — | `B` |
 | Empezar oleada | Botón **Empezar oleada** | `Espacio` | `X` |
 | Velocidad ×2 | Botón **×2** | `F` | `Y` |

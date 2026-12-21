@@ -18,7 +18,9 @@ python games/pinball/main.py
 | Sacudir el jardín, una vez por segundo | `↑` o `W` | — | `Y` o cruceta arriba |
 | Empezar | `Espacio` o `Enter` | clic | `A` o `Start` |
 | Pantalla completa | `F11` | — | — |
-| Salir | `Escape` | — | — |
+| Pausa: poner y quitar | `Escape` | — | `Start` |
+| En la pausa: empezar de nuevo, volver al inicio | `R`, `Q` | — | `Y`, `Back` |
+| Salir | `Escape` en la portada | — | — |
 
 ## Reglas
 

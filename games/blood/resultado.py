@@ -7,7 +7,7 @@ import interfaz
 import registro
 import salon
 import titulo
-from datos import BLOOD, GOLD, IVORY, SCENARIOS, SILVER, WIDTH
+from datos import EMBER, GOLD, IVORY, SCENARIOS, SILVER, WIDTH
 
 RECORDS = {"general": "NUEVO RÉCORD GENERAL", "scenario": "NUEVO RÉCORD DEL ESCENARIO",
            "personal": "NUEVA MEJOR MARCA PERSONAL"}
@@ -66,7 +66,7 @@ def mousepressed(x, y, button):
 def draw():
     interfaz.veil(0.75)
     interfaz.panel(WIDTH / 2 - 200, 26, 400, 314)
-    interfaz.text("LA NOCHE TE HA RECLAMADO", 0, 38, 18, BLOOD, "center")
+    interfaz.text("LA NOCHE TE HA RECLAMADO", 0, 38, 18, EMBER, "center")
     interfaz.text(record["title_id"].upper(), 0, 66, 26, GOLD, "center")
     interfaz.text(f"{interfaz.number(record['score'])} PTS", 0, 98, 26, IVORY, "center")
     if record.get("record"):
@@ -82,5 +82,5 @@ def draw():
         interfaz.text(label, x, y, 10, SILVER)
         interfaz.text(value, x, y + 10, 12, IVORY)
     if not record.get("saved", True):
-        interfaz.text("No se pudo guardar en el Salón: comprueba el disco.", 0, 250, 10, BLOOD, "center")
+        interfaz.text("No se pudo guardar en el Salón: comprueba el disco.", 0, 250, 12, EMBER, "center")
     interfaz.draw_menu(menu, time)

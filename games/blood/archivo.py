@@ -69,12 +69,12 @@ def draw():
     interfaz.text(title, 0, 58, 22, GOLD, "center")
     image = recursos.images[sprite]
     px.graphics.set_color(1, 1, 1)
-    px.graphics.draw(image, 170, 190, scale_x=3, origin_x=image.width / 2, origin_y=image.height)
-    recursos.font(12)
+    px.graphics.draw(image, 170, 230, scale_x=4, origin_x=image.width / 2, origin_y=image.height)
+    recursos.font(14)
     interfaz.color(IVORY)
     for i, line in enumerate(lines):
-        px.graphics.printf(line, 270, 100 + i * 40, 280, "left")
+        px.graphics.printf(line, 270, 104 + i * 40, 280, "left")
     for i, fact in enumerate(facts):
-        interfaz.text(fact, 270, 170 + i * 18, 12, SILVER)
-    interfaz.text(f"{index + 1} / {len(PAGES)}  ·  flechas: pasa de ficha  ·  Esc vuelve", 0, HEIGHT - 52, 10,
+        interfaz.text(fact, 270, 186 + i * 20, 14, SILVER)
+    interfaz.text(f"{index + 1} / {len(PAGES)}  ·  Izquierda y derecha: otra ficha  ·  Esc o B: volver", 0, HEIGHT - 52, 12,
                   SILVER, "center")

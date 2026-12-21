@@ -17,7 +17,9 @@ python games/demolition/main.py
 | Empezar, seguir, volver a empezar | clic, `Espacio` o `Enter` | `A` o `Start` |
 | Repetir el nivel | `R` | `Y` |
 | Pantalla completa | `F11` | — |
-| Salir | `Escape` o cerrar la ventana | — |
+| Pausa: poner y quitar | `Escape` | `Start` |
+| En la pausa: volver al inicio | `Q` | `Back` |
+| Salir | `Escape` en la portada o cerrar la ventana | — |
 
 El botón `A` es siempre el de abajo (en un mando de Switch lleva la letra B).
 

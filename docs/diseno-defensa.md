@@ -39,12 +39,12 @@ flowchart LR
 
 | Pantalla | Contenido | Ratón y teclas |
 | --- | --- | --- |
-| Inicio | Título «FORTÍN», una frase de ayuda y los botones **Jugar** y **Salir**. | Clic en los botones; Esc cierra. |
+| Inicio | Título «FORTÍN», una frase de ayuda y los botones **Jugar** y **Salir**. | Clic, o flechas y Enter, en los botones; Esc cierra. |
 | Preparación | El mapa sin enemigos. Se colocan y venden torres. El panel muestra el oro, las vidas del castillo, la oleada («Oleada 2 de 5») y el botón **Empezar oleada**. | Clic izquierdo coloca y clic derecho vende; Espacio empieza la oleada. |
 | Oleada | Los enemigos entran por las casillas de salida. Se pueden seguir colocando y vendiendo torres. El botón **×2** dobla la velocidad del juego. | Igual que en preparación; Esc pausa. |
-| Pausa | El mapa congelado bajo un velo, con los botones **Continuar**, **Reiniciar mapa** y **Volver al inicio**. | Clic; Esc continúa. |
+| Pausa | El mapa congelado bajo un velo, con los botones **Continuar**, **Reiniciar mapa** y **Volver al inicio**. | Clic, o flechas y Enter; Esc continúa. |
 | Mapa superado | Aviso «¡Mapa 1 superado!» durante 2 s y después el mapa siguiente. | — |
-| Victoria / Derrota | Resultado, enemigos derrotados y puntos, con el botón **Volver al inicio**. Como en Invasores y Brinco, no responde durante 1,0 s. | Clic; Esc cierra. |
+| Victoria / Derrota | Resultado, enemigos derrotados y puntos, con el botón **Volver al inicio**. Como en Invasores y Brinco, no responde durante 1,0 s. | Clic, Enter o Esc. |
 
 Como en los juegos anteriores, las pantallas se distinguen con una variable
 `state` y el motor no necesita escenas. Todo lo que se hace con el ratón tiene

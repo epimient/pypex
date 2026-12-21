@@ -9,7 +9,7 @@ import interfaz
 import recursos
 import registro
 import titulo
-from datos import BLOOD, GOLD, HEIGHT, IVORY, SCENARIOS, SILVER, WIDTH
+from datos import EMBER, GOLD, HEIGHT, IVORY, SCENARIOS, SILVER, WIDTH
 
 VIEWS = [("General", None)] + [(info["name"], key) for key, info in SCENARIOS.items()] + [("Historial", "history")]
 view = 0
@@ -69,28 +69,38 @@ def draw():
     interfaz.veil(0.72)
     interfaz.panel(30, 16, WIDTH - 60, HEIGHT - 32)
     interfaz.text("SALÓN DE LOS CAZADORES", 0, 24, 18, GOLD, "center")
-    label = "  ·  ".join(f"[{name}]" if i == view else name for i, (name, _) in enumerate(VIEWS))
-    interfaz.text(label, 0, 50, 10, IVORY, "center")
+    recursos.font(10)
+    widths = [recursos.fonts[10].measure(name)[0] for name, _ in VIEWS]
+    x = (WIDTH - sum(widths) - 22 * (len(VIEWS) - 1)) / 2
+    for i, (name, _) in enumerate(VIEWS):  # pestañas: la abierta, en oro y subrayada
+        interfaz.text(name, x, 50, 10, GOLD if i == view else SILVER)
+        if i == view:
+            px.graphics.rectangle("fill", x, 64, widths[i], 2)
+        x += widths[i] + 22
     visible, page_number, pages = registro.page(rows(), page_number)
     history = VIEWS[view][1] == "history"
-    columns = [("#", 44), ("Cazador", 70), ("Puntos", 200), ("Título", 268), ("Escenario", 390), ("Tiempo", 500),
-               ("Bajas", 552)]
-    for title, x in columns:
-        interfaz.text(title, x, 72, 10, SILVER)
+    # Cada columna: título, x, ancho y alineación; las cifras, a la derecha, se comparan de un vistazo.
+    columns = [("#", 40, 20, "left"), ("Cazador", 62, 130, "left"), ("Puntos", 176, 60, "right"),
+               ("Título", 248, 125, "left"), ("Escenario", 376, 90, "left"), ("Tiempo", 456, 40, "right"),
+               ("Bajas", 500, 34, "right"), ("Fecha", 542, 60, "right")]
+    for title, x, width, align in columns:
+        interfaz.text(title, x, 72, 10, SILVER, align, width)
     if not visible:
         interfaz.text("Aún no hay cacerías aquí. La noche espera.", 0, 160, 12, IVORY, "center")
     for i, run in enumerate(visible):
-        y = 90 + i * 24
+        y = 90 + i * 26
+        if i % 2 == 0:
+            interfaz.color(IVORY, 0.05)
+            px.graphics.rectangle("fill", 36, y - 5, WIDTH - 72, 26)
         place = page_number * registro.PAGE + i + 1
         abandoned = run["status"] != "completed"
-        tone = (0.5, 0.47, 0.44) if abandoned else IVORY
-        interfaz.text("—" if history else str(place), 44, y, 12, GOLD if place == 1 and not history else tone)
-        interfaz.text(run["player_name"][:16], 70, y, 12, tone)
-        interfaz.text(interfaz.number(run["score"]), 200, y, 12, tone)
-        interfaz.text("Abandonada" if abandoned else run["title_id"], 268, y, 10, BLOOD if abandoned else tone)
-        interfaz.text(SCENARIOS.get(run["scenario_id"], {"name": "?"})["name"][:16], 390, y, 10, tone)
-        interfaz.text(interfaz.clock(run["survival_ms"] / 1000), 500, y, 10, tone)
-        interfaz.text(str(run["kills"]), 552, y, 10, tone)
-        interfaz.text(run["finished_at"][:10], 44, y + 12, 10, SILVER, a=0.7)
-    interfaz.text(f"Página {page_number + 1} de {pages}  ·  Izquierda y derecha: vista  ·  Arriba y abajo: página  ·  Esc vuelve",
-                  0, HEIGHT - 34, 10, SILVER, "center")
+        tone = (0.62, 0.59, 0.55) if abandoned else IVORY
+        cells = ["—" if history else str(place), run["player_name"][:16], interfaz.number(run["score"]),
+                 "Abandonada" if abandoned else run["title_id"],
+                 SCENARIOS.get(run["scenario_id"], {"name": "?"})["name"][:16],
+                 interfaz.clock(run["survival_ms"] / 1000), str(run["kills"]), run["finished_at"][:10]]
+        for j, (cell, (_, x, width, align)) in enumerate(zip(cells, columns)):
+            rgb = GOLD if place == 1 and not history and j == 0 else EMBER if abandoned and j == 3 else tone
+            interfaz.text(cell, x, y if j < 3 else y + 1, 12 if j < 3 else 10, rgb, align, width)
+    interfaz.text(f"Página {page_number + 1} de {pages}  ·  Izquierda y derecha: vista  ·  Arriba y abajo: página  ·  Esc o B: volver",
+                  0, HEIGHT - 36, 10, SILVER, "center")

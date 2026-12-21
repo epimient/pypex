@@ -56,7 +56,14 @@ shots = SHOTS
 score = 0
 record = 0
 new_record = False
-state = "start"  # "start", "play", "cleared", "lost" o "won"
+state = "start"  # "start", "play", "pause", "cleared", "lost" o "won"
+CONTROLS = [  # acción, teclado y ratón, y mando
+    ("", "Teclado y ratón", "Mando"),
+    ("Tensar y lanzar", "Arrastrar y soltar", "Palanca izquierda y A"),
+    ("Repetir el nivel", "R", "Y"),
+    ("Pausa", "Esc", "Start"),
+    ("Pantalla completa", "F11", ""),
+]
 
 
 def load_record():
@@ -69,12 +76,13 @@ def load_record():
 
 
 def load():
-    global images, sounds, font, big_font, record
+    global images, sounds, font, small, big_font, record
     record = load_record()
     images = {name: px.graphics.new_sprite(f"assets/{name}.png") for name in ("box", "target", "ball")}
     sounds = {name: px.audio.new_source(f"sounds/{name}.wav")
               for name in ("launch", "pop", "knock", "clear")}
     font = px.graphics.new_font(size=22)
+    small = px.graphics.new_font(size=18)
     big_font = px.graphics.new_font(size=44)
     px.graphics.set_background_color(0.55, 0.78, 0.95)
 
@@ -258,29 +266,44 @@ def gamepadpressed(gamepad, button):
         dx, dy = pull()
         if ball is None and shots > 0 and stick() != (0, 0) and dx * dx + dy * dy > 15 * 15:
             launch(dx, dy)
+    elif button == "start" and state == "play":
+        keypressed("escape")
     elif button in ("a", "start"):
         advance()
     elif button == "y":
         keypressed("r")
+    elif button == "back" and state == "pause":
+        keypressed("q")
 
 
 def advance():
-    """Pasa de pantalla: empezar, siguiente nivel o volver a empezar."""
+    """Pasa de pantalla: empezar, seguir, siguiente nivel o volver a empezar."""
+    global state
     if state == "start":
         new_game()
     elif state == "cleared":
         start_level(level + 1)
     elif state in ("lost", "won"):
         new_game()
+    elif state == "pause":
+        state = "play"
 
 
 def keypressed(key):
+    global state, pulling
     if key == "escape":
-        px.quit()
+        if state == "start":
+            px.quit()
+        elif state == "play":
+            state, pulling = "pause", False  # la honda tensada se suelta sin lanzar
+        else:  # de la pausa a la partida; de un resultado a la portada
+            state = "play" if state == "pause" else "start"
     elif key == "f11":
         px.window.set_fullscreen(not px.window.get_fullscreen())
-    elif key == "r" and state == "play":
+    elif key == "r" and state in ("play", "pause"):
         start_level(level)
+    elif key == "q" and state == "pause":
+        state = "start"
     elif key in ("space", "return"):
         advance()
 
@@ -311,25 +334,54 @@ def draw_aim():
     px.graphics.draw(images["ball"], x - 14, y - 14)
 
 
-def draw_message(title, lines):
-    px.graphics.set_color(0, 0, 0, 0.45)
+def draw_message(title, lines, y=170):
+    """Velo con un título; la última línea, en amarillo, dice cómo seguir."""
+    px.graphics.set_color(0.04, 0.08, 0.14, 0.8)
     px.graphics.rectangle("fill", 0, 0, WIDTH, HEIGHT)
     px.graphics.set_color(1, 1, 1)
     px.graphics.set_font(big_font)
-    px.graphics.printf(title, 0, 170, WIDTH, "center")
+    px.graphics.printf(title, 0, y, WIDTH, "center")
     px.graphics.set_font(font)
     for i, line in enumerate(lines):
-        px.graphics.printf(line, 0, 250 + i * 34, WIDTH, "center")
+        px.graphics.set_color(*((1, 0.85, 0.35) if i == len(lines) - 1 else (1, 1, 1)))
+        px.graphics.printf(line, 0, y + 80 + i * 34, WIDTH, "center")
+
+
+def draw_controls(y):
+    """Qué hace cada tecla y cada botón: se ve en la portada y en la pausa."""
+    px.graphics.set_font(small)
+    for i, row in enumerate(CONTROLS):
+        for text, x in zip(row, (210, 420, 620)):
+            px.graphics.set_color(*((1, 0.85, 0.35) if i == 0 else (1, 1, 1)))
+            px.graphics.print(text, x, y + i * 28)
+
+
+def draw_hud():
+    """Nivel, piedras que quedan (dibujadas) y puntos, sobre una franja oscura."""
+    px.graphics.set_color(0.04, 0.08, 0.14, 0.75)
+    px.graphics.rectangle("fill", 0, 0, WIDTH, 44)
+    px.graphics.set_color(1, 1, 1)
+    px.graphics.set_font(font)
+    px.graphics.print(f"Nivel {level + 1}/{len(LEVELS)}", 20, 11)
+    px.graphics.print("Piedras", 160, 11)
+    px.graphics.printf(f"Puntos: {score}", WIDTH - 440, 11, 200, "right")
+    px.graphics.printf(f"Récord: {max(record, score)}", WIDTH - 220, 11, 200, "right")
+    for i in range(SHOTS):  # las gastadas quedan apagadas
+        px.graphics.draw(images["ball"], 252 + 34 * i, 8, color=(1, 1, 1) if i < shots else (1, 1, 1, 0.25))
 
 
 def draw():
     px.graphics.set_color(0.3, 0.6, 0.25)
     px.graphics.rectangle("fill", 0, GROUND, WIDTH, HEIGHT - GROUND)
     if state == "start":
-        draw_message("Derribo", ["Tensa la honda con el ratón y suelta para lanzar",
-                                 "(con mando: palanca izquierda y A).",
-                                 "Rompe todas las dianas verdes.",
-                                 f"Récord: {record}", "Haz clic para empezar"])
+        draw_message("Derribo", ["Rompe todas las dianas verdes a pedradas"], 60)
+        draw_controls(200)
+        px.graphics.set_color(1, 0.85, 0.35)
+        px.graphics.set_font(font)
+        px.graphics.printf("Clic, Espacio o A: empezar", 0, 380, WIDTH, "center")
+        px.graphics.set_color(1, 1, 1)
+        px.graphics.set_font(small)
+        px.graphics.printf(f"Récord: {record}   ·   Esc: salir", 0, 424, WIDTH, "center")
         return
     px.graphics.set_color(1, 1, 1)
     for body in boxes:
@@ -339,16 +391,22 @@ def draw():
     if ball is not None:
         draw_body(images["ball"], ball, 28)
     draw_aim()
-    px.graphics.set_color(0.1, 0.1, 0.15)
-    px.graphics.set_font(font)
-    px.graphics.print(f"Nivel {level + 1}/{len(LEVELS)}   Piedras: {shots}   "
-                      f"Puntos: {score}   Récord: {record}", 20, 16)
-    if state == "cleared":
-        draw_message("¡Nivel superado!", [f"Puntos: {score}", "Haz clic para seguir"])
-    elif state in ("lost", "won"):
+    if state == "play":
+        draw_hud()
+        px.graphics.set_color(0.03, 0.1, 0.03)
+        px.graphics.set_font(small)
+        px.graphics.printf("R o Y: repetir el nivel   ·   Esc o Start: pausa", 0, GROUND + 9, WIDTH, "center")
+    elif state == "pause":
+        draw_message("Pausa", ["Clic, Espacio o A: seguir"], 70)
+        draw_controls(210)
+        px.graphics.printf("R o Y: repetir el nivel   ·   Q o Back: volver al inicio", 0, 390, WIDTH, "center")
+    elif state == "cleared":
+        draw_message("¡Nivel superado!", [f"Puntos: {score}", f"Premio por piedras sin usar: {50 * shots}",
+                                          "Clic, Espacio o A: siguiente nivel"])
+    else:
         title = "¡Has ganado!" if state == "won" else "Sin piedras"
         draw_message(title, [f"Puntos: {score}", "¡Nuevo récord!" if new_record else
-                             f"Récord: {record}", "Haz clic para jugar otra vez"])
+                             f"Récord: {record}", "Clic, Espacio o A: jugar otra vez"])
 
 
 if __name__ == "__main__":

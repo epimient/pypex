@@ -83,9 +83,9 @@ def mousepressed(x, y, button):
 
 
 def draw():
-    interfaz.veil(0.55)
-    interfaz.text(f"NIVEL {caceria.hunter['level'] - caceria.hunter['pending'] + 1}", 0, 70, 26, GOLD, "center")
-    interfaz.text("La Orden te concede un don. Elige uno.", 0, 102, 12, IVORY, "center")
+    interfaz.veil(0.75)
+    interfaz.text(f"NIVEL {caceria.hunter['level'] - caceria.hunter['pending'] + 1}", 0, 74, 26, GOLD, "center")
+    interfaz.text("La Orden te concede un don. Elige uno.", 0, 108, 12, IVORY, "center")
     for i, key in enumerate(choices):
         info = reglas.upgrade_info(key)
         x = card_x(i)
@@ -103,3 +103,4 @@ def draw():
         px.graphics.printf(info["text"], x + 12, CARD_Y + 52, CARD_W - 24, "center")
         if "max" in info:
             interfaz.text(f"{level} / {info['max']}", x, CARD_Y + CARD_H - 20, 10, SILVER, "center", CARD_W)
+    interfaz.text("1, 2, 3 o clic: elegir · Flechas y Enter · Mando: cruceta y A", 0, CARD_Y + CARD_H + 14, 12, SILVER, "center")

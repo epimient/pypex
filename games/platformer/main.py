@@ -46,7 +46,15 @@ PLAYER_BOX, PLAYER_SPRITE = (18, 30), (-3, -2)
 ENEMY_BOX, ENEMY_SPRITE = (26, 24), (-3, -8)
 COIN_BOX = 12
 
-state = "title"  # "title", "play", "level_done" o "result"
+CONTROLS = [  # acción, teclado y mando
+    ("", "Teclado", "Mando"),
+    ("Correr", "Flechas o A / D", "Palanca o cruceta"),
+    ("Saltar", "Espacio, arriba o W", "A"),
+    ("Pausa", "Esc", "Start"),
+    ("Pantalla completa", "F11", ""),
+]
+
+state = "title"  # "title", "play", "pause", "level_done" o "result"
 
 
 # --- Carga ----------------------------------------------------------------------
@@ -58,7 +66,7 @@ def strip(sprite, width, height):
 
 
 def load():
-    global tiles, sheets, frames, sounds, font, big_font, time, state
+    global tiles, sheets, frames, sounds, font, small, big_font, time, state
     px.window.set_scale(2)  # ventana al doble y nítida; las coordenadas no cambian (0.8)
     tiles = {
         "#": px.graphics.new_sprite("assets/grass.png"),
@@ -80,6 +88,7 @@ def load():
     music.set_volume(0.5)
     music.play()
     font = px.graphics.new_font(size=22)
+    small = px.graphics.new_font(size=18)
     big_font = px.graphics.new_font(size=64)
     px.graphics.set_background_color(0.45, 0.7, 0.95)
     time = 0.0  # segundos desde el inicio, para las animaciones
@@ -152,7 +161,12 @@ def new_player():
 def keypressed(key):
     global state
     if key == "escape":
-        px.quit()
+        if state == "title":
+            px.quit()
+        elif state in ("play", "pause"):
+            state = "pause" if state == "play" else "play"
+        elif state == "result":
+            keypressed("return")
     elif key == "f11":
         px.window.set_fullscreen(not px.window.get_fullscreen())
     elif state == "title" and key in START_KEYS:
@@ -162,6 +176,12 @@ def keypressed(key):
         state = "title"
     elif state == "play" and key in JUMP_KEYS:
         player["since_jump_press"] = 0.0
+    elif state == "pause":
+        if key in START_KEYS:
+            state = "play"
+        elif key in ("r", "q"):
+            new_game()
+            state = "play" if key == "r" else "title"
 
 
 def keyreleased(key):
@@ -171,7 +191,7 @@ def keyreleased(key):
 
 
 # --- Mando ------------------------------------------------------------------------
-# A hace lo mismo que Espacio y Start, lo mismo que Enter; así la lógica de
+# Cada botón hace lo mismo que una tecla (Start: Enter o la pausa); así la lógica de
 # arriba sirve para los dos.
 
 
@@ -179,7 +199,9 @@ def gamepadpressed(gamepad, button):
     if button == "a":
         keypressed("space")
     elif button == "start":
-        keypressed("return")
+        keypressed("escape" if state in ("play", "pause") else "return")
+    elif button in ("y", "back") and state == "pause":
+        keypressed("r" if button == "y" else "q")
 
 
 def gamepadreleased(gamepad, button):
@@ -204,6 +226,8 @@ def gamepad_axis():
 
 def update(dt):
     global time, state, level_done_time, result_time
+    if state == "pause":
+        return
     time += dt
     if state == "play":
         move_player(dt)
@@ -350,46 +374,59 @@ def camera_x():
 
 
 def centered(text, y, color, with_font=None):
-    used = px.graphics.set_font(with_font or font)
+    px.graphics.set_font(with_font or font)
     px.graphics.set_color(*color)
-    width, _ = used.measure(text)
-    px.graphics.print(text, (WIDTH - width) / 2, y)
-    px.graphics.set_font(font)
+    px.graphics.printf(text, 0, y, WIDTH, "center")
+
+
+def draw_controls(y):
+    """Qué hace cada tecla y cada botón: se ve en la portada y en la pausa."""
+    px.graphics.set_font(small)
+    for i, row in enumerate(CONTROLS):
+        for text, x in zip(row, (100, 270, 460)):
+            px.graphics.set_color(*((1, 0.85, 0.3) if i == 0 else (1, 1, 1)))
+            px.graphics.print(text, x, y + i * 26)
 
 
 def draw():
     draw_world()
-    white, yellow, dark = (1, 1, 1), (1, 0.85, 0.3), (0.1, 0.1, 0.2)
+    white, yellow = (1, 1, 1), (1, 0.85, 0.3)
     if state == "title":
         veil()
-        # Por encima de la fila 10, donde empiezan las monedas del nivel de fondo.
-        centered("BRINCO", 50, yellow, big_font)
-        centered("Correr: flechas o A / D", 150, white)
-        centered("Saltar: Espacio, flecha arriba o W", 185, white)
-        centered("Pisa a los escarabajos; evita los pinchos", 220, white)
-        centered("Con mando: palanca o cruceta y A", 255, white)
-        centered("Pulsa Espacio o A para empezar", 300, yellow)
+        centered("BRINCO", 40, yellow, big_font)
+        draw_controls(135)
+        centered("Pisa a los escarabajos, evita los pinchos y llega a la bandera", 280, white, small)
+        centered("Espacio o A: empezar", 315, yellow)
+        centered("Esc: salir", 345, white, small)
+    elif state == "pause":
+        veil()
+        draw_hud()
+        centered("PAUSA", 60, yellow, big_font)
+        draw_controls(160)
+        centered("Espacio o A: seguir", 315, yellow)
+        centered("R o Y: empezar de nuevo   ·   Q o Back: volver al inicio", 350, white, small)
     elif state == "level_done":
         veil()
-        draw_hud(white)
+        draw_hud()
         centered(f"¡Nivel {level_number} superado!", 150, yellow, big_font)
     elif state == "result":
         veil()
         if won:
             centered("¡VICTORIA!", 70, (0.4, 1, 0.6), big_font)
         else:
-            centered("DERROTA", 70, (1, 0.45, 0.45), big_font)
+            centered("DERROTA", 70, (1, 0.55, 0.55), big_font)
         centered(f"Puntos: {score}", 170, white)
         centered(f"Monedas: {coins_taken}", 205, white)
+        centered(f"Vidas: {lives}   ·   Nivel {level_number} de {LEVELS}", 240, white)
         if result_time >= RESULT_DELAY:
-            centered("Pulsa Espacio para volver al inicio", 280, yellow)
+            centered("Espacio, A o Esc: volver al inicio", 300, yellow)
     else:
-        draw_hud(dark)
+        draw_hud()
 
 
 def veil():
     """Oscurece el nivel para que se lea el texto de encima."""
-    px.graphics.set_color(0.05, 0.05, 0.15, 0.6)
+    px.graphics.set_color(0.05, 0.05, 0.15, 0.75)
     px.graphics.rectangle("fill", 0, 0, WIDTH, HEIGHT)
 
 
@@ -417,12 +454,18 @@ def draw_world():
     # ...y el marcador, después del pop, queda fijo en la pantalla.
 
 
-def draw_hud(color):
-    px.graphics.set_color(*color)
-    px.graphics.print(f"Puntos: {score}", 14, 10)
-    px.graphics.print(f"Monedas: {coins_taken}", 190, 10)
-    px.graphics.print(f"Vidas: {lives}", 380, 10)
-    px.graphics.print(f"Nivel {level_number}/{LEVELS}", 530, 10)
+def draw_hud():
+    """Marcador sobre una franja oscura, para que se lea en cualquier nivel."""
+    px.graphics.set_color(0.05, 0.05, 0.15, 0.7)
+    px.graphics.rectangle("fill", 0, 0, WIDTH, 38)
+    px.graphics.set_color(1, 1, 1)
+    for i in range(lives):
+        px.graphics.draw(sheets["hero"], 12 + 22 * i, 3, quad=frames["hero"][0])
+    px.graphics.draw(sheets["coin"], 170, 11, quad=frames["coin"][0])
+    px.graphics.set_font(font)
+    px.graphics.print(f"{coins_taken}", 192, 9)
+    px.graphics.printf(f"Puntos: {score}", 0, 9, WIDTH, "center")
+    px.graphics.printf(f"Nivel {level_number}/{LEVELS}", 0, 9, WIDTH - 14, "right")
 
 
 if __name__ == "__main__":

@@ -27,8 +27,7 @@ def update(dt):
 
 
 def keypressed(key):
-    if key == "escape":
-        px.quit()
+    interfaz.keypressed(buttons, "return" if key == "escape" else key)
 
 
 def mousepressed(x, y, button):

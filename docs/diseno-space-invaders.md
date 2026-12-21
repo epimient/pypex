@@ -32,7 +32,8 @@ flowchart LR
 | Partida | Marcador, vidas, nave, formación enemiga, proyectiles y fondo estelar. | Flechas o A/D, Espacio, Esc. |
 | Resultado | “Victoria” o “Derrota”, puntuación final y opción de reiniciar. | Espacio/Enter reinicia; Esc cierra. |
 
-No hay pausa ni menú de opciones en 0.1.
+No había pausa ni menú de opciones en 0.1. Desde el 21 de diciembre de 2026,
+`escape` pone la pausa durante la partida y solo cierra el juego en la portada.
 
 ## 3. Controles
 
@@ -42,7 +43,8 @@ No hay pausa ni menú de opciones en 0.1.
 | Mover a la derecha | `right` o `d` |
 | Disparar | `space` |
 | Empezar / reiniciar | `space` o `enter` |
-| Salir | `escape` o cerrar la ventana |
+| Pausa | `escape` |
+| Salir | `escape` en la portada o cerrar la ventana |
 
 El jugador dispara mientras la tecla está sostenida, pero solo puede existir
 **una bala propia activa**. Mientras la bala siga en pantalla, un nuevo disparo

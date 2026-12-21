@@ -24,7 +24,18 @@ RIVALS = [  # nombre, color, velocidad y cada cuántos troncos falla uno (0: nun
 PLAYER = ("Tú", (1.0, 0.35, 0.25))
 RESULTS_WAIT = 1.0  # segundos en la meta antes de aceptar teclas: se llega pulsando el salto
 
+CONTROLS = [  # acción, teclado y mando
+    ("", "Teclado", "Mando"),
+    ("Acelerar", "Arriba o W", "A o RT"),
+    ("Frenar", "Abajo o S", "B o LT"),
+    ("Inclinar la moto", "Izquierda y derecha, o A y D", "Palanca o cruceta"),
+    ("Saltar", "Mantén y suelta Espacio", "Mantén y suelta RB"),
+    ("Turbo", "Mayúsculas", "X"),
+    ("Pausa", "Esc", "Start"),
+]
+
 state = "title"  # "title", "countdown", "race" o "over"
+paused = False
 track = 0
 ground = []
 logs = []  # la x de cada tronco
@@ -51,7 +62,7 @@ def load_records():
 
 
 def load():
-    global images, sounds, engine, small, font, big_font, dust, records
+    global images, sounds, engine, small, font, place_font, big_font, dust, records
     px.input.bind("gas", "up", "w", "pad:a", "pad:triggerright")
     px.input.bind("freno", "down", "s", "pad:b", "pad:triggerleft")
     px.input.bind("izquierda", "left", "a", "pad:dpleft")
@@ -69,6 +80,7 @@ def load():
     engine.set_pitch(0.7)  # un bucle con tono cambia mientras suena (desde PyPex 0.13)
     small = px.graphics.new_font(size=16)
     font = px.graphics.new_font(size=22)
+    place_font = px.graphics.new_font(size=34)
     big_font = px.graphics.new_font(size=52)
     dust = px.graphics.new_particle_system(colors=[(0.85, 0.7, 0.5, 0.6), (0.7, 0.55, 0.4, 0.6)], speed=(20, 90),
                                            direction=(190, 260), life=(0.3, 0.7), size=(3, 8), gravity=60)
@@ -88,7 +100,8 @@ def choose(number):
 
 
 def start_race():
-    global state, clock, count, message_time, new_record, bikes, world
+    global state, clock, count, message_time, new_record, bikes, world, paused
+    paused = False
     world = moto.new_track(ground)
     bikes = [moto.Bike(ground, *PLAYER, world=world)]
     for name, color, skill, clumsy in RIVALS:
@@ -119,6 +132,8 @@ def steer_player(bike, dt):
 
 def update(dt):
     global message_time
+    if paused:
+        return
     dust.update(dt)
     message_time = max(0.0, message_time - dt)
     if state == "title":
@@ -226,16 +241,25 @@ def say(text):
 
 def leave():
     """De la carrera a la portada."""
-    global state
-    state = "title"
+    global state, paused
+    state, paused = "title", False
     engine.stop()
+
+
+def pause(on):
+    """Congela la carrera, con el motor en silencio, o la sigue."""
+    global paused
+    paused = on
+    engine.set_volume(0)  # al seguir, hum() le devuelve el suyo
 
 
 # --- Entrada -----------------------------------------------------------------------
 
 
 def accept():
-    if state == "title":
+    if paused:
+        pause(False)
+    elif state == "title":
         start_race()
     elif state == "over" and clock > bikes[0].time + RESULTS_WAIT:
         leave()
@@ -243,21 +267,30 @@ def accept():
 
 def keypressed(key):
     if key == "escape":
-        px.quit() if state == "title" else leave()
+        if state == "title":
+            px.quit()
+        elif state == "over":
+            leave()
+        else:
+            pause(not paused)
     elif key == "f11":
         px.window.set_fullscreen(not px.window.get_fullscreen())
     elif key in ("space", "return"):
         accept()
     elif key == "r" and state != "title":
         start_race()
+    elif key == "q" and paused:
+        leave()
     elif state == "title" and key in ("left", "a", "right", "d"):
         choose(track + (1 if key in ("right", "d") else -1))
 
 
 def gamepadpressed(gamepad, button):
-    if button in ("a", "start"):
+    if button == "start" and state in ("countdown", "race"):
+        pause(not paused)
+    elif button in ("a", "start"):
         accept()
-    elif button == "back" and state != "title":
+    elif button == "back" and (paused or state == "over"):
         leave()
     elif button == "y" and state != "title":
         start_race()
@@ -387,74 +420,111 @@ def label(text, x, y, width, align="left", with_font=None, color=(1, 1, 1)):
     px.graphics.printf(text, x, y, width, align)
 
 
+def draw_plate(x, y, width, height, alpha=0.6):
+    """Fondo oscuro para que un dato se lea sobre cualquier cielo."""
+    px.graphics.set_color(0.05, 0.04, 0.08, alpha)
+    px.graphics.rectangle("fill", x, y, width, height)
+
+
+def draw_notice(text, y, with_font, color):
+    """Un aviso centrado, con su fondo a la medida."""
+    width, height = with_font.measure(text)
+    draw_plate((WIDTH - width) / 2 - 18, y - 6, width + 36, height + 12)
+    label(text, 0, y, WIDTH, "center", with_font, color)
+
+
+def draw_controls(y):
+    """Qué hace cada tecla y cada botón: se ve en la portada y en la pausa."""
+    for i, row in enumerate(CONTROLS):
+        for text, x in zip(row, (220, 380, 610)):
+            label(text, x, y + i * 25, 240, with_font=small, color=(1, 0.9, 0.4) if i == 0 else (1, 1, 1))
+
+
 def seconds(time):
     return f"{int(time // 60)}:{time % 60:05.2f}"
 
 
 def draw_hud():
+    if paused:
+        draw_pause()
+        return
     bike = bikes[0]
-    label(f"{ranking().index(bike) + 1}.º de {len(bikes)}", 20, 14, 300)
+    draw_plate(12, 10, 200, 100)
+    draw_plate(268, 10, 424, 62)
+    draw_plate(WIDTH - 152, 10, 140, 40)
+    label(f"{ranking().index(bike) + 1}.º", 22, 12, 80, with_font=place_font, color=(1, 0.9, 0.4))
+    label(f"de {len(bikes)}", 84, 24, 100)
     label(seconds(bike.time or clock), 0, 14, WIDTH, "center")
     speed = max(0.0, bike.frame.get_velocity()[0])
-    label(f"{round(speed * 0.18)} km/h", WIDTH - 220, 14, 200, "right")
-    draw_bar("Turbo", 48, bike.turbo, (1, 0.65, 0.2))
-    draw_bar("Salto", 72, bike.charge, (0.5, 0.9, 1))
+    label(f"{round(speed * 0.18)} km/h", WIDTH - 220, 16, 196, "right")
+    draw_bar("Turbo", 60, bike.turbo, (1, 0.65, 0.2))
+    draw_bar("Salto", 82, bike.charge, (0.5, 0.9, 1))
     draw_progress()
     if state == "countdown":
-        label(str(math.ceil(count)), 0, 180, WIDTH, "center", big_font, (1, 0.9, 0.4))
+        draw_notice(str(math.ceil(count)), 170, big_font, (1, 0.9, 0.4))
     elif state == "over":
         draw_results()
     elif message_time > 0:
-        label(message, 0, 150, WIDTH, "center", color=(1, 0.95, 0.5))
+        draw_notice(message, 150, font, (1, 0.95, 0.5))
 
 
 def draw_bar(name, y, amount, color):
-    label(name, 20, y, 100, with_font=small)
-    px.graphics.set_color(0, 0, 0, 0.5)
-    px.graphics.rectangle("fill", 76, y + 4, 124, 14)
+    label(name, 22, y, 100, with_font=small)
+    px.graphics.set_color(0.3, 0.28, 0.34)
+    px.graphics.rectangle("fill", 78, y + 5, 124, 14)
     px.graphics.set_color(*color)
-    px.graphics.rectangle("fill", 78, y + 6, 120 * amount, 10)
+    px.graphics.rectangle("fill", 80, y + 7, 120 * amount, 10)
 
 
 def draw_progress():
     """Línea con la posición de cada moto en el circuito."""
-    px.graphics.set_color(0, 0, 0, 0.5)
-    px.graphics.rectangle("fill", 280, 56, 400, 4)
+    px.graphics.set_color(0.6, 0.58, 0.64)
+    px.graphics.rectangle("fill", 280, 54, 400, 4)
+    px.graphics.set_color(1, 1, 1)
+    px.graphics.rectangle("fill", 679, 46, 3, 20)  # la meta
     for bike in reversed(bikes):
         done = min(1.0, max(0.0, bike.frame.get_position()[0] / moto.finish_x(ground)))
+        if bike is bikes[0]:  # la tuya, con borde blanco: no solo por el color
+            px.graphics.set_color(1, 1, 1)
+            px.graphics.circle("fill", 280 + 400 * done, 56, 9)
         px.graphics.set_color(*bike.color)
-        px.graphics.circle("fill", 280 + 400 * done, 58, 7 if bike is bikes[0] else 5)
+        px.graphics.circle("fill", 280 + 400 * done, 56, 7 if bike is bikes[0] else 5)
 
 
-def draw_panel(y, height):
-    px.graphics.set_color(0.05, 0.04, 0.08, 0.72)
-    px.graphics.rectangle("fill", 200, y, WIDTH - 400, height)
+def draw_pause():
+    draw_plate(190, 90, WIDTH - 380, 380, 0.88)
+    label("Pausa", 0, 100, WIDTH, "center", big_font, (1, 0.9, 0.4))
+    draw_controls(185)
+    label("Espacio o A: seguir", 0, 384, WIDTH, "center", color=(1, 0.9, 0.4))
+    label("R o Y: empezar de nuevo   ·   Q o Back: elegir circuito", 0, 428, WIDTH, "center", small)
 
 
 def draw_results():
-    draw_panel(110, 320)
-    label("¡Victoria!" if ranking()[0] is bikes[0] else "Meta", 0, 118, WIDTH, "center", big_font, (1, 0.9, 0.4))
+    draw_plate(190, 116, WIDTH - 380, 324, 0.88)
+    place = ranking().index(bikes[0]) + 1
+    label("¡Victoria!" if place == 1 else f"{place}.º puesto", 0, 118, WIDTH, "center", big_font, (1, 0.9, 0.4))
     for i, bike in enumerate(ranking()):
+        if bike is bikes[0]:
+            px.graphics.set_color(1, 1, 1, 0.14)
+            px.graphics.rectangle("fill", 264, 198 + i * 32, 432, 32)
         label(f"{i + 1}.  {bike.name}", 280, 200 + i * 32, 240, color=bike.color)
         label(seconds(bike.time) if bike.time else "en pista", 480, 200 + i * 32, 200, "right")
     best = records[TRACKS[track]["name"]]
     label("¡Nuevo mejor tiempo!" if new_record else f"Mejor tiempo: {seconds(best)}", 0, 340, WIDTH, "center")
-    label("Espacio o A: seguir   ·   R o Y: otra vez", 0, 388, WIDTH, "center", small)
+    label("Espacio o A: elegir circuito   ·   R o Y: repetir la carrera", 0, 392, WIDTH, "center", small)
 
 
 def draw_title():
-    draw_panel(70, 390)
-    label("Polvareda", 0, 80, WIDTH, "center", big_font, (1, 0.9, 0.4))
+    draw_plate(190, 40, WIDTH - 380, 460, 0.88)
+    label("Polvareda", 0, 48, WIDTH, "center", big_font, (1, 0.9, 0.4))
     name = TRACKS[track]["name"]
-    label(f"<   {name}   >", 0, 165, WIDTH, "center")
-    label(f"Mejor tiempo: {seconds(records[name])}" if name in records else "Sin tiempo todavía", 0, 198, WIDTH,
-          "center", small)
-    for i, line in enumerate(("Arriba o W: gas   ·   Abajo o S: freno   ·   Espacio: mantén y suelta para saltar",
-                              "En el aire, izquierda y derecha: coloca la moto como la marca del suelo",
-                              "Mayúsculas: turbo, que se llena al caer limpio y con volteretas",
-                              "Con mando: A, B, palanca, RB para saltar y X para el turbo")):
-        label(line, 0, 246 + i * 30, WIDTH, "center", small)
-    label("Espacio o A para correr", 0, 400, WIDTH, "center")
+    label(f"<   {name}   >", 0, 130, WIDTH, "center")
+    best = f"Mejor tiempo: {seconds(records[name])}" if name in records else "Sin tiempo todavía"
+    label(f"Circuito {track + 1} de {len(TRACKS)}   ·   {best}", 0, 162, WIDTH, "center", small)
+    draw_controls(206)
+    label("En el aire, pon la moto como la marca del suelo: caer limpio llena el turbo", 0, 394, WIDTH, "center", small)
+    label("Espacio o A: correr", 0, 428, WIDTH, "center", color=(1, 0.9, 0.4))
+    label("Izquierda y derecha: circuito   ·   Esc: salir", 0, 466, WIDTH, "center", small)
 
 
 if __name__ == "__main__":

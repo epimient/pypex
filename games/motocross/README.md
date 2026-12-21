@@ -18,9 +18,11 @@ python games/motocross/main.py
 | Saltar: mantener carga, soltar salta | `Espacio` | `RB` |
 | Turbo | `Mayúsculas` | `X` |
 | Elegir circuito | `←` `→` en la portada | cruceta |
-| Empezar y seguir | `Espacio` o `Enter` | `A` o `Start` |
+| Empezar y seguir | `Espacio` o `Enter` | `A` o `Start` (en la carrera, `Start` es la pausa) |
 | Repetir la carrera | `R` | `Y` |
-| Volver a la portada; salir | `Escape` | `Back` |
+| Pausa: poner y quitar | `Escape` | `Start` |
+| En la pausa: volver a la portada | `Q` | `Back` |
+| Salir | `Escape` en la portada | — |
 | Pantalla completa | `F11` | — |
 
 ## Reglas

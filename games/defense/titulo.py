@@ -25,6 +25,8 @@ def play():
 def keypressed(key):
     if key == "escape":
         px.quit()
+    else:
+        interfaz.keypressed(buttons, key)
 
 
 def mousepressed(x, y, button):
@@ -41,6 +43,6 @@ def draw():
     recursos.tiles["~"] = recursos.images["water1"]
     level.draw(recursos.tiles)
     interfaz.screen("FORTÍN", ["Coloca torres para que los enemigos no lleguen al castillo.",
-                               "Clic izquierdo: construir · clic derecho: vender · Esc: pausa",
-                               "Con mando: palanca, A construye, B vende, X oleada, Start pausa"])
+                               "Clic: construir · clic derecho: vender · 1 y 2: torre · Espacio: oleada · F: ×2 · Esc: pausa",
+                               "Mando: palanca, A construye, B vende, X oleada, Y ×2, Start pausa"])
     interfaz.draw_buttons(buttons)

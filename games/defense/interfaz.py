@@ -13,6 +13,7 @@ import recursos
 from datos import HEIGHT, WIDTH
 
 pressed = None  # el botón pulsado, hasta que se suelta
+focus = None    # botón marcado con el teclado; None mientras se usa el ratón o el mando
 cursor = None   # posición del cursor del mando; None mientras se usa el ratón
 CURSOR_SPEED = 420  # px/s con la palanca a fondo
 
@@ -24,7 +25,8 @@ def pointer():
 
 def move_cursor(dx, dy, dt):
     """Mueve el cursor del mando; empieza donde estaba el ratón."""
-    global cursor
+    global cursor, focus
+    focus = None
     px.mouse.set_visible(False)  # con mando, solo se ve la flecha del juego
     x, y = pointer()
     cursor = (min(max(x + dx * CURSOR_SPEED * dt, 0), WIDTH - 1),
@@ -33,9 +35,9 @@ def move_cursor(dx, dy, dt):
 
 def use_mouse():
     """El ratón se movió: vuelve a mandar él."""
-    global cursor
+    global cursor, focus
     px.mouse.set_visible(True)
-    cursor = None
+    cursor = focus = None
 
 
 def draw_cursor():
@@ -75,9 +77,24 @@ def mousereleased(x, y):
             button["action"]()
 
 
+def keypressed(buttons, key):
+    """Menús con el teclado: arriba y abajo marcan un botón; Enter o Espacio lo pulsan."""
+    global focus
+    if key in ("up", "w", "down", "s"):
+        step = -1 if key in ("up", "w") else 1
+        if focus in buttons:
+            focus = buttons[(buttons.index(focus) + step) % len(buttons)]
+        else:
+            focus = buttons[0 if step > 0 else -1]
+    elif key in ("return", "space"):
+        button = focus if focus in buttons else buttons[0]
+        if button["enabled"]():
+            button["action"]()
+
+
 def screen(title, lines):
     """Velo oscuro con un título grande y unas líneas de texto, centrados."""
-    px.graphics.set_color(0.05, 0.05, 0.1, 0.7)
+    px.graphics.set_color(0.05, 0.05, 0.1, 0.82)
     px.graphics.rectangle("fill", 0, 0, WIDTH, HEIGHT)
     px.graphics.set_font(recursos.big_font)
     px.graphics.set_color(1, 0.85, 0.35)
@@ -99,10 +116,10 @@ def draw_button(button):
     rect = button["rect"]
     enabled = button["enabled"]()
     if not enabled:
-        fill, text = (0.22, 0.22, 0.27), (0.5, 0.5, 0.55)
+        fill, text = (0.22, 0.22, 0.27), (0.66, 0.66, 0.72)
     elif button is pressed:
         fill, text = (0.95, 0.75, 0.3), (0.1, 0.1, 0.15)
-    elif rect.contains(*pointer()) or button.get("selected", lambda: False)():
+    elif button is focus or (focus is None and rect.contains(*pointer())):
         fill, text = (0.4, 0.45, 0.62), (1, 1, 1)
     else:
         fill, text = (0.28, 0.3, 0.4), (1, 1, 1)
@@ -115,8 +132,12 @@ def draw_button(button):
             px.graphics.set_color(*fill, 0.6)
             px.graphics.rectangle("fill", rect.x + 2, rect.y + 6, 32, 32)
         left, width = rect.x + 32, rect.width - 34
-    px.graphics.set_color(0.08, 0.08, 0.12)
+    # Borde dorado: la torre elegida, la velocidad ×2 o el botón marcado con el teclado.
+    chosen = button is focus or button.get("selected", lambda: False)()
+    px.graphics.set_color(*((1, 0.85, 0.35) if chosen else (0.08, 0.08, 0.12)))
+    px.graphics.set_line_width(3 if chosen else 1)
     px.graphics.rectangle("line", rect.x, rect.y, rect.width, rect.height)
+    px.graphics.set_line_width(1)
     px.graphics.set_color(*text)
     # Alto del texto: el de una línea por el número de líneas.
     text_height = recursos.font.measure("Ag")[1] * (button["label"].count("\n") + 1)

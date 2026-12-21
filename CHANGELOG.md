@@ -7,6 +7,16 @@ El paquete se publica en PyPI como `pypex-engine`.
 
 ## [Sin publicar]
 
+### Cambiado
+- Interfaz de los ocho juegos de `games/`: controles de teclado y mando a la
+  vista en la portada y en la pausa, marcadores con fondo propio y vidas y
+  piedras dibujadas. Las reglas no cambian.
+- Invasores, Brinco, Derribo, Luciérnaga y Polvareda tienen pausa (`Escape` o
+  `Start`). Antes, `Escape` cerraba el juego o abandonaba la carrera.
+- The Blood Hunt: Opciones desde la pausa, confirmación antes de perder la
+  cacería y aviso permanente de salud crítica.
+- Fortín: los menús se manejan también con flechas y `Enter`.
+
 ### Corregido
 - `px.scene`: una escena creada con una clase podía quedarse sin `load()` si
   Python reutilizaba la identidad de otra ya borrada.

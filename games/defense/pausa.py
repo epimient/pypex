@@ -8,6 +8,7 @@ import interfaz
 import partida
 import pypex as px
 import titulo
+from datos import WIDTH
 
 
 def load():
@@ -28,6 +29,8 @@ def restart_map():
 def keypressed(key):
     if key == "escape":
         px.scene.pop()
+    else:
+        interfaz.keypressed(buttons, key)
 
 
 def gamepadpressed(gamepad, button):
@@ -47,4 +50,6 @@ def mousereleased(x, y, button):
 
 def draw():
     interfaz.screen("PAUSA", [])
+    px.graphics.printf("Reiniciar pierde los puntos de este mapa; volver al inicio, toda la partida.",
+                       0, 372, WIDTH, "center")
     interfaz.draw_buttons(buttons)

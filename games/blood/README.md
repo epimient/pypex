@@ -28,7 +28,7 @@ criaturas, la Luna de Sangre, las mejoras, los resultados y el Salón.
 | Esquivar (cuesta aguante) | `Espacio` | `A` |
 | Recargar la ballesta | `R` (también recarga sola al vaciarse) | `X` |
 | Elegir mejora | `1` `2` `3`, flechas y `Enter`, o clic | cruceta o palanca y `A` |
-| Pausa | `Escape` | `Start` |
+| Pausa, con Opciones y los controles | `Escape` | `Start` |
 | Menús | flechas, `Enter`, `Escape`, ratón | cruceta o palanca izquierda, `A`, `B` |
 | Pantalla completa | `F11` o Opciones | Opciones |
 

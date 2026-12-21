@@ -26,12 +26,12 @@ Si ves `ModuleNotFoundError: No module named 'pypex'` o `'pygame'`, estás usand
 el Python del sistema en lugar del de `.venv`.
 
 Flechas o `A`/`D` mueven la nave; Espacio dispara y empieza o reinicia la
-partida (en el resultado, tras 1 s para que no se salte sin querer); Escape cierra el juego y F11 pone o quita la pantalla completa. Una victoria exige destruir los 32 enemigos.
+partida (en el resultado, tras 1 s para que no se salte sin querer); Escape pone la pausa (y cierra el juego desde la portada) y F11 pone o quita la pantalla completa. Una victoria exige destruir los 32 enemigos.
 Se pierde al agotar las vidas o cuando un enemigo alcanza la línea de defensa.
 
 Desde 0.7 también se juega con mando: la palanca izquierda o la cruceta mueven
 la nave, y `A` (el botón de abajo; en un mando de Switch, el de la letra B)
-dispara y empieza; `Start` también empieza. `gamepadpressed` llama a
+dispara y empieza; `Start` también empieza y, en la partida, pone la pausa. `gamepadpressed` llama a
 `keypressed("space")`, así que la lógica es la misma que con el teclado.
 
 ## Cómo está hecho
@@ -39,7 +39,7 @@ dispara y empieza; `Start` también empieza. `gamepadpressed` llama a
 Todo el juego está en `main.py`, en funciones sueltas:
 
 - Constantes y reglas puras arriba (`points_for_row`, `formation_speed`, `fire_interval`).
-- `state` indica la pantalla: `"start"`, `"play"` o `"result"`. No hay clases de escena.
+- `state` indica la pantalla: `"start"`, `"play"`, `"pause"` o `"result"`. No hay clases de escena.
 - La nave, los enemigos y las balas son diccionarios (`{"x": ..., "y": ...}`) en listas.
 - `load()` carga imágenes y fuente, `keypressed(key)` empieza o sale, `update(dt)` mueve y comprueba choques con `px.Rect`, y `draw()` pinta según `state`.
 - `assets/` contiene los gráficos originales y su generador reproducible.

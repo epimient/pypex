@@ -878,7 +878,8 @@ def draw_play():
 
     px.graphics.set_color(1, 1, 1)
     px.graphics.print(f"Puntos: {score}", 16, 10)
-    px.graphics.print(f"Vidas: {lives}", 485, 10)
+    for i in range(lives):  # una nave por vida, pegadas a la derecha
+        px.graphics.draw(images["player"], WIDTH - 38 - 26 * i, 14, scale_x=0.7)
 
     for enemy in enemies:
         px.graphics.draw(enemy["image"], enemy["x"], enemy["y"])
@@ -982,7 +983,6 @@ def load_record():
 Llámala al principio de `load()`, y añade `record` a su línea `global`:
 
 ```python
-    global images, font, sounds, record
     record = load_record()
 ```
 
@@ -1034,9 +1034,16 @@ las pruebas no toquen tu récord.
 
 ¡Listo! Ahora tu juego hace lo mismo que `games/invaders/main.py`. Ejecútalo
 con `python games/invaders/main.py` y compara. El juego terminado tiene,
-además, control con mando (palanca o cruceta y `A`): está en
-`gamepadpressed`, `gamepad_axis` y `gamepad_fire`, y se explica en la
-[referencia de `px.gamepad`](../referencia-api.md#pxgamepad).
+además:
+
+- **Mando** (palanca o cruceta y `A`): está en `gamepadpressed`, `gamepad_axis`
+  y `gamepad_fire`, y se explica en la
+  [referencia de `px.gamepad`](../referencia-api.md#pxgamepad).
+- **Pausa.** `Escape` ya no cierra la partida: pone `state` en `"pause"`. Como
+  `update` solo mueve cosas en `"play"`, todo se queda quieto sin hacer nada
+  más. `draw_pause` oscurece la pantalla y recuerda los controles.
+- **Tabla de controles.** `CONTROLS` es una lista de filas (acción, teclado,
+  mando) y `draw_controls(y)` la dibuja en la portada y en la pausa.
 
 ## ¿Y ahora qué?
 

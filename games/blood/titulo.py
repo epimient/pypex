@@ -13,7 +13,7 @@ import interfaz
 import opciones
 import recursos
 import salon
-from datos import ABYSS, BLOOD, GOLD, HEIGHT, IVORY, SCENARIOS, SILVER, WIDTH
+from datos import ABYSS, BLOOD, EMBER, GOLD, HEIGHT, IVORY, SCENARIOS, SILVER, WIDTH
 
 OPTIONS = ["Nueva cacería", "Salón de los Cazadores", "Bestiario y arsenal", "Opciones", "Créditos", "Salir"]
 CREDITS = [
@@ -138,7 +138,7 @@ def mousemoved(x, y, dx, dy):
 
 
 def map_card(i):
-    return 70 + i * 172, 120, 156, 150
+    return 70 + i * 172, 64, 156, 118
 
 
 def mousepressed(x, y, button):
@@ -167,7 +167,7 @@ def draw():
     px.graphics.draw(recursos.images["title"])
     if mode == "menu":
         interfaz.draw_menu(menu, time)
-        interfaz.text("Flechas · ratón · mando · F11", 45, HEIGHT - 18, 10, SILVER, "center", 180)
+        interfaz.text("F11: pantalla completa", 45, HEIGHT - 18, 10, SILVER, "center", 180)
     elif mode == "name":
         interfaz.veil(0.55)
         interfaz.panel(WIDTH / 2 - 150, 120, 300, 110)
@@ -177,12 +177,15 @@ def draw():
         interfaz.color(BLOOD)
         px.graphics.rectangle("line", WIDTH / 2 - 110, 164, 220, 24)
         cursor = "_" if int(time * 2) % 2 else " "
-        interfaz.text(name + cursor, 0, 168, 14, GOLD, "center")
-        interfaz.text("Escribe y pulsa Enter · Esc vuelve", 0, 202, 10, SILVER, "center")
+        if name:
+            interfaz.text(name + cursor, 0, 168, 14, GOLD, "center")
+        else:  # el nombre que se usa si no se escribe ninguno
+            interfaz.text("Cazador", 0, 168, 14, (0.55, 0.52, 0.49), "center")
+        interfaz.text("Escribe tu nombre · Enter o A: seguir · Esc: volver", 0, 202, 12, SILVER, "center")
     elif mode == "map":
         interfaz.veil(0.7)
-        interfaz.text("ELIGE TU CAZADERO", 0, 70, 22, IVORY, "center")
-        interfaz.text(f"Cazador: {name.strip() or 'Cazador'}", 0, 96, 12, SILVER, "center")
+        interfaz.text("ELIGE TU CAZADERO", 0, 14, 22, IVORY, "center")
+        interfaz.text(f"Cazador: {name.strip() or 'Cazador'}", 0, 42, 12, SILVER, "center")
         for i, key in enumerate(SCENARIO_IDS):
             info = SCENARIOS[key]
             x, y, w, h = map_card(i)
@@ -192,18 +195,20 @@ def draw():
                 px.graphics.set_line_width(2)
                 px.graphics.rectangle("line", x - 2, y - 2, w + 4, h + 4)
                 px.graphics.set_line_width(1)
-            interfaz.text(f"NIVEL {'I' * (i + 1)}", x, y + 10, 10, SILVER, "center", w)
-            interfaz.text(info["name"], x + 6, y + 26, 14, GOLD if info["ready"] else (0.5, 0.48, 0.45), "center", w - 12)
-            recursos.font(10)
-            interfaz.color(IVORY if info["ready"] else (0.45, 0.43, 0.4))
-            px.graphics.printf(info["subtitle"], x + 10, y + 64, w - 20, "center")
-            interfaz.text("Dificultad: " + ("baja", "media", "alta")[i], x, y + 104, 10, SILVER, "center", w)
+            interfaz.text(f"NIVEL {'I' * (i + 1)}", x, y + 8, 10, SILVER, "center", w)
+            interfaz.text(info["name"], x + 6, y + 22, 14, GOLD if info["ready"] else (0.62, 0.59, 0.55), "center", w - 12)
+            recursos.font(12)
+            interfaz.color(IVORY if info["ready"] else (0.55, 0.52, 0.49))
+            px.graphics.printf(info["subtitle"], x + 10, y + 42, w - 20, "center")
+            interfaz.text("Dificultad: " + ("baja", "media", "alta")[i], x, y + 82, 10, SILVER, "center", w)
             if not info["ready"]:
-                interfaz.text("EN PREPARACIÓN", x, y + 124, 12, BLOOD, "center", w)
-        interfaz.text("Izquierda y derecha: elige · Enter: empieza · Esc: vuelve", 0, HEIGHT - 40, 10, SILVER, "center")
+                interfaz.text("EN PREPARACIÓN", x, y + 98, 12, EMBER, "center", w)
+        interfaz.draw_controls(194)
+        interfaz.text("Izquierda y derecha: elegir · Enter o A: empezar · Esc o B: volver", 0, HEIGHT - 28, 12, SILVER, "center")
     else:
         interfaz.veil(0.75)
         interfaz.panel(WIDTH / 2 - 190, 80, 380, 190)
         interfaz.text("CRÉDITOS", 0, 94, 18, GOLD, "center")
         for i, line in enumerate(CREDITS):
             interfaz.text(line, 0, 128 + i * 18, 12, IVORY, "center")
+        interfaz.text("Enter, Esc o B: volver", 0, 246, 12, SILVER, "center")

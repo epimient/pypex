@@ -278,6 +278,31 @@ def test_pause_freezes_the_clock_and_the_combo(frames, blood):
     assert any(f[0] == "caceria" for f in frames_seen)                  # Esc vuelve a la cacería
 
 
+def test_pause_asks_before_losing_the_hunt_and_opens_the_options(frames, blood):
+    pausa, opciones, registro = blood["pausa"], blood["opciones"], blood["registro"]
+
+    def scenario(caceria):
+        px.scene.push(pausa)
+        pausa.pick(1)  # Opciones: al volver, la misma pausa y la misma cacería
+        assert px.scene.current() is opciones
+        opciones.keypressed("escape")
+        assert px.scene.current() is pausa and not caceria.run["finished"]
+        pausa.pick(3)  # Abandonar pregunta, con el «No» marcado
+        assert pausa.confirm == 3 and pausa.menu["selected"] == 0
+        pausa.draw()
+        pausa.keypressed("return")
+        assert pausa.confirm is None and px.scene.current() is pausa
+        pausa.pick(3)
+        pausa.keypressed("escape")  # Escape también es «No»
+        assert pausa.confirm is None and registro.load_runs() == []
+        pausa.pick(3)
+        pausa.pick(1)
+        assert px.scene.current() is blood["titulo"]
+        assert [run["status"] for run in registro.load_runs()] == ["abandoned"]
+
+    in_hunt(frames, blood, scenario)
+
+
 def test_dying_ends_the_hunt_saves_it_and_shows_the_result(frames, blood):
     def scenario(caceria):
         caceria.run["score"] = 1200

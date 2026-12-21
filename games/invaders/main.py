@@ -4,7 +4,7 @@ Uso::
 
     python games/invaders/main.py
 
-Flechas o A/D para moverse, Espacio para disparar, Escape para salir.
+Flechas o A/D para moverse, Espacio para disparar, Escape para la pausa.
 Desde 0.2 tiene efectos de sonido; sin salida de audio, el juego sigue en silencio.
 Desde 0.7 guarda el récord con ``px.save`` y se juega también con mando:
 palanca o cruceta para moverse, A para disparar y empezar.
@@ -55,9 +55,17 @@ STARS = [
     for i in range(80)
 ]
 
+CONTROLS = [  # acción, teclado y mando
+    ("", "Teclado", "Mando"),
+    ("Mover", "Flechas o A / D", "Palanca o cruceta"),
+    ("Disparar", "Espacio", "A"),
+    ("Pausa", "Esc", "Start"),
+    ("Pantalla completa", "F11", ""),
+]
+
 # --- Estado ------------------------------------------------------------------
 
-state = "start"  # "start", "play" o "result"
+state = "start"  # "start", "play", "pause" o "result"
 record = 0  # la mejor puntuación, guardada entre partidas
 new_record = False
 
@@ -72,7 +80,7 @@ def load_record():
 
 
 def load():
-    global images, font, sounds, record
+    global images, font, small, big_font, sounds, record
     px.window.set_scale(2)  # ventana al doble y nítida; las coordenadas no cambian (0.8)
     record = load_record()
     images = {
@@ -87,6 +95,8 @@ def load():
         )
     }
     font = px.graphics.new_font(size=28)
+    small = px.graphics.new_font(size=18)
+    big_font = px.graphics.new_font(size=48)
     px.graphics.set_font(font)
     sounds = {
         name: px.audio.new_source(f"sounds/{name}.wav")
@@ -150,19 +160,33 @@ def bullet_box(shot, image, travel=0.0):
 
 
 def keypressed(key):
+    global state
     if key == "escape":
-        px.quit()
+        if state == "start":
+            px.quit()
+        else:  # un paso atrás: de la partida a la pausa y del resultado a la portada
+            state = {"play": "pause", "pause": "play", "result": "start"}[state]
     elif key == "f11":
         px.window.set_fullscreen(not px.window.get_fullscreen())
     elif key in ("space", "return"):
         if state == "start" or (state == "result" and result_time >= RESULT_DELAY):
             new_game()
+        elif state == "pause":
+            state = "play"
+    elif state == "pause" and key == "r":
+        new_game()
+    elif state == "pause" and key == "q":
+        state = "start"
 
 
 def gamepadpressed(gamepad, button):
-    # Con mando, A o Start hacen lo mismo que Espacio.
-    if button in ("a", "start"):
+    # Cada botón hace lo mismo que una tecla; Start, además de empezar, pone la pausa.
+    if button == "start" and state in ("play", "pause"):
+        keypressed("escape")
+    elif button in ("a", "start"):
         keypressed("space")
+    elif button in ("y", "back") and state == "pause":
+        keypressed("r" if button == "y" else "q")
 
 
 def gamepad_axis():
@@ -305,29 +329,44 @@ def hit_player():
 # --- Dibujo ------------------------------------------------------------------
 
 
-def centered(text, y, color):
+def centered(text, y, color, with_font=None):
+    px.graphics.set_font(with_font or font)
     px.graphics.set_color(*color)
-    width, _ = font.measure(text)
-    px.graphics.print(text, (WIDTH - width) / 2, y)
+    px.graphics.printf(text, 0, y, WIDTH, "center")
+    px.graphics.set_font(font)
+
+
+def draw_controls(y):
+    """Qué hace cada tecla y cada botón: se ve en la portada y en la pausa."""
+    px.graphics.set_font(small)
+    for i, row in enumerate(CONTROLS):
+        for text, x in zip(row, (110, 270, 420)):
+            px.graphics.set_color(*((0.3, 0.9, 1) if i == 0 else (1, 1, 1)))
+            px.graphics.print(text, x, y + i * 26)
 
 
 def draw():
     white, yellow = (1, 1, 1), (1, 0.8, 0.3)
+    draw_stars()
     if state == "start":
-        centered("INVASORES DE PYPEX", 120, (0.3, 0.9, 1))
-        centered("Mueve: flechas o A / D", 205, white)
-        centered("Dispara: Espacio", 245, white)
-        centered("Con mando: palanca o cruceta y A", 285, white)
-        centered("Pulsa Espacio o A para empezar", 325, yellow)
+        centered("INVASORES DE PYPEX", 70, (0.3, 0.9, 1), big_font)
+        for i, name in enumerate(("enemy_top", "enemy_mid", "enemy_bottom")):
+            px.graphics.set_color(1, 1, 1)
+            px.graphics.draw(images[name], WIDTH / 2 - 84 + 72 * i, 150)
+        draw_controls(205)
+        centered("Espacio o A: empezar", 360, yellow)
         if record:
             centered(f"Récord: {record}", 395, white)
-    elif state == "play":
+        centered("Esc: salir", 435, white, small)
+    elif state in ("play", "pause"):
         draw_play()
+        if state == "pause":
+            draw_pause()
     else:
         if won:
-            centered("VICTORIA", 135, (0.3, 1, 0.7))
+            centered("VICTORIA", 100, (0.3, 1, 0.7), big_font)
         else:
-            centered("DERROTA", 135, (1, 0.4, 0.4))
+            centered("DERROTA", 100, (1, 0.45, 0.45), big_font)
         centered(f"Puntos: {score}", 215, white)
         centered(f"Vidas: {lives}", 255, white)
         if new_record:
@@ -335,18 +374,31 @@ def draw():
         else:
             centered(f"Récord: {record}", 295, white)
         if result_time >= RESULT_DELAY:
-            centered("Pulsa Espacio para reiniciar", 330, yellow)
+            centered("Espacio o A: jugar otra vez", 345, yellow)
+            centered("Esc: volver al inicio", 385, white, small)
 
 
-def draw_play():
+def draw_pause():
+    px.graphics.set_color(0.02, 0.03, 0.08, 0.85)
+    px.graphics.rectangle("fill", 0, 0, WIDTH, HEIGHT)
+    centered("PAUSA", 70, (0.3, 0.9, 1), big_font)
+    draw_controls(165)
+    centered("Espacio o A: seguir", 320, (1, 0.8, 0.3))
+    centered("R o Y: empezar de nuevo   ·   Q o Back: volver al inicio", 365, (1, 1, 1), small)
+
+
+def draw_stars():
     px.graphics.set_color(0.35, 0.4, 0.55)
     for x, y, size in STARS:
         px.graphics.rectangle("fill", x, y, size, size)
 
+
+def draw_play():
     px.graphics.set_color(1, 1, 1)
     px.graphics.print(f"Puntos: {score}", 16, 10)
     centered(f"Récord: {max(record, score)}", 10, (1, 1, 1))
-    px.graphics.print(f"Vidas: {lives}", 485, 10)
+    for i in range(lives):  # una nave por vida, pegadas a la derecha
+        px.graphics.draw(images["player"], WIDTH - 38 - 26 * i, 14, scale_x=0.7)
 
     for enemy in enemies:
         px.graphics.draw(enemy["image"], enemy["x"], enemy["y"])

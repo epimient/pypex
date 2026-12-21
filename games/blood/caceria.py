@@ -27,7 +27,7 @@ import mundo
 import recursos
 import reglas
 import registro
-from datos import (ASH, BLOOD, BLOOD_MOON, ENEMIES, FIRE, GOLD, GROUP, HEIGHT, HUNTER, IVORY, RULES_VERSION,
+from datos import (ASH, BLOOD, BLOOD_MOON, EMBER, ENEMIES, FIRE, GOLD, GROUP, HEIGHT, HUNTER, IVORY, RULES_VERSION,
                    SCENARIOS, SILVER, SPAWN, SURVIVAL_BONUS, SURVIVAL_PHRASES, WEAPONS, WIDTH, xp_for_level)
 
 GRID = 32  # celdas de la rejilla que reparte a las criaturas para no compararlas todas
@@ -209,7 +209,7 @@ def spawn_horde(dt):
         if point:
             spawn("baron", *point)
             run["next_elite"] += SPAWN["elite_every"] * 60
-            say("UN NOBLE DESPIERTA", 2, reglas.phrase(announcer, "elite", rng), BLOOD)
+            say("UN NOBLE DESPIERTA", 2, reglas.phrase(announcer, "elite", rng), EMBER)
             recursos.play("toll")
 
 
@@ -226,10 +226,10 @@ def hurt_hunter(amount, source_x):
     if hunter["health"] <= 0:
         hunter["dead"] = 0.001
         recursos.play("death")
-        say("LA NOCHE TE HA RECLAMADO", 3, reglas.phrase(announcer, "death", rng), BLOOD)
+        say("LA NOCHE TE HA RECLAMADO", 3, reglas.phrase(announcer, "death", rng), EMBER)
     elif hunter["health"] < hunter["max_health"] * 0.25 and not hunter["low_warned"]:
         hunter["low_warned"] = True
-        say("SALUD CRÍTICA", 2, reglas.phrase(announcer, "low_health", rng), BLOOD)
+        say("SALUD CRÍTICA", 2, reglas.phrase(announcer, "low_health", rng), EMBER)
     elif hunter["health"] >= hunter["max_health"] * 0.5:
         hunter["low_warned"] = False
 
@@ -564,7 +564,7 @@ def update_events(dt):
     elif run["time"] >= run["next_moon"]:
         run["moon"] = BLOOD_MOON["length"]
         run["next_moon"] = run["time"] + BLOOD_MOON["length"] + rng.uniform(*BLOOD_MOON["every"]) * 60
-        say("— LA LUNA DE SANGRE —", 3, "Los muertos reclaman la noche. PUNTUACIÓN ×2", BLOOD)
+        say("— LA LUNA DE SANGRE —", 3, "Los muertos reclaman la noche. PUNTUACIÓN ×2", EMBER)
         recursos.play("toll")
     whole = int(run["time"] // 60)
     if whole > run["minute"]:
@@ -855,22 +855,34 @@ def draw_hud():
     # Arriba a la izquierda: retrato, salud y resistencia.
     px.graphics.set_color(1, 1, 1)
     px.graphics.draw(recursos.images["portrait"], 4, 4)
+    low = 0 < h["health"] < 0.25 * h["max_health"]
+    if low:  # el borde se ve sin apartar la vista del combate; late solo si hay destellos
+        beat = 0.75 + 0.25 * math.sin(t * 6) if estado.settings["flashes"] else 0.75
+        interfaz.color(BLOOD, 0.7 * beat)
+        for x, y, width, height in ((0, 0, WIDTH, 4), (0, HEIGHT - 4, WIDTH, 4), (0, 4, 4, HEIGHT - 8),
+                                    (WIDTH - 4, 4, 4, HEIGHT - 8)):
+            px.graphics.rectangle("fill", x, y, width, height)
+        interfaz.text("SALUD CRÍTICA", 50, 31, 10, EMBER)
     interfaz.bar(50, 10, 120, 9, h["health"] / h["max_health"], BLOOD)
     interfaz.text(f"{math.ceil(h['health'])} / {h['max_health']}", 50, 9, 10, IVORY, "center", 120)
-    interfaz.bar(50, 22, 90, 5, h["stamina"] / h["max_stamina"], FIRE)
+    interfaz.bar(50, 22, 90, 5, h["stamina"] / h["max_stamina"], FIRE if h["stamina"] >= HUNTER["dodge_cost"] else ASH)
+    interfaz.color(IVORY)  # la marca de lo que cuesta esquivar
+    px.graphics.rectangle("fill", 50 + 90 * HUNTER["dodge_cost"] / h["max_stamina"], 21, 1, 7)
     # Arriba en el centro: tiempo y noche.
     interfaz.panel(WIDTH / 2 - 42, 3, 84, 30, 0.7)
     interfaz.text(interfaz.clock(t), WIDTH / 2 - 42, 5, 18, IVORY, "center", 84)
     interfaz.text("LUNA DE SANGRE" if moon_active() else f"NOCHE {1 + int(t // 300)}",
-                  WIDTH / 2 - 42, 23, 10, BLOOD if moon_active() else SILVER, "center", 84)
+                  WIDTH / 2 - 42, 23, 10, EMBER if moon_active() else SILVER, "center", 84)
     # Arriba a la derecha: escenario, eliminaciones y puntos.
     interfaz.text(SCENARIOS[run["scenario"]]["name"].upper(), WIDTH - 206, 5, 12, IVORY, "right", 200)
     px.graphics.set_color(1, 1, 1)
-    px.graphics.draw(recursos.images["icon_skull"], WIDTH - 64, 21)
-    interfaz.text(str(run["kills"]), WIDTH - 106, 21, 12, IVORY, "right", 100)
+    recursos.font(12)
+    kills = str(run["kills"])
+    px.graphics.draw(recursos.images["icon_skull"], WIDTH - 24 - recursos.fonts[12].measure(kills)[0], 21)
+    interfaz.text(kills, WIDTH - 106, 21, 12, IVORY, "right", 100)
     interfaz.text(f"{interfaz.number(run['score'])} PTS", WIDTH - 206, 37, 14, GOLD, "right", 200)
     if moon_active():
-        interfaz.text(f"×2  {interfaz.clock(run['moon'])}", WIDTH - 206, 55, 10, BLOOD, "right", 200)
+        interfaz.text(f"×2  {interfaz.clock(run['moon'])}", WIDTH - 206, 55, 12, EMBER, "right", 200)
     # La racha, arriba en el centro y pequeña: nunca tapa al cazador (§11.4).
     if combo["count"] >= 2:
         y = 40
@@ -878,8 +890,9 @@ def draw_hud():
         interfaz.text(f"×{reglas.multiplier(combo):g}", WIDTH / 2 - 60, y + 15, 12, GOLD, "center", 120)
         interfaz.bar(WIDTH / 2 - 30, y + 30, 60, 3, combo["timer"] / 4.0, GOLD)
     # Abajo a la izquierda: armas. Abajo en el centro: nivel.
-    for i, (icon, key, active) in enumerate((("icon_sword", "IZQ", h["pose"] == "sword"),
-                                             ("icon_crossbow", "DER", h["pose"] == "crossbow"))):
+    for i, (icon, key, active) in enumerate((("icon_sword", "IZQ" if pad_aim is None else "RT", h["pose"] == "sword"),
+                                             ("icon_crossbow", "DER" if pad_aim is None else "LT",
+                                              h["pose"] == "crossbow"))):
         x = 6 + i * 32
         px.graphics.set_color(1, 1, 1)
         px.graphics.draw(recursos.images[icon], x, HEIGHT - 32)
@@ -888,9 +901,9 @@ def draw_hud():
             px.graphics.rectangle("line", x - 1, HEIGHT - 33, 28, 28)
         interfaz.text(key, x, HEIGHT - 44, 10, SILVER, "center", 26)
     if h["reload"] > 0:
-        interfaz.text("RECARGANDO", 70, HEIGHT - 22, 10, FIRE)
+        interfaz.text("RECARGANDO", 70, HEIGHT - 24, 12, GOLD)
     else:
-        interfaz.text(f"{h['ammo']}/{stat('magazine')} virotes", 70, HEIGHT - 22, 10, SILVER)
+        interfaz.text(f"{h['ammo']}/{stat('magazine')} virotes", 70, HEIGHT - 24, 12, IVORY)
     interfaz.bar(WIDTH / 2 - 110, HEIGHT - 14, 220, 7, h["xp"] / xp_for_level(h["level"]), (0.45, 0.2, 0.6))
     interfaz.text(f"NIVEL {h['level']}", WIDTH / 2 - 110, HEIGHT - 28, 12, IVORY, "center", 220)
     draw_announcements()

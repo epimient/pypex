@@ -46,7 +46,8 @@ motor no necesita escenas.
 | Correr a la izquierda / derecha | `left`/`a`, `right`/`d` |
 | Saltar | `space`, `up` o `w` |
 | Empezar / volver al inicio | `space` o `return` |
-| Salir | `escape` o cerrar la ventana |
+| Pausa | `escape` |
+| Salir | `escape` en la portada o cerrar la ventana |
 
 El salto usa `keypressed` (una vez por pulsación). Si se suelta la tecla de
 salto mientras se sube, la velocidad vertical se reduce a la mitad: un toque da
