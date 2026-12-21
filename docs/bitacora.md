@@ -3817,3 +3817,9 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Cambio:** se añadieron enlaces a la referencia de `px.input` y `px.physics`, y se actualizaron las descripciones de `px.mouse` y `px.audio`. No se añadió `pypex export --web`.
 - **Comandos y resultados (Linux):** `python web/build.py /tmp/pypex-013-home-check` generó la web; `rg` en su `index.html` encontró los cuatro textos y sus enlaces, `pypex-engine-0.13.0` y ninguna mención a `--web` o pygbag. `git diff --check` pasó. La primera construcción local no pudo instalar las dependencias por el DNS del entorno aislado; con acceso a la red terminó correctamente.
 - **Pendiente:** comprobar la portada pública después de que termine GitHub Pages con este cambio.
+
+## 2026-12-20 · Web pública · Despliegue de la portada 0.13 comprobado
+
+- **Objetivo:** cerrar la comprobación pendiente de la entrada anterior. Archivo modificado: solo esta bitácora; sin cambio de API ni del contenido de la portada.
+- **Comandos y resultado:** commit `341b1d8` publicado en `main`; la ejecución «Web» de GitHub Actions terminó con éxito. Una consulta de `https://epimient.github.io/pypex/` después del despliegue confirmó en el HTML público `pypex-engine-0.13.0`, enlaces a `px.input` y `px.physics`, cursores del sistema, bucles que cambian de tono y rayos que ignoran un grupo. La portada no anuncia `pypex export --web` ni pygbag (D-081).
+- **Pendiente:** ninguna comprobación adicional de contenido de la portada; la revisión visual manual en distintos tamaños no formó parte de esta corrección textual.
