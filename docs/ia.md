@@ -32,7 +32,8 @@ correr». El agente:
 2. **Escribe** el cambio en `main.py`.
 3. **Revisa** con `doctor`. Si se equivocó en un nombre o falta una imagen, el
    mensaje le dice la línea y cómo arreglarlo.
-4. **Mira** la captura que devuelve `run`.
+4. **Juega y mira**: `run` pulsa las teclas que le pida (por ejemplo, derecha
+   dos segundos y salto) y devuelve la captura del final.
 5. **Te avisa** de lo que no puede comprobar: cómo se siente al jugar, el sonido
    y el mando. Eso lo pruebas tú.
 

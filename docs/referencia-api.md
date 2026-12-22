@@ -972,6 +972,9 @@ El mapa que devuelven tiene:
 | `find_path(start, goal, solid="#")` | Camino más corto entre dos casillas, o `None` si no hay (desde 0.3). |
 | `draw(images)` | Dibuja el mapa; `images` dice qué imagen lleva cada carácter. |
 
+`col` y `row` son siempre enteros: para pasar de píxeles a casilla usa
+`cell_at(x, y)`. Desde 0.14, `get(1.5, 0)` o `get(True, 0)` dan `TypeError`.
+
 ```python
 def load():
     global level, tiles
