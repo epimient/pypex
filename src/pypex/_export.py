@@ -16,6 +16,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import zipfile
 from importlib import resources
 from pathlib import Path
 
@@ -112,9 +113,14 @@ def game_name(main: Path) -> str | None:
     return None
 
 
+# Windows no admite estos nombres, con o sin extensión: «aux.json» tampoco.
+RESERVED = re.compile(r"(con|prn|aux|nul|com[0-9]|lpt[0-9])(\.|$)", re.IGNORECASE)
+
+
 def safe_name(name: str) -> str:
     """Nombre válido para un archivo en Linux y en Windows."""
-    return re.sub(r'[\\/:*?"<>|]', "", name).strip(" .") or "juego"
+    name = re.sub(r'[\\/:*?"<>|\x00-\x1f]', "", name).strip(" .") or "juego"
+    return f"_{name}" if RESERVED.match(name) else name
 
 
 def component_of(path: Path) -> str | None:
@@ -175,6 +181,7 @@ def export(folder: Path, name: str | None = None, output: Path | None = None,
     name = safe_name(name or game_name(main) or folder.name)
     output = (output or folder / "exportado").resolve()
     target = output / f"{name}-{platform_name()}"
+    _check_replaceable(target)
     version = pypex.__version__
 
     with tempfile.TemporaryDirectory(prefix="pypex-export-") as temporary:
@@ -210,6 +217,25 @@ def export(folder: Path, name: str | None = None, output: Path | None = None,
         shutil.move(str(built), str(target))
     shutil.make_archive(str(target), "zip", output, target.name)
     return target
+
+
+def _check_replaceable(target: Path) -> None:
+    """Solo se sustituye una exportación anterior: nunca una carpeta o un .zip del usuario."""
+    archive = target.with_name(target.name + ".zip")
+    folder_ok = not target.exists() or ((target / "AVISOS.txt").is_file() and (target / "_internal").is_dir())
+    try:
+        archive_ok = not archive.exists()
+        if not archive_ok:
+            with zipfile.ZipFile(archive) as z:
+                archive_ok = f"{target.name}/AVISOS.txt" in z.namelist()
+    except (zipfile.BadZipFile, OSError):
+        archive_ok = False
+    for path, ok in ((target, folder_ok), (archive, archive_ok)):
+        if not ok:
+            raise ExportError(
+                f"Ya existe {path} y no es una exportación de PyPex: no se toca. "
+                "Bórralo tú, o elige otro nombre (--name) u otra carpeta (--output)."
+            )
 
 
 def _check_libraries(internal: Path) -> set[str]:

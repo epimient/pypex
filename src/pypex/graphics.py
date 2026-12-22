@@ -499,8 +499,12 @@ def _apply(x: float, y: float) -> tuple[float, float]:
 
 def _px(x: float, y: float) -> tuple[int, int]:
     """Posición en la ventana, ya transformada, ampliada y redondeada al píxel."""
-    gx, gy = _apply(x, y)
-    return round(gx * _scale), round(gy * _scale)
+    try:
+        gx, gy = _apply(x, y)
+        return round(gx * _scale), round(gy * _scale)
+    except (TypeError, ValueError, OverflowError):
+        _numbers(x=x, y=y)  # explica en español cuál está mal; si ninguno, el error original
+        raise
 
 
 def _plain() -> bool:
@@ -655,15 +659,19 @@ def _ellipse_points(x: float, y: float, rx: float, ry: float) -> list[tuple[int,
 def rectangle(mode: str, x: float, y: float, width: float, height: float) -> None:
     """Rectángulo relleno (``"fill"``) o solo su contorno (``"line"``)."""
     border = _border(mode)
-    if _plain():
-        rect = pygame.Rect(_px(x, y), (round(width * _scale), round(height * _scale)))
-    elif _tf[1] == 0 and _tf[2] == 0:  # escala sin giro: sigue siendo un rectángulo
-        (x1, y1), (x2, y2) = _px(x, y), _px(x + width, y + height)
-        rect = pygame.Rect(min(x1, x2), min(y1, y2), abs(x2 - x1), abs(y2 - y1))
-    else:
-        corners = [(x, y), (x + width, y), (x + width, y + height), (x, y + height)]
-        _polygon_shape([_px(*corner) for corner in corners], border)
-        return
+    try:
+        if _plain():
+            rect = pygame.Rect(_px(x, y), (round(width * _scale), round(height * _scale)))
+        elif _tf[1] == 0 and _tf[2] == 0:  # escala sin giro: sigue siendo un rectángulo
+            (x1, y1), (x2, y2) = _px(x, y), _px(x + width, y + height)
+            rect = pygame.Rect(min(x1, x2), min(y1, y2), abs(x2 - x1), abs(y2 - y1))
+        else:
+            corners = [(x, y), (x + width, y), (x + width, y + height), (x, y + height)]
+            _polygon_shape([_px(*corner) for corner in corners], border)
+            return
+    except (TypeError, ValueError, OverflowError):
+        _numbers(x=x, y=y, width=width, height=height)
+        raise
     _shape(rect, lambda surface, dx, dy: pygame.draw.rect(surface, _color, rect.move(dx, dy), border))
 
 
@@ -685,6 +693,7 @@ def ellipse(mode: str, x: float, y: float, radius_x: float, radius_y: float) -> 
     """Elipse rellena o su contorno, con centro en ``(x, y)`` (desde 0.10, D-065)."""
     border = _border(mode)
     rx, ry = _positive("radius_x", radius_x), _positive("radius_y", radius_y)
+    x, y = _number("x", x), _number("y", y)  # una vez por elipse: no se nota
     if _tf[1] != 0 or _tf[2] != 0:  # girada: como polígono
         _polygon_shape(_ellipse_points(x, y, rx, ry), border)
         return
@@ -703,6 +712,7 @@ def arc(mode: str, x: float, y: float, radius: float, start: float, end: float) 
     border = _border(mode)
     radius = _positive("radius", radius)
     start, end = _number("start", start), _number("end", end)
+    x, y = _number("x", x), _number("y", y)
     if start == end:
         return
     steps = max(4, min(256, round(abs(end - start) * radius * _zoom() * _scale / 4)))
@@ -959,6 +969,15 @@ def _tinted(image: pygame.Surface, tint: tuple[int, int, int, int]) -> pygame.Su
     return image
 
 
+def _numbers(**values: object) -> None:
+    """Tras un fallo al dibujar: ``TypeError`` o ``ValueError`` claros con el primer valor que no es un número finito.
+
+    Solo se llama cuando algo ya ha fallado, para no cobrar la comprobación en cada figura.
+    """
+    for name, value in values.items():
+        _number(name, value)
+
+
 def _number(name: str, value: object) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise TypeError(f"{name} debe ser un número, no {type(value).__name__}.")
@@ -1083,8 +1102,9 @@ def printf(text: object, x: float, y: float, width: float, align: str = "left") 
         raise ValueError(f"align desconocido: {align!r}; usa 'left', 'center' o 'right'.")
     if isinstance(width, bool) or not isinstance(width, (int, float)):
         raise TypeError(f"width debe ser un número, no {type(width).__name__}.")
-    if width <= 0:
-        raise ValueError(f"width debe ser un número positivo; se recibió {width!r}.")
+    if not width > 0 or not math.isfinite(width):
+        raise ValueError(f"width debe ser un número positivo y finito; se recibió {width!r}.")
+    x, y = _number("x", x), _number("y", y)
     _canvas()
     font = _font if _font is not None else set_font(new_font())
     line_height = font._at(_scale).get_linesize() / _scale

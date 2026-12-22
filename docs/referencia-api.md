@@ -704,7 +704,7 @@ def quit():
     px.save.write("record", record)
 ```
 
-`name` es un nombre simple, como `"record"` o `"partida1"`, sin carpetas.
+`name` es un nombre simple, como `"record"` o `"partida1"`, sin carpetas. Tampoco vale un nombre que Windows reserva, como `aux` o `con`.
 Cada juego guarda en su propia carpeta, con el título de `px.run`: en Linux,
 `~/.local/share/<título>/`; en Windows, `%APPDATA%\<título>\`. Si cambias el
 título, el juego empieza sin lo guardado. Cada guardado se escribe completo o
@@ -1195,10 +1195,13 @@ pypex run paso3.py        # un archivo concreto
 | `--headless` | Sin ventana ni sonido y con `dt` fijo de 1/60 s; para pruebas y agentes. |
 | `--screenshot archivo.png` | Guarda el último fotograma al terminar. |
 | `--seed N` | Fija el azar: con `--headless`, la misma semilla da siempre la misma partida. |
+| `--press tecla@N[+M]` | Desde 0.14. Pulsa una tecla en el fotograma `N` y la suelta `M` fotogramas después (1 si no pones `+M`). Repítela para varias teclas. |
 
 ```bash
 # Una captura de Fortín sin abrir ventana:
 pypex run games/defense --headless --frames 120 --screenshot fortin.png
+# Mantiene la derecha 2 segundos y salta en el fotograma 30:
+pypex run mi_juego --headless --frames 150 --press right@1+120 --press space@30 --screenshot fin.png
 # ¿Qué parte de mi juego es lenta?
 pypex run mi_juego --profile
 ```

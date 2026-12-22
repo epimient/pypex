@@ -88,6 +88,27 @@ def _integer(text: str) -> int:
         raise argparse.ArgumentTypeError(f"debe ser un entero; se recibió {text!r}") from None
 
 
+def _press(text: str) -> tuple[str, int, int]:
+    """``tecla@N`` o ``tecla@N+M``: pulsa en el fotograma N y suelta M después (1 si falta)."""
+    from . import keyboard
+
+    key, _, when = text.rpartition("@")
+    start, _, length = when.partition("+")
+    try:
+        frame, frames = int(start), int(length or 1)
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            f"usa tecla@fotograma o tecla@fotograma+duración, como space@30 o right@10+60; se recibió {text!r}"
+        ) from None
+    try:
+        keyboard._code(key)
+    except ValueError as error:
+        raise argparse.ArgumentTypeError(str(error)) from None
+    if frame < 1 or frames < 1:
+        raise argparse.ArgumentTypeError(f"el fotograma y la duración empiezan en 1; se recibió {text!r}")
+    return key, frame, frames
+
+
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="pypex",
@@ -117,6 +138,10 @@ def _parser() -> argparse.ArgumentParser:
     )
     run.add_argument("--screenshot", metavar="archivo.png", help="guarda el último fotograma")
     run.add_argument("--seed", type=_integer, metavar="N", help="fija el azar (random.seed)")
+    run.add_argument(
+        "--press", type=_press, action="append", default=[], metavar="tecla@N[+M]",
+        help="pulsa una tecla en el fotograma N durante M fotogramas (1 si falta); se repite",
+    )
 
     doctor = commands.add_parser("doctor", help="revisa el entorno y, si se indica, un proyecto")
     doctor.add_argument("folder", nargs="?", metavar="carpeta", help="carpeta del juego")
@@ -309,6 +334,19 @@ def _run(args: argparse.Namespace) -> int:
     return _run_game(main, args)
 
 
+def _presses(presses: list[tuple[str, int, int]]) -> dict[int, list[tuple[int, int]]]:
+    import pygame
+
+    from . import keyboard
+
+    found: dict[int, list[tuple[int, int]]] = {}
+    for key, frame, frames in presses:
+        code = keyboard._code(key)
+        found.setdefault(frame, []).append((pygame.KEYDOWN, code))
+        found.setdefault(frame + frames, []).append((pygame.KEYUP, code))
+    return found
+
+
 def _run_game(main: Path, args: argparse.Namespace) -> int:
     from . import _hints, core
 
@@ -318,7 +356,8 @@ def _run_game(main: Path, args: argparse.Namespace) -> int:
         os.environ["SDL_AUDIODRIVER"] = "dummy"
     screenshot = Path(args.screenshot).resolve() if args.screenshot else None
     core._options = core._Options(
-        frames=args.frames, fixed_step=args.headless, screenshot=screenshot, stats=args.stats
+        frames=args.frames, fixed_step=args.headless, screenshot=screenshot, stats=args.stats,
+        presses=_presses(args.press),
     )
     if args.seed is not None:
         random.seed(args.seed)
@@ -409,6 +448,8 @@ def _child_command(main: Path, args: argparse.Namespace) -> list[str]:
         value = getattr(args, option)
         if value is not None:
             command += [f"--{option}", str(value)]
+    for key, frame, frames in args.press:
+        command += ["--press", f"{key}@{frame}+{frames}"]
     return command
 
 

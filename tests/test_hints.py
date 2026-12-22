@@ -182,3 +182,22 @@ def test_an_error_in_the_game_itself_is_left_as_python_shows_it(frames, tmp_path
         game_file(tmp_path, code)
     assert not getattr(caught.value, "__notes__", [])
     assert pygame.get_init() is False  # el motor se cerró igualmente
+
+
+@pytest.mark.skipif(sys.version_info < (3, 11), reason="add_note llega con Python 3.11")
+def test_a_typo_on_a_pypex_object_lists_what_it_has(tmp_path):
+    from pypex import _hints
+
+    world, level = px.physics.new_world(0, 9), px.tilemap.from_text("..", 8)
+    for call, expected in (
+        (lambda: world.new_body(1, 2), "new_body es una función: px.physics.new_body(world, …)"),
+        (lambda: level.get_cell(0, 0), "Un TileMap de PyPex tiene: cell_at, cell_rect"),
+    ):
+        with pytest.raises(AttributeError) as caught:
+            call()
+        _hints.annotate(caught.value, tmp_path)
+        assert expected in "\n".join(caught.value.__notes__)
+    assert "tile_size" in _hints.members_notice(caught.value)
+    with pytest.raises(AttributeError) as caught:
+        "texto".nada  # noqa: B018 - un objeto que no es de PyPex no recibe pista
+    assert _hints.members_notice(caught.value) == ""

@@ -34,6 +34,7 @@ META = "io.modelcontextprotocol/"
 TIMEOUT = 90  # segundos; doctor ya limita a 60 su prueba de arranque
 MAX_FRAMES = 3600  # un minuto de juego
 MAX_RESULTS = 12
+MAX_KEYS = 200
 
 INSTRUCTIONS = (
     "PyPex es un motor 2D en Python. Un juego es un main.py con funciones load(), update(dt) y "
@@ -78,7 +79,8 @@ TOOLS = [
     _tool(
         "run", "Ejecutar y capturar",
         "Ejecuta el juego sin ventana ni sonido durante unos fotogramas (60 = un segundo) y devuelve lo "
-        "que imprimió y una captura del último. Nadie pulsa teclas: enseña lo que se ve sin jugar. "
+        "que imprimió y una captura del último. Con «keys» pulsa teclas en fotogramas concretos para "
+        "jugar; sin «keys», enseña lo que se ve sin tocar nada. "
         "Ejecuta el código del juego.",
         {
             "folder": FOLDER,
@@ -87,6 +89,12 @@ TOOLS = [
                 "description": "Fotogramas antes de la captura.",
             },
             "seed": {"type": "integer", "description": "Fija el azar para repetir la misma partida."},
+            "keys": {
+                "type": "array", "maxItems": MAX_KEYS, "items": {"type": "string"},
+                "description": "Teclas como «tecla@N» (pulsa en el fotograma N y suelta en el siguiente) "
+                "o «tecla@N+M» (la mantiene M fotogramas). Ejemplo: [\"right@1+120\", \"space@30\"]. "
+                "Nombres de tecla como en px.keyboard.is_down: left, a, space, return, f1…",
+            },
         },
         ["folder"], readOnlyHint=False,
     ),
@@ -184,6 +192,13 @@ def _number(arguments: dict, name: str) -> int | None:
     return value
 
 
+def _keys(arguments: dict) -> list[str]:
+    keys = arguments.get("keys", [])
+    if not isinstance(keys, list) or len(keys) > MAX_KEYS or not all(isinstance(k, str) for k in keys):
+        raise BadArguments(f"«keys» es una lista de hasta {MAX_KEYS} textos como \"space@30\".")
+    return keys
+
+
 def _pypex(root: Path, *command: str) -> tuple[str, bool]:
     """Salida de ``pypex …`` y si falló. Las partidas guardadas van a una carpeta temporal."""
     with tempfile.TemporaryDirectory() as saves:
@@ -222,6 +237,7 @@ def _call(root: Path, name: str, arguments: dict) -> dict:
         command = ["run", str(folder), "--headless", "--frames", str(frames), "--screenshot", str(image)]
         if seed is not None:
             command.append(f"--seed={seed}")
+        command += [f"--press={key}" for key in _keys(arguments)]  # con «=», nunca se lee como opción
         output, failed = _pypex(root, *command)
         result = _text(output or f"Sin errores en {frames} fotogramas; el juego no imprimió nada.", failed)
         if image.is_file():

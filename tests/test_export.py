@@ -8,6 +8,7 @@ continua en Linux y en Windows).
 """
 
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -42,6 +43,8 @@ def test_the_name_comes_from_a_fixed_title_in_px_run(tmp_path, source, expected)
 def test_names_are_valid_files_on_windows():
     assert export.safe_name('¿Qué: "juego"?') == "¿Qué juego"
     assert export.safe_name(" ... ") == "juego"
+    assert [export.safe_name(n) for n in ("CON", "aux.txt", "Consola", "COM10", "Dos\nlíneas")] == [
+        "_CON", "_aux.txt", "Consola", "COM10", "Doslíneas"]
 
 
 @pytest.mark.parametrize("path, component", [
@@ -92,6 +95,24 @@ def test_an_unknown_library_stops_the_export(tmp_path):
     write(tmp_path / "numpy" / "_core.cpython-312-x86_64-linux-gnu.so")
     with pytest.raises(export.ExportError, match="sin su aviso de licencia(.|\n)*_core"):
         export._check_libraries(tmp_path)
+
+
+def test_only_a_previous_export_is_replaced(tmp_path):
+    target = tmp_path / "Mio-linux"
+    export._check_replaceable(target)  # no existe: se puede crear
+    write(target / "tesis.txt")
+    with pytest.raises(export.ExportError, match="no es una exportación"):
+        export._check_replaceable(target)
+    write(target / "AVISOS.txt")
+    (target / "_internal").mkdir()
+    export._check_replaceable(target)  # la exportación anterior sí se sustituye
+    archive = tmp_path / "Mio-linux.zip"
+    archive.write_bytes(b"no es un zip")
+    with pytest.raises(export.ExportError, match="Mio-linux.zip"):
+        export._check_replaceable(target)
+    shutil.make_archive(str(target), "zip", tmp_path, target.name)
+    export._check_replaceable(target)
+    assert (target / "tesis.txt").is_file()
 
 
 def test_game_files_skip_code_hidden_folders_venvs_and_old_exports(tmp_path):

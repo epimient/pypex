@@ -10,6 +10,7 @@ from __future__ import annotations
 import difflib
 import inspect
 import linecache
+import sys
 import traceback
 from collections.abc import Callable, Iterator
 from pathlib import Path
@@ -200,8 +201,24 @@ def game_frame(error: BaseException, folder: Path) -> str:
     return f"{text}:\n    {source}" if source else text
 
 
+def members_notice(error: BaseException) -> str:
+    """Con una errata en un objeto de PyPex (``world.new_body``), qué tiene y dónde está lo pedido."""
+    if not isinstance(error, AttributeError) or error.name is None:
+        return ""
+    kind = type(error.obj)
+    module = sys.modules.get(kind.__module__)
+    if not kind.__module__.startswith("pypex.") or module is None:
+        return ""
+    public = sorted(name for name in dir(error.obj) if not name.startswith("_"))
+    text = f"Un {kind.__name__} de PyPex tiene: {', '.join(public)}."
+    if error.name in getattr(module, "__all__", ()):
+        short = kind.__module__.removeprefix("pypex.")
+        text += f" {error.name} es una función: px.{short}.{error.name}({kind.__name__.lower()}, …)."
+    return text
+
+
 def annotate(error: BaseException, folder: Path) -> None:
-    """Añade al final de la traza la línea del juego (Python 3.11 o posterior)."""
-    note = game_frame(error, folder)
-    if note and hasattr(error, "add_note") and note not in getattr(error, "__notes__", ()):
-        error.add_note(note)
+    """Añade al final de la traza la línea del juego y otras pistas (Python 3.11 o posterior)."""
+    for note in (members_notice(error), game_frame(error, folder)):
+        if note and hasattr(error, "add_note") and note not in getattr(error, "__notes__", ()):
+            error.add_note(note)

@@ -192,6 +192,45 @@ def test_frames_headless_and_seed_make_runs_repeatable(tmp_path, capsys):
     assert first != other
 
 
+PRESSES = """
+import pypex as px
+
+frame = 0
+
+def update(dt):
+    global frame
+    frame += 1
+    if px.keyboard.is_down("right"):
+        print(frame, "derecha sostenida")
+
+def keypressed(key):
+    print(frame + 1, "pulsa", key)
+
+def keyreleased(key):
+    print(frame + 1, "suelta", key)
+
+px.run("Teclas", 100, 80)
+"""
+
+
+def test_press_simulates_keys_on_the_given_frames(tmp_path, capsys):
+    write_game(tmp_path, PRESSES)
+    assert run(tmp_path, "--headless", "--frames", 6, "--press", "right@2+3", "--press", "space@4") == 0
+    assert capsys.readouterr().out.splitlines() == [
+        "2 pulsa right", "2 derecha sostenida", "3 derecha sostenida", "4 pulsa space",
+        "4 derecha sostenida", "5 suelta right", "5 suelta space",
+    ]
+
+
+@pytest.mark.parametrize("bad", ["right", "right@0", "right@2+0", "right@x", "nada@3"])
+def test_press_rejects_a_bad_key_or_frame(tmp_path, capsys, bad):
+    write_game(tmp_path, PRESSES)
+    with pytest.raises(SystemExit) as stop:
+        run(tmp_path, "--headless", "--press", bad)
+    assert stop.value.code == 2
+    assert "--press" in capsys.readouterr().err
+
+
 CAMERA = """
 import pypex as px
 

@@ -81,8 +81,10 @@ px.run("Mi juego", WIDTH, HEIGHT)
    ```
 
    Abre la captura y mírala: que no falle no significa que se vea bien.
-5. **Di lo que no has probado.** Sin ventana nadie pulsa teclas, no hay sonido y
-   el `dt` es fijo. Pide a la persona que juegue y dile qué debe mirar.
+   Para probar los controles, añade `--press tecla@N+M` (pulsa en el fotograma
+   `N` durante `M`; desde 0.14), por ejemplo `--press right@1+60 --press space@20`.
+5. **Di lo que no has probado.** Las teclas simuladas no reaccionan a la partida,
+   no hay ratón, mando ni sonido, y el `dt` es fijo. Pide a la persona que juegue y dile qué debe mirar.
 
 ## Qué módulo usar
 

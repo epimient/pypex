@@ -3912,3 +3912,41 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Incidentes:** la versión 2026-07-28 de MCP eliminó el saludo `initialize`; el servidor atiende esa versión y las anteriores. `api` no mostraba los objetos de `px.physics` ni las funciones del juego: corregido y con prueba. El sexto botón de la barra web desbordaba por debajo de 380 px y entre 860 y 1000 px: corregido.
 - **Comprobaciones (Linux, Python 3.12.3):** suite completa, 719 pasan y 4 se omiten. El SDK oficial de MCP para Python (2.4.0) conecta y usa `new`, `doctor`, `run` con captura y `api`, y recibe el rechazo de una carpeta exterior. Web construida sin enlaces rotos y revisada en capturas de escritorio y móvil. `reuse lint` y `pyflakes` sin avisos nuevos. El paquete construido incluye `_mcp.py` y `AGENTS.md`.
 - **Pendientes:** usarlo desde Claude Code, Codex, OpenCode, Cline y Antigravity (las órdenes se comprobaron solo con su ayuda, y Antigravity con su archivo de configuración); el SDK conectó con `initialize`, y la versión 2026-07-28 se probó solo con mensajes propios; Windows, en la integración continua; confirmar la licencia de las skills. Al publicar la 0.14: versión, `PYPI.md` y la salida de `pypex new` en `web/inicio.html`, y quitar los avisos de «en preparación» de la portada y de `docs/ia.md`.
+
+## 2026-12-21 · Motor · Teclas simuladas en `pypex run` (D-083) y skill de auditoría
+
+- **Objetivo:** a petición del autor, que una prueba o un agente puedan jugar sin ventana pulsando teclas, y una guía repetible para auditar el motor.
+- **Publicación anterior:** los commits `6256ebd` y `60ac36c` se subieron a `main`. La web se desplegó y la página de IA, `llms.txt`, `llms-full.txt` y los dos `.zip` responden 200. La integración continua pasó en Linux y Windows, incluido `tests/test_mcp.py`. En Windows, `test_audio_pitch_live.py` falló una vez por tiempo y pasó al repetirse. El autor aceptó las licencias de las skills al pedir la subida.
+- **Modificado:** `src/pypex/cli.py` (`--press`, también con `--watch`), `core.py` (añade los eventos al principio del fotograma), `_mcp.py` (`keys` en `run`, hasta 200, pasadas como `--press=…` para que no se lean como opciones), `tests/test_cli.py`, `tests/test_mcp.py`, contrato, referencia, `docs/ia.md`, `skills/pypex/SKILL.md`, `src/pypex/plantilla/AGENTS.md`, decisiones, `CHANGELOG.md` y `REUSE.toml`.
+- **Creado:** `.agents/skills/auditar-pypex/SKILL.md` y el enlace `.claude/skills/auditar-pypex` (para Claude Code); no va en `skills/` porque la web publica todo lo que hay allí. Licencia CC BY 4.0, como `docs/`.
+- **Contrato:** D-083; opción nueva de la orden desde 0.14. La API del juego no cambia.
+- **Comprobaciones (Linux, Python 3.12.3):** suite completa, 729 pasan y 4 se omiten. Las pruebas nuevas comprueban el orden exacto de pulsar, mantener y soltar por fotograma, los cinco errores de formato y, en el MCP, que una tecla «--version» llega como tecla y no como opción. Noche de titanes con `--press return@5 --press right@40+100` llega a la selección de titán y elige el segundo. `pyflakes` muestra solo las tres importaciones conocidas, `reuse lint` solo señala archivos del autor sin seguimiento y la web se construye sin enlaces rotos.
+- **Pendientes:** el enlace simbólico de `.claude/skills` puede llegar como archivo de texto en Windows sin modo desarrollador; Windows, en la integración continua. Sin commits.
+
+## 2026-12-21 · Revisión · Primera auditoría del motor
+
+- **Objetivo:** a petición del autor, auditar el motor con la skill nueva `auditar-pypex`. Informe completo en `docs/auditorias/2026-12-21.md`.
+- **Creado:** `docs/auditorias/2026-12-21.md` y esta entrada. No se corrigió nada: la skill deja los arreglos para tareas aparte.
+- **Comprobaciones (Linux, Python 3.12.3):** 729 pruebas pasan y 4 se omiten. `pypex doctor` no da errores ni avisos en 8 juegos y 16 ejemplos. Casos mínimos para cada sospecha. `pypex export` con PyInstaller 6.22.3 para reproducir A-1.
+- **Hallazgos:**
+  - A-1, crítico por pérdida de datos aunque poco probable: `pypex export` borra una carpeta ajena con el nombre de la exportación.
+  - A-2, medio: las coordenadas de dibujo no se comprueban.
+  - A-3, bajo: una errata en un objeto de PyPex no dice qué métodos tiene.
+  - A-4, bajo: `TileMap.get` acepta `True` y da errores en inglés.
+  - A-5, medio y sin probar: nombres reservados de Windows en guardados y exportaciones.
+  - A-6, bajo: una prueba de audio falla a veces en Windows.
+- **Pendientes:** decidir qué hallazgos se corrigen; Windows y macOS a mano; `audio.py` y `_doctor.py` línea por línea. Sin commits.
+
+## 2026-12-22 · Motor · Corrección de los hallazgos A-1 a A-6 de la auditoría
+
+- **Objetivo:** a petición del autor, corregir los seis hallazgos de `docs/auditorias/2026-12-21.md`, empezando por el que borra archivos.
+- **A-1:** `_export.py` comprueba antes de empezar que lo que va a sustituir es una exportación (`AVISOS.txt` y `_internal/`, o un `.zip` con `NOMBRE-linux/AVISOS.txt`); si no, sale con 1 sin tocar nada. La reproducción de la auditoría ahora conserva `tesis.txt`.
+- **A-2:** `graphics.py` solo comprueba los números cuando el dibujo ya ha fallado, para decir en español qué argumento está mal. Comprobarlos siempre costaba un 20–40 % más con 5000 rectángulos por fotograma; así, la diferencia queda dentro del ruido de la medida. `ellipse`, `arc` y `printf` los comprueban de entrada, una vez por figura. `printf` rechaza también un `width` infinito.
+- **A-3:** `_hints.members_notice`: con una errata en un objeto de PyPex se añade una nota con lo que tiene y, si el nombre es una función del módulo, cómo llamarla. Ejemplo: `world.new_body` → `px.physics.new_body(world, …)`.
+- **A-4:** `TileMap.get`, `set`, `inside` y `cell_rect` exigen enteros; `cell_at` y `move` exigen números finitos. `find_path` mira la cuadrícula directamente: tarda 15 ms en lugar de 27 ms en un mapa de 150×150.
+- **A-5:** `px.save` rechaza los nombres reservados de Windows y los que terminan en punto o espacio. `safe_name` quita los caracteres de control y pone `_` delante de un nombre reservado. Ningún juego usaba esos nombres.
+- **A-6:** `test_audio_pitch_live.py` solo exige cero huecos si ningún fotograma pasó de un trozo de sonido (0,07 s).
+- **Contrato:** D-063 aplicada; cambios de comportamiento desde 0.14 anotados en el contrato y en `CHANGELOG.md`. Las firmas no cambian.
+- **Archivos:** `src/pypex/_export.py`, `graphics.py`, `_hints.py`, `tilemap.py` y `save.py`; `tests/test_export.py`, `test_graphics_0_10.py`, `test_hints.py`, `test_tilemap.py`, `test_save_system.py` y `test_audio_pitch_live.py`; `docs/contrato-api.md`, `docs/referencia-api.md`, `CHANGELOG.md` y esta bitácora.
+- **Comprobaciones (Linux, Python 3.12.3):** suite completa, 733 pasan y 4 se omiten. `pypex doctor` sin errores ni avisos en 8 juegos y 16 ejemplos. `pyflakes` solo muestra las tres importaciones conocidas, `reuse lint` solo señala archivos del autor sin seguimiento y la web se construye bien.
+- **Pendientes:** A-5 y A-6 se confirman en Windows con la integración continua. Sin commits.

@@ -83,6 +83,7 @@ class TileMap:
 
     def inside(self, col: int, row: int) -> bool:
         """``True`` si la casilla existe en el mapa."""
+        _cell(col, row)
         return 0 <= col < self.width and 0 <= row < self.height
 
     def get(self, col: int, row: int, default: str = ".") -> str:
@@ -113,10 +114,12 @@ class TileMap:
 
     def cell_at(self, x: float, y: float) -> tuple[int, int]:
         """Casilla que contiene el píxel ``(x, y)`` (puede quedar fuera del mapa)."""
+        _finite("x", x), _finite("y", y)
         return math.floor(x / self.tile_size), math.floor(y / self.tile_size)
 
     def cell_rect(self, col: int, row: int) -> Rect:
         """Rectángulo en píxeles que ocupa una casilla."""
+        _cell(col, row)
         size = self.tile_size
         return Rect(col * size, row * size, size, size)
 
@@ -154,6 +157,7 @@ class TileMap:
         # Búsqueda en anchura: con pasos de igual coste da el camino más corto.
         came_from: dict[tuple[int, int], tuple[int, int] | None] = {start: None}
         frontier = deque([start])
+        cells, width, height = self._cells, self.width, self.height  # casillas ya comprobadas: sin get()
         while frontier:
             cell = frontier.popleft()
             if cell == goal:
@@ -165,7 +169,8 @@ class TileMap:
             col, row = cell
             # Orden fijo de vecinos: el desempate es siempre el mismo.
             for step in ((col + 1, row), (col, row + 1), (col - 1, row), (col, row - 1)):
-                if step not in came_from and self.inside(*step) and self.get(*step) not in solid:
+                c, r = step
+                if step not in came_from and 0 <= c < width and 0 <= r < height and cells[r][c] not in solid:
                     came_from[step] = cell
                     frontier.append(step)
         return None
@@ -193,9 +198,7 @@ class TileMap:
         """
         if not isinstance(rect, Rect):
             raise TypeError(f"move espera un px.Rect, no {type(rect).__name__}.")
-        for name, value in (("dx", dx), ("dy", dy)):
-            if isinstance(value, bool) or not isinstance(value, (int, float)):
-                raise TypeError(f"{name} debe ser un número, no {type(value).__name__}.")
+        _finite("dx", dx), _finite("dy", dy)
         if not isinstance(solid, str):
             raise TypeError(f"solid debe ser un texto con caracteres, como \"#B\"; se recibió {solid!r}.")
         hit = Hit()
@@ -258,6 +261,21 @@ class TileMap:
     def __repr__(self) -> str:
         origin = f"{str(self.path)!r}, " if self.path is not None else ""
         return f"TileMap({origin}{self.width}×{self.height}, casilla {self.tile_size})"
+
+
+def _cell(col: object, row: object) -> None:
+    if type(col) is not int or type(row) is not int:  # type(True) es bool: también se rechaza
+        raise TypeError(
+            f"Una casilla se indica con dos enteros (col, row); se recibió ({col!r}, {row!r}). "
+            "Para pasar de píxeles a casilla usa cell_at(x, y)."
+        )
+
+
+def _finite(name: str, value: object) -> None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise TypeError(f"{name} debe ser un número, no {type(value).__name__}.")
+    if not math.isfinite(value):
+        raise ValueError(f"{name} debe ser un número finito; se recibió {value}.")
 
 
 def _rows(text: str, origin: str) -> list[str]:

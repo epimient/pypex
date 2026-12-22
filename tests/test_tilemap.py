@@ -168,3 +168,17 @@ def test_brinco_uses_dirt_under_any_solid(frames):
     frames([])
     px.run(game=brinco)
     assert [brinco.level.get(18, row) for row in (12, 13, 14)] == ["#", "d", "d"]
+
+
+def test_cells_are_integers_and_pixels_finite():
+    level = tilemap.from_text("#..\n...\n..#", 16)
+    for col, row in ((True, 0), (0.5, 0), (1.0, 0), ("1", 0), (0, None)):
+        for call in (level.get, level.inside, level.cell_rect, lambda c, r: level.set(c, r, "x")):
+            with pytest.raises(TypeError, match="dos enteros"):
+                call(col, row)
+    for bad in (float("nan"), float("inf")):
+        with pytest.raises(ValueError, match="finito"):
+            level.cell_at(bad, 0)
+        with pytest.raises(ValueError, match="finito"):
+            level.move(Rect(16, 16, 4, 4), 0, bad)
+    assert level.get(0, 0) == "#" and level.get(-1, 9) == "." and level.cell_at(20.5, 3) == (1, 0)

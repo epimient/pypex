@@ -30,7 +30,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from ._export import safe_name
+from ._export import RESERVED, safe_name
 
 __all__ = ["exists", "get_folder", "read", "remove", "write"]
 
@@ -59,10 +59,12 @@ def _file(name: object, function: str) -> Path:
     folder = _require(function)
     if not isinstance(name, str):
         raise TypeError(f"El nombre del guardado es texto, como \"partida\"; se recibió {name!r}.")
-    if not name.strip() or name in (".", "..") or name.startswith(".") or _BAD_NAME.search(name):
+    if (not name.strip() or name.startswith(".") or name.endswith((".", " ")) or _BAD_NAME.search(name)
+            or RESERVED.match(name)):
         raise ValueError(
             f"Nombre de guardado no válido: {name!r}. Usa un nombre simple, como \"partida\" "
-            "o \"opciones.json\", sin carpetas ni los caracteres \\ / : * ? \" < > |."
+            "o \"opciones.json\", sin carpetas ni los caracteres \\ / : * ? \" < > |, que no "
+            "termine en punto o espacio y que no sea un nombre reservado de Windows (con, aux, nul…)."
         )
     return folder / name
 

@@ -298,3 +298,23 @@ def test_add_blend_takes_opaque_images_on_the_screen_and_on_a_canvas(canvas, tmp
     graphics.set_canvas()
     assert layer.get_pixel(1, 1)[:3] == pytest.approx(((26 + 40) / 255, (26 + 50) / 255, (26 + 60) / 255), abs=0.01)
     graphics.set_blend_mode("alpha")
+
+
+
+SHAPES = {
+    "rectangle": ("fill", 1, 2, 3, 4), "circle": ("fill", 5, 5, 3), "ellipse": ("fill", 5, 5, 3, 2),
+    "arc": ("fill", 5, 5, 3, 0, 1), "line": (1, 2, 3, 4), "print": ("x", 1, 2), "printf": ("x", 1, 2, 30),
+}
+
+
+def test_a_bad_number_is_explained_in_every_shape(canvas):
+    for name, good in SHAPES.items():
+        for index in (i for i, value in enumerate(good) if not isinstance(value, str)):
+            for bad, error in (("7", TypeError), (None, TypeError), (math.nan, ValueError), (math.inf, ValueError)):
+                args = list(good)
+                args[index] = bad
+                for angle in (0, 0.3):  # el camino rápido y el de la transformación
+                    graphics.origin()
+                    graphics.rotate(angle)
+                    with pytest.raises(error, match="debe ser un número"):
+                        getattr(graphics, name)(*args)

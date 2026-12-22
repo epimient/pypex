@@ -28,5 +28,8 @@ pypex doctor .
 pypex run . --headless --frames 60 --seed 1 --screenshot captura.png
 ```
 
-Mira la captura y bórrala. Sin ventana nadie pulsa teclas: di qué partes no has
-podido probar y pide a la persona que juegue.
+Para probar los controles, pulsa teclas en fotogramas concretos:
+`--press right@1+60 --press space@20` (derecha 60 fotogramas, espacio en el 20).
+
+Mira la captura y bórrala. Las teclas simuladas no reaccionan a la partida y no
+hay sonido: di qué partes no has podido probar y pide a la persona que juegue.

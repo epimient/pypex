@@ -48,7 +48,7 @@ necesita instalar nada más.
 | `api` | Busca funciones por nombre o por palabras y devuelve su firma y su explicación, leídas del motor instalado. |
 | `new` | Crea un juego mínimo, como `pypex new`. No toca una carpeta con archivos. |
 | `doctor` | Revisa el proyecto y prueba que arranca, como `pypex doctor`. |
-| `run` | Ejecuta el juego sin ventana durante unos fotogramas y devuelve lo que imprimió y una captura. |
+| `run` | Ejecuta el juego sin ventana durante unos fotogramas y devuelve lo que imprimió y una captura. Con `keys` pulsa teclas en fotogramas concretos, como `["right@1+120", "space@30"]`. |
 
 ### Conectarlo
 
@@ -148,13 +148,20 @@ pypex run mi_juego --headless --frames 60 --seed 1 --screenshot captura.png
 
 `--headless` usa siempre el mismo `dt` y `--seed` fija el azar: la misma orden da
 la misma imagen, y así se puede comparar el antes y el después.
+Para jugar sin ventana, `--press tecla@N+M` pulsa una tecla en el fotograma `N`
+durante `M` fotogramas (desde 0.14):
+
+```bash
+pypex run mi_juego --headless --frames 150 --press right@1+120 --press space@30 --screenshot fin.png
+```
+
 [Todas las opciones](referencia-api.md#pypex-run).
 
 ## Lo que todavía no hace
 
-- **No juega.** `run` no pulsa teclas: enseña lo que se ve sin tocar nada, que en
-  muchos juegos es la portada. Simular teclas es la siguiente mejora que tiene
-  más sentido; no está decidida ni tiene fecha.
+- **Juega a ciegas.** Con `keys` (o `--press`) pulsa teclas en fotogramas fijados
+  de antemano, pero no reacciona a lo que pasa: no esquiva lo que no esperaba.
+  No simula ratón, mando ni texto escrito.
 - **No oye ni siente.** Sin ventana no hay sonido, mando ni ritmo real.
 - **No dibuja ni compone.** El motor no genera imágenes ni música. Si usas otra
   herramienta para eso, comprueba su licencia y anota de dónde sale cada recurso.

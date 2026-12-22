@@ -84,7 +84,7 @@ def test_bad_names_data_and_damaged_files_explain_the_problem(frames, monkeypatc
             errors.append((type(error).__name__, str(error)))
 
     def load():
-        for name in ("../fuera", "a/b", "", ".oculto", "c:d"):
+        for name in ("../fuera", "a/b", "", ".oculto", "c:d", "aux", "CON.json", "lpt1", "partida.", "partida "):
             attempt(px.save.write, name, 1)
         attempt(px.save.read, 5)
         attempt(px.save.write, "x", {1, 2})
@@ -92,10 +92,10 @@ def test_bad_names_data_and_damaged_files_explain_the_problem(frames, monkeypatc
         attempt(px.save.read, "rota")
 
     run_with(frames, load)
-    assert [kind for kind, _ in errors] == ["ValueError"] * 5 + ["TypeError", "TypeError", "TypeError", "ValueError"]
-    assert "nombre simple" in errors[0][1]
-    assert "JSON" in errors[6][1]
-    assert "dañado" in errors[8][1] and "rota" in errors[8][1]
+    assert [kind for kind, _ in errors] == ["ValueError"] * 10 + ["TypeError", "TypeError", "TypeError", "ValueError"]
+    assert "nombre simple" in errors[0][1] and "reservado de Windows" in errors[5][1]
+    assert "JSON" in errors[11][1]
+    assert "dañado" in errors[13][1] and "rota" in errors[13][1]
     assert not (tmp_path.parent / "fuera").exists()
 
 

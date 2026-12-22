@@ -50,7 +50,7 @@ def test_a_loop_with_pitch_plays_in_chunks_that_follow_the_pitch(frames, tmp_pat
 
 def test_it_keeps_sounding_without_gaps_while_the_pitch_changes(frames, tmp_path, monkeypatch):
     save_wav(tmp_path / "motor.wav", seconds=0.3)
-    seen = {"gaps": 0, "chunks": 0}
+    seen = {"gaps": 0, "chunks": 0, "longest": 0.0}
     made = audio.Source._next_chunk
 
     def counted(self):
@@ -62,16 +62,21 @@ def test_it_keeps_sounding_without_gaps_while_the_pitch_changes(frames, tmp_path
     def check():
         source = looping("motor.wav", 0.8)
         source.play()
-        start = time.perf_counter()
+        start = last = time.perf_counter()
         while time.perf_counter() - start < 0.5:  # medio segundo de verdad, como un juego a 60 FPS
-            source.set_pitch(0.8 + (time.perf_counter() - start))
+            now = time.perf_counter()
+            seen["longest"], last = max(seen["longest"], now - last), now
+            source.set_pitch(0.8 + (now - start))
             audio._feed()
             seen["gaps"] += not source.is_playing()
             time.sleep(1 / 60)
         source.stop()
 
     during_run(frames, tmp_path, check)
-    assert seen["gaps"] == 0 and seen["chunks"] >= 6  # 0,5 s a trozos de 0,07 s
+    assert seen["chunks"] >= 6  # 0,5 s a trozos de 0,07 s
+    # Un fotograma más largo que un trozo deja un hueco por fuerza (una máquina de la
+    # integración continua atascada); que se recupera lo comprueba la prueba siguiente.
+    assert seen["gaps"] == 0 or seen["longest"] > audio.CHUNK_SECONDS, seen
 
 
 def test_a_very_long_frame_is_recovered(frames, tmp_path):

@@ -10,9 +10,24 @@ El paquete se publica en PyPI como `pypex-engine`.
 ### Añadido
 - `pypex mcp`: servidor MCP local para que un agente de IA consulte la API
   instalada, cree, revise y ejecute juegos y vea una captura (D-082).
+- `pypex run --press tecla@N[+M]` simula teclas en fotogramas concretos, y la
+  herramienta `run` del servidor MCP las acepta en `keys` (D-083).
 - `pypex new` añade `AGENTS.md`, con instrucciones para agentes.
 - Skills `pypex` y `pypex-ux-ui` en `skills/`, y la página
   [PyPex y la IA](docs/ia.md). La web publica `llms.txt` y `llms-full.txt`.
+
+### Corregido
+- `pypex export` borraba una carpeta o un `.zip` del usuario si se llamaban
+  como la exportación; ahora solo sustituye una exportación anterior.
+- Un texto, `None`, `nan` o infinito en una coordenada de dibujo da un error en
+  español con el nombre del argumento, sin hacer más lento el dibujo normal.
+- `TileMap.get`, `set`, `inside` y `cell_rect` rechazan casillas que no son
+  enteros (antes `get(True, 0)` leía la casilla 1); `find_path` es el doble de
+  rápido.
+- `px.save` rechaza los nombres que Windows reserva (`aux`, `con`, `nul`…) y
+  los que terminan en punto o espacio; `pypex export` les pone `_` delante.
+- Una errata en un objeto de PyPex (`world.new_body`) dice qué tiene y, si es
+  una función del módulo, cómo llamarla.
 
 ### Cambiado
 - Interfaz de los ocho juegos de `games/`: controles de teclado y mando a la

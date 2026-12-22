@@ -83,6 +83,16 @@ def test_a_broken_game_reports_its_line_and_never_breaks_the_protocol(tmp_path):
     assert ran["result"]["isError"] and "main.py" in text and "ruido" in text and after["id"] == 2
 
 
+def test_the_agent_plays_with_keys(tmp_path):
+    (tmp_path / "main.py").write_text(
+        'import pypex as px\ndef keypressed(key):\n    print("pulsa", key)\npx.run("x", 100, 100)\n', encoding="utf-8",
+    )
+    text, failed = answer(tmp_path, "run", folder=".", frames=3, keys=["space@2", "--version@1"])
+    assert failed and "--press" in text  # «--version» llega como tecla, no como opción
+    text, failed = answer(tmp_path, "run", folder=".", frames=3, keys=["space@2", "left@1+5"])
+    assert not failed and text.splitlines() == ["pulsa left", "pulsa space"]
+
+
 def test_the_agent_cannot_leave_its_folder(tmp_path):
     root = tmp_path / "juegos"
     root.mkdir()
@@ -97,7 +107,8 @@ def test_the_agent_cannot_leave_its_folder(tmp_path):
 
 @pytest.mark.parametrize("arguments", [
     {}, {"folder": 3}, {"folder": ".", "frames": 0}, {"folder": ".", "frames": "9"}, {"folder": ".", "frames": True},
-    {"folder": ".", "seed": 1.5}, {"folder": ".", "teclas": "a"},
+    {"folder": ".", "seed": 1.5}, {"folder": ".", "teclas": "a"}, {"folder": ".", "keys": "space@1"},
+    {"folder": ".", "keys": [3]}, {"folder": ".", "keys": ["a@1"] * (_mcp.MAX_KEYS + 1)},
 ])
 def test_bad_arguments_are_explained(tmp_path, arguments):
     text, failed = answer(tmp_path, "run", **arguments)

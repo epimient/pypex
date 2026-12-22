@@ -25,7 +25,7 @@ from __future__ import annotations
 import sys
 import time
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
 from typing import Any
@@ -55,6 +55,7 @@ class _Options:
     fixed_step: bool = False  # dt fijo de 1/FPS sin esperar: sin pantalla y repetible
     screenshot: Path | None = None  # guardar el último fotograma dibujado
     stats: bool = False  # caja de FPS y milisegundos encima del juego
+    presses: dict[int, list[tuple[int, int]]] = field(default_factory=dict)  # fotograma: (tipo, tecla)
 
 
 _options = _Options()
@@ -209,6 +210,9 @@ def _loop(media: Media, callbacks: dict[str, Callable[..., Any]]) -> None:
             if _confirm_quit(callbacks):
                 break
         events = media.poll_events()
+        # --press: teclas simuladas, como si llegaran del sistema en este fotograma (desde 0.14).
+        for kind, key in _options.presses.get(frames + 1, ()):
+            events.append(pygame.event.Event(kind, key=key, mod=0))
         if media.window_closed(events) and _confirm_quit(callbacks):
             break
         for event in events:

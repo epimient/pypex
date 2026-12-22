@@ -28,6 +28,8 @@ Redacta en español los documentos, tutoriales, explicaciones, diagramas y texto
 
 Explica qué cambió, qué contrato cumple, qué verificaste y qué queda por comprobar. Una tarea de código debe actualizar sus ejemplos o documentación afectados. Usa los comandos reales disponibles en el repositorio; `CONTRIBUTING.md` describe la política de verificación. Si Linux o Windows no está disponible, registra el sistema probado y deja visible la comprobación pendiente. Añade además la entrada correspondiente en `docs/bitacora.md`, con la evidencia que permite a otro agente revisar el cierre sin repetir todo el trabajo.
 
+Para auditar el motor entero, sigue `.agents/skills/auditar-pypex/SKILL.md`; deja el informe en `docs/auditorias/`.
+
 ## Bitácora de trabajo
 
 Todo agente que cierre una tarea debe añadir una entrada en `docs/bitacora.md` antes de darla por terminada. La bitácora **solo admite entradas nuevas** y permite que otro agente revise el trabajo sin reconstruirlo desde el código.
