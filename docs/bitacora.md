@@ -3950,3 +3950,12 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Archivos:** `src/pypex/_export.py`, `graphics.py`, `_hints.py`, `tilemap.py` y `save.py`; `tests/test_export.py`, `test_graphics_0_10.py`, `test_hints.py`, `test_tilemap.py`, `test_save_system.py` y `test_audio_pitch_live.py`; `docs/contrato-api.md`, `docs/referencia-api.md`, `CHANGELOG.md` y esta bitácora.
 - **Comprobaciones (Linux, Python 3.12.3):** suite completa, 733 pasan y 4 se omiten. `pypex doctor` sin errores ni avisos en 8 juegos y 16 ejemplos. `pyflakes` solo muestra las tres importaciones conocidas, `reuse lint` solo señala archivos del autor sin seguimiento y la web se construye bien.
 - **Pendientes:** A-5 y A-6 se confirman en Windows con la integración continua. Sin commits.
+
+## 2026-12-22 · Motor · A-6 era un fallo de `is_playing()`, no de la prueba
+
+- **Objetivo:** corregir el diagnóstico de A-6 de la entrada anterior. Tras subir `757a973`, la integración continua falló en Linux con Python 3.14: un hueco con fotogramas de 17,6 ms como máximo. La tolerancia añadida a la prueba no se ajustaba a la causa.
+- **Causa:** en un bucle con tono, al pasar de un trozo al siguiente, el hilo de sonido de SDL deja el canal libre un instante. `Source.is_playing()` preguntaba al canal y podía dar `False` sin que el sonido se cortara. Lo reproduje leyendo `is_playing()` sin parar durante 3 s: 31 falsos de 276 200 lecturas; con el arreglo, 0 de 275 200. Un juego que use `if not s.is_playing(): s.play()` reiniciaba el bucle.
+- **Arreglo:** `src/pypex/audio.py`: un bucle con tono está sonando mientras no se pare ni se pause; `_feed` ya lo rearranca si se queda sin trozo, y lo para si otro sonido le quita el canal.
+- **Prueba:** `tests/test_audio_pitch_live.py` lee `is_playing()` 2000 veces por fotograma y cuenta los rearranques reales del canal. Se quita la tolerancia anterior por fotogramas lentos; solo se admite un rearranque si un fotograma pasó de 0,07 s. Sin el arreglo, la prueba falló en 2 de 3 ejecuciones; con él pasa siempre.
+- **Archivos:** `src/pypex/audio.py`, `tests/test_audio_pitch_live.py`, `CHANGELOG.md` y esta bitácora.
+- **Comprobaciones (Linux, Python 3.12.3):** suite completa, 733 pasan y 4 se omiten; `pyflakes` sin avisos nuevos. **Pendiente:** integración continua en Linux y Windows tras la subida.

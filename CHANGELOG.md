@@ -26,6 +26,9 @@ El paquete se publica en PyPI como `pypex-engine`.
   rápido.
 - `px.save` rechaza los nombres que Windows reserva (`aux`, `con`, `nul`…) y
   los que terminan en punto o espacio; `pypex export` les pone `_` delante.
+- `Source.is_playing()` de un bucle con tono podía dar `False` un instante al
+  pasar de un trozo al siguiente, aunque no se cortara el sonido; un juego que
+  lo usara para volver a llamar a `play()` reiniciaba el bucle.
 - Una errata en un objeto de PyPex (`world.new_body`) dice qué tiene y, si es
   una función del módulo, cómo llamarla.
 

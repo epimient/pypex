@@ -212,7 +212,9 @@ class Source:
         if self._paused or self._channel is None:
             return False
         if self._live:
-            return bool(self._channel.get_busy()) and self._channel.get_sound() in self._chunks
+            # Al pasar de un trozo al siguiente, el hilo de sonido deja el canal libre un instante:
+            # preguntarle al canal daría False sin que se corte nada. _feed lo rearranca si se vacía.
+            return True
         return bool(self._channel.get_busy()) and self._channel.get_sound() is self._sound
 
     def set_pan(self, pan: float) -> None:
