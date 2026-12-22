@@ -3959,3 +3959,18 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Prueba:** `tests/test_audio_pitch_live.py` lee `is_playing()` 2000 veces por fotograma y cuenta los rearranques reales del canal. Se quita la tolerancia anterior por fotogramas lentos; solo se admite un rearranque si un fotograma pasó de 0,07 s. Sin el arreglo, la prueba falló en 2 de 3 ejecuciones; con él pasa siempre.
 - **Archivos:** `src/pypex/audio.py`, `tests/test_audio_pitch_live.py`, `CHANGELOG.md` y esta bitácora.
 - **Comprobaciones (Linux, Python 3.12.3):** suite completa, 733 pasan y 4 se omiten; `pyflakes` sin avisos nuevos. **Pendiente:** integración continua en Linux y Windows tras la subida.
+
+## 2026-12-22 · Web · La portada y la página de IA cuentan las teclas simuladas
+
+- **Objetivo:** a petición del autor, actualizar la documentación y la web con `--press` y con el cambio de A-4.
+- **Modificado:** `web/inicio.html` (sección 05: el agente juega con teclas), `docs/ia.md` (paso «Juega y mira») y `docs/referencia-api.md` (las casillas de `TileMap` son enteras). Commit `8593298`.
+- **Integración continua:** la de `8593298` pasó en Linux y Windows con Python 3.10 a 3.14, incluida la prueba de tono que había fallado en `757a973`. La web se desplegó, y los textos nuevos están en la portada, en la página de IA y en la referencia publicadas (comprobado con `curl`).
+- **Incidente:** las capturas de Chrome sin ventana salían vacías con el ancla `#ia-titulo`, en local y en la web publicada; sin el ancla, la portada sí se captura. Como solo cambiaron textos dentro de bloques que ya existían, se comprobó el texto publicado en lugar de la imagen. Un servidor `http.server` que lancé quedó abierto porque su PID se guardó en otra carpeta; lo detuve por su número.
+
+## 2026-12-22 · Publicación · Preparar PyPex 0.14.0
+
+- **Objetivo:** a petición del autor, preparar la 0.14.0: servidor MCP (D-082), `--press` (D-083) y los arreglos de la auditoría.
+- **Modificado:** `pyproject.toml` y `src/pypex/__init__.py` (0.14.0), `CHANGELOG.md` (sección 0.14.0 del 22/12/2026, con una sola sección «Corregido»), `README.md`, `PYPI.md` (versión y `AGENTS.md` en `pypex new`), `CONTRIBUTING.md`, `docs/cambios-1.0.md` (punto 8: casillas enteras y nombres de guardado; MCP y `--press` en lo nuevo), `docs/compatibilidad.md` (0.14.0), `docs/plan-1.0.md`, `docs/ia.md` y `web/inicio.html` (sin los avisos de «en preparación»).
+- **Comprobaciones (Linux, Python 3.12.3):** 733 pruebas pasan y 4 se omiten. `uv build` y `twine check` pasan para el wheel y el sdist. El wheel tiene 75 archivos de `pypex/`, incluidos `_mcp.py` y `plantilla/AGENTS.md`. En un entorno limpio con Python 3.14.7, `pypex version` da 0.14.0, `pypex new` crea `AGENTS.md`, `pypex run --headless --press` termina bien y `pypex mcp` responde a `server/discover`.
+- **SHA-256:** wheel `11d5e45518ea3025306eeb95f11b7bf02f87caeb29d3968278b87fce2902c970`; sdist `31b6cfd28f622fdfb58532ba354efd374ee095228b039383e4360b06d1320604`.
+- **Pendiente:** que el autor suba el paquete a PyPI; después, subir este commit (la web lee la versión del paquete), comprobar los archivos de PyPI y crear la etiqueta `v0.14.0`.

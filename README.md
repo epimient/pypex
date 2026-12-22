@@ -9,7 +9,7 @@
 
 ## Estado
 
-Versión **0.13.0**, beta, [publicada en PyPI](https://pypi.org/project/pypex-engine/0.13.0/) y [GitHub](https://github.com/epimient/pypex/releases/tag/v0.13.0). Camino a la 1.0 ([plan](docs/plan-1.0.md)): API revisada y con política de versiones, pruebas automáticas en Linux y Windows con Python 3.10 a 3.14, `pypex export` para repartir juegos que se abren sin Python, guardado de partidas, mandos y web pública. Faltan las pruebas con personas ajenas al proyecto y jugar un juego exportado en un Windows real. macOS no está incluido.
+Versión **0.14.0**, beta, [publicada en PyPI](https://pypi.org/project/pypex-engine/0.14.0/) y [GitHub](https://github.com/epimient/pypex/releases/tag/v0.14.0). Camino a la 1.0 ([plan](docs/plan-1.0.md)): API revisada y con política de versiones, pruebas automáticas en Linux y Windows con Python 3.10 a 3.14, `pypex export` para repartir juegos que se abren sin Python, guardado de partidas, mandos y web pública. Faltan las pruebas con personas ajenas al proyecto y jugar un juego exportado en un Windows real. macOS no está incluido.
 
 ```python
 import pypex as px
@@ -69,7 +69,7 @@ Toda la documentación se lee también en la web: **<https://epimient.github.io/
 15. [Referencia de la API](docs/referencia-api.md): cada función de `px.run`, `px.graphics`, `px.keyboard`, `px.input`, `px.mouse`, `px.audio`, `px.tilemap`, `px.scene`, `px.window`, `px.timer` y `px.Rect`, y el comando `pypex`, con ejemplos.
 16. [Documento maestro](PLAN_MAESTRO_PYPEX.md): visión, decisiones y hoja de ruta.
 17. [Arquitectura](docs/arquitectura.md): límites y dependencias de los sistemas.
-18. [Contrato de la API](docs/contrato-api.md): comportamiento exacto de 0.1 a 0.13 (también del comando `pypex` y de las escenas), con la versión de cada función.
+18. [Contrato de la API](docs/contrato-api.md): comportamiento exacto de 0.1 a 0.14 (también del comando `pypex` y de las escenas), con la versión de cada función.
 19. [Plan de trabajo 0.0 y 0.1](docs/plan-0.0-0.1.md): tareas, dependencias y criterios de aceptación.
 20. [Plan de trabajo 0.2](docs/plan-0.2.md): audio, mosaicos, cámara, animaciones, colisiones y segundo juego.
 21. [Plan de trabajo 0.3](docs/plan-0.3.md): ratón, caminos, partículas e interfaz (cerrado en Linux).

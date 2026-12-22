@@ -5,6 +5,16 @@ reciente, 0.13.0, en [su sección](#0130-20122026).
 Una casilla solo se marca cuando existe una ejecución reproducible; el resto
 queda como pendiente explícito.
 
+## 0.14.0 (22/12/2026)
+
+| Comprobación | Resultado |
+| --- | --- |
+| Pruebas automáticas | 733 pasan y 4 se omiten en Linux (Python 3.12.3, pygame-ce 2.5.8); la integración continua de `8593298` pasó en Linux y Windows con Python 3.10 a 3.14. |
+| Servidor MCP (D-082) | El cliente oficial de MCP para Python (SDK 2.4.0) conecta y usa las cuatro herramientas. Sin probar desde Claude Code, Codex, OpenCode, Cline ni Antigravity. |
+| Teclas simuladas (D-083) | Noche de titanes llega a elegir titán con `--press`. |
+| Auditoría | Los seis hallazgos de [la auditoría](auditorias/2026-12-21.md) están corregidos. Las capturas de 14 juegos y ejemplos salen idénticas píxel a píxel antes y después de los arreglos (`terreno` cambia en cada partida). |
+| **Pendiente** | Windows a mano; los nombres reservados de Windows solo se han comprobado en la integración continua. |
+
 ## 0.13.0 (20/12/2026)
 
 | Comprobación | Resultado |

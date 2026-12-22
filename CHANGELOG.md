@@ -7,6 +7,11 @@ El paquete se publica en PyPI como `pypex-engine`.
 
 ## [Sin publicar]
 
+## [0.14.0] - 2026-12-22
+
+PyPex para agentes de IA, teclas simuladas en `pypex run` y los arreglos de la
+primera auditoría del motor.
+
 ### Añadido
 - `pypex mcp`: servidor MCP local para que un agente de IA consulte la API
   instalada, cree, revise y ejecute juegos y vea una captura (D-082).
@@ -15,6 +20,16 @@ El paquete se publica en PyPI como `pypex-engine`.
 - `pypex new` añade `AGENTS.md`, con instrucciones para agentes.
 - Skills `pypex` y `pypex-ux-ui` en `skills/`, y la página
   [PyPex y la IA](docs/ia.md). La web publica `llms.txt` y `llms-full.txt`.
+
+### Cambiado
+- Interfaz de los ocho juegos de `games/`: controles de teclado y mando a la
+  vista en la portada y en la pausa, marcadores con fondo propio y vidas y
+  piedras dibujadas. Las reglas no cambian.
+- Invasores, Brinco, Derribo, Luciérnaga y Polvareda tienen pausa (`Escape` o
+  `Start`). Antes, `Escape` cerraba el juego o abandonaba la carrera.
+- The Blood Hunt: Opciones desde la pausa, confirmación antes de perder la
+  cacería y aviso permanente de salud crítica.
+- Fortín: los menús se manejan también con flechas y `Enter`.
 
 ### Corregido
 - `pypex export` borraba una carpeta o un `.zip` del usuario si se llamaban
@@ -31,18 +46,6 @@ El paquete se publica en PyPI como `pypex-engine`.
   lo usara para volver a llamar a `play()` reiniciaba el bucle.
 - Una errata en un objeto de PyPex (`world.new_body`) dice qué tiene y, si es
   una función del módulo, cómo llamarla.
-
-### Cambiado
-- Interfaz de los ocho juegos de `games/`: controles de teclado y mando a la
-  vista en la portada y en la pausa, marcadores con fondo propio y vidas y
-  piedras dibujadas. Las reglas no cambian.
-- Invasores, Brinco, Derribo, Luciérnaga y Polvareda tienen pausa (`Escape` o
-  `Start`). Antes, `Escape` cerraba el juego o abandonaba la carrera.
-- The Blood Hunt: Opciones desde la pausa, confirmación antes de perder la
-  cacería y aviso permanente de salud crítica.
-- Fortín: los menús se manejan también con flechas y `Enter`.
-
-### Corregido
 - `px.scene`: una escena creada con una clase podía quedarse sin `load()` si
   Python reutilizaba la identidad de otra ya borrada.
 - `px.run(game=objeto)` busca imágenes, sonidos y mapas en la carpeta del
@@ -340,6 +343,7 @@ Primera versión publicada. Reúne todo lo construido de 0.1 a 0.5.
   licencia.
 
 [Sin publicar]: #
+[0.14.0]: https://pypi.org/project/pypex-engine/0.14.0/
 [0.13.0]: https://pypi.org/project/pypex-engine/0.13.0/
 [0.12.0]: https://pypi.org/project/pypex-engine/0.12.0/
 [0.11.0]: https://pypi.org/project/pypex-engine/0.11.0/

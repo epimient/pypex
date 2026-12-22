@@ -11,7 +11,7 @@ español, está en [epimient.github.io/pypex](https://epimient.github.io/pypex/)
 [referencia de la API](https://epimient.github.io/pypex/docs/referencia/). El código está en
 [github.com/epimient/pypex](https://github.com/epimient/pypex).
 
-> Versión 0.13, beta. Probada en Linux y Windows con Python 3.10 a 3.14
+> Versión 0.14, beta. Probada en Linux y Windows con Python 3.10 a 3.14
 > (pruebas automáticas; en Windows aún sin jugar a mano). macOS sin comprobar.
 
 ## Instalación
@@ -26,7 +26,7 @@ en tu código es `import pypex` y el comando es `pypex`.
 ## Tu primer juego en un minuto
 
 ```bash
-pypex new mi_juego      # crea main.py, README.md y assets/player.png
+pypex new mi_juego      # crea main.py, README.md, AGENTS.md y assets/player.png
 pypex run mi_juego      # lo abre; mueve al personaje con las flechas
 ```
 

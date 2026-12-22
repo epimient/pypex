@@ -5,7 +5,7 @@ versiones siguientes, y qué hay de nuevo. La mayoría de los juegos no
 necesitan ningún cambio. El detalle de cada versión está en el
 [registro de cambios](../CHANGELOG.md).
 
-> Esta guía recoge los cambios hasta **0.13.0**. Se completará al publicar la
+> Esta guía recoge los cambios hasta **0.14.0**. Se completará al publicar la
 > 1.0; desde 0.5.0, una versión menor solo rompe algo con un aviso claro y
 > una entrada aquí ([política de versiones](contrato-api.md#política-de-versiones-desde-050-d-045)).
 
@@ -18,7 +18,7 @@ pypex run mi_juego
 ```
 
 `pypex doctor` arranca el juego 60 fotogramas sin pantalla y avisa de los
-errores. Después, revisa los siete puntos siguientes: solo te afectan si tu
+errores. Después, revisa los ocho puntos siguientes: solo te afectan si tu
 juego hace exactamente lo que describen.
 
 ## Lo que puede cambiar en tu juego
@@ -98,6 +98,14 @@ solo acepta `True` o `False`. Solo te afecta si tu juego captura
 `ValueError`; antes dibujaba fuera de la pantalla sin avisar. Si te pasa,
 busca la división por cero o la cuenta que da `nan` antes de esa llamada.
 
+### 8. Casillas con decimales y nombres de guardado (0.14)
+
+`TileMap.get`, `set`, `inside` y `cell_rect` exigen enteros: `inside(1.5, 0)`
+devolvía `True` o `False` y ahora da `TypeError`. Pasa los píxeles por
+`map.cell_at(x, y)`, que devuelve la casilla. `px.save` ya no admite los nombres
+que Windows reserva (`aux`, `con`, `nul`…) ni los que terminan en punto o
+espacio: cámbialos si tu juego los usaba, o sus partidas no se encontrarán.
+
 ## Lo nuevo que puedes aprovechar
 
 Todo esto es opcional; un juego de 0.5 funciona sin usarlo.
@@ -131,5 +139,6 @@ Todo esto es opcional; un juego de 0.5 funciona sin usarlo.
 | `group=` en las formas (0.13) | Que unas cosas no choquen entre sí: motos de una carrera, balas y quien las dispara. | [Física](fisica.md#material) |
 | `set_pitch` en un bucle (0.13) | Un motor, una sirena o el viento que cambian de tono mientras suenan. | [Referencia](referencia-api.md#pxaudio) |
 | `px.input` (0.13) | Reunir teclas, ratón y mando en acciones que el jugador puede cambiar. | [Referencia](referencia-api.md#pxinput) |
+| `pypex mcp` y `pypex run --press` (0.14) | Que un agente de IA consulte la API, revise el juego y lo juegue sin ventana. | [PyPex y la IA](ia.md) |
 | `raycast(..., ignore_group=)` y `px.mouse.set_cursor` (0.13) | Omitir un grupo al lanzar un rayo y elegir un cursor del sistema. | [Referencia](referencia-api.md#pxphysics) |
 | `px.gamepad.vibrate` (0.10) | Que el mando vibre con los golpes. | [Referencia](referencia-api.md#pxgamepad) |

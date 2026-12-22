@@ -6,10 +6,8 @@ las funciones que de verdad existen, revisar el proyecto y ver una captura del
 resultado. Es opcional. PyPex no incluye ningún modelo, no pide claves y no
 envía nada a ningún sitio.
 
-> El servidor MCP y el `AGENTS.md` de los juegos nuevos llegan con la versión
-> 0.14, que todavía no está en PyPI. Para probarlos ya, instala PyPex desde el
-> repositorio: `pip install "git+https://github.com/epimient/pypex"`. Las skills,
-> `llms.txt`, `doctor` y `run --headless` funcionan con la 0.13.
+> El servidor MCP, las teclas simuladas y el `AGENTS.md` de los juegos nuevos
+> necesitan PyPex 0.14 o posterior: `pip install --upgrade pypex-engine`.
 
 ## Qué tiene cada pieza
 
