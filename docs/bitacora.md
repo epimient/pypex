@@ -3974,3 +3974,97 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Comprobaciones (Linux, Python 3.12.3):** 733 pruebas pasan y 4 se omiten. `uv build` y `twine check` pasan para el wheel y el sdist. El wheel tiene 75 archivos de `pypex/`, incluidos `_mcp.py` y `plantilla/AGENTS.md`. En un entorno limpio con Python 3.14.7, `pypex version` da 0.14.0, `pypex new` crea `AGENTS.md`, `pypex run --headless --press` termina bien y `pypex mcp` responde a `server/discover`.
 - **SHA-256:** wheel `11d5e45518ea3025306eeb95f11b7bf02f87caeb29d3968278b87fce2902c970`; sdist `31b6cfd28f622fdfb58532ba354efd374ee095228b039383e4360b06d1320604`.
 - **Pendiente:** que el autor suba el paquete a PyPI; después, subir este commit (la web lee la versión del paquete), comprobar los archivos de PyPI y crear la etiqueta `v0.14.0`.
+
+## 2026-12-22 · Publicación · PyPex 0.14.0 en PyPI y en GitHub
+
+- **Objetivo:** cerrar la publicación de 0.14.0 después de que el autor subiera el paquete a PyPI.
+- **PyPI:** wheel `11d5e455…c970` y sdist `31b6cfd2…0604`; sus SHA-256 coinciden con los construidos en `68d718a` (ver la entrada de preparación).
+- **GitHub:** `68d718a` subido a `main` y etiqueta anotada `v0.14.0`. `exportar.yml` creó la página de la versión con los ocho juegos exportados para Linux y Windows (16 zip). La integración continua del commit pasó en Linux y Windows con Python 3.10 a 3.14. La web desplegada muestra 0.14.0.
+- **Pendientes:** Windows a mano y el servidor MCP desde clientes reales (Claude Code, Codex, OpenCode, Cline, Antigravity).
+
+## 2026-12-22 · Juegos · Documento de diseño de Guardianes del Reino Antiguo
+
+- **Objetivo:** a petición del autor, un juego de ejemplo que enseñe POO, a partir del ejercicio «Guardians of the Ancient Kingdom». El autor eligió un combate de equipos por turnos frente a un duelo, un táctico en cuadrícula o peleas en tiempo real.
+- **Creado:** `games/guardianes/DISENO.md` (0BSD por `REUSE.toml`), con las reglas y las cifras del primer equilibrio (tabla de daño entre los tres personajes, habilidades con recarga, no repetir personaje, la máquina por puntuación) y la POO. Incluye seis diagramas Mermaid: pantallas, personajes, jugadores, combate, la secuencia de un turno y escenas. Explica qué concepto de POO se ve en cada clase y qué cambia respecto al enunciado.
+- **Comprobaciones:** los seis diagramas se generan sin errores con `mmdc`, y revisé el de personajes en imagen. Las cifras de la tabla de daño se recalcularon con la fórmula del documento. Todavía no hay código.
+- **Pendientes:** que el autor revise el documento; después, construir el juego en el orden de la sección 4.6. Sin commits.
+
+## 2026-12-23 · Juegos · Guardianes: POO solo con lo necesario
+
+- **Objetivo:** el autor pidió una estructura con solo lo necesario, sin métodos abstractos que no hagan falta. Sustituye la sección 4 de la entrada anterior del diseño.
+- **Cambiado:** `games/guardianes/DISENO.md`, sección 4 reescrita. Desaparecen `ABC` y `@abstractmethod`. `Personaje` pasa a ser una clase normal con la regla general de daño, y Guerrera y Arquera la amplían con `super().daño_contra()`. `Jugador` es una clase normal con métodos por defecto. Se quitan la propiedad `ataque`, `defender()`, `puede_usar_habilidad()`, `Golpe.nota`, `Combate.registro` y la clase `Menu`. Un solo diagrama de clases completo, con relaciones y multiplicidades, sustituye a los cuatro parciales. Hay una tabla de por qué existe cada clase y una lista de lo que no se pone y por qué.
+- **Comprobaciones:** los tres diagramas (pantallas, clases y secuencia) se generan con `mmdc`, y revisé el de clases en imagen. La tabla de daño 2.2 sale igual con la fórmula del esbozo. Sin código ni commits.
+
+## 2026-12-23 · Juegos · Guardianes: `habilidad` vuelve a ser abstracta
+
+- **Objetivo:** el autor aclaró que la clase abstracta se queda si hace falta. Corrige la entrada anterior.
+- **Cambiado:** `games/guardianes/DISENO.md`. `Personaje(ABC)` con `habilidad` como `@abstractmethod`: todos los personajes la necesitan y no hay una versión general. `daño_contra` sigue siendo concreto y `Jugador` también. Añadidos al documento: la marca en el diagrama, una fila «Clase abstracta» en la tabla de conceptos, una tabla de qué es abstracto y por qué, el esbozo con `ABC` y la prueba de que `Personaje` no se instancia.
+- **Comprobaciones:** el diagrama de clases se genera con `mmdc` y lo revisé en imagen. Ejecuté el esbozo de código del documento: `Personaje(...)` lanza `TypeError`, y Guerrera contra Guerrera hace 7, como dice la tabla 2.2.
+
+## 2026-12-23 · Juegos · Guardianes, paso 1: reglas, jugadores y pruebas
+
+- **Objetivo:** programar las reglas del juego de `games/guardianes/DISENO.md` sin gráficos (paso 1 del plan).
+- **Creado:**
+  - `games/guardianes/personajes.py`: `Golpe`; `Personaje(ABC)`, con `habilidad` abstracta; `Guerrera`, `Mago` y `Arquera`.
+  - `games/guardianes/combate.py`: `Accion`, `Equipo` y `Combate`.
+  - `games/guardianes/jugadores.py`: `Jugador`, `Humano` (menú de tres pasos) y `Maquina` (puntúa cada acción en una copia del combate con `copy.deepcopy`).
+  - `tests/test_guardianes.py`, con 14 pruebas: la tabla de daño 2.2, la vida y la defensa acotadas, que no se puede crear un personaje genérico, un cuarto personaje que funciona sin tocar `Combate`, Defender, no repetir personaje, Guardia, Tormenta, Flecha certera, recarga de 2 turnos, fin del combate, el menú de `Humano`, la máquina (remata y no toca el combate real) y que dos máquinas juegan igual siempre en menos de 80 turnos.
+- **Ajustes al diseño:** el código necesitó `Personaje.golpear` (la Tormenta no pasa por `daño_contra`), `Combate.rival`, `objetivos()`, `pueden_actuar()` y los atributos de clase `HABILIDAD`, `APUNTA` y `Maquina.ESPERA`. Se añadieron al diagrama y a las tablas del documento. Las recargas del bando bajan al aplicar su acción, y la Guardia y Defender se anulan cuando vuelve a jugar su bando.
+- **Comprobaciones:** `pytest tests/test_guardianes.py`: 14 pasan. La suite completa en 7 partes paralelas: 747 pasan y 4 se omiten. `pyflakes` sin avisos en el juego ni en la prueba; `reuse lint` sin avisos fuera de `course_videogame`. El diagrama se genera con `mmdc`. Una partida máquina contra máquina termina en 51 turnos y gana el bando que empieza.
+- **Observado para equilibrar:** el final Guerrera contra Guerrera es lento (7 de daño por turno, y la máquina se defiende cuando está por debajo del 30 %).
+- **Pendientes:** escenas, arte y sonido, `main.py` y README. Sin commits.
+
+## 2026-12-23 · Juegos · Guardianes, pasos 2 a 6: pantallas, arte, sonido y publicación
+
+- **Objetivo:** dejar Guardianes jugable y publicado como juego de ejemplo de 0.15. Usé las skills `pypex-ux-ui` (pantallas y menú), `create-game-assets` (sistema visual y hoja de contacto) y `game-feel` (efectos por niveles).
+- **Creado:**
+  - `games/guardianes/escenas.py`: `Portada`, `EscenaCombate`, `Pausa` y `Resultado`.
+  - `games/guardianes/main.py`.
+  - `games/guardianes/assets/hacer_arte.py` y las 6 tiras de 128×32 que genera.
+  - `games/guardianes/sounds/hacer_sonidos.py` y los 11 wav que genera.
+  - Un `README.md` en la carpeta del juego, otro en `assets/` y otro en `sounds/`.
+- **Modificado:**
+  - `combate.py`: nuevo `Combate.prever`, que la máquina y la vista previa de daño comparten.
+  - `jugadores.py`: usa `prever`.
+  - `DISENO.md`: estado del documento, `prever` en el diagrama y en las tablas.
+  - `tests/test_guardianes.py`: dos pruebas de pantallas (desde la portada, el teclado juega un turno; un combate entero entre máquinas llega al resultado, y `Esc` pausa y sigue).
+  - `web/inicio.html` (tarjeta nueva; «nuevo» pasa de Polvareda a Guardianes), `web/build.py` (página `docs/guardianes/`), `web/capturas.py` y `web/img/guardianes.png`.
+  - `.github/workflows/exportar.yml` (exporta `guardianes`), `README.md` y `CHANGELOG.md` (en «Sin publicar»).
+- **Decisiones de UX:**
+  - Menú del turno en tres pasos, con flecha, franja y color. Quien descansa se ve oscurecido.
+  - Daño previsto sobre cada objetivo, y «KO» si lo derribaría.
+  - Reloj de recarga junto a la barra; aura y rótulo de Guardia; escudo para quien se defiende.
+  - Barra de vida que baja tras el impacto, con un tramo rojo que se queda atrás.
+  - La barra superior y el panel muestran al bando que actúa mientras dura su animación.
+  - Con dos mandos, cada uno lleva su bando.
+  - Temblor desactivable en la pausa; la pausa recuerda las reglas.
+- **Efectos:** congelación de 0,05 s en un golpe y de 0,12 s en un derribo. El temblor se calcula con el tiempo real y se suma, no se reinicia. Hay destello por suma de luz, chispas y números que crecen y se asientan.
+- **Comprobaciones:**
+  - Capturas con `pypex run --headless --press …` de portada, elección, objetivo con daño previsto, Tormenta, pausa y resultado, revisadas una a una.
+  - Corregido por las capturas: la franja negra bajo el suelo, el banner del bando equivocado durante la animación, los números de daño encima del nombre y los derribados solapados.
+  - Corregido por las pruebas: «ataca a La Guerrera» pasa a «a la Guerrera» y «al Mago».
+  - `pypex doctor games/guardianes` sin avisos ni errores.
+  - Suite completa en 7 partes: 749 pasan y 4 se omiten.
+  - `pyflakes`: solo los 3 avisos conocidos de `tests/`. `reuse lint` sin avisos.
+  - `web/build.py` genera `docs/guardianes/` y la tarjeta.
+- **Pendientes:** probar con un mando real y en una ventana real (solo se probó sin pantalla); `pypex export games/guardianes`, que se comprobará en la integración continua al etiquetar; la palanca del mando no mueve los menús (solo la cruceta). Equilibrio: gana el bando que empieza cuando juegan dos máquinas iguales, y el final entre Guerreras es lento. Sin commits.
+
+## 2026-12-23 · Juegos · Tutorial de Guardianes (POO) y web
+
+- **Objetivo:** el autor probó Guardianes («funciona bien») y pidió un tutorial y actualizar la web.
+- **Creado:**
+  - `docs/tutorial/guardianes.md`: 8 pasos. Clase y objeto; encapsulamiento y `@property`; herencia, `super()` y polimorfismo; composición y `@dataclass`; clase abstracta y atributos de clase; la misma interfaz en `Humano` y `Maquina`; del tutorial al juego (escenas como objetos, `prever`); repartir.
+  - `examples/tutorial_guardianes/`: `paso1_clases.py` a `paso6_jugadores.py`, cada uno un programa completo; `README.md` y `assets/` (copia de las 6 tiras del juego).
+  - `tests/test_tutorial_guardianes.py`, con 9 pruebas: cada paso hace lo que dice el texto (en el paso 1 la vida llega a −10, en el 2 se queda en 0, la tabla de daño del 3, la regla de no repetir del 4, `TypeError` y Tormenta en el 5, persona y máquina en el 6), cada línea de código del tutorial existe en un paso o en el juego y los enlaces apuntan a archivos reales.
+- **Modificado:**
+  - `web/build.py` (página `docs/tutorial-guardianes/`) y `web/inicio.html` (la tarjeta lleva al tutorial, como las demás).
+  - `games/guardianes/README.md`, que enlaza el tutorial.
+  - `README.md`: tutorial 12 y juego 38 en las listas, renumeradas.
+  - `CHANGELOG.md`.
+- **Incidentes:** el primer texto decía que en el paso 1 el Mago llegaba a −2 y que en el paso 3 se veía «24 al Mago»; recalculado (−10, y en el paso 3 todos atacan primero a la Guerrera: 7, 22 y 5) antes de escribir las pruebas.
+- **Comprobaciones:**
+  - Capturas sin pantalla de los pasos 5 y 6, revisadas.
+  - Suite completa en 7 partes: 758 pasan y 4 se omiten.
+  - `pyflakes`: solo los 3 avisos conocidos. `reuse lint` sin avisos.
+  - `web/build.py` genera el tutorial con su código resaltado.
+- **Pendientes:** los pasos solo se probaron sin ventana. Sin commits.

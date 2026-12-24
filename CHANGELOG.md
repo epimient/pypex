@@ -7,6 +7,15 @@ El paquete se publica en PyPI como `pypex-engine`.
 
 ## [Sin publicar]
 
+### Añadido
+- Guardianes del Reino Antiguo (`games/guardianes`), juego de ejemplo de
+  combate por turnos escrito con clases: dos bandos de tres guardianes, contra
+  la máquina o entre dos, con teclado o mando. Su documento de diseño explica
+  cómo usa la programación orientada a objetos, con el diagrama de clases.
+- Tutorial de Guardianes: programación orientada a objetos con PyPex en seis
+  pasos ejecutables (clases, propiedades, herencia y polimorfismo, composición,
+  clase abstracta y una persona o la máquina con la misma interfaz).
+
 ## [0.14.0] - 2026-12-22
 
 PyPex para agentes de IA, teclas simuladas en `pypex run` y los arreglos de la

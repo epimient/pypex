@@ -51,6 +51,8 @@ PAGINAS = [
     ("games/pinball/README.md", "luciernaga", "Juego: Luciérnaga", "Aprende"),
     ("docs/tutorial/polvareda.md", "tutorial-polvareda", "Tutorial: Polvareda", "Aprende"),
     ("games/motocross/README.md", "polvareda", "Juego: Polvareda", "Aprende"),
+    ("docs/tutorial/guardianes.md", "tutorial-guardianes", "Tutorial: Guardianes (POO)", "Aprende"),
+    ("games/guardianes/README.md", "guardianes", "Juego: Guardianes", "Aprende"),
     ("docs/referencia-api.md", "referencia", "Referencia de la API", "Referencia"),
     ("docs/contrato-api.md", "contrato", "Contrato de la API", "Referencia"),
     ("docs/cambios-1.0.md", "cambios-1-0", "Pasar de 0.5 a 1.0", "Referencia"),

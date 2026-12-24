@@ -81,6 +81,12 @@ GUIONES = {
         lambda f: {"up"} | ({"space"} if 498 < f < 524 else set()),
         {5: tecla("return")},
     ),
+    # 1 jugador → el Mago → Tormenta: los rayos caen sobre el bando rival.
+    "guardianes": (
+        64,
+        lambda f: set(),
+        {5: tecla("return"), 20: tecla("down"), 25: tecla("return"), 30: tecla("down"), 35: tecla("return")},
+    ),
     # Lanza a tope y aletea sin parar.
     "pinball": (
         430,
