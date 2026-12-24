@@ -4112,3 +4112,19 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Qué pasó:** en `638f36a` («Poner al día los recuentos…») cambié en `docs/licencia-preguntas.md` «Los tres juegos de ejemplo» por «Todos» y la frase de los recursos. Es un documento del 13/12/2026, anterior a 0.5: entonces la fuente por defecto era `freesansbold.ttf` (hoy es Noto Sans Bold, D-042) y había tres juegos. La frase original era cierta para su fecha y la nueva era falsa.
 - **Arreglo:** `docs/licencia-preguntas.md` vuelve a su texto de `638f36a^` (`git show 638f36a^:docs/licencia-preguntas.md`). La entrada «Web · Recuentos y versiones de la web al día» queda corregida por esta.
 - **También:** `docs/comparacion-love.md` recoge las filas de la tabla de la auditoría que faltaban, comprobadas en `src/pypex`: sin stencil, líneas suavizadas ni uniones de línea; uniones de física que faltan y filtros de choque solo con `group`; `open_url` limitado a `http`/`https` a propósito.
+
+## 2026-12-24 · Motor · Repetición de teclas, puntero, cursor con imagen y partículas (D-084 a D-086)
+
+- **Objetivo:** las mejoras de la comparación con LÖVE que el agente recomendó para 0.15 y el autor aprobó («hagamos lo que recomiendas para la 0.15»). Física (más uniones y filtros) quedó para después, como se propuso.
+- **Decisiones:** D-084 (repetición de teclas), D-085 (`set_position` y cursor con imagen), D-086 (partículas). Todas «desde 0.15»; ninguna firma anterior cambia de comportamiento.
+- **Modificados:**
+  - `src/pypex/keyboard.py`: `set_key_repeat(enabled)` y `has_key_repeat()` con `pygame.key.set_repeat(400, 40)`; `_reset` la apaga al abrir y cerrar cada partida.
+  - `src/pypex/mouse.py`: `set_position(x, y)` (multiplica por `_window_scale`, actualiza `get_position` en seguida); `set_cursor(cursor, x=0, y=0)` admite un `Sprite`, lo amplía con `pygame.transform.scale` y guarda `_image` para rehacerlo; `_rescale()`.
+  - `src/pypex/window.py`: `set_scale` y `set_size` llaman a `mouse._rescale()` cuando cambia la escala.
+  - `src/pypex/particles.py`: `end_size`, `end_color`, `spin`, `damping`, `rate`; `set_position`, `get_position`, `set_rate`, `get_rate`; `_spawn` compartido por `emit` y `rate`. El color final va por los 16 niveles de transparencia y el giro por pasos de 15° módulo 90, para que la caché de cuadrados tenga límite. Sin `spin`, el ángulo es 0 y se dibuja por el camino de antes.
+  - `src/pypex/graphics.py`: docstring de `new_particle_system`.
+  - Documentación: `docs/decisiones/README.md`, `docs/contrato-api.md` (filas nuevas de teclado, ratón y partículas), `docs/referencia-api.md` (secciones y «Novedades de 0.15»), `CHANGELOG.md`.
+  - Pruebas: `tests/test_keyboard.py` (repetición y reinicio), `tests/test_input.py` (un `KEYDOWN` repetido no repite la acción), `tests/test_mouse.py` (puntero con escala 2, cursor de imagen con punta y escala, errores; mensaje de tipo con «texto» para la prueba de 0.13), `tests/test_particles.py` (tamaño y color en la vida, giro, freno, `rate` con fracciones, ajustes inválidos).
+- **Comandos:** suite completa en 7 partes: 778 pasan y 4 se omiten (Linux, Python 3.12.3, pygame-ce 2.5.8). `pyflakes src tests`: solo los 3 avisos conocidos. `reuse lint` sin avisos fuera de `course_videogame/`. `web/build.py` genera los anclajes nuevos de la referencia. Captura sin pantalla de una demo de humo, fuego y chispas (borrada después), revisada a ojo.
+- **Incidentes:** un script de edición se cortó a medias (un texto aparecía varias veces en `mouse.py`) y se terminó con otro; una coordenada de la prueba de tamaño estaba un píxel fuera.
+- **Pendientes:** la repetición real del sistema, `set_position` y el cursor de imagen solo se probaron con `pygame.key.set_repeat`, `pygame.mouse.set_pos` y `set_cursor` sustituidos en las pruebas; falta verlos con ventana en Linux y en Windows. `set_position` en pantalla completa (`SCALED`) sin comprobar. Sin commit al cerrar esta entrada.

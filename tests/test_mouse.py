@@ -170,3 +170,50 @@ def test_system_cursor_name_and_reset(frames, monkeypatch):
     assert [cursor.data[0] for cursor in shown] == [pygame.SYSTEM_CURSOR_ARROW,
                                                      pygame.SYSTEM_CURSOR_HAND,
                                                      pygame.SYSTEM_CURSOR_ARROW]
+
+
+def test_set_position_moves_the_pointer_in_game_pixels(frames, monkeypatch):
+    """Desde 0.15 (D-085): con set_scale(2), (10, 20) del juego es (20, 40) de la ventana."""
+    moved = []
+    monkeypatch.setattr(pygame.mouse, "set_pos", lambda *args: moved.append(args))
+    seen = []
+
+    def load():
+        px.window.set_scale(2)
+        px.mouse.set_position(10, 20.6)
+        seen.append(px.mouse.get_position())
+        for bad, error in (("a", TypeError), (float("nan"), ValueError), (True, TypeError)):
+            with pytest.raises(error):
+                px.mouse.set_position(bad, 0)
+
+    frames([[]])
+    px.run("ratón", 160, 120, game={"load": load})
+    assert moved == [(20, 41)] and seen == [(10, 20)]
+    with pytest.raises(RuntimeError, match="en marcha"):
+        px.mouse.set_position(0, 0)
+
+
+def test_an_image_cursor_has_its_tip_and_follows_the_scale(frames, monkeypatch, tmp_path):
+    """Desde 0.15 (D-085): set_cursor(sprite, x, y), ampliado como el juego."""
+    pygame.image.save(pygame.Surface((8, 6)), str(tmp_path / "mira.png"))
+    shown = []
+    monkeypatch.setattr(pygame.mouse, "set_cursor", lambda cursor: shown.append(cursor))
+
+    def load():
+        mira = px.graphics.new_sprite(str(tmp_path / "mira.png"))
+        px.mouse.set_cursor(mira, 3, 2)
+        px.window.set_scale(2)  # se rehace al doble
+        with pytest.raises(ValueError, match="fuera de la imagen"):
+            px.mouse.set_cursor(mira, 8, 0)
+        with pytest.raises(TypeError, match="enteros"):
+            px.mouse.set_cursor(mira, 1.5, 0)
+        with pytest.raises(TypeError, match="solo sirven"):
+            px.mouse.set_cursor("hand", 1, 1)
+        px.mouse.set_cursor("hand")  # y vuelve a uno del sistema
+        px.window.set_scale(1)  # sin cursor de imagen, la escala no lo toca
+
+    frames([[]])
+    px.run("ratón", 160, 120, game={"load": load})
+    images = [c for c in shown if c.type == "color"]
+    assert [(c.data[0], c.data[1].get_size()) for c in images] == [((3, 2), (8, 6)), ((6, 4), (16, 12))]
+    assert shown[-1].type == "system"

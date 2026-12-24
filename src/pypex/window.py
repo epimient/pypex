@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import pygame
 
-from . import graphics
+from . import graphics, mouse
 
 __all__ = ["get_desktop_size", "get_fullscreen", "get_scale", "get_title", "set_fullscreen", "set_icon",
            "set_scale", "set_size", "set_title"]
@@ -85,6 +85,7 @@ def set_size(width: int, height: int) -> None:
     scale = _fitting(media.scale, width, height)
     if scale != media.scale:
         graphics._set_scale(scale, media.set_scale(scale))
+        mouse._rescale()
     else:
         graphics._replace_surface(surface)
 
@@ -137,6 +138,7 @@ def set_scale(scale: int) -> None:
     scale = _fitting(scale, graphics.get_width(), graphics.get_height())
     if scale != media.scale:
         graphics._set_scale(scale, media.set_scale(scale))
+        mouse._rescale()
 
 
 def get_scale() -> int:

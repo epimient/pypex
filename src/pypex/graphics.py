@@ -1068,6 +1068,10 @@ def new_particle_system(**settings) -> ParticleSystem:
       segundo. ``direction``: grados (0 derecha, 90 abajo). ``size``: lado en
       píxeles. ``gravity``: px/s² hacia abajo. ``limit``: máximo de
       partículas vivas.
+    - Desde 0.15: ``end_size`` (tamaño al final de su vida), ``end_color``
+      (color al final), ``spin`` (giro en grados por segundo), ``damping``
+      (cuánto se frenan) y ``rate`` (partículas por segundo que lanza
+      ``update`` desde ``set_position``).
     """
     return ParticleSystem(**settings)
 

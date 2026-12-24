@@ -8,6 +8,8 @@ y sigue con los de [Brinco](tutorial/brinco.md) y
 exacto (orden del fotograma, errores, casos límite) está en el
 [contrato de la API](contrato-api.md).
 
+**Novedades de 0.15**: [repetición de teclas](#pxkeyboardset_key_repeatenabled), mover el puntero y [cursor con imagen](#pxmouse), y [partículas](#partículas) que cambian de tamaño y de color, giran, se frenan y salen solas.
+
 **Novedades de 0.14**: [`pypex mcp`](#pypex-mcp), un servidor para que un
 agente de IA consulte la API, cree, revise y ejecute juegos;
 [`pypex run --press`](#pypex-run) simula teclas, y `pypex new` añade `AGENTS.md`.
@@ -192,6 +194,24 @@ if px.keyboard.is_down("left", "a"):
 `"leftbracket"`, `"rightbracket"`, `"grave"`. Un nombre desconocido produce
 un error que lo indica.
 
+### `px.keyboard.set_key_repeat(enabled)`
+
+Desde 0.15. Con `True`, mantener una tecla vuelve a llamar a `keypressed`:
+la primera vez a los 0,4 s y después unas 25 veces por segundo. Sirve para
+recorrer un menú o borrar texto sin soltar la tecla. Las acciones de
+`px.input` no se repiten. `has_key_repeat()` dice si está activa; cada partida
+empieza sin ella.
+
+```python
+def load():
+    px.keyboard.set_key_repeat(True)
+
+def keypressed(key):
+    global opcion
+    if key == "down":
+        opcion = (opcion + 1) % len(opciones)   # mantener baja por la lista
+```
+
 ## `px.input`
 
 Desde 0.13. En `load()`, asocia controles a nombres del juego:
@@ -225,7 +245,8 @@ Desde 0.3. Los botones se numeran así: **1 izquierdo, 2 derecho,
 | `get_x()`, `get_y()` | Cada coordenada por separado. |
 | `is_down(*buttons)` | `True` si alguno de esos botones está pulsado. |
 | `set_visible(visible)` | Desde 0.8. `False` oculta el puntero del sistema: para dibujar un cursor propio o mientras se juega con mando. Cada partida empieza con él a la vista. |
-| `set_cursor(name)` | Desde 0.13. Cambia el cursor del sistema: `"arrow"`, `"hand"`, `"crosshair"`, `"ibeam"` o `"wait"`. Cada partida vuelve a `"arrow"`. |
+| `set_cursor(cursor, x=0, y=0)` | Desde 0.13. Cambia el cursor del sistema: `"arrow"`, `"hand"`, `"crosshair"`, `"ibeam"` o `"wait"`. Desde 0.15, también una imagen: `set_cursor(px.graphics.new_sprite("mira.png"), 7, 7)`, con la punta en el píxel `(7, 7)` de la imagen; se amplía con `px.window.set_scale`. Cada partida vuelve a `"arrow"`. |
+| `set_position(x, y)` | Desde 0.15. Lleva el puntero a ese punto del juego, por ejemplo al centro al empezar a apuntar. En algunos sistemas (Wayland) no se mueve. |
 | `is_visible()` | Desde 0.8. `True` si el puntero del sistema se ve. |
 | `set_grabbed(grabbed)`, `is_grabbed()` | Desde 0.10. `True` no deja que el puntero salga de la ventana. |
 | `set_relative_mode(enabled)`, `get_relative_mode()` | Desde 0.10. `True` oculta el puntero y lo deja sin bordes: solo cuenta cuánto se mueve, en `mousemoved`. Para girar o arrastrar sin chocar con el borde de la ventana. Devuelve `False` si el equipo no lo admite. |
@@ -479,9 +500,33 @@ def draw():
 | `gravity` | Si caen (positivo) o suben (negativo). |
 | `limit` | Máximo de partículas vivas (1000). |
 
-Cada ajuste admite un número o un par `(mínimo, máximo)`. `count()` dice
-cuántas quedan vivas y `clear()` las quita todas. Para efectos distintos, crea
-un sistema para cada uno.
+Desde 0.15, cinco ajustes más:
+
+| Ajuste | Qué controla |
+| --- | --- |
+| `end_size` | Tamaño al final de su vida: el humo crece, las chispas encogen. |
+| `end_color` | Color al final: el fuego pasa de amarillo a rojo. |
+| `spin` | Giro en grados por segundo. Sin él, los cuadrados van derechos. |
+| `damping` | Cuánto se frenan: una explosión que sale rápida y se detiene. |
+| `rate` | Partículas por segundo que salen solas en cada `update`, desde el punto de `set_position(x, y)`. `set_rate(0)` las para. |
+
+```python
+def load():
+    global humo
+    humo = px.graphics.new_particle_system(
+        colors=[(0.8, 0.8, 0.8)], end_color=(0.3, 0.3, 0.3),
+        size=3, end_size=10, speed=(10, 30), direction=(250, 290),
+        spin=(-90, 90), rate=40,
+    )
+    humo.set_position(320, 400)   # la chimenea
+
+def update(dt):
+    humo.update(dt)               # ya lanza 40 por segundo
+```
+
+Cada ajuste admite un número o un par `(mínimo, máximo)`, salvo `end_color`,
+`damping` y `rate`. `count()` dice cuántas quedan vivas y `clear()` las quita
+todas. Para efectos distintos, crea un sistema para cada uno.
 
 ### Canvas: dibujar en una imagen
 

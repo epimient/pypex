@@ -66,6 +66,12 @@ def test_a_key_alias_warns_even_in_one_frame(frames):
     input.clear()
 
 
+def test_a_repeated_key_does_not_repeat_the_action(frames):
+    """Con set_key_repeat llegan más KEYDOWN sin KEYUP: la acción avisa una vez."""
+    seen = play(frames, [[key("space")], [key("space")], [key("space", down=False)]], standard)
+    assert [event for event in seen if event[0] != "estado"] == [("pulsa", "saltar"), ("suelta", "saltar")]
+
+
 def test_a_stick_is_gradual_and_counts_as_pressed_from_halfway(frames):
     seen = play(frames, [[added()], [stick("LEFTX", 12000)], [stick("LEFTX", 26000)], [stick("LEFTX", -32767)],
                          [button("DPAD_RIGHT")], [stick("LEFTX", 0)]], standard)

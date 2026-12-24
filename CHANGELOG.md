@@ -12,6 +12,13 @@ El paquete se publica en PyPI como `pypex-engine`.
   combate por turnos escrito con clases: dos bandos de tres guardianes, contra
   la máquina o entre dos, con teclado o mando. Su documento de diseño explica
   cómo usa la programación orientada a objetos, con el diagrama de clases.
+- `px.keyboard.set_key_repeat(enabled)` y `has_key_repeat()`: una tecla
+  mantenida repite `keypressed`, para menús y texto (D-084).
+- `px.mouse.set_position(x, y)` lleva el puntero a un punto del juego, y
+  `px.mouse.set_cursor` acepta una imagen con su punta (D-085).
+- Partículas: `end_size`, `end_color`, `spin`, `damping` y `rate`, con
+  `set_position` y `set_rate`, para humo, fuego y estelas que salen solas
+  (D-086).
 - Tutorial de Guardianes: programación orientada a objetos con PyPex en seis
   pasos ejecutables (clases, propiedades, herencia y polimorfismo, composición,
   clase abstracta y una persona o la máquina con la misma interfaz).

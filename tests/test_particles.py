@@ -148,3 +148,76 @@ def test_many_particles_fit_in_a_frame(canvas):
     per_frame = (time.perf_counter() - begin) / frames
     assert system.count() == 2000
     assert per_frame < 0.008, f"{per_frame * 1000:.2f} ms por fotograma con 2000 partículas"
+
+
+def test_size_and_color_change_over_life(canvas):
+    """Desde 0.15 (D-086): end_size y end_color."""
+    system = graphics.new_particle_system(colors=[(1, 0, 0)], end_color=(0, 0, 1), speed=0,
+                                          size=2, end_size=10, life=1.0)
+    system.emit(1, 20, 20)
+    graphics.draw(system)
+    assert pixel(canvas, 20, 20)[0] > 200 and pixel(canvas, 23, 20) == (0, 0, 0)  # roja y pequeña
+    graphics.clear()
+    system.update(0.5)
+    graphics.draw(system)
+    red, _green, blue = pixel(canvas, 22, 20)                 # a media vida ya mide 6 (de 17 a 22)
+    assert blue > 0 and red > 0
+    graphics.clear()
+    system.update(0.45)
+    graphics.draw(system)
+    red, _green, blue = pixel(canvas, 24, 20)                 # casi al final: grande y azul
+    assert blue > red
+
+
+def test_spin_turns_the_squares_and_no_spin_keeps_them_straight(canvas):
+    straight = graphics.new_particle_system(speed=0, size=8, life=10)
+    straight.emit(5, 20, 20)
+    assert {p[9] for p in straight._particles} == {0.0}      # como antes de 0.15
+    spinning = graphics.new_particle_system(colors=[(1, 1, 1)], speed=0, size=8, life=10, spin=90)
+    spinning.emit(1, 40, 40)
+    spinning._particles[0][9] = 0.0
+    spinning.update(0.5)                                      # 45°: un rombo
+    assert spinning._particles[0][9] == pytest.approx(45)
+    graphics.draw(spinning)
+    assert pixel(canvas, 40, 35) != (0, 0, 0)                # la punta de arriba
+    assert pixel(canvas, 36, 36) == (0, 0, 0)                # la esquina del cuadrado derecho, vacía
+
+
+def test_damping_slows_them_down():
+    system = graphics.new_particle_system(speed=100, direction=0, life=10, damping=1)
+    system.emit(1, 0, 0)
+    for _ in range(60):
+        system.update(1 / 60)
+    assert 30 < math.hypot(*system._particles[0][2:4]) < 45  # ≈ 100·e⁻¹
+
+
+def test_rate_emits_from_its_position_without_losing_fractions():
+    system = graphics.new_particle_system(rate=30, speed=0, life=10)
+    assert system.get_rate() == 30 and system.get_position() == (0, 0)
+    system.set_position(5, 7)
+    for _ in range(10):
+        system.update(1 / 60)                                 # 10/60 s · 30 = 5
+    assert system.count() == 5
+    assert {tuple(p[:2]) for p in system._particles} == {(5.0, 7.0)}
+    system.set_rate(0)
+    system.update(1)
+    assert system.count() == 5
+    with pytest.raises(ValueError, match="rate"):
+        system.set_rate(-1)
+    with pytest.raises(ValueError, match="finito"):
+        system.set_position(float("inf"), 0)
+
+
+@pytest.mark.parametrize(
+    ("settings", "error", "match"),
+    [
+        ({"end_size": 0}, ValueError, "end_size"),
+        ({"end_color": (1, 2, 0)}, ValueError, "de 0 a 1"),
+        ({"spin": "rápido"}, TypeError, "spin"),
+        ({"damping": -1}, ValueError, "damping"),
+        ({"rate": float("nan")}, ValueError, "finito"),
+    ],
+)
+def test_bad_new_settings(settings, error, match):
+    with pytest.raises(error, match=match):
+        graphics.new_particle_system(**settings)

@@ -75,6 +75,7 @@ Orden de un fotograma: eventos → avisos de teclado, texto y ratón en el orden
 | Miembro | Contrato |
 | --- | --- |
 | `px.keyboard.is_down(*keys)` | `True` si alguna de las teclas nombradas está pulsada. Acepta varias para dar controles alternativos: `is_down("left", "a")`. Sin teclas produce `TypeError`; un nombre desconocido, `ValueError`. |
+| `px.keyboard.set_key_repeat(enabled)`, `has_key_repeat()` | Desde 0.15 (D-084). Con `True`, una tecla mantenida vuelve a llamar a `keypressed` a los 0,4 s y después cada 40 ms; `keyreleased` llega una vez al soltarla. `actionpressed` no se repite. Un valor que no es `bool` → `TypeError`. Cada `run` empieza sin repetición. |
 
 Nombres válidos: letras, dígitos, `f1`–`f12`, flechas (`left`, `right`, `up`, `down`), `space`, `return` (o `enter`), `escape` (o `esc`), `tab`, `backspace`, modificadores (`shift`, `ctrl`, `alt` y sus variantes `l`/`r`) y signos de puntuación comunes. `keypressed` recibe el nombre principal (`"return"`, `"escape"`, `"shift"`). Si la ventana pierde el foco, el motor suelta todas las teclas y llama a `keyreleased` por cada una, para que ninguna quede pulsada. Para pulsaciones únicas, como disparar una vez o empezar la partida, se usa `keypressed`; para movimiento continuo, `is_down`. El mando queda para una fase posterior.
 
@@ -102,7 +103,8 @@ Un control es una tecla por nombre (`"space"`), un botón del ratón (`"mouse:1"
 | `get_x()`, `get_y()` | Cada coordenada por separado. |
 | `is_down(*buttons)` | `True` si alguno está pulsado. Sin argumentos o con un valor que no es entero → `TypeError`; un entero fuera de 1–5 → `ValueError`. |
 | `set_visible(visible)` | Desde 0.8 (D-061). Muestra u oculta el puntero del sistema sobre la ventana. Un valor que no es `bool` → `TypeError`. Cada `run` empieza con el puntero visible. |
-| `set_cursor(name)` | Desde 0.13 (D-080). Cursor del sistema: `"arrow"`, `"hand"`, `"crosshair"`, `"ibeam"` o `"wait"`. Nombre inválido → `ValueError`; tipo incorrecto → `TypeError`; fuera de `run` → `RuntimeError`. Cada `run` intenta restaurar `"arrow"`; el controlador de vídeo ficticio puede no admitir cursores. |
+| `set_cursor(cursor, x=0, y=0)` | Desde 0.13 (D-080). Cursor del sistema: `"arrow"`, `"hand"`, `"crosshair"`, `"ibeam"` o `"wait"`. Desde 0.15 (D-085), también una imagen de `new_sprite`, con la punta en `(x, y)` (enteros dentro de la imagen); se amplía con `px.window.set_scale` y se rehace al cambiar la escala. Nombre inválido o punta fuera de la imagen → `ValueError`; tipo incorrecto, o `x`/`y` con un cursor del sistema → `TypeError`; fuera de `run` → `RuntimeError`. Cada `run` intenta restaurar `"arrow"`; el controlador de vídeo ficticio puede no admitir cursores. |
+| `set_position(x, y)` | Desde 0.15 (D-085). Lleva el puntero a `(x, y)` del juego; `get_position()` lo devuelve en seguida. No numérico → `TypeError`; infinito o `nan` → `ValueError`; fuera de `run` → `RuntimeError`. Si el sistema no deja mover el puntero, no pasa nada. |
 | `is_visible()` | Desde 0.8 (D-061). `True` si el puntero del sistema se ve. |
 | `set_grabbed(grabbed)`, `is_grabbed()` | Desde 0.10 (D-070). `True` impide que el puntero salga de la ventana. Un valor que no es `bool` → `TypeError`. Cada `run` empieza sin atrapar. |
 | `set_relative_mode(enabled)`, `get_relative_mode()` | Desde 0.10 (D-070). `True` oculta el puntero y lo deja sin límites: el movimiento llega solo en `dx`, `dy` de `mousemoved`. Devuelve `True` si se aplicó y `False` si el sistema no tiene modo relativo (entonces `get_relative_mode()` es `False` y el ratón sigue como siempre; pasa, por ejemplo, con el vídeo ficticio de SDL en Windows). Un valor que no es `bool` → `TypeError`. Cada `run` empieza sin él. |
@@ -303,6 +305,11 @@ Columnas de izquierda a derecha y filas de arriba abajo, desde 0. Qué es sólid
 | `size` | `(2, 4)` | Lado del cuadrado en píxeles; 1 o más. |
 | `gravity` | `0` | px/s² hacia abajo (negativo: hacia arriba). |
 | `limit` | `1000` | Máximo de partículas vivas; las que no caben al emitir no se crean. |
+| `end_size` | `None` | Desde 0.15 (D-086). Lado al final de la vida, 1 o más; el tamaño cambia poco a poco desde `size`. |
+| `end_color` | `None` | Desde 0.15. Color `(r, g, b)` o `(r, g, b, a)` al final de la vida; el color cambia en 16 niveles, a la vez que la transparencia. |
+| `spin` | `0` | Desde 0.15. Giro en grados por segundo (negativo: al otro lado). Con giro, cada partícula nace con un ángulo al azar y se dibuja girada en pasos de 15°; sin él, todas derechas. |
+| `damping` | `0` | Desde 0.15. Freno: en cada `update` la velocidad se divide por `1 + damping·dt`. 0 o más. |
+| `rate` | `0` | Desde 0.15. Partículas por segundo que lanza `update` desde `set_position`; guarda las fracciones entre fotogramas. 0 o más. |
 
 Los rangos aceptan un número o un par `(mínimo, máximo)`; cada partícula toma un valor al azar dentro (módulo `random` de Python). Un par con el mínimo mayor que el máximo, fuera de los límites, o con infinitos o `nan` (también en `gravity`, desde 0.15), → `ValueError`; un tipo incorrecto, también un canal de color que no es un número, → `TypeError`.
 
@@ -310,6 +317,8 @@ Los rangos aceptan un número o un par `(mínimo, máximo)`; cada partícula tom
 | --- | --- |
 | `system.emit(count, x, y)` | Lanza `count` partículas desde `(x, y)`. `count` no entero, o `x` e `y` no numéricos → `TypeError`; `count` negativo, o `x` e `y` infinitos o `nan` → `ValueError`. |
 | `system.update(dt)` | Suma la gravedad a la velocidad, mueve, envejece y quita las que superan su vida. `dt` no numérico → `TypeError`; negativo, infinito o `nan` → `ValueError` (desde 0.15). |
+| `system.set_position(x, y)`, `get_position()` | Desde 0.15. Punto desde el que lanza `rate`; `(0, 0)` al crearlo. Mismos errores que `emit`. |
+| `system.set_rate(rate)`, `get_rate()` | Desde 0.15. Cambia `rate`; 0 deja de lanzar. Negativo, infinito o `nan` → `ValueError`; no numérico → `TypeError`. |
 | `system.count()` | Partículas vivas. |
 | `system.clear()` | Las quita todas. |
 

@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import pygame
 
-__all__ = ["is_down"]
+__all__ = ["has_key_repeat", "is_down", "set_key_repeat"]
 
 # Nombres de tecla. El primero de cada código es el que recibe keypressed().
 _NAMED_KEYS: dict[str, int] = {
@@ -79,6 +79,8 @@ for _name, _code in _NAMED_KEYS.items():
 
 # Teclas sostenidas, actualizadas por el motor al inicio de cada fotograma.
 _down: set[int] = set()
+_repeat = False
+REPEAT_DELAY, REPEAT_INTERVAL = 400, 40  # ms: espera antes de repetir y entre repeticiones
 
 
 def _code(key: str) -> int:
@@ -104,6 +106,27 @@ def is_down(*keys: str) -> bool:
     return any(_code(key) in _down for key in keys)
 
 
+def set_key_repeat(enabled: bool) -> None:
+    """Con ``True``, una tecla mantenida repite ``keypressed`` (desde 0.15, D-084).
+
+    Sirve para recorrer un menú o borrar texto sin soltar la tecla: la
+    primera repetición llega a los 0,4 s y después unas 25 por segundo. Las
+    acciones de ``px.input`` no se repiten. Cada partida empieza sin
+    repetición, como en LÖVE.
+    """
+    global _repeat
+    if not isinstance(enabled, bool):
+        raise TypeError(f"set_key_repeat espera True o False, no {enabled!r}.")
+    _repeat = enabled
+    if pygame.display.get_init():
+        pygame.key.set_repeat(*((REPEAT_DELAY, REPEAT_INTERVAL) if enabled else (0, 0)))
+
+
+def has_key_repeat() -> bool:
+    """``True`` si las teclas mantenidas repiten ``keypressed`` (desde 0.15)."""
+    return _repeat
+
+
 def _handle(event: pygame.event.Event) -> list[tuple[str, tuple[str]]]:
     """Actualiza las teclas sostenidas con un evento y devuelve los avisos."""
     if event.type == pygame.KEYDOWN:
@@ -127,3 +150,5 @@ def _handle(event: pygame.event.Event) -> list[tuple[str, tuple[str]]]:
 
 def _reset() -> None:
     _down.clear()
+    if _repeat or pygame.display.get_init():
+        set_key_repeat(False)

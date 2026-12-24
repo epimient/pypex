@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: MPL-2.0
 """Teclado: is_down y nombres de tecla."""
 
+import pygame
 import pytest
 
 import pypex as px
@@ -56,3 +57,23 @@ def test_losing_focus_releases_held_keys(frames):
                  "update": lambda dt: states.append(keyboard.is_down("left"))})
     assert states == [True, False, False]
     assert released == ["left"]
+
+
+def test_key_repeat_is_off_each_run_and_only_on_when_asked(frames, monkeypatch):
+    """Desde 0.15 (D-084): set_key_repeat como love.keyboard.setKeyRepeat."""
+    calls = []
+    monkeypatch.setattr(pygame.key, "set_repeat", lambda *args: calls.append(args))
+    seen = []
+
+    def load():
+        seen.append(px.keyboard.has_key_repeat())
+        px.keyboard.set_key_repeat(True)
+        seen.append(px.keyboard.has_key_repeat())
+        with pytest.raises(TypeError, match="True o False"):
+            px.keyboard.set_key_repeat(1)
+
+    frames([[]])
+    px.run(game={"load": load})
+    assert seen == [False, True]
+    assert (400, 40) in calls and calls[-1] == (0, 0)  # al cerrar, sin repetición
+    assert px.keyboard.has_key_repeat() is False
