@@ -5,7 +5,7 @@ versiones siguientes, y qué hay de nuevo. La mayoría de los juegos no
 necesitan ningún cambio. El detalle de cada versión está en el
 [registro de cambios](../CHANGELOG.md).
 
-> Esta guía recoge los cambios hasta **0.14.0**. Se completará al publicar la
+> Esta guía recoge los cambios hasta **0.15.0**. Se completará al publicar la
 > 1.0; desde 0.5.0, una versión menor solo rompe algo con un aviso claro y
 > una entrada aquí ([política de versiones](contrato-api.md#política-de-versiones-desde-050-d-045)).
 
@@ -18,7 +18,7 @@ pypex run mi_juego
 ```
 
 `pypex doctor` arranca el juego 60 fotogramas sin pantalla y avisa de los
-errores. Después, revisa los ocho puntos siguientes: solo te afectan si tu
+errores. Después, revisa los nueve puntos siguientes: solo te afectan si tu
 juego hace exactamente lo que describen.
 
 ## Lo que puede cambiar en tu juego
@@ -106,6 +106,14 @@ devolvía `True` o `False` y ahora da `TypeError`. Pasa los píxeles por
 que Windows reserva (`aux`, `con`, `nul`…) ni los que terminan en punto o
 espacio: cámbialos si tu juego los usaba, o sus partidas no se encontrarán.
 
+### 9. Partículas y vibración con valores raros (0.15)
+
+Las partículas y `px.gamepad.vibrate` rechazan ahora lo que antes aceptaban en
+silencio o rompía con un error en inglés: `nan` e infinitos dan `ValueError`;
+un canal de color o una posición que no son números, `TypeError`.
+`system.update(dt)` con `dt` negativo da `ValueError`: si tu juego rebobinaba
+las partículas así, usa `clear()` y vuelve a emitir.
+
 ## Lo nuevo que puedes aprovechar
 
 Todo esto es opcional; un juego de 0.5 funciona sin usarlo.
@@ -139,6 +147,7 @@ Todo esto es opcional; un juego de 0.5 funciona sin usarlo.
 | `group=` en las formas (0.13) | Que unas cosas no choquen entre sí: motos de una carrera, balas y quien las dispara. | [Física](fisica.md#material) |
 | `set_pitch` en un bucle (0.13) | Un motor, una sirena o el viento que cambian de tono mientras suenan. | [Referencia](referencia-api.md#pxaudio) |
 | `px.input` (0.13) | Reunir teclas, ratón y mando en acciones que el jugador puede cambiar. | [Referencia](referencia-api.md#pxinput) |
+| `px.keyboard.set_key_repeat`, `px.mouse.set_position`, cursor con imagen y partículas con `end_size`, `end_color`, `spin`, `damping` y `rate` (0.15) | Recorrer menús dejando la tecla pulsada, cursores propios, humo y fuego que salen solos. | [Referencia](referencia-api.md#partículas) |
 | `pypex mcp` y `pypex run --press` (0.14) | Que un agente de IA consulte la API, revise el juego y lo juegue sin ventana. | [PyPex y la IA](ia.md) |
 | `raycast(..., ignore_group=)` y `px.mouse.set_cursor` (0.13) | Omitir un grupo al lanzar un rayo y elegir un cursor del sistema. | [Referencia](referencia-api.md#pxphysics) |
 | `px.gamepad.vibrate` (0.10) | Que el mando vibre con los golpes. | [Referencia](referencia-api.md#pxgamepad) |

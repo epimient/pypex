@@ -1,9 +1,21 @@
 # Compatibilidad verificada
 
 Registro de sistemas, versiones y comprobaciones reales de cada versión; la más
-reciente, 0.13.0, en [su sección](#0130-20122026).
+reciente, 0.15.0, en [su sección](#0150-24122026).
 Una casilla solo se marca cuando existe una ejecución reproducible; el resto
 queda como pendiente explícito.
+
+## 0.15.0 (24/12/2026)
+
+| Comprobación | Resultado |
+| --- | --- |
+| Pruebas automáticas | 783 pasan y 4 se omiten en Linux (Python 3.12.3, pygame-ce 2.5.8); la integración continua de `f6918ce` pasó en Linux y Windows con Python 3.10 a 3.14. |
+| Repetición de teclas, puntero y cursor con imagen (D-084, D-085) | Probados con las funciones de pygame sustituidas: las pruebas comprueban qué se pide al sistema, no que el sistema lo haga. |
+| Partículas (D-086) | Pruebas de tamaño, color, giro, freno y `rate`; captura sin pantalla de humo, fuego y chispas revisada a ojo; la prueba de rendimiento sigue por debajo de su límite. |
+| Auditoría | Los cuatro hallazgos de [la segunda auditoría](auditorias/2026-12-24.md) (A-7 a A-10) están corregidos. |
+| Guardianes | Partida completa sin pantalla entre dos máquinas, palanca en los menús y revancha con eventos simulados. El autor jugó la versión anterior con teclado el 23/12/2026. |
+| Instalación limpia | Python 3.12.3, wheel 0.15.0 construido con `uv build` (`twine check` aprobado): `pypex version` da 0.15.0 con pygame-ce 2.5.9, que la suite no había usado; `pypex doctor` sin avisos en Guardianes, Invasores y Fortín, y Guardianes corre 120 fotogramas con `--headless`. |
+| **Pendiente** | Windows a mano; repetición de teclas, `set_position` y cursor con imagen con una ventana real; Guardianes y Fortín con un mando real. |
 
 ## 0.14.0 (22/12/2026)
 

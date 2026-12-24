@@ -31,4 +31,4 @@ __all__ = [
     "scene", "system", "tilemap", "timer", "window",
 ]
 
-__version__ = "0.14.0"
+__version__ = "0.15.0"

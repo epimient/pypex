@@ -7,6 +7,12 @@ El paquete se publica en PyPI como `pypex-engine`.
 
 ## [Sin publicar]
 
+## [0.15.0] - 2026-12-24
+
+Guardianes del Reino Antiguo y su tutorial de programación orientada a objetos,
+repetición de teclas, puntero y cursor con imagen, partículas más ricas y los
+arreglos de la segunda auditoría del motor.
+
 ### Añadido
 - Guardianes del Reino Antiguo (`games/guardianes`), juego de ejemplo de
   combate por turnos escrito con clases: dos bandos de tres guardianes, contra
@@ -380,6 +386,7 @@ Primera versión publicada. Reúne todo lo construido de 0.1 a 0.5.
   licencia.
 
 [Sin publicar]: #
+[0.15.0]: https://pypi.org/project/pypex-engine/0.15.0/
 [0.14.0]: https://pypi.org/project/pypex-engine/0.14.0/
 [0.13.0]: https://pypi.org/project/pypex-engine/0.13.0/
 [0.12.0]: https://pypi.org/project/pypex-engine/0.12.0/

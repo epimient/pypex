@@ -1,6 +1,6 @@
 # Referencia de la API de PyPex
 
-Todo lo que ofrece PyPex de 0.1 a 0.14, con un ejemplo por función. Para
+Todo lo que ofrece PyPex de 0.1 a 0.15, con un ejemplo por función. Para
 empezar, la [guía de inicio rápido](inicio-rapido.md); para aprender desde cero,
 el [tutorial de Invasores](tutorial/README.md)
 y sigue con los de [Brinco](tutorial/brinco.md) y
