@@ -1,7 +1,9 @@
 # PyPex frente a LÖVE: qué falta
 
-**Estado:** informe del 15 de diciembre de 2026, actualizado el 20 de
-diciembre para **PyPex 0.12.0**, que trae muelles y motores a `px.physics`.
+**Estado:** informe del 15 de diciembre de 2026, actualizado el 24 de
+diciembre para **PyPex 0.14.0** (acciones de `px.input` y cursores en 0.13;
+`pypex mcp` y `pypex run --press` en 0.14), con los huecos que encontró la
+[segunda auditoría](auditorias/2026-12-24.md).
 Sirve para decidir qué añadir y para que quien venga de LÖVE sepa qué
 encontrará y qué no. De sus prioridades salieron el bloque B de 0.7 (D-056 a
 D-059: guardado, sistema, mandos, mezcla, recorte, grosor de línea e icono de
@@ -16,7 +18,7 @@ de este repositorio, no el rendimiento ni la calidad de cada implementación.
 | --- | --- |
 | [`love2d/love`](https://github.com/love2d/love), rama `main` | Los 21 directorios de `src/modules` |
 | Última versión estable de LÖVE | 11.5, publicada el 3 de diciembre de 2023 ([notas](https://love2d.org/wiki/11.5)) |
-| `src/pypex/` de este repositorio | Los 16 nombres públicos de `px` (en 0.6 eran 11) y el comando `pypex`; unas 5.600 líneas |
+| `src/pypex/` de este repositorio | Los 17 nombres públicos de `px` (en 0.6 eran 11) y el comando `pypex`; unas 6.500 líneas |
 | [`docs/referencia-api.md`](referencia-api.md) | Lo que el motor documenta como API |
 
 LÖVE es un marco de trabajo en marcha desde 2008, un binario que se instala
@@ -33,12 +35,12 @@ convertir uno en el otro; mide la distancia para saber qué duele y cuándo.
 | --- | --- | --- |
 | Lenguaje del juego | Lua (LuaJIT) | Python 3.10+ |
 | Motor por debajo | C++ con SDL2, OpenGL y Box2D | Python con `pygame-ce` (SDL2) |
-| Módulos | 21 | 16 nombres públicos |
+| Módulos | 21 | 17 nombres públicos |
 | Instalación | Un binario; el juego es una carpeta o un `.love` | `pip install pypex-engine` y el comando `pypex` |
 | Plataformas | Windows, Linux, macOS, Android, iOS (y web con love.js) | Linux verificado; Windows con pruebas automáticas, sin prueba manual; macOS sin evaluar |
 | Empaquetado | `.love`, ejecutable fusionado, APK | `pypex export` (desde 0.6): carpeta y `.zip` para Linux o Windows que se abren sin Python, con los avisos de licencia puestos |
 | Ecosistema | Wiki, foro, StackOverflow, librerías (`anim8`, `bump`, `STI`, `hump`, `windfield`) | Documentación y tutoriales propios, en español |
-| Herramientas | Ejecutar el juego | `new`, `run --watch/--stats/--profile/--headless/--screenshot/--seed`, `doctor`, `export`, errores con pistas |
+| Herramientas | Ejecutar el juego | `new`, `run --watch/--stats/--profile/--headless/--screenshot/--seed/--press`, `doctor`, `export`, `mcp` (servidor para agentes de IA), errores con pistas |
 
 ## 3. Módulo por módulo
 
@@ -48,24 +50,24 @@ Estados: **completo** (cubre lo que un juego normal necesita), **parcial**
 | Módulo de LÖVE | En PyPex | Estado | Nota |
 | --- | --- | --- | --- |
 | `love` (arranque y eventos) | `pypex.core` y `pypex._pygame` | Completo | Funciones `load/update/draw` con `px.run` |
-| `love.graphics` | `pypex.graphics` | Parcial | Formas, texto, fuentes, sprites, quads, cámara, partículas, giro y escala; desde 0.7, modos de mezcla (`alpha`, `add`, `multiply`, `replace`), recorte y grosor de línea; desde 0.10, `polygon`, `ellipse`, `arc`, `points`, cámara con `rotate` y `scale`, y canvas; desde 0.11, teñir imágenes con `draw(..., color=)` (en LÖVE, con `setColor`). Faltan shaders y mesh |
+| `love.graphics` | `pypex.graphics` | Parcial | Formas, texto, fuentes, sprites, quads, cámara, partículas, giro y escala; desde 0.7, modos de mezcla (`alpha`, `add`, `multiply`, `replace`), recorte y grosor de línea; desde 0.10, `polygon`, `ellipse`, `arc`, `points`, cámara con `rotate` y `scale`, y canvas; desde 0.11, teñir imágenes con `draw(..., color=)` (en LÖVE, con `setColor`). Faltan shaders, mesh, stencil, líneas suavizadas y estilos de unión de líneas |
 | `love.font` | `px.graphics.new_font` | Parcial | Solo TTF; sin BMFont ni rasterizador de imágenes |
 | `love.image` | `px.graphics.new_sprite` | Parcial | Carga imágenes; desde 0.10, `get_pixel` las lee y un canvas sirve para escribirlas. Sin `ImageData` con `set_pixel` |
-| `love.audio` y `love.sound` | `pypex.audio` | Parcial | Fuente, volumen, bucle, pausa y duración; desde 0.10, música en streaming, paneo y tono. Sin filtros ni efectos, grabación ni audio 3D |
+| `love.audio` y `love.sound` | `pypex.audio` | Parcial | Fuente, volumen, bucle, pausa y duración; desde 0.10, música en streaming, paneo y tono; desde 0.13, bucles que cambian de tono mientras suenan. Sin filtros ni efectos, grabación, audio 3D, saltar a un punto (`seek`) ni varias músicas en streaming a la vez |
 | `love.timer` | `pypex.timer` | Completo | `get_time`, `get_delta`, `get_fps` |
-| `love.keyboard` | `pypex.keyboard` | Parcial | `is_down`, `keypressed`, `keyreleased`, texto. Sin repetición configurable |
-| `love.mouse` | `pypex.mouse` | Parcial | Posición, botones, desde 0.8 ocultar el puntero (`set_visible`) y desde 0.10 atraparlo, modo relativo y `mousemoved`. Sin cursores del sistema |
+| `love.keyboard` | `pypex.keyboard` y `pypex.input` | Parcial | `is_down`, `keypressed`, `keyreleased`, texto; desde 0.13, acciones (`px.input`) que reúnen teclado, ratón y mando, con `actionpressed`. Sin repetición de teclas configurable |
+| `love.mouse` | `pypex.mouse` | Parcial | Posición, botones, desde 0.8 ocultar el puntero (`set_visible`) y desde 0.10 atraparlo, modo relativo y `mousemoved`, y desde 0.13 cinco cursores del sistema (`set_cursor`). Sin cursor con imagen propia ni mover el puntero por código |
 | `love.window` | `pypex.window` | Parcial | Título, tamaño, pantalla completa, desde 0.7 icono y tamaño de la pantalla (del primer monitor) y, desde 0.8, ventana ampliada y nítida (`set_scale`, parecido a `love.graphics.scale` con `highdpi`). Sin vsync, DPI del sistema ni elegir monitor |
 | `love.math` | — | Cubierto | `math` y `random` de la biblioteca estándar; desde 0.10, `px.math.noise`. Sin vectores ni triangulación |
 | `love.data` | — | Cubierto por Python | `hashlib`, `base64` y `zlib` |
 | `love.filesystem` | `pypex.save` | Cubierto | Desde 0.7, `px.save` guarda en la carpeta del usuario de cada juego (JSON, escritura atómica); para lo demás, `pathlib` y `open` |
-| `love.event` | `pypex.core` | Parcial | Eventos del sistema; sin eventos personalizados |
+| `love.event` | `pypex.core` | Parcial | Eventos del sistema; sin eventos personalizados (`love.event.push`) |
 | `love.thread` | — | Cubierto por Python | `threading`, sin integración con el motor |
-| `love.joystick` | `pypex.gamepad` | Parcial | Desde 0.7: botones y ejes con los nombres estándar de SDL, avisos al pulsar, soltar, conectar y desconectar; probado con un mando de Switch; desde 0.10, vibración (`vibrate`, una sola intensidad para los dos motores). Sin joysticks que no son mandos ni mapeos propios |
-| `love.physics` | `pypex.physics` (extra `[physics]`) | Parcial | Desde 0.11: cuerpos, formas, choques, sensores, rayos, bisagras y cuerdas sobre pymunk ([`fisica.md`](fisica.md)); desde 0.12, muelles y motores. LÖVE usa Box2D. Las demás uniones, con pymunk desde `get_space()` |
+| `love.joystick` | `pypex.gamepad` | Parcial | Desde 0.7: botones y ejes con los nombres estándar de SDL, avisos al pulsar, soltar, conectar y desconectar; probado con un mando de Switch; desde 0.10, vibración (`vibrate`, una sola intensidad para los dos motores). Sin joysticks que no son mandos, mapeos propios ni un motor de vibración por separado |
+| `love.physics` | `pypex.physics` (extra `[physics]`) | Parcial | Desde 0.11: cuerpos, formas, choques, sensores, rayos, bisagras y cuerdas sobre pymunk ([`fisica.md`](fisica.md)); desde 0.12, muelles y motores. LÖVE usa Box2D. Faltan las uniones prismática, de rueda, soldadura, engranajes, poleas y la de arrastrar con el ratón, y filtros de choque más allá de `group`; se llega a ellas con pymunk desde `get_space()` |
 | `love.touch` | — | **Falta** | Táctil |
 | `love.video` | — | **Falta** | Theora |
-| `love.system` | `pypex.system` | Parcial | Desde 0.7, `get_os` y `open_url`; desde 0.10, portapapeles. Sin batería (la vibración del mando está en `px.gamepad`) |
+| `love.system` | `pypex.system` | Parcial | Desde 0.7, `get_os` y `open_url`; desde 0.10, portapapeles. Sin batería (la vibración del mando está en `px.gamepad`); `os.cpu_count()` da los procesadores. `open_url` solo abre `http` y `https` a propósito, para que un juego no ejecute archivos |
 | `love.sensor` | — | **Falta** | Acelerómetro y giroscopio |
 
 Además, PyPex incluye cosas que LÖVE deja a las librerías:
@@ -73,6 +75,7 @@ Además, PyPex incluye cosas que LÖVE deja a las librerías:
 | En PyPex | Equivalente en LÖVE |
 | --- | --- |
 | `px.scene` (desde 0.5) | `hump.gamestate` |
+| `px.input` (desde 0.13) | `baton` |
 | `px.tilemap` con consulta y colisión (desde 0.2) | `STI` y `bump` |
 | `px.particles` (desde 0.3) | `love.graphics.newParticleSystem` |
 | `px.Rect` con `overlaps` y `contains` | `bump` o comparaciones a mano |
@@ -100,7 +103,11 @@ Además, PyPex incluye cosas que LÖVE deja a las librerías:
 
 | Hueco | Qué impide | Coste aproximado | Prioridad |
 | --- | --- | --- | --- |
-| Ventana: vsync, DPI, elegir monitor | Ajustes finos y pantallas de alta densidad | Bajo, pero vsync en pygame-ce depende del sistema y no se puede garantizar (D-058) | Baja |
+| Repetición de teclas configurable | Recorrer menús y borrar texto dejando la tecla pulsada | Bajo: pygame-ce la trae | Media |
+| Partículas más ricas | Rotación, aceleración, forma y emisores continuos, como en LÖVE | Medio | Media |
+| Ventana: vsync, DPI, elegir monitor, ventana redimensionable o sin bordes | Ajustes finos y pantallas de alta densidad | Bajo, pero vsync en pygame-ce depende del sistema y no se puede garantizar (D-058) | Baja |
+| `set_pixel`, cursor con imagen, mapeos de mando | Editar imágenes por código, cursores propios, mandos raros | Bajo cada uno | Baja |
+| Audio: efectos, `seek`, varias músicas a la vez | Filtros, eco, saltar a un punto de la canción | Medio | Baja |
 | Shaders | Distorsión, brillos, post-proceso | Alto: pasar a `pygame.OPENGL` y reescribir la presentación; 1.000+ líneas | Baja hasta que exista web o un juego que lo exija |
 | Táctil, vídeo, sensores | Móvil y vídeo pregrabado | Alto y sin plataforma objetivo | Baja |
 
@@ -115,6 +122,9 @@ Las de 0.7 se quedaron cerca de lo real.
 - `--headless`, `--screenshot` y `--seed`: pruebas automáticas y capturas
   reproducibles sin ventana.
 - `--stats` y `--profile`: FPS, milisegundos y funciones que más consumen.
+- `--press` (desde 0.14): juega pulsando teclas en fotogramas concretos, sin ventana.
+- `pypex mcp` (desde 0.14): un agente de IA consulta la API instalada, revisa
+  el juego, lo juega y ve una captura.
 - `pypex export` pone solo los avisos de licencia de todo lo que lleva el
   juego, y se detiene si encuentra una biblioteca cuya licencia no conoce.
 - Errores en español con nombres parecidos y la línea del juego.
@@ -129,7 +139,7 @@ Las de 0.7 se quedaron cerca de lo real.
 | --- | --- |
 | Arcade, puzzle, cartas, roguelike de rejilla, defensa de torres | Completo |
 | Plataformas e Invasores | Completo; hay ejemplos |
-| Cualquier juego con mando | Completo desde 0.7; los cinco juegos de ejemplo se juegan con mando, y desde 0.10 el mando puede vibrar |
+| Cualquier juego con mando | Completo desde 0.7; los nueve juegos de ejemplo se juegan con mando, y desde 0.10 el mando puede vibrar |
 | Guardar partidas, récords u opciones | Completo desde 0.7 (`px.save`; Invasores guarda el récord) |
 | Luces que brillan, sombras, paneles con recorte | Completo desde 0.7 (modos de mezcla y recorte) |
 | Física, coches, cuerpos que ruedan | Completo desde 0.11 con `px.physics` ([guía](fisica.md)); antes, con `pymunk` directo |
@@ -147,14 +157,15 @@ Quedan:
 
 1. **Windows probado de verdad** (P10-08): las pruebas automáticas no sustituyen
    a abrir un juego en un PC.
-2. **Vsync**: pequeño, cuando un juego lo pida.
-3. **Shaders, vídeo y táctil**: no antes de tener web o móvil.
+2. **Repetición de teclas**: pequeña y útil en menús y al escribir.
+3. **Vsync y partículas más ricas**: cuando un juego lo pida.
+4. **Shaders, vídeo y táctil**: no antes de tener web o móvil.
 
 El bloque C ([`diseno-bloque-c.md`](diseno-bloque-c.md)) está publicado en
 0.10: formas (`polygon`, `ellipse`, `arc`, `points`), `rotate` y `scale`,
 canvas, `get_pixel`, música en streaming, paneo y tono, ruido, ratón
 atrapado y relativo, y portapapeles. Lo que queda sin OpenGL son ajustes
-finos (vsync, cursores del sistema, `set_pixel`).
+finos (vsync, `set_pixel`); los cursores del sistema llegaron en 0.13.
 
 ## 8. Cuándo revisar este informe
 

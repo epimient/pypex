@@ -203,7 +203,7 @@ Solo funciona con el juego en marcha (desde `load()`; también en `quit()`); fue
 | `is_down(button, gamepad=1)` | `True` si el botón está pulsado en ese mando; `False` si no está conectado o fuera de `run`. |
 | `get_axis(axis, gamepad=1)` | Palancas de -1 a 1 y gatillos de 0 a 1; un valor absoluto menor que 0,15 da 0 y el resto se reescala desde ese borde. 0 si el mando no está conectado. |
 | `get_count()` | Mandos conectados. |
-| `vibrate(strength, duration, gamepad=1)` | Desde 0.10 (D-064). Los dos motores con `strength` de 0 a 1 durante `duration` segundos (como máximo 65,535); devuelve `True` si vibra, `False` si el mando no está conectado o no tiene motores. Sustituye a la vibración anterior; `strength` o `duration` 0 la paran. Fuera de rango o duración negativa → `ValueError`; no numérico → `TypeError`. |
+| `vibrate(strength, duration, gamepad=1)` | Desde 0.10 (D-064). Los dos motores con `strength` de 0 a 1 durante `duration` segundos (como máximo 65,535); devuelve `True` si vibra, `False` si el mando no está conectado o no tiene motores. Sustituye a la vibración anterior; `strength` o `duration` 0 la paran. Fuera de rango, o duración negativa, infinita o `nan` (desde 0.15) → `ValueError`; no numérico → `TypeError`. |
 
 Botón o eje desconocido → `ValueError` con la lista válida; `gamepad` que no es un entero desde 1 → `ValueError`. Los mandos toman el número libre más bajo al conectarse y lo conservan hasta desconectarse. Funciones del juego: `gamepadpressed(gamepad, button)`, `gamepadreleased(gamepad, button)`, `gamepadadded(gamepad)` y `gamepadremoved(gamepad)`; llegan, como las de teclado, antes de `update` y también a la escena de arriba. Los mandos ya conectados al empezar avisan con `gamepadadded` en el primer fotograma. Al terminar `run` no queda ningún mando.
 
@@ -304,12 +304,12 @@ Columnas de izquierda a derecha y filas de arriba abajo, desde 0. Qué es sólid
 | `gravity` | `0` | px/s² hacia abajo (negativo: hacia arriba). |
 | `limit` | `1000` | Máximo de partículas vivas; las que no caben al emitir no se crean. |
 
-Los rangos aceptan un número o un par `(mínimo, máximo)`; cada partícula toma un valor al azar dentro (módulo `random` de Python). Un par con el mínimo mayor que el máximo, o fuera de los límites, → `ValueError`; un tipo incorrecto → `TypeError`.
+Los rangos aceptan un número o un par `(mínimo, máximo)`; cada partícula toma un valor al azar dentro (módulo `random` de Python). Un par con el mínimo mayor que el máximo, fuera de los límites, o con infinitos o `nan` (también en `gravity`, desde 0.15), → `ValueError`; un tipo incorrecto, también un canal de color que no es un número, → `TypeError`.
 
 | Método | Contrato |
 | --- | --- |
-| `system.emit(count, x, y)` | Lanza `count` partículas desde `(x, y)`. `count` negativo o no entero → `ValueError`. |
-| `system.update(dt)` | Suma la gravedad a la velocidad, mueve, envejece y quita las que superan su vida. |
+| `system.emit(count, x, y)` | Lanza `count` partículas desde `(x, y)`. `count` no entero, o `x` e `y` no numéricos → `TypeError`; `count` negativo, o `x` e `y` infinitos o `nan` → `ValueError`. |
+| `system.update(dt)` | Suma la gravedad a la velocidad, mueve, envejece y quita las que superan su vida. `dt` no numérico → `TypeError`; negativo, infinito o `nan` → `ValueError` (desde 0.15). |
 | `system.count()` | Partículas vivas. |
 | `system.clear()` | Las quita todas. |
 

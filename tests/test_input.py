@@ -56,6 +56,16 @@ def test_any_control_of_an_action_presses_it_once(frames):
     ]
 
 
+def test_a_key_alias_warns_even_in_one_frame(frames):
+    """«enter» es «return»: pulsar y soltar en un fotograma avisa igual (auditoría A-9)."""
+    seen = play(frames, [[key("return"), key("return", down=False)]],
+                lambda: (standard(), input.bind("saltar", "enter")))
+    assert seen[:3] == [("pulsa", "saltar"), ("suelta", "saltar"), ("estado", False, 0)]
+    input.bind("saltar", "enter")
+    assert input.get_bindings("saltar") == ["enter"]  # se enseña como lo escribió el juego
+    input.clear()
+
+
 def test_a_stick_is_gradual_and_counts_as_pressed_from_halfway(frames):
     seen = play(frames, [[added()], [stick("LEFTX", 12000)], [stick("LEFTX", 26000)], [stick("LEFTX", -32767)],
                          [button("DPAD_RIGHT")], [stick("LEFTX", 0)]], standard)

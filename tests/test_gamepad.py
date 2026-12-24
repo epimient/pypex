@@ -141,6 +141,9 @@ def test_vibrate_checks_its_arguments():
         px.gamepad.vibrate(1.5, 0.1)
     with pytest.raises(ValueError, match="negativa"):
         px.gamepad.vibrate(0.5, -1)
+    for duration in (float("nan"), float("inf")):  # también sin mando conectado
+        with pytest.raises(ValueError, match="infinita"):
+            px.gamepad.vibrate(0.5, duration)
     with pytest.raises(TypeError, match="strength"):
         px.gamepad.vibrate("fuerte", 0.1)
     with pytest.raises(TypeError, match="duration"):

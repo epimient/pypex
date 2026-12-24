@@ -4076,3 +4076,39 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
 - **Sin tocar a propósito:** `CHANGELOG.md`, `docs/compatibilidad.md` y esta bitácora, porque sus «ocho», «siete» o «tres juegos» describen versiones ya publicadas.
 - **Comandos:** `web/build.py` genera la web, la portada dice «Nueve juegos» y existen los anclajes `#pypex-mcp` y `#pypex-run`; la suite completa en 7 partes en paralelo da 758 pasan y 4 se omiten.
 - **Pendiente:** la descripción de PyPI solo cambia al publicar 0.15. Sin commit al cerrar esta entrada.
+
+## 2026-12-24 · Revisión · Segunda auditoría del motor
+
+- **Objetivo:** a petición del autor, revisar el motor sobre el commit `638f36a` (PyPex 0.14.0, con el contenido de 0.15 sin publicar), comprobar los arreglos de la primera auditoría y actualizar los huecos frente a LÖVE. Informe completo en `docs/auditorias/2026-12-24.md`.
+- **Creado:** `docs/auditorias/2026-12-24.md` y esta entrada. No se corrigió ningún hallazgo: los arreglos quedan para tareas aparte.
+- **Comprobaciones (Linux, Python 3.12.3):** `pytest`: 758 pasan, 4 omitidas y 0 fallan (111,46 s); `pyflakes`: solo los 3 imports sin usar conocidos en `tests/`; `reuse lint` sin avisos fuera de `course_videogame/`; `git diff --check -- src tests docs` limpio; `web/build.py` correcto en `/tmp/web-auditoria`; `pypex doctor` sin errores ni avisos en todos los `games/*/` y `examples/*/`. Reproducciones con scripts en `/tmp` y eventos o mandos simulados.
+- **Cerrados:** A-1 a A-6 de `docs/auditorias/2026-12-21.md`, verificados en `git diff 60ac36c..HEAD -- src/pypex` y con la suite actual.
+- **Hallazgos nuevos:**
+  - A-7, medio: las partículas no validan de forma homogénea tipos y finitud; aceptan `nan`/`inf` y dejan escapar errores en inglés o `OverflowError`.
+  - A-8, medio: `px.gamepad.vibrate` con `duration` `nan`/`inf` y un mando conectado da errores internos en vez de `ValueError` en español.
+  - A-9, medio: los alias de tecla en `px.input` (`enter`, `esc`, signos) no se normalizan; si la tecla se pulsa y suelta en el mismo fotograma se pierden `actionpressed` y `actionreleased`.
+  - A-10, bajo: `docs/comparacion-love.md` sigue en 0.12.0 y no recoge 0.13/0.14; el contrato de `emit` dice `ValueError` para `count` no entero, pero D-063 y el código usan `TypeError`.
+- **Comparación con LÖVE 11.5:** actualizada en el informe; los huecos son de alcance (shaders/Mesh, audio y efectos, entrada, ventana/sistema, eventos/hilos, física y ecosistema), no fallos de implementación.
+- **Pendientes:** corregir los hallazgos si el autor lo pide; Windows y macOS a mano; mando, sonido y ventana reales; revisión visual de las capturas de los nueve juegos; rendimiento con `--stats`/`--profile`. Sin commits.
+
+## 2026-12-24 · Motor · Arreglos de la segunda auditoría (A-7 a A-10)
+
+- **Objetivo:** corregir los cuatro hallazgos de `docs/auditorias/2026-12-24.md`. **Veredicto sobre la auditoría:** aceptada; los cuatro hallazgos se reprodujeron en el código antes de tocarlo.
+- **Modificados:**
+  - `src/pypex/input.py` (A-9): `_parse` guarda la tecla con su nombre canónico (`keyboard.name(keyboard._code(...))`), el mismo que llega en `keypressed`. `get_bindings` sigue devolviendo lo que escribió el juego. Las 97 teclas con nombre vuelven a su código.
+  - `src/pypex/particles.py` (A-7): `_finite` nuevo, igual que el de `tilemap.py`. Los rangos rechazan `nan` e infinitos; un canal de color no numérico da `TypeError`; `gravity`, `emit(x, y)` y `update(dt)` validan tipo y finitud, y `dt` negativo da `ValueError`.
+  - `src/pypex/gamepad.py` (A-8): `vibrate` rechaza una duración negativa, infinita o `nan` antes de buscar el mando.
+  - `docs/contrato-api.md` (A-10): filas de `emit`, `update`, los rangos y `vibrate`, con «desde 0.15» en lo nuevo.
+  - `docs/comparacion-love.md` (A-10): puesta al día a 0.14 (17 nombres públicos, `px.input`, cursores, `--press`, `pypex mcp`, nueve juegos con mando) y los huecos que encontró la auditoría.
+  - `CHANGELOG.md`: «Corregido» en «Sin publicar».
+  - Pruebas: `tests/test_input.py` (alias que se pulsa y suelta en un fotograma; falla sin el arreglo), `tests/test_particles.py` (6 casos más de ajustes y `test_bad_emit_and_update`) y `tests/test_gamepad.py` (`nan` e `inf` sin mando).
+- **API pública:** ninguna firma nueva. Cambia qué se rechaza: valores que antes se aceptaban en silencio o rompían con un error en inglés (`nan`, `inf`, `dt` negativo) ahora dan `ValueError` o `TypeError` en español, como manda D-063. Un juego que pasara `update(-dt)` a propósito dejará de funcionar; no hay ninguno en el repositorio.
+- **Comandos:** suite completa en 7 partes: 765 pasan y 4 se omiten (Linux, Python 3.12.3). `pyflakes`: solo los 3 avisos conocidos. `reuse lint` sin avisos fuera de `course_videogame/`. `web/build.py` correcto. `git diff --check` limpio.
+- **Incidente:** la primera versión de la prueba de alias leía `get_bindings` después de `px.run()`, que borra las acciones; se lee ahora fuera de la partida.
+- **Pendientes:** `vibrate` con un mando real; Windows a mano (P10-08). Sin commit al cerrar esta entrada.
+
+## 2026-12-24 · Documentación · Corrección: `licencia-preguntas.md` es histórico
+
+- **Qué pasó:** en `638f36a` («Poner al día los recuentos…») cambié en `docs/licencia-preguntas.md` «Los tres juegos de ejemplo» por «Todos» y la frase de los recursos. Es un documento del 13/12/2026, anterior a 0.5: entonces la fuente por defecto era `freesansbold.ttf` (hoy es Noto Sans Bold, D-042) y había tres juegos. La frase original era cierta para su fecha y la nueva era falsa.
+- **Arreglo:** `docs/licencia-preguntas.md` vuelve a su texto de `638f36a^` (`git show 638f36a^:docs/licencia-preguntas.md`). La entrada «Web · Recuentos y versiones de la web al día» queda corregida por esta.
+- **También:** `docs/comparacion-love.md` recoge las filas de la tabla de la auditoría que faltaban, comprobadas en `src/pypex`: sin stencil, líneas suavizadas ni uniones de línea; uniones de física que faltan y filtros de choque solo con `group`; `open_url` limitado a `http`/`https` a propósito.

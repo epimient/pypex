@@ -42,6 +42,8 @@ def _range(name: str, value: object, *, minimum: float, allow_equal: bool = True
         low, high = float(value[0]), float(value[1])
     else:
         raise TypeError(f"{name} debe ser un número o un par (mínimo, máximo); se recibió {value!r}.")
+    if not (math.isfinite(low) and math.isfinite(high)):
+        raise ValueError(f"{name} debe ser un número finito; se recibió {value!r}.")
     if low > high:
         raise ValueError(f"{name}: el mínimo ({low}) es mayor que el máximo ({high}).")
     if low < minimum or (not allow_equal and low <= minimum):
@@ -49,12 +51,22 @@ def _range(name: str, value: object, *, minimum: float, allow_equal: bool = True
     return low, high
 
 
+def _finite(name: str, value: object) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise TypeError(f"{name} debe ser un número, no {type(value).__name__}.")
+    if not math.isfinite(value):
+        raise ValueError(f"{name} debe ser un número finito; se recibió {value}.")
+    return float(value)
+
+
 def _color(value: object) -> tuple[int, int, int, int]:
     if not isinstance(value, (tuple, list)) or len(value) not in (3, 4):
         raise TypeError(f"Cada color es (r, g, b) o (r, g, b, a) entre 0 y 1; se recibió {value!r}.")
     channels = list(value) + [1.0] * (4 - len(value))
     for channel in channels:
-        if isinstance(channel, bool) or not isinstance(channel, (int, float)) or not 0 <= channel <= 1:
+        if isinstance(channel, bool) or not isinstance(channel, (int, float)):
+            raise TypeError(f"Los canales de color son números de 0 a 1; se recibió {value!r}.")
+        if not 0 <= channel <= 1:
             raise ValueError(f"Los canales de color van de 0 a 1; se recibió {value!r}.")
     return tuple(round(c * 255) for c in channels)  # type: ignore[return-value]
 
@@ -81,9 +93,7 @@ class ParticleSystem:
         self._direction = _range("direction", direction, minimum=-math.inf)
         low, high = _range("size", size, minimum=1.0)
         self._size = (round(low), round(high))
-        if isinstance(gravity, bool) or not isinstance(gravity, (int, float)):
-            raise TypeError(f"gravity debe ser un número (px/s² hacia abajo), no {gravity!r}.")
-        self._gravity = float(gravity)
+        self._gravity = _finite("gravity", gravity)
         if isinstance(limit, bool) or not isinstance(limit, int):
             raise TypeError(f"limit debe ser un entero, no {type(limit).__name__}.")
         if limit <= 0:
@@ -102,12 +112,13 @@ class ParticleSystem:
             raise TypeError(f"count debe ser un entero, no {type(count).__name__}.")
         if count < 0:
             raise ValueError(f"count debe ser un entero no negativo; se recibió {count!r}.")
+        x, y = _finite("x", x), _finite("y", y)
         count = min(count, self.limit - len(self._particles))
         for _ in range(count):
             angle = math.radians(random.uniform(*self._direction))
             speed = random.uniform(*self._speed)
             self._particles.append([
-                float(x), float(y),
+                x, y,
                 math.cos(angle) * speed, math.sin(angle) * speed,  # 90° es hacia abajo
                 0.0, random.uniform(*self._life),
                 random.choice(self._colors), random.randint(*self._size),
@@ -115,6 +126,8 @@ class ParticleSystem:
 
     def update(self, dt: float) -> None:
         """Mueve y envejece las partículas; quita las que terminaron su vida."""
+        if _finite("dt", dt) < 0:
+            raise ValueError(f"dt no puede ser negativo; se recibió {dt!r}.")
         alive = []
         for p in self._particles:
             p[4] += dt

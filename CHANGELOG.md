@@ -16,6 +16,16 @@ El paquete se publica en PyPI como `pypex-engine`.
   pasos ejecutables (clases, propiedades, herencia y polimorfismo, composición,
   clase abstracta y una persona o la máquina con la misma interfaz).
 
+### Corregido
+- `px.input`: una acción con un nombre alternativo de tecla (`"enter"`,
+  `"esc"`, `"="`…) no avisaba con `actionpressed` ni `actionreleased` si la
+  tecla se pulsaba y soltaba en el mismo fotograma.
+- Partículas: `new_particle_system`, `emit` y `update` rechazan `nan`,
+  infinitos y tipos equivocados con errores en español; un canal de color que
+  no es un número da `TypeError` y `update` con `dt` negativo, `ValueError`.
+- `px.gamepad.vibrate` rechaza una duración infinita o `nan` con `ValueError`,
+  también sin mando conectado.
+
 ## [0.14.0] - 2026-12-22
 
 PyPex para agentes de IA, teclas simuladas en `pypex run` y los arreglos de la

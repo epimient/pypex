@@ -69,8 +69,8 @@ def _parse(control: object) -> tuple:
             return ("axis", name, 1, pad)
         gamepad.is_down(name)  # ValueError con la lista de botones si no existe
         return ("button", name, pad)
-    keyboard._code(control)  # ValueError si la tecla no existe
-    return ("key", control.lower())
+    # El nombre que llega en keypressed: "enter" y "return" son la misma tecla.
+    return ("key", keyboard.name(keyboard._code(control)))
 
 
 def _pads(pad: int | None) -> range:

@@ -22,6 +22,8 @@ se desconecta, el siguiente que llegue ocupa su número.
 
 from __future__ import annotations
 
+import math
+
 import pygame
 
 __all__ = ["get_axis", "get_count", "is_down", "vibrate"]
@@ -125,8 +127,8 @@ def vibrate(strength: float, duration: float, gamepad: int = 1) -> bool:
             raise TypeError(f"{name} debe ser un número, no {type(value).__name__}.")
     if not 0 <= strength <= 1:
         raise ValueError(f"strength va de 0 a 1; se recibió {strength!r}.")
-    if duration < 0:
-        raise ValueError(f"duration no puede ser negativa; se recibió {duration!r}.")
+    if not 0 <= duration < math.inf:
+        raise ValueError(f"duration no puede ser negativa, infinita ni nan; se recibió {duration!r}.")
     device = _devices.get(_instance(_number(gamepad)))
     if device is None:
         return False

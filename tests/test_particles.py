@@ -99,6 +99,12 @@ def test_draw_defaults_and_errors(canvas, tmp_path):
         ({"size": 0}, ValueError, "size"),
         ({"gravity": "abajo"}, TypeError, "gravity"),
         ({"limit": 0}, ValueError, "limit"),
+        ({"colors": [(1, "x", 0)]}, TypeError, "números"),
+        ({"life": float("nan")}, ValueError, "finito"),
+        ({"speed": (1, float("nan"))}, ValueError, "finito"),
+        ({"direction": float("nan")}, ValueError, "finito"),
+        ({"size": float("inf")}, ValueError, "finito"),
+        ({"gravity": float("nan")}, ValueError, "finito"),
     ],
 )
 def test_bad_settings(settings, error, match):
@@ -106,9 +112,23 @@ def test_bad_settings(settings, error, match):
         graphics.new_particle_system(**settings)
 
 
-def test_bad_emit():
+def test_bad_emit_and_update():
+    system = graphics.new_particle_system()
     with pytest.raises(ValueError, match="count"):
-        graphics.new_particle_system().emit(-1, 0, 0)
+        system.emit(-1, 0, 0)
+    with pytest.raises(TypeError, match="count"):
+        system.emit(1.5, 0, 0)
+    with pytest.raises(TypeError, match="x debe ser un número"):
+        system.emit(1, "a", 0)
+    with pytest.raises(ValueError, match="y debe ser un número finito"):
+        system.emit(1, 0, float("nan"))
+    with pytest.raises(TypeError, match="dt"):
+        system.update("x")
+    with pytest.raises(ValueError, match="negativo"):
+        system.update(-1)
+    with pytest.raises(ValueError, match="finito"):
+        system.update(float("nan"))
+    assert system.count() == 0  # nada a medias
 
 
 def test_many_particles_fit_in_a_frame(canvas):
