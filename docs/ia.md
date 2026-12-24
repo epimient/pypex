@@ -99,7 +99,7 @@ falta. PyPex publica dos:
 | Skill | Para qué | Descarga |
 | --- | --- | --- |
 | [`pypex`](../skills/pypex/SKILL.md) | Crear, cambiar, depurar y comprobar un juego: el contrato, qué módulo usar y los fallos habituales. | [pypex.zip](https://epimient.github.io/pypex/skills/pypex.zip) |
-| [`pypex-ux-ui`](../skills/pypex-ux-ui/SKILL.md) | Diseñar y revisar marcadores, menús, pausa, controles y accesibilidad. Con ella se rehicieron las pantallas de los ocho juegos de ejemplo. | [pypex-ux-ui.zip](https://epimient.github.io/pypex/skills/pypex-ux-ui.zip) |
+| [`pypex-ux-ui`](../skills/pypex-ux-ui/SKILL.md) | Diseñar y revisar marcadores, menús, pausa, controles y accesibilidad. Con ella se rehicieron las pantallas de los juegos de ejemplo. | [pypex-ux-ui.zip](https://epimient.github.io/pypex/skills/pypex-ux-ui.zip) |
 
 Descomprime la carpeta donde tu agente busca sus skills:
 

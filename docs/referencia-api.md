@@ -1,12 +1,16 @@
 # Referencia de la API de PyPex
 
-Todo lo que ofrece PyPex de 0.1 a 0.13, con un ejemplo por función. Para
+Todo lo que ofrece PyPex de 0.1 a 0.14, con un ejemplo por función. Para
 empezar, la [guía de inicio rápido](inicio-rapido.md); para aprender desde cero,
 el [tutorial de Invasores](tutorial/README.md)
 y sigue con los de [Brinco](tutorial/brinco.md) y
 [Fortín](tutorial/fortin.md). El comportamiento
 exacto (orden del fotograma, errores, casos límite) está en el
 [contrato de la API](contrato-api.md).
+
+**Novedades de 0.14**: [`pypex mcp`](#pypex-mcp), un servidor para que un
+agente de IA consulte la API, cree, revise y ejecute juegos;
+[`pypex run --press`](#pypex-run) simula teclas, y `pypex new` añade `AGENTS.md`.
 
 **Novedades de 0.13**: [`px.input`](#pxinput) reúne teclado, ratón y mando
 por acción; los bucles cambian de tono mientras suenan, las formas admiten

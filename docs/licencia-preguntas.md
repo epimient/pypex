@@ -43,10 +43,10 @@ publicado.
   mpg123 (LGPL), FluidSynth (LGPL), libxmp, PortMidi, ALSA y otras.
 - **Fuente por defecto:** si un juego no elige fuente, PyPex usa la que trae
   pygame-ce, `freesansbold.ttf`, de GNU FreeFont (© 2002 Free Software
-  Foundation). Los tres juegos de ejemplo la usan.
+  Foundation). Todos los juegos de ejemplo la usan.
 - **Recursos de los ejemplos:** las imágenes y los sonidos de los juegos de
-  ejemplo (Invasores, Brinco, Fortín) los generan scripts del propio
-  repositorio. No hay recursos de terceros.
+  ejemplo los generan scripts del propio repositorio (en The Blood Hunt, a
+  partir de dibujos del autor, también CC0). No hay recursos de terceros.
 - **Autoría:** el código y la documentación se han escrito con un asistente
   de IA (Claude, de Anthropic), dirigido y revisado por el autor del proyecto.
 - **Archivos que acaban en los juegos de otros:**

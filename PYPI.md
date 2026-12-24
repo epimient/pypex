@@ -79,12 +79,13 @@ px.run("Mi juego", 640, 480)
   rebotan y se apilan, cuerdas, bisagras y, desde 0.12, muelles y motores. Se instala con
   `pip install "pypex-engine[physics]"`, también se exporta, y tiene tres
   juegos de ejemplo con tutorial: Derribo, Luciérnaga y Polvareda.
-- **Ocho juegos de ejemplo con tutorial,** del más sencillo al más
+- **Nueve juegos de ejemplo con tutorial,** del más sencillo al más
   completo: Invasores, Brinco (plataformas), Fortín (defensa de torres),
   Derribo (física) y, desde 0.9, Noche de titanes (lucha en plataformas
   contra la máquina o entre dos, con poderes) y, desde 0.10, The Blood Hunt
   (supervivencia contra hordas). Desde 0.11, Luciérnaga
-  (un pinball), y desde 0.12, Polvareda (carreras de motos).
+  (un pinball), desde 0.12, Polvareda (carreras de motos), y desde 0.15, Guardianes del
+  Reino Antiguo (combate por turnos escrito con clases).
 - **`pypex export`:** tu juego en una carpeta y un `.zip` que se abren sin
   instalar Python, en Linux y Windows, con los avisos de licencia ya puestos.
   Se instala con `pip install "pypex-engine[export]"`; guía hasta itch.io en

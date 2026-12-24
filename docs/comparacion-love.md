@@ -118,8 +118,9 @@ Las de 0.7 se quedaron cerca de lo real.
 - `pypex export` pone solo los avisos de licencia de todo lo que lleva el
   juego, y se detiene si encuentra una biblioteca cuya licencia no conoce.
 - Errores en español con nombres parecidos y la línea del juego.
-- Tutoriales y documentación propios, en español, con ocho juegos completos
-  (Invasores, Brinco, Fortín, Derribo, Noche de titanes, The Blood Hunt, Luciérnaga y Polvareda),
+- Tutoriales y documentación propios, en español, con nueve juegos completos
+  (Invasores, Brinco, Fortín, Derribo, Noche de titanes, The Blood Hunt, Luciérnaga, Polvareda
+  y Guardianes del Reino Antiguo),
   cada uno con su tutorial.
 
 ## 6. Qué se puede hacer hoy

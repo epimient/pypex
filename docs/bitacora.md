@@ -4068,3 +4068,11 @@ sin reconstruir el trabajo desde el código. La revisión también se registra.
   - `pyflakes`: solo los 3 avisos conocidos. `reuse lint` sin avisos.
   - `web/build.py` genera el tutorial con su código resaltado.
 - **Pendientes:** los pasos solo se probaron sin ventana. Sin commits.
+
+## 2026-12-24 · Web · Recuentos y versiones de la web al día
+
+- **Objetivo:** el autor vio que la portada decía «Ocho juegos» con nueve tarjetas; revisar que la web y la documentación publicada concuerden con 0.14 y con Guardianes.
+- **Modificados:** `web/inicio.html` (título «Nueve juegos completos»), `README.md` («Hay nueve juegos»), `docs/comparacion-love.md` (nueve, con Guardianes en la lista), `docs/ia.md` (sin número fijo), `docs/licencia-preguntas.md` («Todos los juegos de ejemplo» usan la fuente por defecto, comprobado con `new_font(size=…)` en los nueve; procedencia de los recursos, incluida The Blood Hunt), `PYPI.md` (nueve juegos y Guardianes «desde 0.15»; se verá en PyPI con la próxima versión), `docs/referencia-api.md` («de 0.1 a 0.14» y un párrafo «Novedades de 0.14» con `pypex mcp`, `--press` y `AGENTS.md`).
+- **Sin tocar a propósito:** `CHANGELOG.md`, `docs/compatibilidad.md` y esta bitácora, porque sus «ocho», «siete» o «tres juegos» describen versiones ya publicadas.
+- **Comandos:** `web/build.py` genera la web, la portada dice «Nueve juegos» y existen los anclajes `#pypex-mcp` y `#pypex-run`; la suite completa en 7 partes en paralelo da 758 pasan y 4 se omiten.
+- **Pendiente:** la descripción de PyPI solo cambia al publicar 0.15. Sin commit al cerrar esta entrada.
