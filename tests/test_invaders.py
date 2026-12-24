@@ -189,3 +189,22 @@ def test_a_damaged_record_file_does_not_stop_the_game(frames, save_folder):
     (save_folder / "record").write_text('"mucho"', encoding="utf-8")
     play(frames, [[]])
     assert invaders.record == 0
+
+
+def test_a_destroyed_enemy_and_a_hit_ship_throw_sparks(frames):
+    """Desde 0.15: chispas al destruir un invasor y al perder una vida; se apagan solas."""
+    counts = []
+
+    def hit(frame):
+        if frame == 2:
+            target = invaders.enemies[0]
+            invaders.bullet = {"x": target["x"] + 4, "y": target["y"] + 4}
+            invaders.check_player_bullet()
+            counts.append(invaders.sparks.count())
+            invaders.hit_player()
+            counts.append(invaders.sparks.count())
+        if frame == 60:
+            counts.append(invaders.sparks.count())
+
+    play(frames, [[key("space")], [key("space", down=False)]] + [[]] * 60, hook=hit)
+    assert counts == [24, 64, 0]

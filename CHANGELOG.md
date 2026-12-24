@@ -23,7 +23,18 @@ El paquete se publica en PyPI como `pypex-engine`.
   pasos ejecutables (clases, propiedades, herencia y polimorfismo, composición,
   clase abstracta y una persona o la máquina con la misma interfaz).
 
+### Cambiado
+- Invasores: chispas al destruir un invasor y al perder una vida.
+- Polvareda: el polvo crece, se aclara y gira, y el turbo deja humo.
+- Guardianes: en la revancha empieza el bando que perdió, porque quien empieza
+  tiene ventaja.
+- Estos juegos y Fortín usan funciones de 0.15: necesitan esta versión.
+
 ### Corregido
+- Guardianes: la palanca del mando no movía los menús, aunque el diseño lo
+  prometía; ahora hace lo mismo que la cruceta.
+- Fortín: al volver al ratón después de usar el mando, el puntero saltaba a
+  donde se había dejado; ahora aparece donde estaba la flecha del mando.
 - `px.input`: una acción con un nombre alternativo de tecla (`"enter"`,
   `"esc"`, `"="`…) no avisaba con `actionpressed` ni `actionreleased` si la
   tecla se pulsaba y soltaba en el mismo fotograma.

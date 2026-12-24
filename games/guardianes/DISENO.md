@@ -54,8 +54,9 @@ Golpes por turno de ataque, según la tabla:
 
 ### 2.3 El turno
 
-Los bandos se alternan. En su turno, cada bando hace **una acción con uno de
-sus personajes vivos**:
+Los bandos se alternan; empieza Luz y, en la revancha, el bando que perdió,
+porque quien empieza tiene ventaja. En su turno, cada bando hace **una acción
+con uno de sus personajes vivos**:
 
 1. Elige quién actúa. **No puede ser el mismo del turno anterior**, salvo que
    sea el único que queda en pie.

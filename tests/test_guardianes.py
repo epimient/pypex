@@ -8,12 +8,16 @@ from pathlib import Path
 
 import pytest
 
+import pygame
+
 import pypex as px
+from pypex import gamepad
 
 from .conftest import key
+from .test_gamepad_juegos import added, stick
 
 GAME = Path(__file__).resolve().parents[1] / "games" / "guardianes"
-MODULES = ["personajes", "combate", "jugadores", "escenas"]
+MODULES = ["personajes", "combate", "jugadores", "escenas", "main"]
 
 
 @pytest.fixture(scope="module")
@@ -248,3 +252,51 @@ def test_a_whole_fight_on_screen_reaches_the_result_and_escape_pauses(g, frames)
     px.run(game={"load": load, "update": update}, root=GAME)
     assert seen[3] == "Pausa" and seen[5] == "EscenaCombate"  # Esc pausa y Esc sigue
     assert seen[-1] == "Resultado"
+
+
+def test_the_stick_moves_the_menus_like_the_dpad(g, frames, monkeypatch):
+    """DISENO.md, 2.7: «cruceta o palanca». Abajo con la palanca y A: 2 jugadores."""
+    monkeypatch.setattr(gamepad, "_open_device", lambda index: 100 + index)
+    juego = sys.modules["main"]
+    seen = {}
+
+    def update(dt):
+        seen.setdefault(type(px.scene.current()).__name__, px.scene.current())
+
+    a = pygame.event.Event(pygame.CONTROLLERBUTTONDOWN, instance_id=100, button=pygame.CONTROLLER_BUTTON_A)
+    frames([[added()], [stick("LEFTY", 32767)], [stick("LEFTY", 0)], [a], [], []], dt=1 / 60)
+    px.run(game={"load": juego.load, "actionpressed": juego.actionpressed, "update": update}, root=GAME)
+    assert seen["EscenaCombate"].modo == 2
+
+
+def test_the_rematch_starts_with_the_side_that_lost(g, frames):
+    seen = []
+
+    def load():
+        g.cargar()
+        combate = nuevo(g)
+        for p in combate.equipos[0].personajes:
+            p.vida = 0  # ganó Sombra
+        px.scene.switch(g.Resultado(), combate, 2, {p: 0 for e in combate.equipos for p in e.personajes})
+
+    def update(dt):
+        escena = px.scene.current()
+        if isinstance(escena, g.EscenaCombate):
+            seen.append((escena.combate.activo.nombre, escena.registro))
+            px.quit()
+
+    frames([[], [key("return")], [key("return", down=False)], []], dt=1 / 60)
+    px.run(game={"load": load, "update": update}, root=GAME)
+    assert seen == [("Luz", "¡Que empiece el combate! Juega Luz.")]
+
+    def load_sombra():
+        g.cargar()
+        combate = nuevo(g)
+        for p in combate.equipos[1].personajes:
+            p.vida = 0  # ganó Luz: la revancha la empieza Sombra
+        px.scene.switch(g.Resultado(), combate, 2, {p: 0 for e in combate.equipos for p in e.personajes})
+
+    seen.clear()
+    frames([[], [key("return")], [key("return", down=False)], []], dt=1 / 60)
+    px.run(game={"load": load_sombra, "update": update}, root=GAME)
+    assert seen == [("Sombra", "¡Que empiece el combate! Juega Sombra.")]

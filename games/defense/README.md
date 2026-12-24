@@ -28,7 +28,8 @@ El diseño está en [`docs/diseno-defensa.md`](../../docs/diseno-defensa.md).
 
 Con mando aparece un cursor propio, una flecha blanca, y el puntero del
 sistema se oculta (`px.mouse.set_visible`, desde 0.8); en cuanto se mueve el
-ratón, vuelve a mandar el ratón. `main.py` mueve el cursor y convierte `A` y
+ratón, vuelve a mandar el ratón, y desde 0.15 el puntero aparece donde estaba
+la flecha (`px.mouse.set_position`). `main.py` mueve el cursor y convierte `A` y
 `B` en clics de la escena de arriba (`px.scene.current()`); `interfaz.pointer()`
 da la posición del cursor o del ratón. Los nombres de botón son los de un
 mando de Xbox: en uno de Switch, `A` es el de abajo (con la letra B).

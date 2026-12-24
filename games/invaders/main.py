@@ -80,7 +80,7 @@ def load_record():
 
 
 def load():
-    global images, font, small, big_font, sounds, record
+    global images, font, small, big_font, sounds, record, sparks
     px.window.set_scale(2)  # ventana al doble y nítida; las coordenadas no cambian (0.8)
     record = load_record()
     images = {
@@ -102,6 +102,11 @@ def load():
         name: px.audio.new_source(f"sounds/{name}.wav")
         for name in ("shoot", "explosion", "hit")
     }
+    # Chispas que salen rápido, giran y se frenan (ajustes de partículas desde 0.15).
+    sparks = px.graphics.new_particle_system(
+        colors=[(1, 0.9, 0.4), (1, 0.55, 0.2), (1, 1, 1)], end_color=(0.8, 0.15, 0.1),
+        speed=(80, 220), damping=5, spin=(-360, 360), size=(2, 4), end_size=1, life=(0.3, 0.6),
+    )
 
 
 def new_game():
@@ -125,6 +130,7 @@ def new_game():
     ]
     bullet = None  # solo una bala propia a la vez
     enemy_bullets = []
+    sparks.clear()
     direction, fire_timer, next_column = 1, 0.0, 0
 
 
@@ -212,6 +218,7 @@ def update(dt):
         result_time += dt
     if state != "play":
         return
+    sparks.update(dt)
     move_player(dt)
     move_formation(dt)
     move_bullets(dt)
@@ -298,6 +305,7 @@ def check_player_bullet(travel=0.0):
             destroyed += 1
             score += points_for_row(enemy["row"])
             sounds["explosion"].play()
+            sparks.emit(24, enemy["x"] + ENEMY_SIZE / 2, enemy["y"] + ENEMY_SIZE / 2)
             return
 
 
@@ -319,6 +327,7 @@ def hit_player():
         return
     lives -= 1
     sounds["hit"].play()
+    sparks.emit(40, player["x"] + images["player"].width / 2, player["y"] + images["player"].height / 2)
     enemy_bullets = []
     player["x"] = (WIDTH - images["player"].width) / 2
     player["invulnerable"], player["blink"] = 1.0, 0.0
@@ -409,6 +418,7 @@ def draw_play():
         px.graphics.draw(images["bullet_player"], bullet["x"], bullet["y"])
     for shot in enemy_bullets:
         px.graphics.draw(images["bullet_enemy"], shot["x"], shot["y"])
+    px.graphics.draw(sparks)
 
 
 if __name__ == "__main__":

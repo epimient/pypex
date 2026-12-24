@@ -80,6 +80,7 @@ def test_fortin_cursor_and_a_press_the_play_button(frames):
     main = defense("main")
     interfaz = defense("interfaz")
     partida = defense("partida")
+    interfaz.cursor = None  # el de otra prueba: fuera de una partida no se puede mover el puntero
     interfaz.use_mouse()
     seen = []
 
@@ -119,3 +120,26 @@ def test_fortin_shortcuts_in_play(frames):
     assert seen[0] == ("bombarda", partida)
     assert seen[1][1] is pausa
     assert seen[2][1] is partida
+
+
+def test_fortin_mouse_takes_over_where_the_gamepad_arrow_was(frames, monkeypatch):
+    """Desde 0.15: al volver al ratón, el puntero aparece en la flecha, sin saltar."""
+    main = defense("main")
+    interfaz = defense("interfaz")
+    interfaz.cursor = None  # el de otra prueba: fuera de una partida no se puede mover el puntero
+    interfaz.use_mouse()
+    warped = []
+    monkeypatch.setattr(pygame.mouse, "set_pos", lambda *args: warped.append(args))
+    seen = []
+
+    def update(dt):
+        main.update(dt)
+        seen.append((interfaz.cursor, px.mouse.get_position(), px.mouse.is_visible()))
+
+    motion = pygame.event.Event(pygame.MOUSEMOTION, pos=(5, 5), rel=(5, 5), buttons=(0, 0, 0))
+    frames([[added()], [stick("LEFTX", 32767)], [], [stick("LEFTX", 0)], [motion], [], []], dt=1 / 60)
+    px.run(game={**vars(main), "update": update}, root=DEFENSE)
+    arrow = seen[3][0]
+    assert arrow is not None and not seen[3][2]  # mandaba el mando
+    assert seen[-1][0] is None and seen[-1][2]  # manda el ratón, a la vista
+    assert warped == [tuple(round(v) for v in arrow)] and seen[-1][1] == tuple(int(v) for v in arrow)

@@ -62,7 +62,7 @@ def load_records():
 
 
 def load():
-    global images, sounds, engine, small, font, place_font, big_font, dust, records
+    global images, sounds, engine, small, font, place_font, big_font, dust, smoke, records
     px.input.bind("gas", "up", "w", "pad:a", "pad:triggerright")
     px.input.bind("freno", "down", "s", "pad:b", "pad:triggerleft")
     px.input.bind("izquierda", "left", "a", "pad:dpleft")
@@ -82,8 +82,15 @@ def load():
     font = px.graphics.new_font(size=22)
     place_font = px.graphics.new_font(size=34)
     big_font = px.graphics.new_font(size=52)
+    # Desde 0.15 el polvo crece, se aclara, gira y se frena al quedarse atrás.
     dust = px.graphics.new_particle_system(colors=[(0.85, 0.7, 0.5, 0.6), (0.7, 0.55, 0.4, 0.6)], speed=(20, 90),
-                                           direction=(190, 260), life=(0.3, 0.7), size=(3, 8), gravity=60)
+                                           direction=(190, 260), life=(0.3, 0.7), size=(3, 8), gravity=60,
+                                           end_size=(9, 14), end_color=(0.9, 0.82, 0.7, 0.3), spin=(-90, 90),
+                                           damping=1.5)
+    # Humo del turbo: sale solo (rate) desde el tubo mientras dura el tirón.
+    smoke = px.graphics.new_particle_system(colors=[(0.95, 0.95, 0.95, 0.7)], end_color=(0.45, 0.45, 0.5, 0.3),
+                                            speed=(20, 70), direction=(120, 240), life=(0.4, 0.9), size=(3, 6),
+                                            end_size=(14, 22), spin=(-120, 120), damping=2)
     choose(0)
 
 
@@ -111,6 +118,8 @@ def start_race():
     state, clock, count, message_time, new_record = "countdown", 0.0, 3.0, 0.0, False
     seen.update(flips=0, falls=0, cleans=0, jumps=0, air=False)
     dust.clear()
+    smoke.clear()
+    smoke.set_rate(0)
     sounds["beep"].play()
     engine.play()
 
@@ -135,6 +144,7 @@ def update(dt):
     if paused:
         return
     dust.update(dt)
+    smoke.update(dt)
     message_time = max(0.0, message_time - dt)
     if state == "title":
         camera[0] = (camera[0] + 120 * dt) % moto.finish_x(ground)  # paseo por el circuito
@@ -207,6 +217,12 @@ def notice():
         x, y = other.wheels[0].get_position()
         if other.on_ground() and other.throttle > 0 and camera[0] - 50 < x < camera[0] + WIDTH:
             dust.emit(1, x - 8, y + moto.WHEEL - 3)
+    turbo = bike.turbo_on and bike.turbo > 0 and bike.throttle > 0
+    smoke.set_rate(140 if turbo else 0)
+    if turbo:
+        x, y = bike.frame.get_position()
+        angle = bike.frame.get_angle()
+        smoke.set_position(x - 36 * math.cos(angle), y - 36 * math.sin(angle))  # donde está la llama
     if bike.flips > seen["flips"]:
         say("¡Voltereta! +turbo")
         sounds["flip"].play()
@@ -317,6 +333,7 @@ def draw():
         draw_landing(bikes[0])
         for bike in reversed(bikes):
             draw_bike(bike)
+    px.graphics.draw(smoke)
     px.graphics.draw(dust)
     px.graphics.pop()
     if state == "title":

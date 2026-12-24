@@ -208,11 +208,11 @@ class Portada:
 
 
 class EscenaCombate:
-    def enter(self, modo):
+    def enter(self, modo, empieza=0):
         self.modo = modo
         luz = Equipo("Luz", [Guerrera(), Mago(), Arquera()])
         sombra = Equipo("Sombra", [Guerrera(), Mago(), Arquera()])
-        self.combate = Combate(luz, sombra)
+        self.combate = Combate(luz, sombra, empieza)
         self.jugadores = [Humano(luz), Maquina(sombra) if modo == 1 else Humano(sombra)]
         todos = luz.personajes + sombra.personajes
         self.mostrada = {p: float(p.vida) for p in todos}  # la vida que se ve en la barra
@@ -223,7 +223,7 @@ class EscenaCombate:
         self.daño_hecho = {p: 0 for p in todos}
         self.numeros = []
         self.anim = None
-        self.registro = "¡Que empiece el combate! Juega Luz."
+        self.registro = f"¡Que empiece el combate! Juega {self.combate.activo.nombre}."
         self.trauma = 0.0
         self.congelado = 0.0
         self.tiempo = 0.0
@@ -707,7 +707,9 @@ class Resultado:
         if key in ACEPTAR:
             sonar("aceptar")
             if self.indice == 0:
-                px.scene.switch(EscenaCombate(), self.modo)
+                # Quien empieza tiene ventaja: en la revancha, empieza quien perdió.
+                perdedor = next(e for e in self.combate.equipos if e is not self.combate.ganador)
+                px.scene.switch(EscenaCombate(), self.modo, self.combate.equipos.index(perdedor))
             else:
                 px.scene.switch(Portada())
 

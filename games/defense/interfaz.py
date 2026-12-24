@@ -34,9 +34,11 @@ def move_cursor(dx, dy, dt):
 
 
 def use_mouse():
-    """El ratón se movió: vuelve a mandar él."""
+    """El ratón se movió: vuelve a mandar él, desde donde estaba la flecha del mando."""
     global cursor, focus
     px.mouse.set_visible(True)
+    if cursor is not None:
+        px.mouse.set_position(*cursor)  # desde 0.15; sin esto, el puntero salta a donde se dejó
     cursor = focus = None
 
 

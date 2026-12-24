@@ -52,8 +52,8 @@ def load():
 def update(dt):
     global mouse_position
     if px.mouse.get_position() != mouse_position:  # se movió el ratón: manda él
-        mouse_position = px.mouse.get_position()
         interfaz.use_mouse()
+        mouse_position = px.mouse.get_position()  # después: use_mouse puede mover el puntero
     dx = px.gamepad.get_axis("leftx") + px.gamepad.is_down("dpright") - px.gamepad.is_down("dpleft")
     dy = px.gamepad.get_axis("lefty") + px.gamepad.is_down("dpdown") - px.gamepad.is_down("dpup")
     if dx or dy:

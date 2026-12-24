@@ -338,3 +338,22 @@ def test_damaged_records_are_ignored(game, monkeypatch):
 
 def test_f11(game, frames):
     assert toggles(frames, vars(game), root=GAME)[:4] == [False, True, True, False]
+
+
+def test_the_turbo_leaves_smoke_only_while_it_pushes(game, frames):
+    """Desde 0.15: el humo sale solo (rate) desde la llama del turbo y se corta con él."""
+    seen = []
+
+    def update(dt):
+        if game.state == "race":
+            game.bikes[0].turbo = 1.0  # depósito lleno
+        game.update(dt)
+        if game.state == "race":
+            seen.append(game.smoke.get_rate())
+
+    # Enter: carrera. Arriba (gas) todo el rato; Mayús (turbo) un rato y se suelta.
+    start = [[key("return")], [key("return", down=False), key("up")]]
+    frames([*start, *[[]] * 200, [key("lshift")], *[[]] * 20, [key("lshift", down=False)], *[[]] * 60], dt=DT)
+    px.run(game={**vars(game), "update": update}, root=GAME)
+    assert seen[0] == 0 and 140 in seen and seen[-1] == 0
+    assert game.smoke.count() == 0  # al apagarse el turbo, el humo se deshace

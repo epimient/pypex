@@ -33,10 +33,10 @@ class Equipo:
 
 
 class Combate:
-    def __init__(self, izquierda, derecha):
+    def __init__(self, izquierda, derecha, empieza=0):
         self.equipos = [izquierda, derecha]
         self.turno = 1
-        self._activo = 0
+        self._activo = empieza  # 0 la izquierda, 1 la derecha
 
     @property
     def activo(self):
